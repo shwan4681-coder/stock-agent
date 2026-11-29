@@ -323,6 +323,7 @@ _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
 SCREENER_SCHEMA_V = "v3_ev_rdcf"
+MODULE_REV = "r4_fair_col"
 
 
 def _fx_to_usd(curr: str | None) -> float:
@@ -1050,18 +1051,28 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
         rdcf = s.get("reverse_dcf_g")
         rdcf_str = f"{rdcf:+.1f}%" if rdcf is not None else "-"
         rdcf_col = "#15803d" if s.get("reverse_dcf_pass") else "#b91c1c" if (rdcf is not None and rdcf >= 25.0) else "#57534e"
+        fair_p = s.get("dcf_fair_price")
+        fair_up = s.get("dcf_upside_pct")
+        fair_str = f"${fair_p:,.1f}" if fair_p is not None else "-"
+        if fair_up is not None:
+            up_str = f"{fair_up:+.1f}%"
+            up_col = "#15803d" if fair_up >= 15.0 else "#1d4ed8" if fair_up >= 0.0 else "#b91c1c"
+        else:
+            up_str = "-"
+            up_col = "#78716c"
 
         rows.append(
             f'<tr style="border-bottom:1px solid rgba(0,0,0,0.06);">'
             f'<td style="padding:13px 10px;"><b style="color:#1d1d1f; font-size:0.92rem;">{s["name_kr"]}</b> <span class="ticker-badge">{s["symbol"]}</span><div style="font-size:0.74rem; color:#6e6e73; margin-top:2px;">{s["moat_type"]} · 점유율 약 {s["market_share_pct"]}%</div></td>'
-            f'<td style="padding:13px 8px; text-align:right; color:{rev_col}; font-weight:600; font-variant-numeric:tabular-nums;">{rev_str}</td>'
-            f'<td style="padding:13px 8px; text-align:right; color:{op_col}; font-weight:600; font-variant-numeric:tabular-nums;">{op_str}</td>'
-            f'<td style="padding:13px 8px; text-align:center; font-size:0.78rem; color:#6e6e73; font-variant-numeric:tabular-nums;">{roe_str}<br/>GM {gm_str} · FCF {fcf_str}</td>'
-            f'<td style="padding:13px 8px; text-align:right; color:#1d1d1f; font-weight:600; font-variant-numeric:tabular-nums;">${s["price"]:,.2f}<div style="font-size:0.74rem; color:{dd_col};">고점 {s["dd_pct"]:.1f}%</div></td>'
-            f'<td style="padding:13px 8px; text-align:center; font-variant-numeric:tabular-nums;"><span style="color:{rsi_col}; font-weight:600;">RSI {rsi_str}</span><div style="font-size:0.73rem; color:#78716c;">PER {pe_str} · <b style="color:{peg_col};">PEG {peg_str}</b></div></td>'
-            f'<td style="padding:13px 8px; text-align:center; font-variant-numeric:tabular-nums;"><b style="color:{eveb_col};">{eveb_str}</b><div style="font-size:0.73rem; color:#78716c;">요구 <b style="color:{rdcf_col};">{rdcf_str}</b></div></td>'
-            f'<td style="padding:13px 8px; text-align:center; font-weight:700; color:#1d1d1f; font-variant-numeric:tabular-nums;">{s["moat_score"]}점</td>'
-            f'<td style="padding:13px 10px; text-align:center;"><span style="display:inline-block; padding:4px 10px; border-radius:999px; font-size:0.74rem; font-weight:600; background:{sc}16; color:{sc};">{s["signal"]}</span><div style="font-size:0.72rem; color:#86868b; margin-top:3px;">{s["buy_reasons"][0]}</div></td>'
+            f'<td style="padding:13px 8px; text-align:right; white-space:nowrap; color:{rev_col}; font-weight:600; font-variant-numeric:tabular-nums;">{rev_str}</td>'
+            f'<td style="padding:13px 8px; text-align:right; white-space:nowrap; color:{op_col}; font-weight:600; font-variant-numeric:tabular-nums;">{op_str}</td>'
+            f'<td style="padding:13px 8px; text-align:center; white-space:nowrap; font-size:0.78rem; color:#6e6e73; font-variant-numeric:tabular-nums;">{roe_str}<br/>GM {gm_str} · FCF {fcf_str}</td>'
+            f'<td style="padding:13px 8px; text-align:right; white-space:nowrap; color:#1d1d1f; font-weight:600; font-variant-numeric:tabular-nums;">${s["price"]:,.2f}<div style="font-size:0.74rem; color:{dd_col};">고점 {s["dd_pct"]:.1f}%</div></td>'
+            f'<td style="padding:13px 8px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;"><b style="color:#1d1d1f;">{fair_str}</b><div style="font-size:0.73rem; font-weight:600; color:{up_col};">괴리 {up_str}</div></td>'
+            f'<td style="padding:13px 8px; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums;"><span style="color:{rsi_col}; font-weight:600;">RSI {rsi_str}</span><div style="font-size:0.73rem; color:#78716c;">PER {pe_str} · <b style="color:{peg_col};">PEG {peg_str}</b></div></td>'
+            f'<td style="padding:13px 8px; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums;"><b style="color:{eveb_col};">{eveb_str}</b><div style="font-size:0.73rem; color:#78716c;">요구 <b style="color:{rdcf_col};">{rdcf_str}</b></div></td>'
+            f'<td style="padding:13px 8px; text-align:center; white-space:nowrap; font-weight:700; color:#1d1d1f; font-variant-numeric:tabular-nums;">{s["moat_score"]}점</td>'
+            f'<td style="padding:13px 10px; text-align:center; white-space:nowrap;"><span style="display:inline-block; padding:4px 10px; border-radius:999px; font-size:0.74rem; font-weight:600; background:{sc}16; color:{sc};">{s["signal"]}</span><div style="font-size:0.72rem; color:#86868b; margin-top:3px;">{s["buy_reasons"][0]}</div></td>'
             f'</tr>'
         )
 
@@ -1069,20 +1080,21 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
     <div class="glass-card" style="padding:20px 20px; overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <span style="font-weight:700; font-size:0.98rem; color:#1d1d1f;">글로벌 독점 · 과독점 스크리너</span>
-        <span style="font-size:0.76rem; color:#86868b;">매수 신호 우선 → 해자 · 버핏 점수 순</span>
+        <span style="font-size:0.76rem; color:#86868b;">매수 신호 우선 → 해자 · 버핏 점수 순 · 적정가 할인율 10% 기준</span>
       </div>
       <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
         <thead>
           <tr style="border-bottom:1px solid rgba(0,0,0,0.10); color:#86868b; font-size:0.74rem; font-weight:600;">
-            <th style="padding:9px 10px; text-align:left;">기업 · 독점 분야</th>
-            <th style="padding:9px 8px; text-align:right;">매출 CAGR</th>
-            <th style="padding:9px 8px; text-align:right;">영업이익률 (연속)</th>
-            <th style="padding:9px 8px; text-align:center;">버핏 3대 지표</th>
-            <th style="padding:9px 8px; text-align:right;">현재가 / 낙폭</th>
-            <th style="padding:9px 8px; text-align:center;">RSI · PER · PEG</th>
-            <th style="padding:9px 8px; text-align:center;">EV/EBITDA · 리버스DCF</th>
-            <th style="padding:9px 8px; text-align:center;">해자점수</th>
-            <th style="padding:9px 10px; text-align:center;">실시간 신호</th>
+            <th style="padding:9px 10px; text-align:left; white-space:nowrap;">기업 · 독점 분야</th>
+            <th style="padding:9px 8px; text-align:right; white-space:nowrap;">매출 CAGR</th>
+            <th style="padding:9px 8px; text-align:right; white-space:nowrap;">영업이익률 (연속)</th>
+            <th style="padding:9px 8px; text-align:center; white-space:nowrap;">버핏 3대 지표</th>
+            <th style="padding:9px 8px; text-align:right; white-space:nowrap;">현재가 / 낙폭</th>
+            <th style="padding:9px 8px; text-align:right; white-space:nowrap;">보수적 적정가</th>
+            <th style="padding:9px 8px; text-align:center; white-space:nowrap;">RSI · PER · PEG</th>
+            <th style="padding:9px 8px; text-align:center; white-space:nowrap;">EV/EBITDA · 리버스DCF</th>
+            <th style="padding:9px 8px; text-align:center; white-space:nowrap;">해자점수</th>
+            <th style="padding:9px 10px; text-align:center; white-space:nowrap;">실시간 신호</th>
           </tr>
         </thead>
         <tbody>
