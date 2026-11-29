@@ -324,8 +324,8 @@ def _safe_float(val) -> float | None:
 _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
-SCREENER_SCHEMA_V = "v3_ev_rdcf"
-MODULE_REV = "r8_candle_per"
+SCREENER_SCHEMA_V = "v4_12criteria"
+MODULE_REV = "r9_12criteria"
 
 _SEC_HEADERS = {"User-Agent": "StockAgentDashboard/1.0 (personal-analytics@stockagent.local)"}
 _SEC_REV_TAGS_US = [
@@ -894,6 +894,7 @@ def analyze_single_stock(
         elif latest_debt is None and latest_eq and latest_eq > 0:
             dte = 0.0
 
+    trailing_pe = _safe_float(info.get("trailingPE"))
     forward_pe = _safe_float(info.get("forwardPE"))
     if forward_pe is None:
         latest_eps = _latest_val(eps_s)
@@ -977,7 +978,27 @@ def analyze_single_stock(
         dcf_fair_price = max(0.0, (ev_fair + cash_usd - debt_usd) / shares)
         dcf_upside_pct = ((dcf_fair_price / price) - 1.0) * 100.0 if price > 0 else None
 
+    if trailing_pe is None and mcap_usd and latest_ni and latest_ni > 0:
+        est_tpe = mcap_usd / (latest_ni * fx)
+        if 1.0 <= est_tpe <= 500.0:
+            trailing_pe = est_tpe
+
     ev_ebitda_pass = ev_ebitda is not None and ev_ebitda <= 25.0
+    per_eval = forward_pe if (forward_pe is not None and forward_pe > 0) else trailing_pe
+    per_pass = per_eval is not None and 0 < per_eval <= 25.0
+    if forward_pe is not None and forward_pe > 0:
+        per_value_str = f"Fwd {forward_pe:.1f}x"
+        per_note_str = (
+            f"향후 12개월 예상 실적 기준 주가수익비율"
+            + (f" · 현재 TTM PER {trailing_pe:.1f}x" if (trailing_pe is not None and trailing_pe > 0) else "")
+            + " (25x 이하 합리적 구간)"
+        )
+    elif trailing_pe is not None and trailing_pe > 0:
+        per_value_str = f"TTM {trailing_pe:.1f}x"
+        per_note_str = "최근 12개월 확정 실적(TTM) 기준 주가수익비율 (25x 이하 합리적 구간)"
+    else:
+        per_value_str = "N/A"
+        per_note_str = "향후 12개월 예상 실적 기준 주가수익비율"
     reverse_dcf_pass = (
         reverse_dcf_g is not None
         and rev_cagr_pct is not None
@@ -1187,6 +1208,13 @@ def analyze_single_stock(
                 + (f" · 보수적 적정가 ${dcf_fair_price:,.1f}" if dcf_fair_price else "")
             ),
         },
+        {
+            "title": "12. [밸류] 주가수익비율 (PER)",
+            "passed": per_pass,
+            "value": per_value_str,
+            "rule": "25x 이하",
+            "note": per_note_str,
+        },
     ]
 
     return {
@@ -1214,6 +1242,7 @@ def analyze_single_stock(
         "fcf_margin_pct": fcf_margin_pct,
         "dte": dte,
         "debt_display": debt_display,
+        "trailing_pe": trailing_pe,
         "forward_pe": forward_pe,
         "peg": peg,
         "ev_ebitda": ev_ebitda,
@@ -1407,11 +1436,11 @@ def render_stock_deep_dive_html(s: dict) -> str:
             f'<div style="background:{bg}; border:1px solid rgba(0,0,0,0.06); border-radius:14px; padding:14px 16px;">'
             f'<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">'
             f'<span style="font-size:0.82rem; font-weight:600; color:#1d1d1f;">{c["title"]}</span>'
-            f'<span style="font-size:0.74rem;">{badge}</span>'
+            f'<span style="font-size:0.74rem; white-space:nowrap; flex-shrink:0;">{badge}</span>'
             f'</div>'
-            f'<div style="display:flex; justify-content:space-between; align-items:baseline; margin:8px 0 4px 0;">'
-            f'<span style="font-size:1.18rem; font-weight:700; color:#1d1d1f; font-variant-numeric:tabular-nums;">{c["value"]}</span>'
-            f'<span style="font-size:0.72rem; color:#86868b;">기준 {c["rule"]}</span>'
+            f'<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:8px 0 4px 0;">'
+            f'<span style="font-size:1.15rem; font-weight:700; color:#1d1d1f; white-space:nowrap; font-variant-numeric:tabular-nums;">{c["value"]}</span>'
+            f'<span style="font-size:0.72rem; color:#86868b; text-align:right;">기준 {c["rule"]}</span>'
             f'</div>'
             f'<div style="font-size:0.76rem; color:#6e6e73; line-height:1.48;">{c["note"]}</div>'
             f'</div>'
@@ -1428,7 +1457,7 @@ def render_stock_deep_dive_html(s: dict) -> str:
           <div style="font-size:0.84rem; color:#6e6e73; margin-top:4px;">{reasons_str}</div>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <div class="agent-stance" style="background:#f5f5f7; color:#1d1d1f;">11대 기준 {passed_cnt}/{len(s['checklist'])} 충족 · {s['moat_score']}점</div>
+          <div class="agent-stance" style="background:#f5f5f7; color:#1d1d1f;">12대 기준 {passed_cnt}/{len(s['checklist'])} 충족 · {s['moat_score']}점</div>
           <div class="agent-stance" style="background:{sc}16; color:{sc};">{s['signal']}</div>
         </div>
       </div>

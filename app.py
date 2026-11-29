@@ -46,7 +46,7 @@ from macro_dashboard import (
     render_macro_regime_banner,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r8_candle_per":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r9_12criteria":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
@@ -449,10 +449,10 @@ elif active_page == "👑 주식발굴":
     )
 
     with st.spinner("글로벌 독점·해자 우량주 30종목의 실시간 재무제표와 밸류에이션을 스캔하는 중..."):
-        monopoly_stocks = scan_monopoly_universe(schema_v="v3_ev_rdcf")
-        if monopoly_stocks and "ev_ebitda" not in monopoly_stocks[0]:
+        monopoly_stocks = scan_monopoly_universe(schema_v="v4_12criteria")
+        if monopoly_stocks and len(monopoly_stocks[0].get("checklist", [])) < 12:
             scan_monopoly_universe.clear()
-            monopoly_stocks = scan_monopoly_universe(schema_v="v3_ev_rdcf")
+            monopoly_stocks = scan_monopoly_universe(schema_v="v4_12criteria")
 
     st.markdown(render_monopoly_summary_cards(monopoly_stocks), unsafe_allow_html=True)
 
@@ -497,7 +497,7 @@ elif active_page == "👑 주식발굴":
 
     # Deep Dive for selected curated stock
     if monopoly_stocks:
-        st.markdown('<div class="section-title">🔍 종목별 11대 기준 상세 진단 &amp; 리버스 DCF 시뮬레이터</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">🔍 종목별 12대 기준 상세 진단 &amp; 리버스 DCF 시뮬레이터</div>', unsafe_allow_html=True)
         d_col1, d_col2 = st.columns([2.4, 1.4], gap="medium")
         with d_col1:
             stock_labels = [
