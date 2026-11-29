@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import importlib
 import pandas as pd
+import requests
 import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 
@@ -85,6 +87,55 @@ st.set_page_config(
 
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
+
+# ---------------- Persistent Visitor Counter (Abacus API + Session Dedup + Memory Fallback) ----------------
+@st.cache_resource
+def _get_fallback_visitor_store() -> dict:
+    return {"total": 0, "days": {}}
+
+
+def _abacus_call(action: str, key: str) -> int | None:
+    try:
+        r = requests.get(
+            f"https://abacus.jasoncameron.dev/{action}/seokhwan-stock-agent/{key}",
+            timeout=2.5,
+            headers={"User-Agent": "StockAgent/1.0"},
+        )
+        if r.status_code == 200:
+            val = r.json().get("value")
+            if isinstance(val, int) and val >= 0:
+                return val
+    except Exception:
+        pass
+    return None
+
+
+def _track_and_get_visitors() -> tuple[int, int]:
+    """Count unique browser session once per KST day and return (today_visitors, total_visitors)."""
+    today_key = datetime.now(timezone(timedelta(hours=9))).strftime("%Y%m%d")
+    store = _get_fallback_visitor_store()
+
+    if st.session_state.get("visitor_counted_day") != today_key:
+        store["total"] += 1
+        store["days"][today_key] = store["days"].get(today_key, 0) + 1
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f_today = pool.submit(_abacus_call, "hit", f"day-{today_key}")
+            f_total = pool.submit(_abacus_call, "hit", "total")
+            api_today = f_today.result()
+            api_total = f_total.result()
+
+        today_cnt = api_today if api_today is not None else store["days"][today_key]
+        total_cnt = api_total if api_total is not None else store["total"]
+        st.session_state["visitor_counted_day"] = today_key
+        st.session_state["visitor_counts"] = (today_cnt, total_cnt)
+        return today_cnt, total_cnt
+
+    return st.session_state.get("visitor_counts", (store["days"].get(today_key, 1), max(store["total"], 1)))
+
+
+today_visitors, total_visitors = _track_and_get_visitors()
+
 # ---------------- Top Brand Bar + Top-Right Domain Switcher (주식 ⇄ 부동산) ----------------
 if "app_domain" not in st.session_state:
     qp_mode = str(st.query_params.get("mode", "stock")).lower()
@@ -96,9 +147,10 @@ brand_title = "SEOUL REAL ESTATE AGENT" if is_re_mode else "US STOCK AGENT"
 tb_left, tb_right = st.columns([4.8, 1.2], vertical_alignment="center")
 with tb_left:
     st.markdown(
-        f'<div style="display:flex; align-items:center; gap:10px; padding:2px 4px; flex-wrap:wrap;">'
+        f'<div style="display:flex; align-items:center; gap:8px; padding:2px 4px; flex-wrap:wrap;">'
         f'<span style="font-size:0.8rem; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:#57534e;">{brand_title}</span>'
         f'<span style="font-size:0.75rem; font-weight:600; color:#57534e; background:rgba(28,25,23,0.06); padding:3px 11px; border-radius:999px;">제작자 : <b style="color:#1c1917;">seokhwan</b></span>'
+        f'<span style="font-size:0.74rem; font-weight:600; color:#57534e; background:rgba(28,25,23,0.05); border:1px solid rgba(28,25,23,0.08); padding:3px 11px; border-radius:999px; font-variant-numeric:tabular-nums;">👀 오늘 <b style="color:#1c1917;">{today_visitors:,}</b> · 누적 <b style="color:#1c1917;">{total_visitors:,}</b></span>'
         f'</div>',
         unsafe_allow_html=True,
     )
