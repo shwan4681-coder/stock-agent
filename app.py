@@ -46,7 +46,7 @@ from macro_dashboard import (
     render_macro_regime_banner,
 )
 import monopoly_screener
-if not hasattr(monopoly_screener, "recompute_valuation_at_rate"):
+if getattr(monopoly_screener, "SCREENER_SCHEMA_V", "") != "v3_ev_rdcf":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
@@ -448,7 +448,10 @@ elif active_page == "👑 주식발굴":
     )
 
     with st.spinner("글로벌 독점·해자 우량주 30종목의 실시간 재무제표와 밸류에이션을 스캔하는 중..."):
-        monopoly_stocks = scan_monopoly_universe()
+        monopoly_stocks = scan_monopoly_universe(schema_v="v3_ev_rdcf")
+        if monopoly_stocks and "ev_ebitda" not in monopoly_stocks[0]:
+            scan_monopoly_universe.clear()
+            monopoly_stocks = scan_monopoly_universe(schema_v="v3_ev_rdcf")
 
     st.markdown(render_monopoly_summary_cards(monopoly_stocks), unsafe_allow_html=True)
 

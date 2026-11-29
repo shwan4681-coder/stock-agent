@@ -321,6 +321,8 @@ def _safe_float(val) -> float | None:
 
 _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
+_KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
+SCREENER_SCHEMA_V = "v3_ev_rdcf"
 
 
 def _fx_to_usd(curr: str | None) -> float:
@@ -630,16 +632,26 @@ def analyze_single_stock(
         peg = None
 
     # 4. Wall Street EV/EBITDA & Reverse DCF (with ADR FX conversion + AI CapEx normalization)
-    fin_curr = info.get("financialCurrency") or info.get("currency") or "USD"
+    fin_curr = info.get("financialCurrency") or _KNOWN_FIN_CURRENCY.get(sym) or info.get("currency") or "USD"
     fx = _fx_to_usd(fin_curr)
+
+    fast_mcap = None
+    fast_shares = None
+    try:
+        fi = ticker.fast_info
+        if fi is not None:
+            fast_mcap = _safe_float(fi.get("marketCap")) if hasattr(fi, "get") else _safe_float(getattr(fi, "market_cap", None))
+            fast_shares = _safe_float(fi.get("shares")) if hasattr(fi, "get") else _safe_float(getattr(fi, "shares", None))
+    except Exception:
+        pass
 
     shares_s = _pick_row(bs, ["Ordinary Shares Number", "Share Issued"])
     cash_s = _pick_row(bs, ["Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents"])
     ebitda_s = _pick_row(inc, ["EBITDA", "Normalized EBITDA"])
     ocf_s = _pick_row(cf, ["Operating Cash Flow", "Cash Flow From Continuing Operating Activities"])
 
-    raw_shares = _safe_float(info.get("sharesOutstanding")) or _latest_val(shares_s)
-    mcap_usd = _safe_float(info.get("marketCap")) or (price * raw_shares if raw_shares else None)
+    raw_shares = _safe_float(info.get("sharesOutstanding")) or fast_shares or _latest_val(shares_s)
+    mcap_usd = _safe_float(info.get("marketCap")) or fast_mcap or (price * raw_shares if raw_shares else None)
     # Use marketCap / price so multi-class stocks (GOOGL, V, MA) and ADRs (TSM, ASML) match quoted share price
     shares = (mcap_usd / price) if (mcap_usd and price > 0) else raw_shares
     debt_usd = ((_safe_float(info.get("totalDebt")) or latest_debt or 0.0) * fx)
@@ -943,8 +955,9 @@ def analyze_single_stock(
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
-def scan_monopoly_universe() -> list[dict]:
+def scan_monopoly_universe(schema_v: str = SCREENER_SCHEMA_V) -> list[dict]:
     """Fetch and score all curated wide-moat monopoly stocks politely for Cloud stability."""
+    _ = schema_v
     results = []
     with ThreadPoolExecutor(max_workers=5) as pool:
         futures = {pool.submit(analyze_single_stock, sym): sym for sym in MONOPOLY_UNIVERSE}
@@ -959,7 +972,13 @@ def scan_monopoly_universe() -> list[dict]:
 
 
 @st.cache_data(ttl=900, show_spinner=False)
-def analyze_custom_ticker_cached(symbol: str, share_pct: int, mgmt_score: int) -> dict:
+def analyze_custom_ticker_cached(
+    symbol: str,
+    share_pct: int,
+    mgmt_score: int,
+    schema_v: str = SCREENER_SCHEMA_V,
+) -> dict:
+    _ = schema_v
     return analyze_single_stock(symbol, custom_share_pct=share_pct, custom_mgmt_score=mgmt_score)
 
 
