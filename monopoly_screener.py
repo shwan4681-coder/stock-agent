@@ -323,7 +323,7 @@ _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
 SCREENER_SCHEMA_V = "v3_ev_rdcf"
-MODULE_REV = "r5_yoy_chart"
+MODULE_REV = "r6_yoy_spacing"
 
 
 def _fx_to_usd(curr: str | None) -> float:
@@ -1166,21 +1166,44 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
     )
 
     ann = s["annual_rows"]
+    max_rev_b = max([r["revenue"] / 1e9 for r in ann], default=10.0)
+    left_y_max = max_rev_b * 1.48
+    opm_vals = [r["op_margin_pct"] for r in ann if r.get("op_margin_pct") is not None]
+    right_y_max = max(75.0, max(opm_vals + [30.0]) * 1.26)
+
     if ann:
         years = [r["year"] for r in ann]
         revs_b = [r["revenue"] / 1e9 for r in ann]
         opms = [r["op_margin_pct"] for r in ann]
         bar_texts = []
+        bar_positions = []
         yoy_hover = []
+        opm_positions = []
         for idx, v in enumerate(revs_b):
+            bar_ratio = (v / left_y_max) if left_y_max > 0 else 0.0
+            place_inside = bar_ratio >= 0.16
+            bar_positions.append("inside" if place_inside else "outside")
+
             if idx > 0 and revs_b[idx - 1] > 0:
                 yoy = (v / revs_b[idx - 1] - 1.0) * 100.0
-                yoy_col = "#15803d" if yoy >= 20.0 else "#0071e3" if yoy >= 0.0 else "#b91c1c"
-                bar_texts.append(f"${v:.1f}B<br><span style='color:{yoy_col};'>({yoy:+.1f}%)</span>")
+                if place_inside:
+                    yoy_col = "#bbf7d0" if yoy >= 20.0 else "#dbeafe" if yoy >= 0.0 else "#fecaca"
+                    bar_texts.append(f"<b>${v:.1f}B</b><br><span style='color:{yoy_col};'>({yoy:+.1f}%)</span>")
+                else:
+                    yoy_col = "#15803d" if yoy >= 20.0 else "#0071e3" if yoy >= 0.0 else "#b91c1c"
+                    bar_texts.append(f"<b>${v:.1f}B</b><br><span style='color:{yoy_col};'>({yoy:+.1f}%)</span>")
                 yoy_hover.append(f"{yoy:+.1f}%")
             else:
-                bar_texts.append(f"${v:.1f}B")
+                bar_texts.append(f"<b>${v:.1f}B</b>")
                 yoy_hover.append("기준연도")
+
+            opm_v = opms[idx]
+            opm_ratio = (opm_v / right_y_max) if (opm_v is not None and right_y_max > 0) else 0.5
+            # Keep OPM label clear of bar top if OPM dot lands just underneath it
+            if opm_v is not None and (bar_ratio - 0.10) <= opm_ratio < bar_ratio:
+                opm_positions.append("bottom center")
+            else:
+                opm_positions.append("top center")
 
         fig.add_trace(
             go.Bar(
@@ -1189,8 +1212,11 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
                 name="매출 ($B)",
                 marker_color="#0071e3",
                 text=bar_texts,
-                textposition="outside",
-                textfont=dict(color="#1d1d1f", size=11),
+                textposition=bar_positions,
+                insidetextanchor="end",
+                insidetextfont=dict(color="#ffffff", size=11),
+                outsidetextfont=dict(color="#1d1d1f", size=11),
+                constraintext="none",
                 customdata=yoy_hover,
                 hovertemplate="<b>$%{y:,.1f}B</b> · 전년 대비 <b>%{customdata}</b><extra>매출</extra>",
             ),
@@ -1206,9 +1232,9 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
                 mode="lines+markers+text",
                 line=dict(color="#1d8f34", width=2.4),
                 marker=dict(size=7, color="#1d8f34"),
-                text=[f"{v:.1f}%" if v is not None else "" for v in opms],
-                textposition="top center",
-                textfont=dict(color="#1d8f34", size=11),
+                text=[f"<b>{v:.1f}%</b>" if v is not None else "" for v in opms],
+                textposition=opm_positions,
+                textfont=dict(color="#15803d", size=11),
                 hovertemplate="<b>%{y:.1f}%</b><extra>영업이익률</extra>",
             ),
             row=1,
@@ -1218,9 +1244,10 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
         fig.add_hline(
             y=20.0,
             line_dash="dot",
-            line_color="#c96a00",
+            line_color="rgba(201, 106, 0, 0.55)",
             annotation_text=" 20% 기준",
-            annotation_font=dict(color="#c96a00", size=11),
+            annotation_position="bottom right",
+            annotation_font=dict(color="#c96a00", size=10),
             row=1,
             col=1,
             secondary_y=True,
@@ -1263,9 +1290,8 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
         col=2,
     )
 
-    max_rev_b = max([r["revenue"] / 1e9 for r in ann], default=10.0)
-    fig.update_yaxes(range=[0, max_rev_b * 1.26], automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=1, secondary_y=False)
-    fig.update_yaxes(range=[0, max(75.0, max([r["op_margin_pct"] or 0 for r in ann] + [30]) * 1.2)], ticksuffix="%", automargin=True, gridcolor="rgba(0,0,0,0.03)", tickfont=dict(color="#1d8f34", size=11), row=1, col=1, secondary_y=True)
+    fig.update_yaxes(range=[0, left_y_max], automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=1, secondary_y=False)
+    fig.update_yaxes(range=[0, right_y_max], ticksuffix="%", automargin=True, gridcolor="rgba(0,0,0,0.03)", tickfont=dict(color="#1d8f34", size=11), row=1, col=1, secondary_y=True)
     fig.update_yaxes(range=[y_min, y_max], tickprefix="$", side="right", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=2)
     x_span = max((sub.index[-1] - sub.index[0]).days, 10)
     fig.update_xaxes(automargin=True, gridcolor="rgba(0,0,0,0.04)", tickfont=dict(color="#6e6e73", size=11))
@@ -1276,8 +1302,8 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
             ann_obj.font = dict(color="#1d1d1f", size=13)
 
     fig.update_layout(
-        height=400,
-        margin=dict(l=46, r=66, t=66, b=30),
+        height=430,
+        margin=dict(l=46, r=66, t=72, b=34),
         paper_bgcolor="#faf9f6",
         plot_bgcolor="#f5f2ec",
         font=dict(color="#1d1d1f", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
