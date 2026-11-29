@@ -325,7 +325,120 @@ _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
 SCREENER_SCHEMA_V = "v4_12criteria"
-MODULE_REV = "r9_12criteria"
+MODULE_REV = "r10_mcap_top50"
+
+US_TOP_MCAP_CATALOG: dict[str, tuple[str, str]] = {
+    "AAPL": ("애플", "빅테크·플랫폼"),
+    "NVDA": ("엔비디아", "반도체·AI"),
+    "MSFT": ("마이크로소프트", "빅테크·AI"),
+    "AMZN": ("아마존", "빅테크·플랫폼"),
+    "GOOGL": ("알파벳 (구글)", "빅테크·AI"),
+    "META": ("메타 플랫폼스", "빅테크·플랫폼"),
+    "AVGO": ("브로드컴", "반도체·AI"),
+    "TSM": ("TSMC", "반도체·AI"),
+    "TSLA": ("테슬라", "전기차·AI"),
+    "BRK-B": ("버크셔 해서웨이", "금융·지주"),
+    "LLY": ("일라이 릴리", "헬스케어"),
+    "WMT": ("월마트", "소비재·유통"),
+    "JPM": ("JP모건 체이스", "금융"),
+    "V": ("비자", "금융·결제"),
+    "XOM": ("엑슨모빌", "에너지"),
+    "MA": ("마스터카드", "금융·결제"),
+    "ORCL": ("오라클", "소프트웨어·AI"),
+    "COST": ("코스트코", "소비재·유통"),
+    "NFLX": ("넷플릭스", "빅테크·플랫폼"),
+    "JNJ": ("존슨앤존슨", "헬스케어"),
+    "PG": ("프록터앤갬블", "소비재·유통"),
+    "ABBV": ("애브비", "헬스케어"),
+    "HD": ("홈디포", "소비재·유통"),
+    "BAC": ("뱅크오브아메리카", "금융"),
+    "PLTR": ("팔란티어", "소프트웨어·AI"),
+    "ASML": ("ASML", "반도체·AI"),
+    "UNH": ("유나이티드헬스", "헬스케어"),
+    "CRM": ("세일즈포스", "소프트웨어·AI"),
+    "CVX": ("셰브론", "에너지"),
+    "KO": ("코카콜라", "소비재·유통"),
+    "TMUS": ("T-모바일", "통신"),
+    "MRK": ("머크", "헬스케어"),
+    "AMD": ("AMD", "반도체·AI"),
+    "CSCO": ("시스코", "네트워크·IT"),
+    "WFC": ("웰스파고", "금융"),
+    "PM": ("필립모리스", "소비재·유통"),
+    "PEP": ("펩시코", "소비재·유통"),
+    "IBM": ("IBM", "소프트웨어·AI"),
+    "ABT": ("애보트", "헬스케어"),
+    "MCD": ("맥도날드", "소비재·유통"),
+    "LIN": ("린데", "산업재·소재"),
+    "GE": ("GE 에어로스페이스", "산업재·항공"),
+    "GS": ("골드만삭스", "금융"),
+    "DIS": ("월트디즈니", "미디어·플랫폼"),
+    "INTU": ("인튜이트", "소프트웨어·AI"),
+    "NOW": ("서비스나우", "소프트웨어·AI"),
+    "CAT": ("캐터필러", "산업재·소재"),
+    "RTX": ("RTX (레이시온)", "산업재·항공"),
+    "ISRG": ("인튜이티브 서지컬", "헬스케어"),
+    "UBER": ("우버", "빅테크·플랫폼"),
+    "QCOM": ("퀄컴", "반도체·AI"),
+    "TXN": ("텍사스 인스트루먼트", "반도체·AI"),
+    "BKNG": ("부킹 홀딩스", "빅테크·플랫폼"),
+    "MS": ("모건스탠리", "금융"),
+    "BLK": ("블랙록", "금융"),
+}
+
+
+def format_mcap_usd(mcap_usd: float | None) -> str:
+    if not mcap_usd or mcap_usd <= 0:
+        return "-"
+    if mcap_usd >= 1e12:
+        return f"${mcap_usd / 1e12:.2f}T"
+    if mcap_usd >= 1e9:
+        return f"${mcap_usd / 1e9:,.0f}B"
+    return f"${mcap_usd / 1e6:,.0f}M"
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def fetch_us_marketcap_top50() -> list[dict]:
+    """Fetch live Market Cap ranking for top US mega-cap stocks via fast_info (~4-5s total)."""
+
+    def _one(sym: str) -> dict | None:
+        try:
+            fi = yf.Ticker(sym).fast_info
+            mc = _safe_float(fi.get("marketCap")) if hasattr(fi, "get") else _safe_float(getattr(fi, "market_cap", None))
+            lp = _safe_float(fi.get("lastPrice")) if hasattr(fi, "get") else _safe_float(getattr(fi, "last_price", None))
+            pc = _safe_float(fi.get("previousClose")) if hasattr(fi, "get") else _safe_float(getattr(fi, "previous_close", None))
+            if not mc or not lp:
+                return None
+            chg = ((lp - pc) / pc * 100.0) if (pc and pc > 0) else 0.0
+            name_kr, sector = US_TOP_MCAP_CATALOG[sym]
+            return {
+                "symbol": sym,
+                "name_kr": name_kr,
+                "sector": sector,
+                "mcap_usd": mc,
+                "mcap_str": format_mcap_usd(mc),
+                "price": lp,
+                "chg_pct": chg,
+                "in_monopoly": sym in MONOPOLY_UNIVERSE,
+            }
+        except Exception:
+            return None
+
+    rows = []
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        futs = {pool.submit(_one, sym): sym for sym in US_TOP_MCAP_CATALOG}
+        for fut in as_completed(futs, timeout=25):
+            try:
+                res = fut.result(timeout=8)
+                if res:
+                    rows.append(res)
+            except Exception:
+                continue
+
+    rows.sort(key=lambda x: x["mcap_usd"], reverse=True)
+    top50 = rows[:50]
+    for rank, r in enumerate(top50, 1):
+        r["rank"] = rank
+    return top50
 
 _SEC_HEADERS = {"User-Agent": "StockAgentDashboard/1.0 (personal-analytics@stockagent.local)"}
 _SEC_REV_TAGS_US = [
@@ -1291,8 +1404,8 @@ def scan_monopoly_universe(schema_v: str = SCREENER_SCHEMA_V) -> list[dict]:
 @st.cache_data(ttl=900, show_spinner=False)
 def analyze_custom_ticker_cached(
     symbol: str,
-    share_pct: int,
-    mgmt_score: int,
+    share_pct: int | None = None,
+    mgmt_score: int | None = None,
     schema_v: str = SCREENER_SCHEMA_V,
 ) -> dict:
     _ = schema_v
@@ -1377,9 +1490,10 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
             up_str = "-"
             up_col = "#78716c"
 
+        mcap_str = format_mcap_usd(s.get("mcap_usd"))
         rows.append(
             f'<tr style="border-bottom:1px solid rgba(0,0,0,0.06);">'
-            f'<td style="padding:13px 10px;"><b style="color:#1d1d1f; font-size:0.92rem;">{s["name_kr"]}</b> <span class="ticker-badge">{s["symbol"]}</span><div style="font-size:0.74rem; color:#6e6e73; margin-top:2px;">{s["moat_type"]} · 점유율 약 {s["market_share_pct"]}%</div></td>'
+            f'<td style="padding:13px 10px;"><b style="color:#1d1d1f; font-size:0.92rem;">{s["name_kr"]}</b> <span class="ticker-badge">{s["symbol"]}</span> <span style="font-size:0.72rem; font-weight:600; color:#57534e; font-variant-numeric:tabular-nums;">시총 {mcap_str}</span><div style="font-size:0.74rem; color:#6e6e73; margin-top:2px;">{s["moat_type"]} · 점유율 약 {s["market_share_pct"]}%</div></td>'
             f'<td style="padding:13px 8px; text-align:right; white-space:nowrap; color:{rev_col}; font-weight:600; font-variant-numeric:tabular-nums;">{rev_str}</td>'
             f'<td style="padding:13px 8px; text-align:right; white-space:nowrap; color:{op_col}; font-weight:600; font-variant-numeric:tabular-nums;">{op_str}</td>'
             f'<td style="padding:13px 8px; text-align:center; white-space:nowrap; font-size:0.78rem; color:#6e6e73; font-variant-numeric:tabular-nums;">{roe_str}<br/>GM {gm_str} · FCF {fcf_str}</td>'

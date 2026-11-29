@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 import importlib
+import pandas as pd
 import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 
@@ -46,12 +47,14 @@ from macro_dashboard import (
     render_macro_regime_banner,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r9_12criteria":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r10_mcap_top50":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
     build_stock_candle_oscillator_chart,
     build_stock_revenue_10y_chart,
+    fetch_us_marketcap_top50,
+    format_mcap_usd,
     recompute_valuation_at_rate,
     render_monopoly_summary_cards,
     render_monopoly_table_html,
@@ -439,90 +442,36 @@ elif active_page == "🧮 분할매수":
     st.plotly_chart(build_dca_chart(plan, currency=currency), width="stretch", theme=None)
 
 elif active_page == "👑 주식발굴":
-    st.markdown(
-        '<div class="section-title" style="margin-top:8px;">👑 독점 기업 및 매수 신호</div>',
-        unsafe_allow_html=True,
-    )
-    st.caption(
-        "경영진 · 연매출성장 20%↑ · 영업이익률 20%↑ · 시장점유율 50%↑ · "
-        "워렌 버핏 4대 지표 · PEG · EV/EBITDA · 리버스 DCF (시장 요구 성장률) 통합 스크리너"
-    )
-
-    with st.spinner("글로벌 독점·해자 우량주 30종목의 실시간 재무제표와 밸류에이션을 스캔하는 중..."):
-        monopoly_stocks = scan_monopoly_universe(schema_v="v4_12criteria")
-        if monopoly_stocks and len(monopoly_stocks[0].get("checklist", [])) < 12:
-            scan_monopoly_universe.clear()
-            monopoly_stocks = scan_monopoly_universe(schema_v="v4_12criteria")
-
-    st.markdown(render_monopoly_summary_cards(monopoly_stocks), unsafe_allow_html=True)
-
-    f_col1, f_col2, f_col3 = st.columns([2.7, 1.0, 0.8], gap="small")
-    with f_col1:
-        mono_filter = st.radio(
-            "조건 필터",
-            options=[
-                f"전체 ({len(monopoly_stocks)}종목)",
-                "🟢 강력 매수만",
-                "🔵 매수·분할매수",
-                "리버스 DCF 저평가",
-                "PEG 1.5 이하",
-                "매출 CAGR 20%↑",
-            ],
-            horizontal=True,
-            label_visibility="collapsed",
-        )
-    with f_col2:
-        sectors = ["전체 섹터"] + sorted({s["sector"] for s in monopoly_stocks})
-        sel_sector = st.selectbox("섹터 필터", options=sectors, index=0, label_visibility="collapsed")
-    with f_col3:
-        if st.button("🔄 새로고침", width="stretch"):
-            scan_monopoly_universe.clear()
-            st.rerun()
-
-    filtered_stocks = monopoly_stocks
-    if sel_sector != "전체 섹터":
-        filtered_stocks = [s for s in filtered_stocks if s["sector"] == sel_sector]
-    if "강력 매수만" in mono_filter:
-        filtered_stocks = [s for s in filtered_stocks if s["signal_code"] == "strong_buy"]
-    elif "매수·분할매수" in mono_filter:
-        filtered_stocks = [s for s in filtered_stocks if s["signal_code"] in ("strong_buy", "accumulate")]
-    elif "리버스 DCF" in mono_filter:
-        filtered_stocks = [s for s in filtered_stocks if s.get("reverse_dcf_pass")]
-    elif "PEG 1.5" in mono_filter:
-        filtered_stocks = [s for s in filtered_stocks if s.get("peg") is not None and 0 < s["peg"] <= 1.5]
-    elif "CAGR 20%" in mono_filter:
-        filtered_stocks = [s for s in filtered_stocks if s["rev_cagr_pct"] is not None and s["rev_cagr_pct"] >= 20.0]
-
-    st.markdown(render_monopoly_table_html(filtered_stocks), unsafe_allow_html=True)
-
-    # Deep Dive for selected curated stock
-    if monopoly_stocks:
-        st.markdown('<div class="section-title">🔍 종목별 12대 기준 상세 진단 &amp; 리버스 DCF 시뮬레이터</div>', unsafe_allow_html=True)
-        d_col1, d_col2 = st.columns([2.4, 1.4], gap="medium")
-        with d_col1:
-            stock_labels = [
-                f"{s['name_kr']} ({s['symbol']}) · {s['signal']} · {s['moat_score']}점"
-                for s in monopoly_stocks
-            ]
-            sel_label = st.selectbox("상세 분석할 기업 선택", options=stock_labels, index=0)
-            sel_stock = monopoly_stocks[stock_labels.index(sel_label)]
-        with d_col2:
+    def _render_stock_full_analysis(target_stock: dict, key_prefix: str) -> None:
+        """Render interactive DCF simulator + 12-criterion scorecard + 10Y revenue + 3-panel Candle/RSI/MFI/PER."""
+        sim_c1, sim_c2 = st.columns([2.2, 1.4], gap="medium")
+        with sim_c1:
+            mc_badge = format_mcap_usd(target_stock.get("mcap_usd"))
+            st.markdown(
+                f'<div style="font-size:1.05rem; font-weight:700; color:#1d1d1f; margin-top:6px;">'
+                f'{target_stock["name_kr"]} ({target_stock["symbol"]}) · 시가총액 {mc_badge}</div>'
+                f'<div style="font-size:0.78rem; color:#78716c; margin-top:2px;">'
+                f'할인율 슬라이더를 조절하면 리버스 DCF 요구성장률과 보수적 적정 주가가 즉시 바뀝니다.</div>',
+                unsafe_allow_html=True,
+            )
+        with sim_c2:
             disc_rate = st.slider(
                 "DCF 요구수익률 (할인율 %)",
                 min_value=8.0,
                 max_value=12.0,
                 value=10.0,
                 step=0.5,
+                key=f"{key_prefix}_disc_rate",
                 help="보수적일수록 높은 할인율(10~11%)을 적용합니다.",
             )
 
-        sim = recompute_valuation_at_rate(sel_stock, discount_rate_pct=disc_rate)
+        sim = recompute_valuation_at_rate(target_stock, discount_rate_pct=disc_rate)
         if sim["implied_g"] is not None and sim["fair_price"] is not None:
             up_col = "#15803d" if sim["upside_pct"] >= 0 else "#b91c1c"
             st.markdown(
                 f'<div class="glass-card" style="padding:15px 20px; margin:6px 0 12px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">'
                 f'<div><span style="font-size:0.75rem; font-weight:700; color:#78716c;">할인율 {disc_rate:.1f}% 기준 리버스 DCF · 버핏 적정주가</span>'
-                f'<div style="font-size:0.84rem; color:#57534e; margin-top:2px;">{sel_stock["dcf_note_suffix"]} · 영구성장률 3.0% 가정</div></div>'
+                f'<div style="font-size:0.84rem; color:#57534e; margin-top:2px;">{target_stock["dcf_note_suffix"]} · 영구성장률 3.0% 가정</div></div>'
                 f'<div style="display:flex; gap:18px; flex-wrap:wrap; font-variant-numeric:tabular-nums;">'
                 f'<div><span style="font-size:0.72rem; color:#78716c;">시장 요구 성장률</span><div style="font-size:1.15rem; font-weight:700; color:#1d4ed8;">연 {sim["implied_g"]:+.1f}%</div></div>'
                 f'<div><span style="font-size:0.72rem; color:#78716c;">보수적 적정 주가</span><div style="font-size:1.15rem; font-weight:700; color:#1c1917;">${sim["fair_price"]:,.1f}</div></div>'
@@ -531,8 +480,8 @@ elif active_page == "👑 주식발굴":
                 unsafe_allow_html=True,
             )
 
-        st.markdown(render_stock_deep_dive_html(sel_stock), unsafe_allow_html=True)
-        st.plotly_chart(build_stock_revenue_10y_chart(sel_stock), width="stretch", theme=None)
+        st.markdown(render_stock_deep_dive_html(target_stock), unsafe_allow_html=True)
+        st.plotly_chart(build_stock_revenue_10y_chart(target_stock), width="stretch", theme=None)
 
         st_c1, st_c2 = st.columns([3.5, 1.0])
         with st_c2:
@@ -541,16 +490,158 @@ elif active_page == "👑 주식발굴":
                 options=["캔들", "선"],
                 index=0,
                 horizontal=True,
-                key="mono_stock_chart_style",
+                key=f"{key_prefix}_chart_style",
                 label_visibility="collapsed",
             )
         st.plotly_chart(
-            build_stock_candle_oscillator_chart(sel_stock, chart_style=stock_chart_style),
+            build_stock_candle_oscillator_chart(target_stock, chart_style=stock_chart_style),
             width="stretch",
             theme=None,
         )
 
-    # Custom US stock analyzer
+    st.markdown(
+        '<div class="section-title" style="margin-top:8px;">👑 독점 기업 · 시가총액 TOP 50 발굴</div>',
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        "독점주 30종목 12대 기준 스크리너와 미국 시가총액 TOP 50 실시간 랭킹 — "
+        "원하는 종목을 클릭하면 12대 지표 · 리버스 DCF · 10년 매출 · 캔들/RSI/MFI/PER을 즉시 분석합니다."
+    )
+
+    discovery_mode = st.segmented_control(
+        "주식발굴 보기 모드",
+        options=["👑 독점주 30 스크리너", "🏆 미국 시가총액 TOP 50"],
+        default="👑 독점주 30 스크리너",
+        key="discovery_view_mode",
+        label_visibility="collapsed",
+    ) or "👑 독점주 30 스크리너"
+
+    if discovery_mode == "👑 독점주 30 스크리너":
+        with st.spinner("글로벌 독점·해자 우량주 30종목의 실시간 재무제표와 밸류에이션을 스캔하는 중..."):
+            monopoly_stocks = scan_monopoly_universe(schema_v="v4_12criteria")
+            if monopoly_stocks and len(monopoly_stocks[0].get("checklist", [])) < 12:
+                scan_monopoly_universe.clear()
+                monopoly_stocks = scan_monopoly_universe(schema_v="v4_12criteria")
+
+        st.markdown(render_monopoly_summary_cards(monopoly_stocks), unsafe_allow_html=True)
+
+        f_col1, f_col2, f_col3 = st.columns([2.8, 1.0, 0.7], gap="small")
+        with f_col1:
+            mono_filter = st.radio(
+                "조건 필터",
+                options=[
+                    f"전체 ({len(monopoly_stocks)}종목)",
+                    "🏆 시가총액 순",
+                    "🟢 강력 매수만",
+                    "🔵 매수·분할매수",
+                    "리버스 DCF 저평가",
+                    "PEG 1.5 이하",
+                    "매출 CAGR 20%↑",
+                ],
+                horizontal=True,
+                label_visibility="collapsed",
+            )
+        with f_col2:
+            sectors = ["전체 섹터"] + sorted({s["sector"] for s in monopoly_stocks})
+            sel_sector = st.selectbox("섹터 필터", options=sectors, index=0, label_visibility="collapsed")
+        with f_col3:
+            if st.button("🔄 새로고침", width="stretch"):
+                scan_monopoly_universe.clear()
+                st.rerun()
+
+        filtered_stocks = list(monopoly_stocks)
+        if sel_sector != "전체 섹터":
+            filtered_stocks = [s for s in filtered_stocks if s["sector"] == sel_sector]
+        if "시가총액 순" in mono_filter:
+            filtered_stocks.sort(key=lambda s: s.get("mcap_usd") or 0.0, reverse=True)
+        elif "강력 매수만" in mono_filter:
+            filtered_stocks = [s for s in filtered_stocks if s["signal_code"] == "strong_buy"]
+        elif "매수·분할매수" in mono_filter:
+            filtered_stocks = [s for s in filtered_stocks if s["signal_code"] in ("strong_buy", "accumulate")]
+        elif "리버스 DCF" in mono_filter:
+            filtered_stocks = [s for s in filtered_stocks if s.get("reverse_dcf_pass")]
+        elif "PEG 1.5" in mono_filter:
+            filtered_stocks = [s for s in filtered_stocks if s.get("peg") is not None and 0 < s["peg"] <= 1.5]
+        elif "CAGR 20%" in mono_filter:
+            filtered_stocks = [s for s in filtered_stocks if s["rev_cagr_pct"] is not None and s["rev_cagr_pct"] >= 20.0]
+
+        st.markdown(render_monopoly_table_html(filtered_stocks), unsafe_allow_html=True)
+
+        # Deep Dive for selected curated stock
+        if monopoly_stocks:
+            st.markdown('<div class="section-title">🔍 종목별 12대 기준 상세 진단 &amp; 리버스 DCF 시뮬레이터</div>', unsafe_allow_html=True)
+            stock_labels = [
+                f"{s['name_kr']} ({s['symbol']}) · 시총 {format_mcap_usd(s.get('mcap_usd'))} · {s['signal']} · {s['moat_score']}점"
+                for s in monopoly_stocks
+            ]
+            sel_label = st.selectbox("상세 분석할 기업 선택", options=stock_labels, index=0)
+            sel_stock = monopoly_stocks[stock_labels.index(sel_label)]
+            _render_stock_full_analysis(sel_stock, key_prefix=f"curated_{sel_stock['symbol']}")
+
+    else:
+        # 🏆 미국 시가총액 TOP 50 (클릭해서 바로 분석)
+        with st.spinner("미국 시가총액 TOP 50 실시간 순위를 불러오는 중..."):
+            top50_rows = fetch_us_marketcap_top50()
+
+        mc_f1, mc_f2, mc_f3 = st.columns([2.2, 1.2, 0.8], gap="small")
+        with mc_f1:
+            st.caption("👇 표에서 **원하는 종목 행(왼쪽 체크박스/행)**을 클릭하면 아래에서 바로 12대 기준 · 리버스 DCF · 10년 매출 · 캔들/RSI/MFI/PER을 분석합니다.")
+        with mc_f2:
+            mcap_sectors = ["전체 섹터"] + sorted({r["sector"] for r in top50_rows})
+            sel_mcap_sector = st.selectbox("시총 섹터 필터", options=mcap_sectors, index=0, label_visibility="collapsed")
+        with mc_f3:
+            if st.button("🔄 시총 갱신", width="stretch"):
+                fetch_us_marketcap_top50.clear()
+                st.rerun()
+
+        view_top50 = top50_rows if sel_mcap_sector == "전체 섹터" else [r for r in top50_rows if r["sector"] == sel_mcap_sector]
+        if view_top50:
+            df_top50 = pd.DataFrame(
+                [
+                    {
+                        "순위": f"{r['rank']}위",
+                        "티커": r["symbol"],
+                        "기업명": r["name_kr"],
+                        "섹터": r["sector"],
+                        "시가총액": r["mcap_str"],
+                        "현재가": f"${r['price']:,.2f}",
+                        "일간 등락": f"{r['chg_pct']:+.2f}%",
+                        "독점주 30": "👑 포함" if r["in_monopoly"] else "-",
+                    }
+                    for r in view_top50
+                ]
+            )
+            sel_event = st.dataframe(
+                df_top50,
+                width="stretch",
+                height=440,
+                hide_index=True,
+                on_select="rerun",
+                selection_mode="single-row",
+                key="us_mcap_top50_table",
+            )
+
+            picked_rows = sel_event.selection.rows if (sel_event and hasattr(sel_event, "selection")) else []
+            if picked_rows:
+                clicked_sym = view_top50[picked_rows[0]]["symbol"]
+                st.session_state["mcap_selected_sym"] = clicked_sym
+
+            active_mcap_sym = st.session_state.get("mcap_selected_sym")
+            if active_mcap_sym:
+                st.markdown(
+                    f'<div class="section-title">🔍 선택한 시가총액 종목 분석 · {active_mcap_sym}</div>',
+                    unsafe_allow_html=True,
+                )
+                with st.spinner(f"{active_mcap_sym} 12대 기준 · 10년 매출 · 캔들/RSI/MFI/PER 분석 중..."):
+                    try:
+                        mcap_stock = analyze_custom_ticker_cached(active_mcap_sym)
+                        _render_stock_full_analysis(mcap_stock, key_prefix=f"mcap_{active_mcap_sym}")
+                    except Exception as exc:
+                        st.error(f"{active_mcap_sym} 분석 실패: {exc}")
+            else:
+                st.info("👆 위 미국 시가총액 TOP 50 표에서 궁금한 기업을 클릭하면 실시간 심층 분석(12대 기준 · 리버스 DCF · 10년 매출 · 캔들/RSI/MFI/PER)이 바로 나타납니다.")
+
+    # Custom US stock analyzer (available in both modes)
     with st.expander("🔎 목록에 없는 미국 종목 직접 분석하기 (예: PLTR, NFLX, LLY, COST, AAPL)", expanded=False):
         cc1, cc2, cc3, cc4 = st.columns([1.4, 1.2, 1.2, 1.0])
         with cc1:
@@ -567,13 +658,7 @@ elif active_page == "👑 주식발굴":
             with st.spinner(f"{custom_sym} 재무제표 및 매수 신호 분석 중..."):
                 try:
                     c_stock = analyze_custom_ticker_cached(custom_sym, custom_share, custom_mgmt)
-                    st.markdown(render_stock_deep_dive_html(c_stock), unsafe_allow_html=True)
-                    st.plotly_chart(build_stock_revenue_10y_chart(c_stock), width="stretch", theme=None)
-                    st.plotly_chart(
-                        build_stock_candle_oscillator_chart(c_stock, chart_style="캔들"),
-                        width="stretch",
-                        theme=None,
-                    )
+                    _render_stock_full_analysis(c_stock, key_prefix=f"custom_{custom_sym}")
                 except Exception as exc:
                     st.error(f"분석 실패: {exc}")
 
