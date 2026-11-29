@@ -325,7 +325,7 @@ _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
 SCREENER_SCHEMA_V = "v3_ev_rdcf"
-MODULE_REV = "r7_10y_candle"
+MODULE_REV = "r8_candle_per"
 
 _SEC_HEADERS = {"User-Agent": "StockAgentDashboard/1.0 (personal-analytics@stockagent.local)"}
 _SEC_REV_TAGS_US = [
@@ -469,6 +469,146 @@ def get_10y_annual_rows_usd(symbol: str, yahoo_rows: list[dict], fin_curr: str =
         curr_note = f" ({pref_curr}→USD 환산)" if pref_curr != "USD" else ""
         src = f"Yahoo Finance{curr_note}"
     return ordered, src
+
+
+_SEC_NI_TAGS_US = ["NetIncomeLoss"]
+_SEC_NI_TAGS_IFRS = ["ProfitLoss", "ProfitLossAttributableToOwnersOfParent"]
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def _fetch_ttm_eps_anchors(symbol: str, fallback_mcap_usd: float | None = None, fallback_price: float | None = None) -> tuple[float | None, list[tuple[str, float]]]:
+    """Return (current_trailing_eps_usd, [(end_date_iso, ttm_net_income), ...]) for split/FX/ADR-safe daily PER."""
+    sym = symbol.strip().upper()
+    t = yf.Ticker(sym)
+
+    trailing_eps = None
+    try:
+        info = t.info or {}
+        trailing_eps = _safe_float(info.get("trailingEps"))
+        if trailing_eps is None:
+            tpe = _safe_float(info.get("trailingPE"))
+            cp = _safe_float(info.get("currentPrice")) or fallback_price
+            if tpe and tpe > 0 and cp and cp > 0:
+                trailing_eps = cp / tpe
+    except Exception:
+        info = {}
+
+    # Collect quarterly Net Income (preferred: SEC EDGAR 8~12 quarters -> Yahoo quarterly_income_stmt fallback)
+    q_ni_points: dict[str, float] = {}
+    cik = _load_sec_cik_map().get(sym)
+    if cik:
+        try:
+            resp = requests.get(
+                f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json",
+                headers=_SEC_HEADERS,
+                timeout=10,
+            )
+            if resp.status_code == 200:
+                facts = resp.json().get("facts", {})
+                by_u: dict[str, dict[str, tuple[float, str]]] = {}
+                for ns, tags in [("us-gaap", _SEC_NI_TAGS_US), ("ifrs-full", _SEC_NI_TAGS_IFRS)]:
+                    ns_d = facts.get(ns, {})
+                    for tag in tags:
+                        if tag not in ns_d:
+                            continue
+                        for u_key, entries in ns_d[tag].get("units", {}).items():
+                            if u_key not in ("USD", "TWD", "EUR", "GBP", "JPY"):
+                                continue
+                            bkt = by_u.setdefault(u_key, {})
+                            for item in entries:
+                                if item.get("form", "") not in ("10-Q", "10-K", "20-F", "6-K"):
+                                    continue
+                                st_d, en_d, val = item.get("start"), item.get("end"), item.get("val")
+                                if not st_d or not en_d or val is None:
+                                    continue
+                                try:
+                                    days = (date.fromisoformat(en_d) - date.fromisoformat(st_d)).days
+                                except Exception:
+                                    continue
+                                # Single-quarter entries (~70-110 days)
+                                if 70 <= days <= 110:
+                                    filed = item.get("filed", "")
+                                    prev = bkt.get(en_d)
+                                    if prev is None or filed > prev[1]:
+                                        bkt[en_d] = (float(val), filed)
+                if by_u:
+                    best_u = max(by_u.keys(), key=lambda u: len(by_u[u]))
+                    q_ni_points = {k: v[0] for k, v in by_u[best_u].items()}
+        except Exception:
+            pass
+
+    # Merge Yahoo quarterly Net Income (especially helpful for recent quarters & ADRs like TSM/ASML)
+    try:
+        q_inc = t.quarterly_income_stmt
+        ni_q = _pick_row(q_inc, ["Net Income", "Net Income Common Stockholders", "Net Income Continuous Operations"])
+        if ni_q is not None:
+            y_pts = {str(dt)[:10]: float(val) for dt, val in ni_q.dropna().items() if _safe_float(val) is not None}
+            if len(y_pts) >= 4 and len(q_ni_points) < 6:
+                q_ni_points = y_pts
+            else:
+                for dt_s, v in y_pts.items():
+                    if dt_s not in q_ni_points:
+                        q_ni_points[dt_s] = v
+    except Exception:
+        pass
+
+    # Build rolling 4-quarter TTM Net Income checkpoints
+    ttm_ni_series: list[tuple[str, float]] = []
+    sorted_q = sorted(q_ni_points.items())
+    if len(sorted_q) >= 4:
+        for i in range(3, len(sorted_q)):
+            ttm_val = sum(sorted_q[j][1] for j in range(i - 3, i + 1))
+            if ttm_val > 0:
+                ttm_ni_series.append((sorted_q[i][0], ttm_val))
+
+    # Cloud fallback if info.trailingEps was throttled
+    if (trailing_eps is None or trailing_eps <= 0) and ttm_ni_series and fallback_mcap_usd and fallback_price and fallback_price > 0:
+        fx = _fx_to_usd(_KNOWN_FIN_CURRENCY.get(sym, "USD"))
+        latest_ttm_ni_usd = ttm_ni_series[-1][1] * fx
+        if latest_ttm_ni_usd > 0:
+            est_pe = fallback_mcap_usd / latest_ttm_ni_usd
+            if 1.0 <= est_pe <= 300.0:
+                trailing_eps = fallback_price / est_pe
+
+    return trailing_eps, ttm_ni_series
+
+
+def _compute_daily_per_series(s: dict, sub: pd.DataFrame) -> tuple[pd.Series | None, float | None]:
+    """Compute split/FX/ADR-safe daily Trailing PER series over the 1Y window."""
+    trailing_eps, ttm_ni = _fetch_ttm_eps_anchors(
+        s["symbol"],
+        fallback_mcap_usd=s.get("mcap_usd"),
+        fallback_price=s.get("price"),
+    )
+    if trailing_eps is None or trailing_eps <= 0 or sub.empty:
+        return None, None
+
+    if len(ttm_ni) >= 2 and ttm_ni[-1][1] > 0:
+        latest_ni = ttm_ni[-1][1]
+        # Shift quarter-end by +35 days (approx earnings release date) so PER steps when results publish
+        anchors = [
+            (pd.Timestamp(dt_s) + pd.Timedelta(days=35), trailing_eps * (ni_v / latest_ni))
+            for dt_s, ni_v in ttm_ni
+            if ni_v > 0
+        ]
+        eps_vals = []
+        for ts in sub.index:
+            cur_eps = anchors[0][1]
+            for a_dt, a_eps in anchors:
+                if ts >= a_dt:
+                    cur_eps = a_eps
+                else:
+                    break
+            eps_vals.append(cur_eps)
+        eps_s = pd.Series(eps_vals, index=sub.index)
+    else:
+        eps_s = pd.Series(trailing_eps, index=sub.index)
+
+    per_s = (sub["Close"] / eps_s).replace([np.inf, -np.inf], np.nan)
+    per_s = per_s.where((per_s > 0) & (per_s <= 250.0))
+    if per_s.dropna().empty:
+        return None, None
+    return per_s, float(per_s.dropna().iloc[-1])
 
 
 def _fx_to_usd(curr: str | None) -> float:
@@ -1425,24 +1565,47 @@ def build_stock_revenue_10y_chart(s: dict) -> go.Figure:
 
 
 def build_stock_candle_oscillator_chart(s: dict, chart_style: str = "캔들") -> go.Figure:
-    """Full-width 2-panel individual stock chart: 1Y Candlestick (or Line) + MA50/200 & RSI(14)/MFI(14)."""
+    """Full-width 3-panel individual stock chart: 1Y Candlestick (or Line) + MA50/200, RSI/MFI, and Trailing PER."""
     sub = s["hist"].tail(252)
     rsi_now = s.get("rsi")
     mfi_now = s.get("mfi")
     rsi_txt = f"{rsi_now:.1f}" if rsi_now is not None else "-"
     mfi_txt = f"{mfi_now:.1f}" if mfi_now is not None else "-"
 
-    fig = make_subplots(
-        rows=2,
-        cols=1,
-        shared_xaxes=True,
-        vertical_spacing=0.08,
-        row_heights=[0.66, 0.34],
-        subplot_titles=(
-            f"{s['symbol']} 최근 1년 주가 ({chart_style}) · 50일선 · 200일선 (고점 대비 {s['dd_pct']:.1f}%)",
-            f"{s['symbol']} RSI(14) {rsi_txt} · MFI(14) {mfi_txt}  (과매도 ≤30 / 과열 ≥70)",
-        ),
-    )
+    per_s, cur_pe = _compute_daily_per_series(s, sub)
+    fwd_pe = s.get("forward_pe")
+    has_per = per_s is not None and not per_s.dropna().empty
+
+    if has_per:
+        avg_pe = float(per_s.dropna().mean())
+        pe_title = (
+            f"{s['symbol']} Trailing PER {cur_pe:.1f}x · 1년 평균 {avg_pe:.1f}x"
+            + (f" · Forward PER {fwd_pe:.1f}x" if (fwd_pe is not None and fwd_pe > 0) else "")
+        )
+        fig = make_subplots(
+            rows=3,
+            cols=1,
+            shared_xaxes=True,
+            vertical_spacing=0.065,
+            row_heights=[0.50, 0.25, 0.25],
+            subplot_titles=(
+                f"{s['symbol']} 최근 1년 주가 ({chart_style}) · 50일선 · 200일선 (고점 대비 {s['dd_pct']:.1f}%)",
+                f"{s['symbol']} RSI(14) {rsi_txt} · MFI(14) {mfi_txt}  (과매도 ≤30 / 과열 ≥70)",
+                pe_title,
+            ),
+        )
+    else:
+        fig = make_subplots(
+            rows=2,
+            cols=1,
+            shared_xaxes=True,
+            vertical_spacing=0.08,
+            row_heights=[0.66, 0.34],
+            subplot_titles=(
+                f"{s['symbol']} 최근 1년 주가 ({chart_style}) · 50일선 · 200일선 (고점 대비 {s['dd_pct']:.1f}%)",
+                f"{s['symbol']} RSI(14) {rsi_txt} · MFI(14) {mfi_txt}  (과매도 ≤30 / 과열 ≥70)",
+            ),
+        )
 
     y_min = float(sub["Low"].min()) * 0.95
     y_max = max(float(sub["High"].max()), float(s["high_2y"])) * 1.04
@@ -1543,6 +1706,61 @@ def build_stock_candle_oscillator_chart(s: dict, chart_style: str = "캔들") ->
             col=1,
         )
 
+    # Row 3: Daily Trailing PER + 1Y Average + Forward PER reference
+    if has_per:
+        avg_pe = float(per_s.dropna().mean())
+        pe_min = float(per_s.dropna().min())
+        pe_max = float(per_s.dropna().max())
+        if fwd_pe is not None and 0 < fwd_pe <= 250.0:
+            pe_min = min(pe_min, fwd_pe)
+            pe_max = max(pe_max, fwd_pe)
+        pad = max((pe_max - pe_min) * 0.16, 2.0)
+
+        fig.add_trace(
+            go.Scatter(
+                x=sub.index,
+                y=per_s,
+                name="Trailing PER (배)",
+                line=dict(color="#d97706", width=2.1),
+                hovertemplate="<b>%{y:.1f}x</b><extra>Trailing PER</extra>",
+            ),
+            row=3,
+            col=1,
+        )
+        fig.add_hline(
+            y=avg_pe,
+            line_dash="dash",
+            line_color="rgba(87,83,78,0.65)",
+            line_width=1.2,
+            annotation_text=f" 1년 평균 {avg_pe:.1f}x",
+            annotation_position="top left",
+            annotation_font=dict(color="#57534e", size=10),
+            row=3,
+            col=1,
+        )
+        if fwd_pe is not None and 0 < fwd_pe <= 250.0:
+            fig.add_hline(
+                y=fwd_pe,
+                line_dash="dot",
+                line_color="rgba(0,113,227,0.75)",
+                line_width=1.3,
+                annotation_text=f"Fwd PER {fwd_pe:.1f}x ",
+                annotation_position="bottom right",
+                annotation_font=dict(color="#0071e3", size=10),
+                row=3,
+                col=1,
+            )
+        fig.update_yaxes(
+            range=[max(0.0, pe_min - pad), pe_max + pad],
+            ticksuffix="x",
+            side="right",
+            automargin=True,
+            gridcolor="rgba(0,0,0,0.06)",
+            tickfont=dict(color="#b45309", size=10),
+            row=3,
+            col=1,
+        )
+
     x_span = max((sub.index[-1] - sub.index[0]).days, 10)
     x_range = [sub.index[0] - pd.Timedelta(days=5), sub.index[-1] + pd.Timedelta(days=max(7, int(x_span * 0.05)))]
 
@@ -1555,12 +1773,12 @@ def build_stock_candle_oscillator_chart(s: dict, chart_style: str = "캔들") ->
             ann_obj.font = dict(color="#1d1d1f", size=13)
 
     fig.update_layout(
-        height=550,
+        height=720 if has_per else 550,
         margin=dict(l=40, r=68, t=68, b=30),
         paper_bgcolor="#faf9f6",
         plot_bgcolor="#f5f2ec",
         font=dict(color="#1d1d1f", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
-        legend=dict(orientation="h", yanchor="bottom", y=1.04, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)", font=dict(color="#6e6e73", size=11)),
+        legend=dict(orientation="h", yanchor="bottom", y=1.03, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)", font=dict(color="#6e6e73", size=11)),
         hovermode="x unified",
         hoverlabel=dict(bgcolor="#ffffff", bordercolor="#d2d2d7", font=dict(color="#1d1d1f", size=12)),
     )

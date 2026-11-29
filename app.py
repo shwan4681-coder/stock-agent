@@ -46,7 +46,7 @@ from macro_dashboard import (
     render_macro_regime_banner,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r7_10y_candle":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r8_candle_per":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
