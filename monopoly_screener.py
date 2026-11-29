@@ -319,6 +319,98 @@ def _safe_float(val) -> float | None:
         return None
 
 
+_FX_CACHE: dict[str, float] = {"USD": 1.0}
+_FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
+
+
+def _fx_to_usd(curr: str | None) -> float:
+    """Convert foreign financial statement currency to USD (fixes Yahoo ADR currency mismatch)."""
+    c = (curr or "USD").strip().upper()
+    if c in _FX_CACHE:
+        return _FX_CACHE[c]
+    try:
+        pair = yf.Ticker(f"{c}USD=X").history(period="5d")
+        if pair is not None and not pair.empty:
+            rate = float(pair["Close"].iloc[-1])
+            if rate > 0:
+                _FX_CACHE[c] = rate
+                return rate
+    except Exception:
+        pass
+    try:
+        inv = yf.Ticker(f"{c}=X").history(period="5d")
+        if inv is not None and not inv.empty:
+            val = float(inv["Close"].iloc[-1])
+            if val > 0:
+                _FX_CACHE[c] = 1.0 / val
+                return _FX_CACHE[c]
+    except Exception:
+        pass
+    return _FX_FALLBACK.get(c, 1.0)
+
+
+def compute_dcf_ev(fcf0: float, g1_5: float, g6_10: float, r: float = 0.10, g_term: float = 0.03) -> float:
+    """Two-stage 10-year Buffett DCF Enterprise Value."""
+    if r <= g_term:
+        r = g_term + 0.01
+    pv = 0.0
+    fcf = fcf0
+    for t in range(1, 11):
+        g = g1_5 if t <= 5 else g6_10
+        fcf = fcf * (1.0 + g)
+        pv += fcf / ((1.0 + r) ** t)
+    tv = fcf * (1.0 + g_term) / (r - g_term)
+    pv += tv / ((1.0 + r) ** 10)
+    return pv
+
+
+def compute_reverse_dcf_growth(target_ev: float, fcf0: float, r: float = 0.10, g_term: float = 0.03) -> float | None:
+    """Binary search for the 10-year annual FCF growth rate (%) baked into current Enterprise Value."""
+    if fcf0 <= 0 or target_ev <= 0:
+        return None
+    lo, hi = -0.20, 0.65
+    for _ in range(36):
+        mid = (lo + hi) / 2.0
+        g6_10 = mid * 0.70 if mid > g_term else mid
+        ev = compute_dcf_ev(fcf0, mid, g6_10, r=r, g_term=g_term)
+        if ev < target_ev:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0 * 100.0
+
+
+def recompute_valuation_at_rate(s: dict, discount_rate_pct: float = 10.0) -> dict:
+    """Instant interactive Reverse DCF & Conservative Buffett DCF recalculation for slider UI."""
+    r = discount_rate_pct / 100.0
+    fcf_usd = s.get("fcf_for_dcf_usd")
+    ev_usd = s.get("ev_usd")
+    mcap_usd = s.get("mcap_usd")
+    cash_usd = s.get("cash_usd") or 0.0
+    debt_usd = s.get("debt_usd") or 0.0
+    shares = s.get("shares")
+    rev_cagr = s.get("rev_cagr_pct") or 10.0
+    price = s["price"]
+
+    eff_shares = (mcap_usd / price) if (mcap_usd and price > 0) else shares
+    if not fcf_usd or fcf_usd <= 0 or not ev_usd or ev_usd <= 0 or not eff_shares:
+        return {"implied_g": None, "fair_price": None, "upside_pct": None, "assumed_g": None}
+
+    implied_g = compute_reverse_dcf_growth(ev_usd, fcf_usd, r=r, g_term=0.03)
+    g1_5 = max(0.04, min(0.18, (rev_cagr / 100.0) * 0.85))
+    g6_10 = max(0.04, g1_5 * 0.60)
+    ev_fair = compute_dcf_ev(fcf_usd, g1_5, g6_10, r=r, g_term=0.03)
+    eq_fair = ev_fair + cash_usd - debt_usd
+    fair_price = max(0.0, eq_fair / eff_shares)
+    upside_pct = ((fair_price / price) - 1.0) * 100.0 if price > 0 else None
+    return {
+        "implied_g": implied_g,
+        "fair_price": fair_price,
+        "upside_pct": upside_pct,
+        "assumed_g": g1_5 * 100.0,
+    }
+
+
 def analyze_single_stock(
     symbol: str,
     custom_share_pct: int | None = None,
@@ -537,6 +629,63 @@ def analyze_single_stock(
     if peg is not None and peg <= 0:
         peg = None
 
+    # 4. Wall Street EV/EBITDA & Reverse DCF (with ADR FX conversion + AI CapEx normalization)
+    fin_curr = info.get("financialCurrency") or info.get("currency") or "USD"
+    fx = _fx_to_usd(fin_curr)
+
+    shares_s = _pick_row(bs, ["Ordinary Shares Number", "Share Issued"])
+    cash_s = _pick_row(bs, ["Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents"])
+    ebitda_s = _pick_row(inc, ["EBITDA", "Normalized EBITDA"])
+    ocf_s = _pick_row(cf, ["Operating Cash Flow", "Cash Flow From Continuing Operating Activities"])
+
+    raw_shares = _safe_float(info.get("sharesOutstanding")) or _latest_val(shares_s)
+    mcap_usd = _safe_float(info.get("marketCap")) or (price * raw_shares if raw_shares else None)
+    # Use marketCap / price so multi-class stocks (GOOGL, V, MA) and ADRs (TSM, ASML) match quoted share price
+    shares = (mcap_usd / price) if (mcap_usd and price > 0) else raw_shares
+    debt_usd = ((_safe_float(info.get("totalDebt")) or latest_debt or 0.0) * fx)
+    cash_usd = ((_safe_float(info.get("totalCash")) or _latest_val(cash_s) or 0.0) * fx)
+    ev_usd = (mcap_usd + debt_usd - cash_usd) if mcap_usd else None
+
+    ebitda_raw = _safe_float(info.get("ebitda")) or _latest_val(ebitda_s)
+    if ebitda_raw is None and latest_op_inc is not None:
+        ebitda_raw = latest_op_inc * 1.15  # conservative proxy when D&A line omitted
+    ebitda_usd = (ebitda_raw * fx) if (ebitda_raw and ebitda_raw > 0) else None
+    ev_ebitda = (ev_usd / ebitda_usd) if (ev_usd and ebitda_usd and ebitda_usd > 0) else None
+
+    fcf_raw = fcf_info if (fcf_info is not None and fcf_info > 0) else _latest_val(fcf_s)
+    ocf_raw = _safe_float(info.get("operatingCashflow")) or _latest_val(ocf_s)
+    fcf_usd = (fcf_raw * fx) if (fcf_raw is not None and fcf_raw > 0) else None
+    ocf_usd = (ocf_raw * fx) if (ocf_raw is not None and ocf_raw > 0) else None
+
+    # Handle temporary AI Data Center CapEx surge (e.g. MSFT/META where FCF < 25% of OCF)
+    dcf_note_suffix = "실제 FCF 기준 (할인율 10%)"
+    fcf_for_dcf_usd = fcf_usd
+    if ocf_usd and (fcf_usd is None or fcf_usd < ocf_usd * 0.25):
+        fcf_for_dcf_usd = ocf_usd * 0.55  # Buffett Owner Earnings proxy (45% steady-state CapEx)
+        dcf_note_suffix = "대규모 CapEx 구간 · OCF 55% 보정 (할인율 10%)"
+
+    reverse_dcf_g = (
+        compute_reverse_dcf_growth(ev_usd, fcf_for_dcf_usd, r=0.10, g_term=0.03)
+        if (ev_usd and fcf_for_dcf_usd and fcf_for_dcf_usd > 0)
+        else None
+    )
+    dcf_fair_price = None
+    dcf_upside_pct = None
+    if ev_usd and fcf_for_dcf_usd and fcf_for_dcf_usd > 0 and shares and shares > 0:
+        base_cagr = rev_cagr_pct if rev_cagr_pct is not None else 10.0
+        g1_5 = max(0.04, min(0.18, (base_cagr / 100.0) * 0.85))
+        g6_10 = max(0.04, g1_5 * 0.60)
+        ev_fair = compute_dcf_ev(fcf_for_dcf_usd, g1_5, g6_10, r=0.10, g_term=0.03)
+        dcf_fair_price = max(0.0, (ev_fair + cash_usd - debt_usd) / shares)
+        dcf_upside_pct = ((dcf_fair_price / price) - 1.0) * 100.0 if price > 0 else None
+
+    ev_ebitda_pass = ev_ebitda is not None and ev_ebitda <= 25.0
+    reverse_dcf_pass = (
+        reverse_dcf_g is not None
+        and rev_cagr_pct is not None
+        and reverse_dcf_g <= rev_cagr_pct
+    )
+
     # ---------------- 8-Criteria Scorecard (100 pts) ----------------
     mgmt_pass = meta["mgmt_score"] >= 4
     mgmt_pts = 12 if meta["mgmt_score"] >= 5 else 9 if meta["mgmt_score"] >= 4 else 4
@@ -723,6 +872,23 @@ def analyze_single_stock(
             "rule": "1.5 이하 (1.0 이하 저평가)",
             "note": f"PER을 성장률로 나눈 지표 · 1.5 이하는 성장성 대비 합리적 가격 ({peg_source})",
         },
+        {
+            "title": "10. [월가] EV/EBITDA (현금창출 밸류)",
+            "passed": ev_ebitda_pass,
+            "value": f"{ev_ebitda:.1f}x" if ev_ebitda is not None else "N/A",
+            "rule": "25x 이하",
+            "note": "부채와 현금을 반영한 기업가치(EV) 대비 실질 상각전 영업이익 배수 (통화 자동 환산)",
+        },
+        {
+            "title": "11. [월가아재] 리버스 DCF (시장 요구 성장률)",
+            "passed": reverse_dcf_pass,
+            "value": f"연 {reverse_dcf_g:+.1f}%" if reverse_dcf_g is not None else "N/A",
+            "rule": f"과거 CAGR({rev_cagr_pct:+.1f}%) 이하" if rev_cagr_pct is not None else "실제 성장률 이하",
+            "note": (
+                f"현재 주가가 요구하는 향후 10년 연평균 FCF 성장률 · {dcf_note_suffix}"
+                + (f" · 보수적 적정가 ${dcf_fair_price:,.1f}" if dcf_fair_price else "")
+            ),
+        },
     ]
 
     return {
@@ -752,6 +918,18 @@ def analyze_single_stock(
         "debt_display": debt_display,
         "forward_pe": forward_pe,
         "peg": peg,
+        "ev_ebitda": ev_ebitda,
+        "reverse_dcf_g": reverse_dcf_g,
+        "reverse_dcf_pass": reverse_dcf_pass,
+        "dcf_fair_price": dcf_fair_price,
+        "dcf_upside_pct": dcf_upside_pct,
+        "dcf_note_suffix": dcf_note_suffix,
+        "fcf_for_dcf_usd": fcf_for_dcf_usd,
+        "ev_usd": ev_usd,
+        "mcap_usd": mcap_usd,
+        "cash_usd": cash_usd,
+        "debt_usd": debt_usd,
+        "shares": shares,
         "moat_score": moat_score,
         "buy_points": buy_points,
         "signal": signal,
@@ -847,6 +1025,12 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
         peg_val = s.get("peg")
         peg_str = f"{peg_val:.2f}" if peg_val is not None else "-"
         peg_col = "#15803d" if (peg_val is not None and peg_val <= 1.5) else "#1d4ed8" if (peg_val is not None and peg_val <= 2.2) else "#b91c1c" if (peg_val is not None and peg_val > 2.5) else "#57534e"
+        eveb = s.get("ev_ebitda")
+        eveb_str = f"{eveb:.1f}x" if eveb is not None else "-"
+        eveb_col = "#15803d" if (eveb is not None and eveb <= 22.0) else "#1d1d1f" if (eveb is not None and eveb <= 32.0) else "#b91c1c"
+        rdcf = s.get("reverse_dcf_g")
+        rdcf_str = f"{rdcf:+.1f}%" if rdcf is not None else "-"
+        rdcf_col = "#15803d" if s.get("reverse_dcf_pass") else "#b91c1c" if (rdcf is not None and rdcf >= 25.0) else "#57534e"
 
         rows.append(
             f'<tr style="border-bottom:1px solid rgba(0,0,0,0.06);">'
@@ -856,6 +1040,7 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
             f'<td style="padding:13px 8px; text-align:center; font-size:0.78rem; color:#6e6e73; font-variant-numeric:tabular-nums;">{roe_str}<br/>GM {gm_str} · FCF {fcf_str}</td>'
             f'<td style="padding:13px 8px; text-align:right; color:#1d1d1f; font-weight:600; font-variant-numeric:tabular-nums;">${s["price"]:,.2f}<div style="font-size:0.74rem; color:{dd_col};">고점 {s["dd_pct"]:.1f}%</div></td>'
             f'<td style="padding:13px 8px; text-align:center; font-variant-numeric:tabular-nums;"><span style="color:{rsi_col}; font-weight:600;">RSI {rsi_str}</span><div style="font-size:0.73rem; color:#78716c;">PER {pe_str} · <b style="color:{peg_col};">PEG {peg_str}</b></div></td>'
+            f'<td style="padding:13px 8px; text-align:center; font-variant-numeric:tabular-nums;"><b style="color:{eveb_col};">{eveb_str}</b><div style="font-size:0.73rem; color:#78716c;">요구 <b style="color:{rdcf_col};">{rdcf_str}</b></div></td>'
             f'<td style="padding:13px 8px; text-align:center; font-weight:700; color:#1d1d1f; font-variant-numeric:tabular-nums;">{s["moat_score"]}점</td>'
             f'<td style="padding:13px 10px; text-align:center;"><span style="display:inline-block; padding:4px 10px; border-radius:999px; font-size:0.74rem; font-weight:600; background:{sc}16; color:{sc};">{s["signal"]}</span><div style="font-size:0.72rem; color:#86868b; margin-top:3px;">{s["buy_reasons"][0]}</div></td>'
             f'</tr>'
@@ -876,6 +1061,7 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
             <th style="padding:9px 8px; text-align:center;">버핏 3대 지표</th>
             <th style="padding:9px 8px; text-align:right;">현재가 / 낙폭</th>
             <th style="padding:9px 8px; text-align:center;">RSI · PER · PEG</th>
+            <th style="padding:9px 8px; text-align:center;">EV/EBITDA · 리버스DCF</th>
             <th style="padding:9px 8px; text-align:center;">해자점수</th>
             <th style="padding:9px 10px; text-align:center;">실시간 신호</th>
           </tr>
@@ -924,7 +1110,7 @@ def render_stock_deep_dive_html(s: dict) -> str:
           <div style="font-size:0.84rem; color:#6e6e73; margin-top:4px;">{reasons_str}</div>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <div class="agent-stance" style="background:#f5f5f7; color:#1d1d1f;">9대 기준 {passed_cnt}/{len(s['checklist'])} 충족 · {s['moat_score']}점</div>
+          <div class="agent-stance" style="background:#f5f5f7; color:#1d1d1f;">11대 기준 {passed_cnt}/{len(s['checklist'])} 충족 · {s['moat_score']}점</div>
           <div class="agent-stance" style="background:{sc}16; color:{sc};">{s['signal']}</div>
         </div>
       </div>

@@ -45,9 +45,13 @@ from macro_dashboard import (
     render_macro_category_grid,
     render_macro_regime_banner,
 )
+import monopoly_screener
+if not hasattr(monopoly_screener, "recompute_valuation_at_rate"):
+    importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
     build_stock_financial_chart,
+    recompute_valuation_at_rate,
     render_monopoly_summary_cards,
     render_monopoly_table_html,
     render_stock_deep_dive_html,
@@ -439,16 +443,16 @@ elif active_page == "👑 주식발굴":
         unsafe_allow_html=True,
     )
     st.caption(
-        "경영진 · 연평균 매출성장 20%↑ · 영업이익률 다개년 20%↑ · 시장점유율 50%↑ · "
-        "워렌 버핏 4대 지표(ROE · 매출총이익률 · FCF 마진 · 부채비율) · PEG 지수 및 실시간 매수 신호"
+        "경영진 · 연매출성장 20%↑ · 영업이익률 20%↑ · 시장점유율 50%↑ · "
+        "워렌 버핏 4대 지표 · PEG · EV/EBITDA · 리버스 DCF (시장 요구 성장률) 통합 스크리너"
     )
 
-    with st.spinner("글로벌 독점·해자 우량주 30종목의 실시간 재무제표와 매수 신호를 스캔하는 중..."):
+    with st.spinner("글로벌 독점·해자 우량주 30종목의 실시간 재무제표와 밸류에이션을 스캔하는 중..."):
         monopoly_stocks = scan_monopoly_universe()
 
     st.markdown(render_monopoly_summary_cards(monopoly_stocks), unsafe_allow_html=True)
 
-    f_col1, f_col2, f_col3 = st.columns([2.6, 1.1, 0.8], gap="small")
+    f_col1, f_col2, f_col3 = st.columns([2.7, 1.0, 0.8], gap="small")
     with f_col1:
         mono_filter = st.radio(
             "조건 필터",
@@ -456,9 +460,9 @@ elif active_page == "👑 주식발굴":
                 f"전체 ({len(monopoly_stocks)}종목)",
                 "🟢 강력 매수만",
                 "🔵 매수·분할매수",
+                "리버스 DCF 저평가",
                 "PEG 1.5 이하",
                 "매출 CAGR 20%↑",
-                "영업이익률 전 기간 20%↑",
             ],
             horizontal=True,
             label_visibility="collapsed",
@@ -478,26 +482,50 @@ elif active_page == "👑 주식발굴":
         filtered_stocks = [s for s in filtered_stocks if s["signal_code"] == "strong_buy"]
     elif "매수·분할매수" in mono_filter:
         filtered_stocks = [s for s in filtered_stocks if s["signal_code"] in ("strong_buy", "accumulate")]
+    elif "리버스 DCF" in mono_filter:
+        filtered_stocks = [s for s in filtered_stocks if s.get("reverse_dcf_pass")]
     elif "PEG 1.5" in mono_filter:
         filtered_stocks = [s for s in filtered_stocks if s.get("peg") is not None and 0 < s["peg"] <= 1.5]
     elif "CAGR 20%" in mono_filter:
         filtered_stocks = [s for s in filtered_stocks if s["rev_cagr_pct"] is not None and s["rev_cagr_pct"] >= 20.0]
-    elif "영업이익률" in mono_filter:
-        filtered_stocks = [
-            s for s in filtered_stocks if s["op_years_total"] >= 3 and s["op_years_pass"] == s["op_years_total"]
-        ]
 
     st.markdown(render_monopoly_table_html(filtered_stocks), unsafe_allow_html=True)
 
     # Deep Dive for selected curated stock
     if monopoly_stocks:
-        st.markdown('<div class="section-title">🔍 종목별 9대 기준 상세 진단</div>', unsafe_allow_html=True)
-        stock_labels = [
-            f"{s['name_kr']} ({s['symbol']}) · {s['signal']} · {s['moat_score']}점"
-            for s in monopoly_stocks
-        ]
-        sel_label = st.selectbox("상세 분석할 기업 선택", options=stock_labels, index=0)
-        sel_stock = monopoly_stocks[stock_labels.index(sel_label)]
+        st.markdown('<div class="section-title">🔍 종목별 11대 기준 상세 진단 &amp; 리버스 DCF 시뮬레이터</div>', unsafe_allow_html=True)
+        d_col1, d_col2 = st.columns([2.4, 1.4], gap="medium")
+        with d_col1:
+            stock_labels = [
+                f"{s['name_kr']} ({s['symbol']}) · {s['signal']} · {s['moat_score']}점"
+                for s in monopoly_stocks
+            ]
+            sel_label = st.selectbox("상세 분석할 기업 선택", options=stock_labels, index=0)
+            sel_stock = monopoly_stocks[stock_labels.index(sel_label)]
+        with d_col2:
+            disc_rate = st.slider(
+                "DCF 요구수익률 (할인율 %)",
+                min_value=8.0,
+                max_value=12.0,
+                value=10.0,
+                step=0.5,
+                help="보수적일수록 높은 할인율(10~11%)을 적용합니다.",
+            )
+
+        sim = recompute_valuation_at_rate(sel_stock, discount_rate_pct=disc_rate)
+        if sim["implied_g"] is not None and sim["fair_price"] is not None:
+            up_col = "#15803d" if sim["upside_pct"] >= 0 else "#b91c1c"
+            st.markdown(
+                f'<div class="glass-card" style="padding:15px 20px; margin:6px 0 12px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">'
+                f'<div><span style="font-size:0.75rem; font-weight:700; color:#78716c;">할인율 {disc_rate:.1f}% 기준 리버스 DCF · 버핏 적정주가</span>'
+                f'<div style="font-size:0.84rem; color:#57534e; margin-top:2px;">{sel_stock["dcf_note_suffix"]} · 영구성장률 3.0% 가정</div></div>'
+                f'<div style="display:flex; gap:18px; flex-wrap:wrap; font-variant-numeric:tabular-nums;">'
+                f'<div><span style="font-size:0.72rem; color:#78716c;">시장 요구 성장률</span><div style="font-size:1.15rem; font-weight:700; color:#1d4ed8;">연 {sim["implied_g"]:+.1f}%</div></div>'
+                f'<div><span style="font-size:0.72rem; color:#78716c;">보수적 적정 주가</span><div style="font-size:1.15rem; font-weight:700; color:#1c1917;">${sim["fair_price"]:,.1f}</div></div>'
+                f'<div><span style="font-size:0.72rem; color:#78716c;">안전마진(괴리)</span><div style="font-size:1.15rem; font-weight:700; color:{up_col};">{sim["upside_pct"]:+.1f}%</div></div>'
+                f'</div></div>',
+                unsafe_allow_html=True,
+            )
 
         st.markdown(render_stock_deep_dive_html(sel_stock), unsafe_allow_html=True)
         st.plotly_chart(build_stock_financial_chart(sel_stock), width="stretch", theme=None)
