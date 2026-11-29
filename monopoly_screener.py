@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import date
 import math
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
+import requests
 import streamlit as st
 import yfinance as yf
 
@@ -323,7 +325,150 @@ _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
 SCREENER_SCHEMA_V = "v3_ev_rdcf"
-MODULE_REV = "r6_yoy_spacing"
+MODULE_REV = "r7_10y_candle"
+
+_SEC_HEADERS = {"User-Agent": "StockAgentDashboard/1.0 (personal-analytics@stockagent.local)"}
+_SEC_REV_TAGS_US = [
+    "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "Revenues",
+    "RevenueFromContractWithCustomerIncludingAssessedTax",
+    "SalesRevenueNet",
+    "SalesRevenueGoodsNet",
+    "SalesRevenueServicesNet",
+]
+_SEC_REV_TAGS_IFRS = ["Revenue", "RevenueFromContractsWithCustomers"]
+_SEC_OP_TAGS_US = ["OperatingIncomeLoss"]
+_SEC_OP_TAGS_IFRS = ["ProfitLossFromOperatingActivities", "OperatingIncomeLoss"]
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def _load_sec_cik_map() -> dict[str, str]:
+    """Fetch official SEC ticker -> 10-digit CIK map once per day (free, zero API key)."""
+    try:
+        r = requests.get("https://www.sec.gov/files/company_tickers.json", headers=_SEC_HEADERS, timeout=12)
+        if r.status_code == 200:
+            data = r.json()
+            return {v["ticker"].upper(): str(v["cik_str"]).zfill(10) for v in data.values() if v.get("ticker")}
+    except Exception:
+        pass
+    return {}
+
+
+def _extract_sec_annual_by_unit(facts_root: dict, ns_tags_list: list[tuple[str, list[str]]]) -> dict[str, dict[str, tuple[float, str, str]]]:
+    """Extract {unit: {year: (val, tag, filed)}} for full-year (~330-385d) 10-K / 20-F entries."""
+    by_unit: dict[str, dict[str, tuple[float, str, str]]] = {}
+    for ns, tags in ns_tags_list:
+        ns_dict = facts_root.get(ns, {})
+        for tag in tags:
+            if tag not in ns_dict:
+                continue
+            units = ns_dict[tag].get("units", {})
+            for unit_key, entries in units.items():
+                if unit_key not in ("USD", "TWD", "EUR", "GBP", "JPY", "CNY", "KRW"):
+                    continue
+                unit_bucket = by_unit.setdefault(unit_key, {})
+                for item in entries:
+                    if item.get("form", "") not in ("10-K", "20-F", "10-K/A", "20-F/A"):
+                        continue
+                    start, end, val = item.get("start"), item.get("end"), item.get("val")
+                    if not start or not end or val is None:
+                        continue
+                    try:
+                        days = (date.fromisoformat(end) - date.fromisoformat(start)).days
+                    except Exception:
+                        continue
+                    if not (330 <= days <= 385):
+                        continue
+                    yr = end[:4]
+                    filed = item.get("filed", "")
+                    prev = unit_bucket.get(yr)
+                    # Keep higher-priority tag unless same tag has a newer filing
+                    if prev is None or (prev[1] == tag and filed > prev[2]):
+                        unit_bucket[yr] = (float(val), tag, filed)
+    return by_unit
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def _fetch_sec_raw_annual(symbol: str, preferred_curr: str = "USD") -> tuple[list[dict], str]:
+    """Fetch up to 10 years of annual Revenue (USD-converted) & Operating Margin from SEC EDGAR."""
+    sym = symbol.strip().upper()
+    cik = _load_sec_cik_map().get(sym)
+    if not cik:
+        return [], ""
+    try:
+        resp = requests.get(
+            f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json",
+            headers=_SEC_HEADERS,
+            timeout=12,
+        )
+        if resp.status_code != 200:
+            return [], ""
+        facts = resp.json().get("facts", {})
+    except Exception:
+        return [], ""
+
+    rev_by_u = _extract_sec_annual_by_unit(facts, [("us-gaap", _SEC_REV_TAGS_US), ("ifrs-full", _SEC_REV_TAGS_IFRS)])
+    op_by_u = _extract_sec_annual_by_unit(facts, [("us-gaap", _SEC_OP_TAGS_US), ("ifrs-full", _SEC_OP_TAGS_IFRS)])
+    if not rev_by_u:
+        return [], ""
+
+    # Pick the single currency with the deepest multi-year coverage (keeps YoY % distortion-free)
+    pref = (preferred_curr or "USD").upper()
+    best_unit = max(
+        rev_by_u.keys(),
+        key=lambda u: (len(rev_by_u[u]), 1 if u == pref else (0.5 if u == "USD" else 0.0)),
+    )
+    fx = _fx_to_usd(best_unit)
+    revs = rev_by_u[best_unit]
+    ops = op_by_u.get(best_unit, {})
+
+    rows = []
+    for yr in sorted(revs.keys()):
+        rv = revs[yr][0]
+        if rv <= 0:
+            continue
+        op_entry = ops.get(yr)
+        opm = (op_entry[0] / rv * 100.0) if (op_entry is not None and rv > 0) else None
+        rows.append(
+            {
+                "year": yr,
+                "revenue_usd": rv * fx,
+                "op_margin_pct": opm,
+            }
+        )
+    return rows, best_unit
+
+
+def get_10y_annual_rows_usd(symbol: str, yahoo_rows: list[dict], fin_curr: str = "USD") -> tuple[list[dict], str]:
+    """Merge SEC EDGAR 10Y history with latest Yahoo Finance years, all normalized to USD."""
+    pref_curr = fin_curr or _KNOWN_FIN_CURRENCY.get(symbol.upper(), "USD")
+    sec_rows, sec_unit = _fetch_sec_raw_annual(symbol, preferred_curr=pref_curr)
+    merged: dict[str, dict] = {r["year"]: r.copy() for r in sec_rows}
+
+    y_fx = _fx_to_usd(pref_curr)
+    for yr_row in yahoo_rows or []:
+        yr = str(yr_row["year"])
+        rv = yr_row.get("revenue")
+        if not rv or rv <= 0:
+            continue
+        # Add newest Yahoo year (e.g. recently closed FY before SEC 20-F XBRL indexing) or fill missing OPM
+        if yr not in merged:
+            merged[yr] = {
+                "year": yr,
+                "revenue_usd": rv * y_fx,
+                "op_margin_pct": yr_row.get("op_margin_pct"),
+            }
+        elif merged[yr].get("op_margin_pct") is None and yr_row.get("op_margin_pct") is not None:
+            merged[yr]["op_margin_pct"] = yr_row.get("op_margin_pct")
+
+    ordered = [merged[y] for y in sorted(merged.keys())][-10:]
+    if sec_rows:
+        curr_note = f" ({sec_unit}→USD 환산)" if sec_unit and sec_unit != "USD" else ""
+        src = f"SEC EDGAR 10-K/20-F · Yahoo Finance{curr_note}"
+    else:
+        curr_note = f" ({pref_curr}→USD 환산)" if pref_curr != "USD" else ""
+        src = f"Yahoo Finance{curr_note}"
+    return ordered, src
 
 
 def _fx_to_usd(curr: str | None) -> float:
@@ -951,6 +1096,8 @@ def analyze_single_stock(
         "buy_reasons": buy_reasons or ["펀더멘털 우량 · 기술적 눌림목 대기"],
         "checklist": checklist,
         "annual_rows": annual_rows,
+        "fin_curr": fin_curr,
+        "fx_to_usd": fx,
         "hist": hist,
     }
 
@@ -1152,54 +1299,46 @@ def render_stock_deep_dive_html(s: dict) -> str:
     """)
 
 
-def build_stock_financial_chart(s: dict) -> go.Figure:
-    """Build Apple Studio Light 2-panel chart: Annual Revenue & Operating Margin + 1Y Price."""
-    fig = make_subplots(
-        rows=1,
-        cols=2,
-        specs=[[{"secondary_y": True}, {"secondary_y": False}]],
-        horizontal_spacing=0.1,
-        subplot_titles=(
-            f"{s['symbol']} 연간 매출 ($B) · 영업이익률 (%)",
-            f"{s['symbol']} 최근 1년 주가 · 200일선 (고점 대비 {s['dd_pct']:.1f}%)",
-        ),
-    )
+def build_stock_revenue_10y_chart(s: dict) -> go.Figure:
+    """Full-width Apple Studio Light 10-year USD Revenue (with YoY %) + Operating Margin chart."""
+    fin_curr = s.get("fin_curr") or _KNOWN_FIN_CURRENCY.get(s["symbol"], "USD")
+    ann_10y, src_label = get_10y_annual_rows_usd(s["symbol"], s["annual_rows"], fin_curr=fin_curr)
 
-    ann = s["annual_rows"]
-    max_rev_b = max([r["revenue"] / 1e9 for r in ann], default=10.0)
+    fig = make_subplots(specs=[[{"secondary_y": True}]])
+    max_rev_b = max([r["revenue_usd"] / 1e9 for r in ann_10y], default=10.0)
     left_y_max = max_rev_b * 1.48
-    opm_vals = [r["op_margin_pct"] for r in ann if r.get("op_margin_pct") is not None]
+    opm_vals = [r["op_margin_pct"] for r in ann_10y if r.get("op_margin_pct") is not None]
+    right_y_min = min(0.0, min(opm_vals, default=0.0) * 1.35)
     right_y_max = max(75.0, max(opm_vals + [30.0]) * 1.26)
 
-    if ann:
-        years = [r["year"] for r in ann]
-        revs_b = [r["revenue"] / 1e9 for r in ann]
-        opms = [r["op_margin_pct"] for r in ann]
+    if ann_10y:
+        years = [r["year"] for r in ann_10y]
+        revs_b = [r["revenue_usd"] / 1e9 for r in ann_10y]
+        opms = [r["op_margin_pct"] for r in ann_10y]
         bar_texts = []
         bar_positions = []
         yoy_hover = []
         opm_positions = []
+        opm_span = max(right_y_max - right_y_min, 1.0)
         for idx, v in enumerate(revs_b):
             bar_ratio = (v / left_y_max) if left_y_max > 0 else 0.0
-            place_inside = bar_ratio >= 0.16
+            place_inside = bar_ratio >= 0.18
             bar_positions.append("inside" if place_inside else "outside")
 
             if idx > 0 and revs_b[idx - 1] > 0:
                 yoy = (v / revs_b[idx - 1] - 1.0) * 100.0
                 if place_inside:
                     yoy_col = "#bbf7d0" if yoy >= 20.0 else "#dbeafe" if yoy >= 0.0 else "#fecaca"
-                    bar_texts.append(f"<b>${v:.1f}B</b><br><span style='color:{yoy_col};'>({yoy:+.1f}%)</span>")
                 else:
                     yoy_col = "#15803d" if yoy >= 20.0 else "#0071e3" if yoy >= 0.0 else "#b91c1c"
-                    bar_texts.append(f"<b>${v:.1f}B</b><br><span style='color:{yoy_col};'>({yoy:+.1f}%)</span>")
+                bar_texts.append(f"<b>${v:.1f}B</b><br><span style='color:{yoy_col};'>({yoy:+.1f}%)</span>")
                 yoy_hover.append(f"{yoy:+.1f}%")
             else:
                 bar_texts.append(f"<b>${v:.1f}B</b>")
                 yoy_hover.append("기준연도")
 
             opm_v = opms[idx]
-            opm_ratio = (opm_v / right_y_max) if (opm_v is not None and right_y_max > 0) else 0.5
-            # Keep OPM label clear of bar top if OPM dot lands just underneath it
+            opm_ratio = ((opm_v - right_y_min) / opm_span) if opm_v is not None else 0.5
             if opm_v is not None and (bar_ratio - 0.10) <= opm_ratio < bar_ratio:
                 opm_positions.append("bottom center")
             else:
@@ -1214,14 +1353,12 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
                 text=bar_texts,
                 textposition=bar_positions,
                 insidetextanchor="end",
-                insidetextfont=dict(color="#ffffff", size=11),
-                outsidetextfont=dict(color="#1d1d1f", size=11),
+                insidetextfont=dict(color="#ffffff", size=10),
+                outsidetextfont=dict(color="#1d1d1f", size=10),
                 constraintext="none",
                 customdata=yoy_hover,
-                hovertemplate="<b>$%{y:,.1f}B</b> · 전년 대비 <b>%{customdata}</b><extra>매출</extra>",
+                hovertemplate="<b>$%{y:,.1f}B</b> · 전년 대비 <b>%{customdata}</b><extra>매출 (USD)</extra>",
             ),
-            row=1,
-            col=1,
             secondary_y=False,
         )
         fig.add_trace(
@@ -1234,11 +1371,9 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
                 marker=dict(size=7, color="#1d8f34"),
                 text=[f"<b>{v:.1f}%</b>" if v is not None else "" for v in opms],
                 textposition=opm_positions,
-                textfont=dict(color="#15803d", size=11),
+                textfont=dict(color="#15803d", size=10),
                 hovertemplate="<b>%{y:.1f}%</b><extra>영업이익률</extra>",
             ),
-            row=1,
-            col=1,
             secondary_y=True,
         )
         fig.add_hline(
@@ -1246,69 +1381,192 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
             line_dash="dot",
             line_color="rgba(201, 106, 0, 0.55)",
             annotation_text=" 20% 기준",
-            annotation_position="bottom right",
+            annotation_position="top left",
             annotation_font=dict(color="#c96a00", size=10),
-            row=1,
-            col=1,
             secondary_y=True,
         )
 
+    n_yrs = len(ann_10y)
+    fig.update_yaxes(
+        range=[0, left_y_max],
+        tickprefix="$",
+        ticksuffix="B",
+        automargin=True,
+        gridcolor="rgba(0,0,0,0.06)",
+        tickfont=dict(color="#6e6e73", size=11),
+        secondary_y=False,
+    )
+    fig.update_yaxes(
+        range=[right_y_min, right_y_max],
+        ticksuffix="%",
+        automargin=True,
+        gridcolor="rgba(0,0,0,0.03)",
+        tickfont=dict(color="#1d8f34", size=11),
+        secondary_y=True,
+    )
+    fig.update_xaxes(type="category", automargin=True, gridcolor="rgba(0,0,0,0.04)", tickfont=dict(color="#6e6e73", size=11))
+    fig.update_layout(
+        title=dict(
+            text=f"<b>{s['symbol']} 최근 {n_yrs}년 연간 매출 (USD $B · YoY %) & 영업이익률 (%)</b>  <span style='font-size:11px; color:#86868b;'>{src_label}</span>",
+            font=dict(color="#1d1d1f", size=14),
+            x=0.0,
+            xanchor="left",
+        ),
+        height=420,
+        margin=dict(l=54, r=58, t=78, b=34),
+        paper_bgcolor="#faf9f6",
+        plot_bgcolor="#f5f2ec",
+        font=dict(color="#1d1d1f", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0, bgcolor="rgba(255,255,255,0)", font=dict(color="#6e6e73", size=11)),
+        hovermode="x unified",
+        hoverlabel=dict(bgcolor="#ffffff", bordercolor="#d2d2d7", font=dict(color="#1d1d1f", size=12)),
+    )
+    return fig
+
+
+def build_stock_candle_oscillator_chart(s: dict, chart_style: str = "캔들") -> go.Figure:
+    """Full-width 2-panel individual stock chart: 1Y Candlestick (or Line) + MA50/200 & RSI(14)/MFI(14)."""
     sub = s["hist"].tail(252)
+    rsi_now = s.get("rsi")
+    mfi_now = s.get("mfi")
+    rsi_txt = f"{rsi_now:.1f}" if rsi_now is not None else "-"
+    mfi_txt = f"{mfi_now:.1f}" if mfi_now is not None else "-"
+
+    fig = make_subplots(
+        rows=2,
+        cols=1,
+        shared_xaxes=True,
+        vertical_spacing=0.08,
+        row_heights=[0.66, 0.34],
+        subplot_titles=(
+            f"{s['symbol']} 최근 1년 주가 ({chart_style}) · 50일선 · 200일선 (고점 대비 {s['dd_pct']:.1f}%)",
+            f"{s['symbol']} RSI(14) {rsi_txt} · MFI(14) {mfi_txt}  (과매도 ≤30 / 과열 ≥70)",
+        ),
+    )
+
     y_min = float(sub["Low"].min()) * 0.95
     y_max = max(float(sub["High"].max()), float(s["high_2y"])) * 1.04
 
-    fig.add_trace(
-        go.Scatter(
-            x=sub.index,
-            y=sub["Close"],
-            name="주가 ($)",
-            line=dict(color="#1d1d1f", width=2.3),
-            hovertemplate="$%{y:,.2f}<extra>종가</extra>",
-        ),
-        row=1,
-        col=2,
-    )
+    if chart_style == "캔들":
+        fig.add_trace(
+            go.Candlestick(
+                x=sub.index,
+                open=sub["Open"],
+                high=sub["High"],
+                low=sub["Low"],
+                close=sub["Close"],
+                name="주가 (캔들)",
+                increasing_line_color="#1d8f34",
+                increasing_fillcolor="#1d8f34",
+                decreasing_line_color="#d70015",
+                decreasing_fillcolor="#d70015",
+            ),
+            row=1,
+            col=1,
+        )
+    else:
+        fig.add_trace(
+            go.Scatter(
+                x=sub.index,
+                y=sub["Close"],
+                name="종가 ($)",
+                line=dict(color="#1d1d1f", width=2.2),
+                hovertemplate="$%{y:,.2f}<extra>종가</extra>",
+            ),
+            row=1,
+            col=1,
+        )
+
+    if "MA_50" in sub.columns:
+        fig.add_trace(
+            go.Scatter(
+                x=sub.index,
+                y=sub["MA_50"],
+                name="50일선",
+                line=dict(color="#0071e3", width=1.4),
+                hovertemplate="$%{y:,.2f}<extra>MA50</extra>",
+            ),
+            row=1,
+            col=1,
+        )
     fig.add_trace(
         go.Scatter(
             x=sub.index,
             y=sub["MA_200"],
             name="200일선",
-            line=dict(color="#ff9500", width=1.5, dash="dash"),
+            line=dict(color="#ff9500", width=1.6, dash="dash"),
             hovertemplate="$%{y:,.2f}<extra>MA200</extra>",
         ),
         row=1,
-        col=2,
+        col=1,
     )
     fig.add_hline(
         y=s["high_2y"],
         line_dash="dash",
         line_width=1.1,
         line_color="rgba(29,29,31,0.35)",
-        annotation_text=f" 고점 ${s['high_2y']:,.1f}",
+        annotation_text=f" 2년 고점 ${s['high_2y']:,.1f}",
+        annotation_position="top left",
         annotation_font=dict(color="#6e6e73", size=11),
         row=1,
-        col=2,
+        col=1,
     )
 
-    fig.update_yaxes(range=[0, left_y_max], automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=1, secondary_y=False)
-    fig.update_yaxes(range=[0, right_y_max], ticksuffix="%", automargin=True, gridcolor="rgba(0,0,0,0.03)", tickfont=dict(color="#1d8f34", size=11), row=1, col=1, secondary_y=True)
-    fig.update_yaxes(range=[y_min, y_max], tickprefix="$", side="right", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=2)
+    # Row 2: RSI(14) & MFI(14)
+    fig.add_hrect(y0=0, y1=30, fillcolor="rgba(29,143,52,0.08)", line_width=0, row=2, col=1)
+    fig.add_hrect(y0=70, y1=100, fillcolor="rgba(215,0,21,0.07)", line_width=0, row=2, col=1)
+    fig.add_hline(y=30, line_dash="dot", line_color="rgba(29,143,52,0.65)", line_width=1.1, row=2, col=1)
+    fig.add_hline(y=70, line_dash="dot", line_color="rgba(215,0,21,0.55)", line_width=1.1, row=2, col=1)
+
+    if "RSI_14" in sub.columns:
+        fig.add_trace(
+            go.Scatter(
+                x=sub.index,
+                y=sub["RSI_14"],
+                name="RSI (14)",
+                line=dict(color="#6366f1", width=2.0),
+                hovertemplate="%{y:.1f}<extra>RSI(14)</extra>",
+            ),
+            row=2,
+            col=1,
+        )
+    if "MFI_14" in sub.columns:
+        fig.add_trace(
+            go.Scatter(
+                x=sub.index,
+                y=sub["MFI_14"],
+                name="MFI (14)",
+                line=dict(color="#0d9488", width=1.9),
+                hovertemplate="%{y:.1f}<extra>MFI(14)</extra>",
+            ),
+            row=2,
+            col=1,
+        )
+
     x_span = max((sub.index[-1] - sub.index[0]).days, 10)
-    fig.update_xaxes(automargin=True, gridcolor="rgba(0,0,0,0.04)", tickfont=dict(color="#6e6e73", size=11))
-    fig.update_xaxes(range=[sub.index[0] - pd.Timedelta(days=5), sub.index[-1] + pd.Timedelta(days=max(7, int(x_span * 0.06)))], row=1, col=2)
+    x_range = [sub.index[0] - pd.Timedelta(days=5), sub.index[-1] + pd.Timedelta(days=max(7, int(x_span * 0.05)))]
+
+    fig.update_yaxes(range=[y_min, y_max], tickprefix="$", side="right", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=1)
+    fig.update_yaxes(range=[0, 100], tickvals=[20, 30, 50, 70, 80], side="right", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=10), row=2, col=1)
+    fig.update_xaxes(range=x_range, rangeslider_visible=False, automargin=True, gridcolor="rgba(0,0,0,0.04)", tickfont=dict(color="#6e6e73", size=11))
 
     for ann_obj in fig.layout.annotations:
         if ann_obj.font is None or ann_obj.font.color is None:
             ann_obj.font = dict(color="#1d1d1f", size=13)
 
     fig.update_layout(
-        height=430,
-        margin=dict(l=46, r=66, t=72, b=34),
+        height=550,
+        margin=dict(l=40, r=68, t=68, b=30),
         paper_bgcolor="#faf9f6",
         plot_bgcolor="#f5f2ec",
         font=dict(color="#1d1d1f", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
-        legend=dict(orientation="h", yanchor="bottom", y=1.05, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)", font=dict(color="#6e6e73", size=11)),
+        legend=dict(orientation="h", yanchor="bottom", y=1.04, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)", font=dict(color="#6e6e73", size=11)),
         hovermode="x unified",
         hoverlabel=dict(bgcolor="#ffffff", bordercolor="#d2d2d7", font=dict(color="#1d1d1f", size=12)),
     )
     return fig
+
+
+def build_stock_financial_chart(s: dict) -> go.Figure:
+    """Backwards-compatible alias returning the 10-year revenue & operating margin chart."""
+    return build_stock_revenue_10y_chart(s)

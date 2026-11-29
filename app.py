@@ -46,11 +46,12 @@ from macro_dashboard import (
     render_macro_regime_banner,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r6_yoy_spacing":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r7_10y_candle":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
-    build_stock_financial_chart,
+    build_stock_candle_oscillator_chart,
+    build_stock_revenue_10y_chart,
     recompute_valuation_at_rate,
     render_monopoly_summary_cards,
     render_monopoly_table_html,
@@ -531,7 +532,23 @@ elif active_page == "👑 주식발굴":
             )
 
         st.markdown(render_stock_deep_dive_html(sel_stock), unsafe_allow_html=True)
-        st.plotly_chart(build_stock_financial_chart(sel_stock), width="stretch", theme=None)
+        st.plotly_chart(build_stock_revenue_10y_chart(sel_stock), width="stretch", theme=None)
+
+        st_c1, st_c2 = st.columns([3.5, 1.0])
+        with st_c2:
+            stock_chart_style = st.radio(
+                "종목 차트 유형",
+                options=["캔들", "선"],
+                index=0,
+                horizontal=True,
+                key="mono_stock_chart_style",
+                label_visibility="collapsed",
+            )
+        st.plotly_chart(
+            build_stock_candle_oscillator_chart(sel_stock, chart_style=stock_chart_style),
+            width="stretch",
+            theme=None,
+        )
 
     # Custom US stock analyzer
     with st.expander("🔎 목록에 없는 미국 종목 직접 분석하기 (예: PLTR, NFLX, LLY, COST, AAPL)", expanded=False):
@@ -551,7 +568,12 @@ elif active_page == "👑 주식발굴":
                 try:
                     c_stock = analyze_custom_ticker_cached(custom_sym, custom_share, custom_mgmt)
                     st.markdown(render_stock_deep_dive_html(c_stock), unsafe_allow_html=True)
-                    st.plotly_chart(build_stock_financial_chart(c_stock), width="stretch", theme=None)
+                    st.plotly_chart(build_stock_revenue_10y_chart(c_stock), width="stretch", theme=None)
+                    st.plotly_chart(
+                        build_stock_candle_oscillator_chart(c_stock, chart_style="캔들"),
+                        width="stretch",
+                        theme=None,
+                    )
                 except Exception as exc:
                     st.error(f"분석 실패: {exc}")
 
