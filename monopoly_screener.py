@@ -323,7 +323,7 @@ _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
 SCREENER_SCHEMA_V = "v3_ev_rdcf"
-MODULE_REV = "r4_fair_col"
+MODULE_REV = "r5_yoy_chart"
 
 
 def _fx_to_usd(curr: str | None) -> float:
@@ -1170,15 +1170,29 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
         years = [r["year"] for r in ann]
         revs_b = [r["revenue"] / 1e9 for r in ann]
         opms = [r["op_margin_pct"] for r in ann]
+        bar_texts = []
+        yoy_hover = []
+        for idx, v in enumerate(revs_b):
+            if idx > 0 and revs_b[idx - 1] > 0:
+                yoy = (v / revs_b[idx - 1] - 1.0) * 100.0
+                yoy_col = "#15803d" if yoy >= 20.0 else "#0071e3" if yoy >= 0.0 else "#b91c1c"
+                bar_texts.append(f"${v:.1f}B<br><span style='color:{yoy_col};'>({yoy:+.1f}%)</span>")
+                yoy_hover.append(f"{yoy:+.1f}%")
+            else:
+                bar_texts.append(f"${v:.1f}B")
+                yoy_hover.append("기준연도")
+
         fig.add_trace(
             go.Bar(
                 x=years,
                 y=revs_b,
                 name="매출 ($B)",
                 marker_color="#0071e3",
-                text=[f"${v:.1f}B" for v in revs_b],
+                text=bar_texts,
                 textposition="outside",
                 textfont=dict(color="#1d1d1f", size=11),
+                customdata=yoy_hover,
+                hovertemplate="<b>$%{y:,.1f}B</b> · 전년 대비 <b>%{customdata}</b><extra>매출</extra>",
             ),
             row=1,
             col=1,
@@ -1195,6 +1209,7 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
                 text=[f"{v:.1f}%" if v is not None else "" for v in opms],
                 textposition="top center",
                 textfont=dict(color="#1d8f34", size=11),
+                hovertemplate="<b>%{y:.1f}%</b><extra>영업이익률</extra>",
             ),
             row=1,
             col=1,
@@ -1248,7 +1263,8 @@ def build_stock_financial_chart(s: dict) -> go.Figure:
         col=2,
     )
 
-    fig.update_yaxes(automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=1, secondary_y=False)
+    max_rev_b = max([r["revenue"] / 1e9 for r in ann], default=10.0)
+    fig.update_yaxes(range=[0, max_rev_b * 1.26], automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=1, secondary_y=False)
     fig.update_yaxes(range=[0, max(75.0, max([r["op_margin_pct"] or 0 for r in ann] + [30]) * 1.2)], ticksuffix="%", automargin=True, gridcolor="rgba(0,0,0,0.03)", tickfont=dict(color="#1d8f34", size=11), row=1, col=1, secondary_y=True)
     fig.update_yaxes(range=[y_min, y_max], tickprefix="$", side="right", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=2)
     x_span = max((sub.index[-1] - sub.index[0]).days, 10)

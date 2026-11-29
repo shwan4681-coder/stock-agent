@@ -46,7 +46,7 @@ from macro_dashboard import (
     render_macro_regime_banner,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r4_fair_col":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r5_yoy_chart":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
