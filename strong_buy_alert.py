@@ -26,6 +26,7 @@ from daily_report import collect_market_snapshot
 from monopoly_screener import MONOPOLY_UNIVERSE, analyze_single_stock
 
 MARKET_STRONG_BUY_THRESHOLD = 85
+EXTREME_FEAR_THRESHOLD = 25.0
 STATE_FILE = Path(".alert_state/last_alert.json")
 
 
@@ -95,13 +96,19 @@ def build_alert_payload(
     strong_stocks: list[dict],
     new_tickers: list[str],
     market_triggered: bool,
+    extreme_fear_triggered: bool,
 ) -> tuple[str, str, int, list[str]]:
     nq = snapshot["nasdaq"]
     fg = snapshot["fear_greed"]
     score = buy_idx["score"]
+    fg_val = float(fg["score"])
     now_s = _now_kst_str()
 
-    if market_triggered and strong_stocks:
+    if market_triggered and extreme_fear_triggered:
+        title = f"🚨 [긴급] 극단적 공포({fg_val:.1f}) + 매수지수 {score}점!"
+        priority = 5
+        tags = ["rotating_light", "scream", "chart_with_upwards_trend"]
+    elif market_triggered and strong_stocks:
         title = f"🚨 [긴급] 미국증시 매수지수 {score}점 + 강력매수 {len(strong_stocks)}종목!"
         priority = 5
         tags = ["rotating_light", "green_circle", "chart_with_upwards_trend"]
@@ -109,6 +116,14 @@ def build_alert_payload(
         title = f"🚨 [긴급] 미국증시 강력 매수 구간 진입 ({score}/100점)!"
         priority = 5
         tags = ["rotating_light", "chart_with_upwards_trend"]
+    elif extreme_fear_triggered and strong_stocks:
+        title = f"😱 [Extreme Fear {fg_val:.1f}] 극단적 공포 + 강력매수 {len(strong_stocks)}종목!"
+        priority = 5
+        tags = ["scream", "green_circle", "chart_with_upwards_trend"]
+    elif extreme_fear_triggered:
+        title = f"😱 [Extreme Fear] 공포·탐욕 지수 {fg_val:.1f} (극단적 공포 진입)!"
+        priority = 5
+        tags = ["scream", "chart_with_upwards_trend"]
     else:
         top_syms = ", ".join([s["symbol"] for s in strong_stocks[:3]])
         extra = f" 외 {len(strong_stocks) - 3}" if len(strong_stocks) > 3 else ""
@@ -116,10 +131,12 @@ def build_alert_payload(
         priority = 4
         tags = ["green_circle", "chart_with_upwards_trend"]
 
+    fg_badge = "😱 극단적 공포 (Extreme Fear)" if extreme_fear_triggered else fg["kr_label"]
     lines = [
         f"⏱ {now_s}",
         f"📊 시장 매수지수: {score}/100점 ({buy_idx['grade']})",
-        f"• F&G {fg['score']:.1f} ({fg['kr_label']}) · 나스닥 RSI {nq['rsi']:.1f} · 낙폭 {nq['dd_ath_pct']:.1f}%",
+        f"• 공탐지수: {fg_val:.1f} ({fg_badge}) · 전일 {fg.get('previous_close', fg_val):.1f}",
+        f"• 나스닥 RSI {nq['rsi']:.1f} · MFI {nq['mfi']:.1f} · 고점 낙폭 {nq['dd_ath_pct']:.1f}%",
     ]
 
     if strong_stocks:
@@ -152,8 +169,16 @@ def main() -> int:
     print("1/2) Collecting live US market indicators...")
     snapshot, _ = collect_market_snapshot()
     buy_idx = compute_market_buy_index(snapshot)
+    fg = snapshot["fear_greed"]
     market_strong = buy_idx["score"] >= MARKET_STRONG_BUY_THRESHOLD
-    print(f"     Market Buy Index: {buy_idx['score']}/100 ({buy_idx['grade']}) | strong={market_strong}")
+    extreme_fear = (
+        float(fg["score"]) <= EXTREME_FEAR_THRESHOLD
+        or "extreme fear" in str(fg.get("rating", "")).lower()
+    )
+    print(
+        f"     Market Buy Index: {buy_idx['score']}/100 ({buy_idx['grade']}) | "
+        f"strong={market_strong} | F&G={fg['score']:.1f} ({fg['rating']}) extreme_fear={extreme_fear}"
+    )
 
     print("2/2) Scanning 30 Wide-Moat Monopoly stocks...")
     strong_stocks = scan_strong_buy_stocks()
@@ -164,21 +189,24 @@ def main() -> int:
     prev = load_alert_state()
     same_day = prev.get("date_kst") == today
     prev_market_alerted = bool(prev.get("market_alerted")) if same_day else False
+    prev_ef_alerted = bool(prev.get("extreme_fear_alerted")) if same_day else False
     prev_syms = set(prev.get("alerted_tickers", [])) if same_day else set()
 
     new_market_trigger = market_strong and not prev_market_alerted
+    new_ef_trigger = extreme_fear and not prev_ef_alerted
     new_tickers = [sym for sym in strong_syms if sym not in prev_syms]
 
-    should_notify = args.force or new_market_trigger or bool(new_tickers)
+    should_notify = args.force or new_market_trigger or new_ef_trigger or bool(new_tickers)
 
     if not should_notify:
-        print("No new Strong-Buy signals to alert today. Exiting quietly (zero spam).")
+        print("No new Strong-Buy or Extreme Fear signals to alert today. Exiting quietly (zero spam).")
         return 0
 
-    if not market_strong and not strong_stocks:
-        title = f"📊 [테스트] 현재 강력 매수 신호 없음 (시장 {buy_idx['score']}점)"
+    if not market_strong and not extreme_fear and not strong_stocks:
+        title = f"📊 [테스트] 현재 강력 매수·극단적 공포 신호 없음 (시장 {buy_idx['score']}점)"
         message = (
             f"⏱ {_now_kst_str()}\n"
+            f"• 공탐지수: {fg['score']:.1f} ({fg['kr_label']})\n"
             f"• 시장 매수지수: {buy_idx['score']}/100점 ({buy_idx['grade']})\n"
             f"• 독점주 30 중 강력 매수 종목: 0개\n"
             f"조건 충족 시 자동으로 푸시 알림이 발송됩니다."
@@ -192,6 +220,7 @@ def main() -> int:
             strong_stocks=strong_stocks,
             new_tickers=new_tickers,
             market_triggered=market_strong,
+            extreme_fear_triggered=extreme_fear,
         )
 
     print("\n--- ALERT PREVIEW ---")
@@ -223,6 +252,7 @@ def main() -> int:
         {
             "date_kst": today,
             "market_alerted": prev_market_alerted or market_strong,
+            "extreme_fear_alerted": prev_ef_alerted or extreme_fear,
             "alerted_tickers": sorted(prev_syms.union(strong_syms)),
             "last_sent_kst": _now_kst_str(),
         }
