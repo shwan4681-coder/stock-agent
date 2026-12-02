@@ -63,6 +63,14 @@ from monopoly_screener import (
     render_stock_deep_dive_html,
     scan_monopoly_universe,
 )
+import reversal_radar
+if getattr(reversal_radar, "RADAR_REV", "") != "r1_reversal_radar":
+    importlib.reload(reversal_radar)
+from reversal_radar import (
+    build_reversal_radar_charts,
+    load_reversal_radar_data,
+    render_reversal_radar_html,
+)
 from ui_components import (
     CUSTOM_CSS,
     build_fear_greed_history_chart,
@@ -310,6 +318,20 @@ if active_page == "📊 시장현황":
                         st.markdown(answer)
                     except Exception as exc:
                         st.error(f"AI 응답 오류: {exc}")
+
+    # ---------------- 5.5 Wall Street 30-Year Veteran Reversal Radar ----------------
+    st.markdown('<div class="section-title">🧭 월가 30년 베테랑 반전 레이더</div>', unsafe_allow_html=True)
+    st.caption(
+        "가짜 반등과 진짜 바닥 반전을 가르는 6대 기관 선행지표 · "
+        "VIX 기간구조 · HYG/IEF 신용 · S&P 11섹터 폭 · NYSE 52주 신저가 · CBOE Put/Call · 달러/10년금리"
+    )
+    try:
+        radar_data = load_reversal_radar_data()
+        st.markdown(render_reversal_radar_html(radar_data), unsafe_allow_html=True)
+        st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+        st.plotly_chart(build_reversal_radar_charts(radar_data), width="stretch", theme=None)
+    except Exception as exc:
+        st.warning(f"월가 반전 레이더 로딩 중 일시 오류: {exc}")
 
     # ---------------- 6. Detailed Interactive Charts ----------------
     st.markdown('<div class="section-title">📈 상세 차트</div>', unsafe_allow_html=True)
