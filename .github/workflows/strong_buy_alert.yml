@@ -1,0 +1,57 @@
+name: Strong-Buy Signal iPhone Alert (ntfy)
+
+on:
+  schedule:
+    # 미국 장중 2시간 간격 (화~토 00:00, 02:00, 04:00, 06:00 KST) + 장 마감 직후 (07:30 KST)
+    - cron: '0 15,17,19,21 * * 1-5'
+    - cron: '30 22 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '중복 방지 무시하고 즉시 테스트 발송'
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  check-strong-buy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install yfinance pandas numpy requests streamlit plotly
+
+      - name: Restore today's alert state (anti-duplicate)
+        uses: actions/cache/restore@v4
+        with:
+          path: .alert_state
+          key: strong-buy-state-${{ github.run_id }}
+          restore-keys: |
+            strong-buy-state-
+
+      - name: Scan Strong-Buy signals and send iPhone ntfy alert
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
+        run: |
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            python strong_buy_alert.py --force
+          else
+            python strong_buy_alert.py
+          fi
+
+      - name: Save alert state (anti-duplicate)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .alert_state
+          key: strong-buy-state-${{ github.run_id }}
