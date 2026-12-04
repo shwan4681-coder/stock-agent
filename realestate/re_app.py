@@ -57,6 +57,7 @@ from realestate.moatown_view import (
     fetch_life_apt_live_trades,
     render_moatown_hero,
     render_news_card_list,
+    render_official_feasibility_panel,
     render_presale_comparison_table,
     render_toheoje_panel,
     render_unified_moatown_panel,
@@ -392,14 +393,33 @@ def render_seoul_realestate_app() -> None:
             unsafe_allow_html=True,
         )
 
-        st.markdown('<div class="section-title" style="margin-top:8px;">🏗️ 둔촌2동 모아타운 통합 추진 현황 (1·2·3구역 통합)</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title" style="margin-top:8px;">🏗️ 둔촌2동 모아타운 통합 추진 현황 (1·2·3구역 통합 · 라이프 편입 대의원 논의)</div>', unsafe_allow_html=True)
         st.markdown(render_unified_moatown_panel(), unsafe_allow_html=True)
 
-        st.markdown('<div class="section-title">🧮 내 라이프 101동 401호 감정평가액 · 예상 분양가 · 분담금 계산기</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">📊 제6차 대의원회 공식 사업성 분석 (2026.12.09 · 라이프 편입 논의 단계)</div>', unsafe_allow_html=True)
+        st.markdown(render_official_feasibility_panel(), unsafe_allow_html=True)
+
+        st.markdown('<div class="section-title">🧮 내 라이프 101동 401호 감정평가액 · 59/74/84㎡ 분양가 · 분담금 계산기</div>', unsafe_allow_html=True)
         st.caption(
-            "둔촌동 544·544-1 라이프 101동 401호 공부 기준(전용 84.65㎡ · 대지지분 약 13.3평/44㎡ · 2026 개별공시지가 838.4만/㎡ · 공동주택 공시가 5.50억 · 매수가 12.5억)으로 "
-            "감정평가액, 추정 비례율, 예상 일반·조합원 분양가와 추가분담금을 시뮬레이션합니다."
+            "둔촌동 544·544-1 라이프 101동 401호 공부 기준(전용 84.65㎡ · 대지지분 약 13.3평/44㎡ · 2026 개별공시지가 838.4만/㎡ · 공동주택 공시가 5.50억 · 매수가 12.5억)과 "
+            "제6차 대의원회 변경안 공급면적(59㎡ 24.9평 · 74㎡ 30.8평 · 84㎡ 35.1평)으로 공식안(141.85%) vs 보수적 실전안(115%)을 비교합니다."
         )
+
+        preset_opt = st.radio(
+            "사업성 시나리오 프리셋",
+            options=[
+                "조합 공식 대의원회 기준 (비례율 141.85% · 일반 5,700만 · 조합원 30%↓)",
+                "보수적 실전 기준 (비례율 115.0% · 일반 5,500만 · 조합원 25%↓)",
+            ],
+            index=0,
+            horizontal=True,
+            key="re_moa_preset",
+        )
+        is_official_preset = "141.85" in preset_opt
+        p_sfx = "off" if is_official_preset else "cons"
+        def_prop = 141.85 if is_official_preset else 115.00
+        def_gen_py = 5700 if is_official_preset else 5500
+        def_disc = 30 if is_official_preset else 25
 
         v1, v2, v3, v4 = st.columns([1.3, 0.9, 0.9, 0.9], gap="small")
         with v1:
@@ -419,7 +439,17 @@ def render_seoul_realestate_app() -> None:
         with v3:
             my_land_py = float(st.number_input("내 대지지분 (평)", min_value=8.0, max_value=20.0, value=13.30, step=0.1, key="re_moa_landpy"))
         with v4:
-            prop_rate_pct = float(st.slider("추정 비례율 (%)", min_value=90, max_value=140, value=105, step=5, key="re_moa_prop"))
+            prop_rate_pct = float(
+                st.number_input(
+                    "추정 비례율 (%)",
+                    min_value=80.0,
+                    max_value=165.0,
+                    value=def_prop,
+                    step=1.0,
+                    format="%.2f",
+                    key=f"re_moa_prop_{p_sfx}",
+                )
+            )
 
         s1, s2, s3, s4 = st.columns(4, gap="small")
         with s1:
@@ -430,12 +460,29 @@ def render_seoul_realestate_app() -> None:
                 custom_app = 10.4
                 land_unit_man = float(st.number_input("종전 토지 평당가 (만원)", min_value=5000, max_value=10000, value=7200, step=200, key="re_moa_landu"))
         with s2:
-            gen_py_man = float(st.number_input("예상 일반분양 평당가 (만원)", min_value=3500, max_value=7500, value=5200, step=100, key="re_moa_genpy"))
+            gen_py_man = float(
+                st.number_input(
+                    "예상 일반분양 평당가 (만원)",
+                    min_value=3500,
+                    max_value=8000,
+                    value=def_gen_py,
+                    step=100,
+                    key=f"re_moa_genpy_{p_sfx}",
+                )
+            )
         with s3:
-            mem_disc_pct = float(st.slider("조합원 분양 할인율 (%)", min_value=10, max_value=25, value=18, step=1, key="re_moa_disc"))
+            mem_disc_pct = float(
+                st.slider(
+                    "조합원 분양 할인율 (%)",
+                    min_value=10,
+                    max_value=35,
+                    value=def_disc,
+                    step=1,
+                    key=f"re_moa_disc_{p_sfx}",
+                )
+            )
         with s4:
-            post_84_eok = float(st.number_input("완공 후 84㎡ 예상시세 (억)", min_value=15.0, max_value=35.0, value=23.0, step=0.5, key="re_moa_p84"))
-        post_59_eok = round(post_84_eok * 0.76, 1)
+            post_84_eok = float(st.number_input("완공 후 84㎡ 예상시세 (억)", min_value=15.0, max_value=35.0, value=24.0, step=0.5, key="re_moa_p84"))
 
         val_res = compute_life_101_401_valuation(
             buy_price_eok=my_buy_eok,
@@ -448,7 +495,6 @@ def render_seoul_realestate_app() -> None:
             gen_py_price_man=gen_py_man,
             member_discount_pct=mem_disc_pct,
             post_84_eok=post_84_eok,
-            post_59_eok=post_59_eok,
         )
 
         st.markdown(render_valuation_summary_cards(val_res), unsafe_allow_html=True)

@@ -1,11 +1,10 @@
-"""Dunchon 2-dong Unified Moa Town & Life Apt 101-401 Dedicated Valuation/News Module.
+"""Dunchon 2-dong Moa Town & Life Apt 101-401 Dedicated Feasibility/Status/News Module.
 
-Includes:
-1. Unified Dunchon 2-dong Moa Town (1·2·3구역 통합 추진) master progress tracker & timeline
-2. Personalized Life Apartment 101-dong 401-ho profile (전용 84.6㎡ · 대지지분 10.56평 · 매수가 12.5억)
-3. Appraisal Value (감정평가액) · Rights Value (권리가액) · General/Member Presale Price (일반/조합원 분양가) · Extra Contribution (추가분담금) Calculator (59㎡ & 84㎡ side-by-side)
-4. Land Transaction Permit Zone (토허제) 2026.12.31 D-Day & Rights Cutoff Panel
-5. Live Google News RSS feeds + curated key articles
+Updated with Official Document:
+- 둔촌2동모아주택2구역 가로주택정비사업조합 제6차 대의원회 회의자료 (2026.12.09 개최 / 2026.12.01 시행)
+  * 제1호 안건: 라이프주택 관리지역 추가 편입 (관리계획 변경안, 대의원회 논의 → 2027.01.16 임시총회 상정 예정)
+  * 제2호 안건: 구역계 변경 및 사업시행계획 변경 (추정비례율 131.33% → 141.85%, 일반분양수입 3배 확대)
+  * 제7호 안건: 2027.01.16 임시총회 — 수의계약 시공사 ㈜대우건설 선정 및 관리계획 변경 의결 예정
 """
 
 from __future__ import annotations
@@ -41,25 +40,60 @@ LIFE_APT_PROFILE = {
     "age_years": 33,
     "households": 78,
     "max_floors": 12,
-    "total_land_m2": 3662.0,            # 용적률 산정 연면적(7,360.37㎡) ÷ 용적률(201%) ≈ 3,662㎡ (약 1,108평, 다필지)
-    "exclu_m2": 84.65,                  # 101동 전용 84.6~84.7㎡ (공급 28평형)
+    "total_land_m2": 3662.0,
+    "exclu_m2": 84.65,
     "supply_py": 28.0,
-    "land_share_m2": 44.0,              # 다필지 합산 기준 84㎡ 대지지분 약 43~44㎡ (약 13.3평 · 상가 제외)
+    "land_share_m2": 44.0,
     "land_share_py": 13.30,
-    "land_official_per_m2_won": 8_384_000,   # 2026년 둔촌동 544 개별공시지가 8,384,000원/㎡
-    "land_official_per_py_man": 2771.6,      # 평당 약 2,772만원
-    "land_official_total_eok": 3.69,         # 44.0㎡ × 8,384,000원 = 약 3.69억
-    "official_price_2026_eok": 5.50,         # 2026년 84㎡ 공동주택 공시가격 5.31~5.74억 (401호 추정 5.50억)
+    "land_official_per_m2_won": 8_384_000,
+    "land_official_per_py_man": 2771.6,
+    "land_official_total_eok": 3.69,
+    "official_price_2026_eok": 5.50,
     "official_price_range_str": "5.31억 ~ 5.74억",
     "far_pct": 201,
     "bcr_pct": 24,
     "my_buy_price_eok": 12.50,
-    "latest_price_eok": 12.35,
-    "latest_range_str": "12.0억 ~ 12.7억 (2026.10 실거래)",
+    "latest_price_eok": 12.50,
+    "latest_range_str": "12.0억 ~ 12.7억 (2026.10~11 실거래)",
     "prev_year_eok": 8.18,
     "est_jeonse_eok": 5.50,
     "nearby_foreon_eok": 27.80,
 }
+
+# Official Feasibility Comparison from 6th Delegate Meeting (2026.12.09)
+DELEGATE_MEETING_SUMMARY = {
+    "doc_title": "둔촌2동모아주택2구역 제6차 대의원회 회의자료 (2026.12.01 시행)",
+    "delegate_date": "2026년 12월 9일(수) 오후 6시",
+    "general_meeting_date": "2027년 1월 16일(토)",
+    "builder_candidate": "㈜대우건설 (수의계약 선정 총회 상정)",
+    "trust_company": "신영부동산신탁㈜ (2026.10.14 강동구 제2026-182호 사업대행 고시)",
+    "appraisers": "㈜하나감정평가법인 · ㈜미래새한감정평가법인 (2026.09.05 선정)",
+    "architect": "㈜종합건축사사무소 에이에이 (2026.09.05 선정)",
+    "life_status_badge": "🔥 라이프주택 편입: 제6차 대의원회 논의 단계 (2026.12.09 → 2027.01.16 총회 상정 예정)",
+    "area_total_before_m2": 65326.84,
+    "area_total_after_m2": 71068.59,
+    "area_total_inc_m2": 5741.75,
+    "z2_area_after_manage_m2": 23300.00,  # 관리계획 변경안 2구역 면적 (라이프 포함 확대)
+    "prop_rate_before": 131.33,
+    "prop_rate_after": 141.85,
+    "const_cost_py_man": 840,             # 변경안 공식 건축시설공사비 평당 840만원
+    "official_gen_py_man": 5700,          # 변경안 공식 추정 일반분양가 (59형 기준 평당 5,700만원)
+    "official_mem_ratio_pct": 70.0,       # 변경안 공식 조합원분양가 = 일반분양의 약 70% (30% 할인)
+}
+
+FEASIBILITY_COMPARE_ROWS: list[tuple[str, str, str, str]] = [
+    ("모아타운 전체 관리지역", "65,326.84㎡", "71,068.59㎡", "+5,741.75㎡ (라이프주택 추가 편입)"),
+    ("구역면적 / 대지면적 (2구역)", "15,593㎡ / 14,729㎡", "16,751㎡ / 16,323㎡", "+1,158㎡ (관리계획 최종 23,300㎡ 확대)"),
+    ("최고 층수 / 건폐율", "지하3~지상 31층 / 27.47%", "지하3~지상 35층 / 18.30%", "+4층 상향 · 건폐율 -9.17%p 쾌적성↑"),
+    ("용적률 / 세대당 주차", "299.95% / 1.40대 (704대)", "299.98% / 1.40대 (783대)", "법정상한 300% 풀활용 · +79대"),
+    ("신축 세대수 (임대 포함)", "503세대 (임대 139세대)", "559세대 (임대 113세대)", "총 +56세대 · 임대 -26세대 대폭 감축"),
+    ("조합·일반 분양 세대수", "364세대 (84형 148·59형 182)", "446세대 (59형 208·74형 60·84형 96)", "분양물량 +82세대 (+22.5%) 수익성 급증"),
+    ("일반분양 매각수입 (추정)", "871.5억 원", "2,617.1억 원", "+1,745.5억 원 (약 3.0배 폭증!)"),
+    ("총 수입금액 (추정)", "4,742.5억 원", "5,871.7억 원", "+1,129.2억 원 (평당 5,700만 · 조합원 70%)"),
+    ("총 정비사업비 (추정)", "2,326.0억 원", "2,843.3억 원", "평당 공사비 840만 · 신탁44억·예비비80억 반영"),
+    ("종전자산 추산액", "1,840.0억 원", "2,134.8억 원", "+294.9억 (편입 필지 포함)"),
+    ("🏆 공식 추정 비례율", "131.33%", "141.85%", "+10.52%p 대폭 상승 (분담금 경감)"),
+]
 
 LIFE_PRICE_HISTORY: list[tuple[str, float, str]] = [
     ("2021-09", 9.60, "2021 상승장 전고점대"),
@@ -73,14 +107,14 @@ LIFE_PRICE_HISTORY: list[tuple[str, float, str]] = [
     ("2026-10", 12.50, "전용 84㎡ 12.0~12.7억 신고가 · 내 매수"),
 ]
 
-# Unified Dunchon 2-dong Moa Town (1+2+3 통합 추진) Master Roadmap
+# Unified Dunchon 2-dong Moa Town Roadmap updated with exact Dec 2026 ~ Jan 2027 milestones
 UNIFIED_MOATOWN_STAGES: list[dict] = [
-    {"step": "1단계", "name": "관리계획 승인·고시", "date": "2023.12", "state": "done", "note": "통합심의 통과 · 공식 지정 완료"},
-    {"step": "2단계", "name": "전 구역 조합설립인가", "date": "2025.08~2026.03", "state": "done", "note": "1·2·3구역 조합설립 및 신탁대행 완료"},
-    {"step": "3단계", "name": "1·2·3구역 통합 · 시공사 선정", "date": "2026~2027 (현재)", "state": "current", "note": "통합 추진 + 라이프 편입·관리계획 변경 핵심 국면"},
-    {"step": "4단계", "name": "사업시행인가 · 감정평가", "date": "예상 2027~2028", "state": "pending", "note": "종전자산 감정평가 및 조합원 분양신청"},
-    {"step": "5단계", "name": "관리처분 · 이주/철거", "date": "예상 2028~2029", "state": "pending", "note": "권리가액·분담금 최종 확정 및 이주"},
-    {"step": "6단계", "name": "착공 · 일반분양 · 입주", "date": "예상 2030~2033", "state": "pending", "note": "약 1,600~2,000세대 통합 브랜드 대단지 완공"},
+    {"step": "1단계", "name": "관리계획 고시 · 조합인가", "date": "2023.12 ~ 2026.03", "state": "done", "note": "서울시 고시 제2023-605호 · 1·2·3구역 조합설립 완료"},
+    {"step": "2단계", "name": "설계·감평·신탁사 확정", "date": "2026.09 ~ 2026.10", "state": "done", "note": "에이에이 설계 · 하나/미래새한 감평 · 신영부동산신탁 고시"},
+    {"step": "3단계", "name": "제6차 대의원회 (현재)", "date": "2026.12.09", "state": "current", "note": "🔥 라이프주택 편입 관리계획 변경 논의 · 교통/경관·CM 선정"},
+    {"step": "4단계", "name": "시공자 선정 임시총회", "date": "2027.01.16 예정", "state": "current", "note": "㈜대우건설 수의계약 선정 & 관리계획 변경(라이프 편입) 의결"},
+    {"step": "5단계", "name": "사업시행인가 · 감정평가", "date": "예상 2027 ~ 2028", "state": "pending", "note": "통합 건축심의 · 종전자산 감정평가(하나/미래새한) · 분양신청"},
+    {"step": "6단계", "name": "관리처분 · 착공 · 입주", "date": "예상 2028 ~ 2033", "state": "pending", "note": "3개 구역 동시 수행(CM 84개월 기준) · ~2,000세대 브랜드 타운"},
 ]
 
 TOHEOJE_INFO = {
@@ -90,69 +124,69 @@ TOHEOJE_INFO = {
     "moatown_pinpoint": "모아타운 구역 내 지목 '도로(사도)' 등 지분 쪼개기 방지 핀셋 토허제 병행",
     "cutoff_b": "2022년 1월 20일 (B구역 권리산정기준일)",
     "cutoff_a": "2023년 11월 2일 (A구역·확대구역 권리산정기준일)",
-    "owner_action": "연말(2026.12.31) 정부·서울시 연장/해제 발표에 따라 2027년 초 거래량 및 매도 유동성 분기점 도래",
+    "owner_action": "연말(2026.12.31) 정부·서울시 연장/해제 발표 + 2027.01.16 대우건설·라이프 편입 총회가 연속 촉매제",
 }
 
 CURATED_ARTICLES: dict[str, list[dict]] = {
     "moatown": [
         {
-            "title": "강동구 둔촌2동 모아타운 1·2·3구역 전 구역 조합설립 완료… 통합 시너지·시공사 선정 본궤도",
-            "source": "하우징타임즈 · 정비업계 종합",
-            "date": "2026-04",
-            "tag": "통합추진",
-            "summary": "2023.12 관리계획 고시 이후 1·2·3구역 모두 조합설립인가 및 신탁 사업대행 완료. 통합 추진 시 ~2,000세대급 대단지 시너지 기대.",
-            "url": "https://search.naver.com/search.naver?where=news&query=" + quote("둔촌2동 모아타운 통합 조합설립 시공사"),
+            "title": "[공식 회의자료] 2026.12.09 제6차 대의원회 개최 — 라이프 편입 관리계획 변경 & 2027.01.16 대우건설 시공사 선정 총회 상정",
+            "source": "둔촌2동모아주택2구역 조합 공식",
+            "date": "2026-12-01",
+            "tag": "공식문서",
+            "summary": "신영부동산신탁 사업대행 고시(10/14) · 자금차입 승인(11/6) 완료. 12/9 대의원회서 라이프주택 편입 관리계획 변경 논의 후 2027.01.16 ㈜대우건설 수의계약 선정 임시총회 개최 예정.",
+            "url": "https://search.naver.com/search.naver?where=news&query=" + quote("둔촌2동 모아타운 대우건설 신영부동산신탁"),
         },
         {
-            "title": "둔촌동 77-41번지 일대 모아타운, 시공사 수의계약·통합 설계로 브랜드 대단지 추진",
-            "source": "하우징헤럴드 · 아유경제",
-            "date": "2026-06",
-            "tag": "시공사선정",
-            "summary": "5호선 둔촌동역·9호선 중앙보훈병원역 더블역세권 + 올림픽파크포레온 인접 입지. 관리계획 추정비례율 140%대(공사비 상승 반영 재산정 주시).",
-            "url": "https://search.naver.com/search.naver?where=news&query=" + quote("둔촌동 77-41 모아타운 시공사"),
+            "title": "[공식 사업성] 구역계 변경으로 분양세대 +82세대 · 일반분양수입 3배(2,617억) · 추정비례율 141.85% 상향",
+            "source": "제6차 대의원회 회의자료 p.10~17",
+            "date": "2026-12-01",
+            "tag": "사업성핵심",
+            "summary": "최고 35층·건폐율 18.3%·임대 26세대 감축으로 사업성 대폭 개선. 평당 공사비 840만·일반분양 5,700만(조합원 70%) 기준 추정비례율 131.33% → 141.85%.",
+            "url": "https://search.naver.com/search.naver?where=news&query=" + quote("둔촌동 77-41 모아타운 비례율"),
         },
         {
-            "title": "둔촌2동 모아타운, 인접 구축 편입·정비계획 변경 시 약 2,000세대 규모 확대 가능성",
-            "source": "위키리크스한국 · 매일경제",
-            "date": "2026-05",
-            "tag": "구역확대",
-            "summary": "기존 1,600세대 계획에서 주변 노후 소규모 공동주택 추가 편입 시 사업면적 확대 및 기반시설 효율화로 대단지 프리미엄 강화 기대.",
-            "url": "https://search.naver.com/search.naver?where=news&query=" + quote("둔촌2동 모아타운 2000가구 확대"),
+            "title": "둔촌2동 모아타운 3개 구역 동시 CM 추진(84개월) · 분담금 절감 & 브랜드 유치 인센티브 명시",
+            "source": "제6차 대의원회 회의자료 p.18~28",
+            "date": "2026-12-01",
+            "tag": "통합시너지",
+            "summary": "12/10 건설사업관리(CM) 입찰공고 예정. 3개 구역 동시 수행 및 조합원 분담금 절감·공사비 검증(QS)을 핵심 과업으로 명시.",
+            "url": "https://search.naver.com/search.naver?where=news&query=" + quote("둔촌2동 모아타운 통합 추진"),
         },
     ],
     "life_apt": [
         {
-            "title": "둔촌동 라이프아파트 등 인접 구축, 모아타운 추가 편입 논의와 자산가치 재평가",
-            "source": "하우징워치 · 매일경제",
-            "date": "2026-03",
-            "tag": "편입이슈",
-            "summary": "2023년 초기 관리계획에서는 제외(제척)됐으나, 통합 모아타운 추진과 올림픽파크포레온 입주 효과로 라이프아파트 편입·정비 기대감 확대.",
-            "url": "https://search.naver.com/search.naver?where=news&query=" + quote("둔촌동 라이프아파트 모아타운"),
+            "title": "[공식 안건 제1호] 인접 '라이프주택' 모아타운 관리지역 추가 편입(+5,741.75㎡) 대의원회 논의 단계",
+            "source": "제6차 대의원회 회의자료 p.6~8",
+            "date": "2026-12-01",
+            "tag": "편입추진",
+            "summary": "라이프주택 편입으로 전체 관리지역 65,327㎡ → 71,069㎡ 확대(2구역 최종 23,300㎡). '규모의 경제' 실현으로 세대수 증가·단위 공사비 절감·조합원 분담금 경감 명시.",
+            "url": "https://search.naver.com/search.naver?where=news&query=" + quote("둔촌동 라이프아파트 모아타운 편입"),
         },
         {
-            "title": "둔촌동 라이프아파트 101동(전용 84㎡), 2025년 8억대 → 2026년 10월 12.0~12.7억 신고가",
+            "title": "둔촌동 라이프아파트 101동(전용 84㎡), 2025년 8억대 → 2026년 하반기 12.0~12.7억 신고가",
             "source": "국토부 실거래 · KB시세 종합",
             "date": "2026-10",
             "tag": "시세급등",
-            "summary": "전용 84.6㎡(대지지분 약 10.56평, 2026 공시가격 5.3억대) 기준 1년 반 만에 4억 이상 급등하며 모아타운 기대감을 선반영 중.",
+            "summary": "다필지 합산 대지지분 약 13.3평(44㎡) · 2026 개별공시지가 838.4만/㎡ · 공동주택 공시가 5.31~5.74억. 모아타운 편입·대우건설 기대감 반영.",
             "url": "https://search.naver.com/search.naver?where=news&query=" + quote("둔촌동 라이프 아파트 실거래가"),
         },
         {
-            "title": "구축 소규모 아파트의 모아타운 편입 핵심 관문: 주민 동의율 · 관리계획 변경 · 감정평가",
-            "source": "정비사업 리서치",
-            "date": "2026-08",
+            "title": "라이프아파트 편입 후속 관문: 12/9 대의원회 → 1/16 임시총회 상정 → 서울시·강동구 관리계획 변경 고시",
+            "source": "정비사업 일정 분석",
+            "date": "2026-12-04",
             "tag": "체크포인트",
-            "summary": "추가 편입 확정에는 라이프 주민 동의율 확보 + 서울시·강동구 관리계획 변경 승인 + 기존 통합 조합과의 권리/분담금 합의가 핵심.",
-            "url": "https://search.naver.com/search.naver?where=news&query=" + quote("모아타운 추가 편입 관리계획 변경"),
+            "summary": "현재 대의원회 논의 단계로, 2027.01.16 임시총회 가결 이후 강동구청·서울시 소규모주택정비 관리계획 변경 승인 및 라이프 소유주 조합설립 동의 절차가 핵심 마일스톤.",
+            "url": "https://search.naver.com/search.naver?where=news&query=" + quote("모아타운 관리계획 변경 편입 절차"),
         },
     ],
     "toheoje": [
         {
-            "title": "서울 25개 전 자치구 아파트 토지거래허가구역, 2026년 12월 31일 만료 앞두고 연장·해제 촉각",
+            "title": "서울 25개 전 자치구 아파트 토지거래허가구역, 2026년 12월 31일 만료 앞두고 연장·해제 임박",
             "source": "서울시 · 경제언론 종합",
-            "date": "2026-11",
+            "date": "2026-12",
             "tag": "연말 만료",
-            "summary": "강동구 둔촌동 아파트 포함 서울 전역 아파트 토허제 법정 기한이 2026.12.31 도래. 연말 정부·서울시 최종 발표 예정.",
+            "summary": "강동구 둔촌동 아파트 포함 서울 전역 아파트 토허제 법정 기한이 2026.12.31 도래. 연말 정부·서울시 최종 결론 예정.",
             "url": "https://search.naver.com/search.naver?where=news&query=" + quote("서울 강동구 토지거래허가구역 2026년 12월"),
         },
         {
@@ -160,7 +194,7 @@ CURATED_ARTICLES: dict[str, list[dict]] = {
             "source": "강동구청 고시",
             "date": "2024-01",
             "tag": "권리산정일",
-            "summary": "1993년 준공된 기존 구분등기 아파트(라이프 101동 401호)는 지분쪼개기 대상이 아니나, 통합·확대 편입 시 신규 고시 조건 재확인 필요.",
+            "summary": "1993년 준공 구분등기 라이프 101동 401호는 지분쪼개기 대상은 아니나, 관리계획 변경(라이프 편입) 고시 시 세부 조건 재확인 필요.",
             "url": "https://search.naver.com/search.naver?where=news&query=" + quote("둔촌동 77-41 권리산정기준일"),
         },
     ],
@@ -168,7 +202,7 @@ CURATED_ARTICLES: dict[str, list[dict]] = {
 
 
 # ==============================================================================
-# 2. Valuation & Presale Engine (감정평가액 · 권리가액 · 일반/조합원 분양가 · 분담금)
+# 2. Valuation & Presale Engine (59㎡ / 74㎡ / 84㎡ — Official Meeting Numbers)
 # ==============================================================================
 def compute_life_101_401_valuation(
     buy_price_eok: float = 12.50,
@@ -178,52 +212,51 @@ def compute_life_101_401_valuation(
     bldg_val_eok: float = 0.85,
     appraisal_mode: str = "대지지분+건물 합산 (기준안)",
     custom_appraisal_eok: float = 10.40,
-    prop_rate_pct: float = 105.0,
-    gen_py_price_man: float = 5200.0,
-    member_discount_pct: float = 18.0,
-    post_84_eok: float = 23.0,
-    post_59_eok: float = 17.5,
+    prop_rate_pct: float = 115.0,
+    gen_py_price_man: float = 5700.0,
+    member_discount_pct: float = 30.0,
+    post_84_eok: float = 24.0,
 ) -> dict:
-    """Estimate 101-401 appraisal value, rights value, general & member presale prices, and net profit."""
-    # Method 1: Official price x 1.35 (conservative current official-price basis)
+    """Estimate 101-401 appraisal, rights value, general/member presale prices (59/74/84㎡) & margin."""
     est_by_official = official_price_eok * 1.35
-    # Method 2: Land share (10.56 py) x per-py land appraisal + depreciated building value
     est_by_land = (land_share_py * land_unit_man / 10_000.0) + bldg_val_eok
-    # Method 3: Future appraisal reflection (when 2027-28 official price catches up to 12.5 eok market)
-    est_by_market_75 = buy_price_eok * 0.74
+    est_by_market_74 = buy_price_eok * 0.74
 
     if "공시가격" in appraisal_mode:
         appraisal_eok = est_by_official
     elif "시세 74%" in appraisal_mode:
-        appraisal_eok = est_by_market_75
+        appraisal_eok = est_by_market_74
     elif "직접" in appraisal_mode:
         appraisal_eok = custom_appraisal_eok
     else:
         appraisal_eok = est_by_land
 
     rights_eok = appraisal_eok * (prop_rate_pct / 100.0)
-
-    # Presale price calculations (59m2 = ~25 supply py, 84m2 = ~34 supply py)
     member_py_man = gen_py_price_man * (1.0 - member_discount_pct / 100.0)
 
+    # Exact supply areas from Page 14 (변경안 평형별 면적표):
+    # 59형: 공급 82.43㎡ (24.94평), 74형: 공급 101.86㎡ (30.81평), 84형: 공급 115.96㎡ (35.08평)
+    post_74_eok = round(post_84_eok * 0.88, 1)
+    post_59_eok = round(post_84_eok * 0.76, 1)
+
     plans = []
-    for label, supply_py, post_mkt in [
-        ("전용 59㎡ (25평형)", 25.0, post_59_eok),
-        ("전용 84㎡ (34평형 · 국평)", 34.0, post_84_eok),
+    for label, supply_py, units_cnt, post_mkt in [
+        ("전용 59㎡ (공급 24.9평)", 24.94, 208, post_59_eok),
+        ("전용 74㎡ (공급 30.8평)", 30.81, 60, post_74_eok),
+        ("전용 84㎡ (공급 35.1평 · 국평)", 35.08, 96, post_84_eok),
     ]:
         gen_price_eok = (gen_py_price_man * supply_py) / 10_000.0
         mem_price_eok = (member_py_man * supply_py) / 10_000.0
-        extra_contrib_eok = mem_price_eok - rights_eok  # positive = pay extra, negative = refund
+        extra_contrib_eok = mem_price_eok - rights_eok
         total_cost_eok = buy_price_eok + extra_contrib_eok
         est_profit_eok = post_mkt - total_cost_eok
         est_roi_pct = (est_profit_eok / total_cost_eok * 100.0) if total_cost_eok > 0 else 0.0
-        # Premium paid above rights value (실질 프리미엄 P = 매수가 - 권리가액)
-        premium_p_eok = buy_price_eok - rights_eok
 
         plans.append(
             {
                 "type": label,
                 "supply_py": supply_py,
+                "units_cnt": units_cnt,
                 "gen_price_eok": gen_price_eok,
                 "mem_price_eok": mem_price_eok,
                 "rights_eok": rights_eok,
@@ -232,7 +265,6 @@ def compute_life_101_401_valuation(
                 "post_mkt_eok": post_mkt,
                 "est_profit_eok": est_profit_eok,
                 "est_roi_pct": est_roi_pct,
-                "premium_p_eok": premium_p_eok,
             }
         )
 
@@ -243,7 +275,7 @@ def compute_life_101_401_valuation(
         "appraisal_eok": appraisal_eok,
         "est_by_official": est_by_official,
         "est_by_land": est_by_land,
-        "est_by_market_75": est_by_market_75,
+        "est_by_market_75": est_by_market_74,
         "prop_rate_pct": prop_rate_pct,
         "rights_eok": rights_eok,
         "premium_p_eok": buy_price_eok - rights_eok,
@@ -315,188 +347,111 @@ def fetch_life_apt_live_trades(molit_key: str) -> dict:
 # ==============================================================================
 def render_moatown_hero(live_price: float, buy_price: float, is_live_tx: bool) -> str:
     today_kst = datetime.now(timezone(timedelta(hours=9))).date()
-    d_days = (TOHEOJE_INFO["expiry_date"] - today_kst).days
-    dday_str = f"D-{d_days}" if d_days > 0 else ("D-DAY" if d_days == 0 else f"만료 후 {abs(d_days)}일")
+    d_toh = (TOHEOJE_INFO["expiry_date"] - today_kst).days
+    dday_toh = f"D-{d_toh}" if d_toh > 0 else ("D-DAY" if d_toh == 0 else f"만료 +{abs(d_toh)}일")
+    d_del = (date(2026, 12, 9) - today_kst).days
+    dday_del = f"D-{d_del}" if d_del > 0 else ("오늘 개최!" if d_del == 0 else "개최 완료")
+
     pnl_eok = live_price - buy_price
     pnl_col = "#4ade80" if pnl_eok >= 0 else "#fca5a5"
-    tx_badge = "국토부 LIVE" if is_live_tx else "2026.10 실거래"
+    tx_badge = "국토부 LIVE" if is_live_tx else "2026 하반기 실거래"
 
     return _compact(f"""
     <div class="hero-wrap">
       <div>
-        <div style="font-size:0.73rem; letter-spacing:0.09em; color:#a8a29e; font-weight:700;">DUNCHON 2-DONG UNIFIED MOATOWN × LIFE APT 101-401</div>
+        <div style="font-size:0.73rem; letter-spacing:0.09em; color:#d4a359; font-weight:700;">DUNCHON 2-DONG MOATOWN (제6차 대의원회 반영) × LIFE APT 101-401</div>
         <div style="font-size:1.52rem; font-weight:800; letter-spacing:-0.03em; margin-top:4px;">둔촌2동 통합 모아타운 &amp; 라이프아파트 101동 401호</div>
         <div style="font-size:0.82rem; color:#d6d3d1; margin-top:4px;">
-          {LIFE_APT_PROFILE['address']} · 전용 {LIFE_APT_PROFILE['exclu_m2']:.2f}㎡ · 대지지분 <b>약 44㎡(13.3평)</b> · 2026 개별공시지가 <b>838.4만/㎡</b> · 공동주택 공시가 <b>5.31~5.74억</b>
+          {LIFE_APT_PROFILE['address']} · 전용 {LIFE_APT_PROFILE['exclu_m2']:.2f}㎡ · 대지지분 <b>약 44㎡(13.3평)</b> · 시공사 <b>㈜대우건설</b> 추진 · 추정비례율 <b>141.85%</b>
         </div>
       </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:10px 15px;">
-          <div style="font-size:0.7rem; color:#a8a29e;">내 매수가 vs 시세 ({tx_badge})</div>
-          <div style="font-size:1.18rem; font-weight:800; font-variant-numeric:tabular-nums;">
-            {buy_price:.2f}억 <span style="font-size:0.78rem; color:{pnl_col};">→ 현재 {live_price:.2f}억 ({pnl_eok:+.2f}억)</span>
+      <div style="display:flex; gap:9px; flex-wrap:wrap;">
+        <div style="background:rgba(21,128,61,0.28); border:1px solid rgba(74,222,128,0.38); border-radius:14px; padding:10px 14px;">
+          <div style="font-size:0.69rem; color:#bbf7d0;">라이프 편입 · 6차 대의원회 (12/9)</div>
+          <div style="font-size:1.15rem; font-weight:800; color:#f0fdf4; font-variant-numeric:tabular-nums;">대의원 논의 단계 <span style="font-size:0.76rem; color:#86efac;">({dday_del})</span></div>
+        </div>
+        <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:10px 14px;">
+          <div style="font-size:0.69rem; color:#a8a29e;">내 매수가 vs 시세 ({tx_badge})</div>
+          <div style="font-size:1.15rem; font-weight:800; font-variant-numeric:tabular-nums;">
+            {buy_price:.2f}억 <span style="font-size:0.77rem; color:{pnl_col};">→ {live_price:.2f}억 ({pnl_eok:+.2f}억)</span>
           </div>
         </div>
-        <div style="background:rgba(185,28,28,0.28); border:1px solid rgba(248,113,113,0.35); border-radius:14px; padding:10px 15px;">
-          <div style="font-size:0.7rem; color:#fecaca;">강동구 토허제 만료 (2026.12.31)</div>
-          <div style="font-size:1.18rem; font-weight:800; color:#fef2f2; font-variant-numeric:tabular-nums;">{dday_str} <span style="font-size:0.75rem; color:#fecaca;">연말 발표 주목</span></div>
+        <div style="background:rgba(185,28,28,0.28); border:1px solid rgba(248,113,113,0.35); border-radius:14px; padding:10px 14px;">
+          <div style="font-size:0.69rem; color:#fecaca;">강동구 토허제 (2026.12.31)</div>
+          <div style="font-size:1.15rem; font-weight:800; color:#fef2f2; font-variant-numeric:tabular-nums;">{dday_toh} <span style="font-size:0.73rem; color:#fecaca;">연말 발표</span></div>
         </div>
       </div>
     </div>
     """)
 
 
-def render_valuation_summary_cards(val: dict) -> str:
-    p84 = val["plans"][1]
-    p59 = val["plans"][0]
-    p_col = "#15803d" if p84["est_profit_eok"] >= 0 else "#b91c1c"
-    return _compact(f"""
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:13px; margin:10px 0 16px 0;">
-      <div class="glass-card" style="padding:17px 19px;">
-        <div class="card-kicker"><span>101동 401호 예상 감정평가액</span><span class="ticker-badge">대지 {val['land_share_m2']:.1f}㎡({val['land_share_py']:.2f}평)</span></div>
-        <div style="font-size:1.72rem; font-weight:800; color:#1c1917; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">약 {val['appraisal_eok']:.2f}억</div>
-        <div style="font-size:0.75rem; color:#57534e;">공시가×1.35 {val['est_by_official']:.2f}억 · 지분합산 {val['est_by_land']:.2f}억 · 시세74% {val['est_by_market_75']:.2f}억</div>
-      </div>
-      <div class="glass-card" style="padding:17px 19px;">
-        <div class="card-kicker"><span>예상 권리가액 (비례율 {val['prop_rate_pct']:.0f}%)</span><span class="ticker-badge">실질 P {val['premium_p_eok']:+.2f}억</span></div>
-        <div style="font-size:1.72rem; font-weight:800; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">약 {val['rights_eok']:.2f}억</div>
-        <div style="font-size:0.75rem; color:#57534e;">감정가 {val['appraisal_eok']:.2f}억 × 비례율 {val['prop_rate_pct']:.0f}% (매수가 12.5억 대비 P {val['premium_p_eok']:.2f}억)</div>
-      </div>
-      <div class="glass-card" style="padding:17px 19px;">
-        <div class="card-kicker"><span>예상 분양가 (평당 {val['gen_py_price_man']:,.0f}만)</span><span class="ticker-badge">조합원 -{val['member_discount_pct']:.0f}%</span></div>
-        <div style="font-size:1.25rem; font-weight:800; color:#1c1917; margin:7px 0 3px 0; font-variant-numeric:tabular-nums;">
-          84㎡ 일반 {p84['gen_price_eok']:.1f}억 · 조합 {p84['mem_price_eok']:.1f}억
-        </div>
-        <div style="font-size:0.75rem; color:#57534e;">59㎡ 일반 {p59['gen_price_eok']:.1f}억 · 조합원 <b>{p59['mem_price_eok']:.1f}억</b> (평당 {val['member_py_man']:,.0f}만)</div>
-      </div>
-      <div class="glass-card" style="padding:17px 19px;">
-        <div class="card-kicker"><span>84㎡ 신청 시 총원가 &amp; 안전마진</span><span class="ticker-badge" style="color:{p_col}; background:{p_col}16;">분담금 {p84['extra_contrib_eok']:+.2f}억</span></div>
-        <div style="font-size:1.68rem; font-weight:800; color:{p_col}; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">{p84['est_profit_eok']:+.2f}억 ({p84['est_roi_pct']:+.1f}%)</div>
-        <div style="font-size:0.75rem; color:#57534e;">총원가 {p84['total_cost_eok']:.2f}억 vs 완공 시세 {p84['post_mkt_eok']:.1f}억 가정</div>
-      </div>
-    </div>
-    """)
-
-
-def render_presale_comparison_table(val: dict) -> str:
-    rows = []
-    for p in val["plans"]:
-        pcol = "#15803d" if p["est_profit_eok"] >= 0 else "#b91c1c"
-        contrib_lbl = f"+{p['extra_contrib_eok']:.2f}억 납부" if p["extra_contrib_eok"] >= 0 else f"{abs(p['extra_contrib_eok']):.2f}억 환급"
-        rows.append(
-            f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);">'
-            f'<td style="padding:13px 10px; font-weight:800; color:#1c1917;">{p["type"]}</td>'
-            f'<td style="padding:13px 8px; text-align:right; color:#57534e; font-variant-numeric:tabular-nums;">{p["gen_price_eok"]:.2f}억</td>'
-            f'<td style="padding:13px 8px; text-align:right; font-weight:700; color:#1d4ed8; font-variant-numeric:tabular-nums;">{p["mem_price_eok"]:.2f}억</td>'
-            f'<td style="padding:13px 8px; text-align:right; color:#1c1917; font-variant-numeric:tabular-nums;">{p["rights_eok"]:.2f}억</td>'
-            f'<td style="padding:13px 8px; text-align:right; font-weight:700; color:#b45309; font-variant-numeric:tabular-nums;">{contrib_lbl}</td>'
-            f'<td style="padding:13px 8px; text-align:right; font-weight:700; color:#1c1917; font-variant-numeric:tabular-nums;">{p["total_cost_eok"]:.2f}억</td>'
-            f'<td style="padding:13px 8px; text-align:right; color:#57534e; font-variant-numeric:tabular-nums;">{p["post_mkt_eok"]:.1f}억</td>'
-            f'<td style="padding:13px 8px; text-align:right; font-weight:800; color:{pcol}; font-variant-numeric:tabular-nums;">{p["est_profit_eok"]:+.2f}억 ({p["est_roi_pct"]:+.1f}%)</td>'
+def render_official_feasibility_panel() -> str:
+    """Highlight official business feasibility numbers from the 2026.12.09 6th Delegate Meeting."""
+    d = DELEGATE_MEETING_SUMMARY
+    rows_html = []
+    for k, before, after, delta in FEASIBILITY_COMPARE_ROWS:
+        is_hl = "비례율" in k or "일반분양" in k or "관리지역" in k
+        bg = "rgba(21,128,61,0.05)" if is_hl else "transparent"
+        dcol = "#15803d" if ("+" in delta or "상향" in delta or "풀활용" in delta) else "#1d4ed8"
+        rows_html.append(
+            f'<tr style="background:{bg}; border-bottom:1px solid rgba(28,25,23,0.07);">'
+            f'<td style="padding:10px 10px; font-weight:700; color:#1c1917;">{k}</td>'
+            f'<td style="padding:10px 8px; text-align:right; color:#78716c; font-variant-numeric:tabular-nums;">{before}</td>'
+            f'<td style="padding:10px 8px; text-align:right; font-weight:800; color:#1c1917; font-variant-numeric:tabular-nums;">{after}</td>'
+            f'<td style="padding:10px 10px; font-weight:700; color:{dcol}; font-size:0.79rem;">{delta}</td>'
             f'</tr>'
         )
+
     return _compact(f"""
-    <div class="glass-card" style="padding:20px 22px; overflow-x:auto; margin-bottom:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-        <span style="font-weight:800; font-size:0.98rem; color:#1c1917;">🧮 둔촌2동 통합 모아타운 · 라이프 101동 401호 평형별 분양가 &amp; 분담금 시뮬레이션</span>
-        <span style="font-size:0.74rem; color:#78716c;">총 투자원가 = 내 매수가({val['buy_price_eok']:.2f}억) + 예상 추가분담금 (취득세·이주비 이자 별도)</span>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:13px; margin:8px 0 14px 0;">
+      <div class="glass-card" style="padding:16px 18px;">
+        <div class="card-kicker"><span>공식 추정 비례율 (변경안)</span><span class="ticker-badge" style="color:#15803d; background:rgba(21,128,61,0.12);">+10.52%p ↑</span></div>
+        <div style="font-size:1.78rem; font-weight:900; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">141.85%</div>
+        <div style="font-size:0.75rem; color:#57534e;">기존 131.33% → 141.85% (공사비 평당 840만 반영)</div>
       </div>
-      <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+      <div class="glass-card" style="padding:16px 18px;">
+        <div class="card-kicker"><span>일반분양 수입 폭증</span><span class="ticker-badge" style="color:#1d4ed8; background:rgba(29,78,216,0.12);">3.0배 확대</span></div>
+        <div style="font-size:1.78rem; font-weight:900; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">2,617억</div>
+        <div style="font-size:0.75rem; color:#57534e;">기존 872억 → 2,617억 · 분양세대 364→446세대 (+82)</div>
+      </div>
+      <div class="glass-card" style="padding:16px 18px;">
+        <div class="card-kicker"><span>조합 공식 적용 분양가</span><span class="ticker-badge">조합원 70%</span></div>
+        <div style="font-size:1.5rem; font-weight:900; color:#1c1917; margin:7px 0 3px 0; font-variant-numeric:tabular-nums;">평당 5,700만</div>
+        <div style="font-size:0.75rem; color:#57534e;">일반 59형 14.2억·84형 20.0억 / 조합원 평당 3,990만</div>
+      </div>
+      <div class="glass-card" style="padding:16px 18px;">
+        <div class="card-kicker"><span>확정·예정 핵심 파트너</span><span class="ticker-badge" style="color:#b08338; background:rgba(176,131,56,0.14);">2027.01.16 총회</span></div>
+        <div style="font-size:1.32rem; font-weight:900; color:#1c1917; margin:7px 0 3px 0;">㈜대우건설 · 신영신탁</div>
+        <div style="font-size:0.75rem; color:#57534e;">하나·미래새한 감평 / 에이에이 설계 / CM 3개구역 동시</div>
+      </div>
+    </div>
+    <div class="glass-card" style="padding:20px 22px; overflow-x:auto; margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <span style="font-weight:800; font-size:0.98rem; color:#1c1917;">📊 공식 회의자료 사업성 핵심 비교 (기존안 → 변경안)</span>
+        <span style="font-size:0.73rem; color:#57534e; font-weight:600;">출처: {d['doc_title']}</span>
+      </div>
+      <table style="width:100%; border-collapse:collapse; font-size:0.83rem;">
         <thead>
           <tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.74rem; font-weight:600;">
-            <th style="padding:9px 10px; text-align:left;">신청 평형</th>
-            <th style="padding:9px 8px; text-align:right;">예상 일반분양가</th>
-            <th style="padding:9px 8px; text-align:right;">예상 조합원분양가</th>
-            <th style="padding:9px 8px; text-align:right;">내 권리가액</th>
-            <th style="padding:9px 8px; text-align:right;">예상 추가분담금</th>
-            <th style="padding:9px 8px; text-align:right;">총 투자원가</th>
-            <th style="padding:9px 8px; text-align:right;">완공 예상시세</th>
-            <th style="padding:9px 8px; text-align:right;">예상 안전마진</th>
+            <th style="padding:8px 10px; text-align:left;">사업성 항목</th>
+            <th style="padding:8px 8px; text-align:right;">기존 계획(안)</th>
+            <th style="padding:8px 8px; text-align:right;">변경 계획(안)</th>
+            <th style="padding:8px 10px; text-align:left;">사업성 개선 포인트</th>
           </tr>
         </thead>
-        <tbody>{"".join(rows)}</tbody>
+        <tbody>{"".join(rows_html)}</tbody>
       </table>
-      <div style="margin-top:12px; padding:11px 14px; border-radius:12px; background:#f2efe9; font-size:0.78rem; color:#57534e; line-height:1.55;">
-        <b style="color:#1c1917;">💡 둔촌동 544·544-1 라이프아파트 101동 401호 공부 실측 근거:</b>
-        건축물대장 용적률 산정 연면적(<b>7,360.37㎡</b>) ÷ 용적률(<b>201%</b>) = 다필지 합산 대지 약 <b>3,662㎡(1,108평)</b> →
-        상가 지분 제외 시 전용 84㎡ 대지지분은 <b>약 43~44㎡ (13.1~13.5평)</b>입니다.
-        *(일부 플랫폼에 뜨는 10.55평은 대표지번 544번지 단일필지 2,719.6㎡만 단순 나눈 수치)* ·
-        2026년 <b>개별공시지가 8,384,000원/㎡</b>(평당 2,772만) · <b>공동주택 공시가격 5.31억~5.74억</b>.
-        등기부등본상 소수점 대지지분을 위 입력칸에 직접 넣으시면 감정가·분담금이 즉시 정밀 재계산됩니다.
+      <div style="margin-top:12px; padding:11px 14px; border-radius:12px; background:#f2efe9; font-size:0.79rem; color:#44403c; line-height:1.55;">
+        <b style="color:#1c1917;">💡 사업성 핵심 요약 (라이프 보유자 관점):</b>
+        ① <b>라이프주택 추가 편입(+5,742㎡)은 현재 2026.12.09 제6차 대의원회 논의 단계</b>이며, 통과 시 <b>2027.01.16 임시총회(㈜대우건설 수의계약 선정과 동시 상정)</b>로 이어집니다.
+        ② 구역 정형화·임대 축소(-26세대)·층수 상향(31→35층)으로 <b>일반분양 수입이 3배(2,617억) 급증</b>하며 추정비례율이 <b>141.85%</b>까지 뛰었고, 라이프 편입 완료 시 <b>단위 공사비 절감 + 분담금 추가 경감</b>이 공식 제안사유로 명시되었습니다.
+        ③ 단, 공식안의 일반분양가(평당 5,700만)·조합원 70%·공사비(평당 840만)는 향후 관리처분 시 변동될 수 있으므로 아래 계산기에서 <b>공식안(141.85%) vs 보수적 실전안(110~115%)</b>을 꼭 비교해 보세요.
       </div>
     </div>
     """)
-
-
-def build_valuation_waterfall_chart(val: dict) -> go.Figure:
-    """Compare 59m2 vs 84m2 Total Cost (Buy Price + Extra Contribution) against General Presale & Post-Build Value."""
-    p59, p84 = val["plans"][0], val["plans"][1]
-    cats = ["전용 59㎡ (25평)", "전용 84㎡ (34평)"]
-
-    fig = go.Figure()
-    fig.add_trace(
-        go.Bar(
-            x=cats,
-            y=[val["buy_price_eok"], val["buy_price_eok"]],
-            name="내 매수가 (12.5억)",
-            marker_color="#18181b",
-            text=[f"매수 {val['buy_price_eok']:.1f}억"] * 2,
-            textposition="inside",
-            textfont=dict(color="#faf9f6", size=11),
-        )
-    )
-    fig.add_trace(
-        go.Bar(
-            x=cats,
-            y=[max(0.0, p59["extra_contrib_eok"]), max(0.0, p84["extra_contrib_eok"])],
-            name="예상 추가분담금",
-            marker_color="#b45309",
-            text=[f"+{p59['extra_contrib_eok']:.2f}억", f"+{p84['extra_contrib_eok']:.2f}억"],
-            textposition="inside",
-            textfont=dict(color="#faf9f6", size=11),
-        )
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=cats,
-            y=[p59["gen_price_eok"], p84["gen_price_eok"]],
-            mode="markers+text",
-            name="예상 일반분양가",
-            marker=dict(size=13, color="#1d4ed8", symbol="diamond"),
-            text=[f"일반분양 {p59['gen_price_eok']:.1f}억", f"일반분양 {p84['gen_price_eok']:.1f}억"],
-            textposition="middle right",
-            textfont=dict(color="#1d4ed8", size=11),
-        )
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=cats,
-            y=[p59["post_mkt_eok"], p84["post_mkt_eok"]],
-            mode="markers+text",
-            name="완공 후 예상시세",
-            marker=dict(size=14, color="#15803d", symbol="star"),
-            text=[f"완공시세 {p59['post_mkt_eok']:.1f}억 (+{p59['est_profit_eok']:.1f}억)", f"완공시세 {p84['post_mkt_eok']:.1f}억 (+{p84['est_profit_eok']:.1f}억)"],
-            textposition="top center",
-            textfont=dict(color="#15803d", size=11),
-        )
-    )
-    max_y = max(p84["post_mkt_eok"], p84["total_cost_eok"], p84["gen_price_eok"]) * 1.18
-    fig.update_layout(
-        title=dict(text="라이프 101동 401호 · 평형별 총 투자원가 vs 일반분양가 vs 완공 예상시세", font=dict(size=14, color="#1c1917")),
-        barmode="stack",
-        height=390,
-        margin=dict(l=46, r=70, t=64, b=34),
-        yaxis=dict(range=[0, max_y], ticksuffix="억", gridcolor="rgba(0,0,0,0.06)"),
-        paper_bgcolor="#faf9f6",
-        plot_bgcolor="#f5f2ec",
-        font=dict(color="#1c1917", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0.0, bgcolor="rgba(250,249,246,0)"),
-    )
-    return fig
 
 
 def render_unified_moatown_panel() -> str:
-    """Single unified Dunchon 2-dong Moa Town (1·2·3구역 통합) progress roadmap + Life Apt incorporation panel."""
     steps_html = []
     for stp in UNIFIED_MOATOWN_STAGES:
         if stp["state"] == "done":
@@ -513,8 +468,8 @@ def render_unified_moatown_panel() -> str:
             f'<div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700; color:{fg};">'
             f'<span>{icon}{stp["step"]}</span><span>{stp["date"]}</span>'
             f'</div>'
-            f'<div style="font-size:0.9rem; font-weight:800; color:#1c1917; margin:4px 0 3px 0;">{stp["name"]}</div>'
-            f'<div style="font-size:0.75rem; color:#57534e; line-height:1.42;">{stp["note"]}</div>'
+            f'<div style="font-size:0.89rem; font-weight:800; color:#1c1917; margin:4px 0 3px 0;">{stp["name"]}</div>'
+            f'<div style="font-size:0.74rem; color:#57534e; line-height:1.42;">{stp["note"]}</div>'
             f'</div>'
         )
 
@@ -522,25 +477,173 @@ def render_unified_moatown_panel() -> str:
     <div class="agent-panel" style="margin-bottom:16px;">
       <div class="agent-header">
         <div>
-          <div style="font-size:0.74rem; color:#1d4ed8; font-weight:700; letter-spacing:0.06em;">UNIFIED MASTERPLAN · 강동구 둔촌2동 모아타운 (1·2·3구역 통합 추진)</div>
-          <div style="font-size:1.08rem; font-weight:800; color:#1c1917; margin-top:4px;">전 구역 조합설립 완료 → 통합 시공사 선정 &amp; 라이프아파트 편입·확대 국면</div>
+          <div style="font-size:0.74rem; color:#1d4ed8; font-weight:700; letter-spacing:0.06em;">UNIFIED MASTERPLAN · 둔촌2동 모아타운 통합 추진 (1·2·3구역 동시 수행)</div>
+          <div style="font-size:1.06rem; font-weight:800; color:#1c1917; margin-top:4px;">{DELEGATE_MEETING_SUMMARY['life_status_badge']}</div>
           <div style="font-size:0.8rem; color:#57534e; margin-top:3px;">
-            전체 규모 약 <b>1,600 ~ 2,000세대</b> (라이프 등 인접 구축 편입 시 대단지 극대화) · 5호선 둔촌동역 &amp; 9호선 중앙보훈병원역 더블역세권 · 올림픽파크포레온 인접
+            전체 관리지역 <b>71,068.59㎡</b> (+5,741.75㎡ 확대) · 시공사 <b>㈜대우건설</b> 선정 총회(2027.01.16) · CM 3개 구역 동시 수행(84개월 기준)
           </div>
         </div>
-        <div class="agent-stance" style="background:rgba(29,78,216,0.14); color:#1d4ed8;">통합 진행률 약 55%</div>
+        <div class="agent-stance" style="background:rgba(21,128,61,0.14); color:#15803d;">대의원 논의 · 총회 임박</div>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(185px, 1fr)); gap:10px; margin-top:14px;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-top:14px;">
         {"".join(steps_html)}
-      </div>
-      <div style="margin-top:14px; padding:12px 15px; border-radius:14px; background:#f2efe9; font-size:0.8rem; color:#44403c; line-height:1.55;">
-        <b style="color:#1c1917;">🏢 라이프아파트(78세대) 편입 핵심 체크리스트:</b>
-        ① 초기 2023.12 관리계획에서는 미포함(제척) 상태였으나, 1·2·3구역 통합 추진과 맞물려 <b>구역 확대 편입(관리계획 변경)</b>이 핵심 호재로 작용 중 ·
-        ② 편입 확정 관문: <b>라이프 주민 동의율 확보 → 통합 조합 합의 → 강동구청·서울시 관리계획 변경 심의 통과</b> ·
-        ③ 편입 시 기존 대단지 시너지로 <b>일반분양가·브랜드 가치·환금성</b>이 독자 소규모 재건축 대비 크게 상승합니다.
       </div>
     </div>
     """)
+
+
+def render_valuation_summary_cards(val: dict) -> str:
+    p84 = val["plans"][2]
+    p74 = val["plans"][1]
+    p59 = val["plans"][0]
+    p_col = "#15803d" if p84["est_profit_eok"] >= 0 else "#b91c1c"
+    contrib_str = f"{p84['extra_contrib_eok']:+.2f}억" if p84["extra_contrib_eok"] >= 0 else f"{abs(p84['extra_contrib_eok']):.2f}억 환급"
+
+    return _compact(f"""
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:13px; margin:10px 0 16px 0;">
+      <div class="glass-card" style="padding:17px 19px;">
+        <div class="card-kicker"><span>101동 401호 예상 감정평가액</span><span class="ticker-badge">대지 {val['land_share_m2']:.1f}㎡({val['land_share_py']:.2f}평)</span></div>
+        <div style="font-size:1.72rem; font-weight:800; color:#1c1917; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">약 {val['appraisal_eok']:.2f}억</div>
+        <div style="font-size:0.74rem; color:#57534e;">공시가×1.35 {val['est_by_official']:.2f}억 · 지분합산 {val['est_by_land']:.2f}억 · 시세74% {val['est_by_market_75']:.2f}억</div>
+      </div>
+      <div class="glass-card" style="padding:17px 19px;">
+        <div class="card-kicker"><span>예상 권리가액 (비례율 {val['prop_rate_pct']:.1f}%)</span><span class="ticker-badge">실질 P {val['premium_p_eok']:+.2f}억</span></div>
+        <div style="font-size:1.72rem; font-weight:800; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">약 {val['rights_eok']:.2f}억</div>
+        <div style="font-size:0.74rem; color:#57534e;">감정가 {val['appraisal_eok']:.2f}억 × 비례율 {val['prop_rate_pct']:.1f}% (공식 변경안 141.85%)</div>
+      </div>
+      <div class="glass-card" style="padding:17px 19px;">
+        <div class="card-kicker"><span>예상 분양가 (평당 {val['gen_py_price_man']:,.0f}만)</span><span class="ticker-badge">조합원 -{val['member_discount_pct']:.0f}%</span></div>
+        <div style="font-size:1.15rem; font-weight:800; color:#1c1917; margin:7px 0 3px 0; font-variant-numeric:tabular-nums;">
+          84㎡ 일반 {p84['gen_price_eok']:.1f}억 · 조합 {p84['mem_price_eok']:.1f}억
+        </div>
+        <div style="font-size:0.74rem; color:#57534e;">59㎡ 조합 <b>{p59['mem_price_eok']:.1f}억</b> · 74㎡ 조합 <b>{p74['mem_price_eok']:.1f}억</b></div>
+      </div>
+      <div class="glass-card" style="padding:17px 19px;">
+        <div class="card-kicker"><span>84㎡ 총원가 &amp; 안전마진</span><span class="ticker-badge" style="color:{p_col}; background:{p_col}16;">분담금 {contrib_str}</span></div>
+        <div style="font-size:1.68rem; font-weight:800; color:{p_col}; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">{p84['est_profit_eok']:+.2f}억 ({p84['est_roi_pct']:+.1f}%)</div>
+        <div style="font-size:0.74rem; color:#57534e;">총원가 {p84['total_cost_eok']:.2f}억 vs 완공 시세 {p84['post_mkt_eok']:.1f}억 가정</div>
+      </div>
+    </div>
+    """)
+
+
+def render_presale_comparison_table(val: dict) -> str:
+    rows = []
+    for p in val["plans"]:
+        pcol = "#15803d" if p["est_profit_eok"] >= 0 else "#b91c1c"
+        contrib_lbl = (
+            f"+{p['extra_contrib_eok']:.2f}억 납부"
+            if p["extra_contrib_eok"] >= 0
+            else f"-{abs(p['extra_contrib_eok']):.2f}억 환급"
+        )
+        contrib_col = "#b45309" if p["extra_contrib_eok"] >= 0 else "#15803d"
+        rows.append(
+            f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);">'
+            f'<td style="padding:12px 10px; font-weight:800; color:#1c1917;">{p["type"]}<div style="font-size:0.71rem; color:#78716c; font-weight:500;">변경안 분양 {p["units_cnt"]}세대</div></td>'
+            f'<td style="padding:12px 8px; text-align:right; color:#57534e; font-variant-numeric:tabular-nums;">{p["gen_price_eok"]:.2f}억</td>'
+            f'<td style="padding:12px 8px; text-align:right; font-weight:700; color:#1d4ed8; font-variant-numeric:tabular-nums;">{p["mem_price_eok"]:.2f}억</td>'
+            f'<td style="padding:12px 8px; text-align:right; color:#1c1917; font-variant-numeric:tabular-nums;">{p["rights_eok"]:.2f}억</td>'
+            f'<td style="padding:12px 8px; text-align:right; font-weight:700; color:{contrib_col}; font-variant-numeric:tabular-nums;">{contrib_lbl}</td>'
+            f'<td style="padding:12px 8px; text-align:right; font-weight:700; color:#1c1917; font-variant-numeric:tabular-nums;">{p["total_cost_eok"]:.2f}억</td>'
+            f'<td style="padding:12px 8px; text-align:right; color:#57534e; font-variant-numeric:tabular-nums;">{p["post_mkt_eok"]:.1f}억</td>'
+            f'<td style="padding:12px 8px; text-align:right; font-weight:800; color:{pcol}; font-variant-numeric:tabular-nums;">{p["est_profit_eok"]:+.2f}억 ({p["est_roi_pct"]:+.1f}%)</td>'
+            f'</tr>'
+        )
+    return _compact(f"""
+    <div class="glass-card" style="padding:20px 22px; overflow-x:auto; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <span style="font-weight:800; font-size:0.98rem; color:#1c1917;">🧮 라이프 101동 401호 · 59㎡ / 74㎡ / 84㎡ 분양가 &amp; 분담금 비교</span>
+        <span style="font-size:0.74rem; color:#78716c;">공급면적: 제6차 대의원회 변경안 면적표 실측 반영 (59형 24.9평 · 74형 30.8평 · 84형 35.1평)</span>
+      </div>
+      <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+        <thead>
+          <tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.74rem; font-weight:600;">
+            <th style="padding:9px 10px; text-align:left;">신청 평형</th>
+            <th style="padding:9px 8px; text-align:right;">예상 일반분양가</th>
+            <th style="padding:9px 8px; text-align:right;">예상 조합원분양가</th>
+            <th style="padding:9px 8px; text-align:right;">내 권리가액</th>
+            <th style="padding:9px 8px; text-align:right;">예상 분담금/환급</th>
+            <th style="padding:9px 8px; text-align:right;">총 투자원가</th>
+            <th style="padding:9px 8px; text-align:right;">완공 예상시세</th>
+            <th style="padding:9px 8px; text-align:right;">예상 안전마진</th>
+          </tr>
+        </thead>
+        <tbody>{"".join(rows)}</tbody>
+      </table>
+      <div style="margin-top:12px; padding:11px 14px; border-radius:12px; background:#f2efe9; font-size:0.78rem; color:#57534e; line-height:1.55;">
+        <b style="color:#1c1917;">💡 둔촌동 544·544-1 라이프아파트 101동 401호 공부 근거:</b>
+        건축물대장 용적률 산정 연면적(<b>7,360.37㎡</b>) ÷ 용적률(<b>201%</b>) = 다필지 합산 대지 약 <b>3,662㎡</b> → 상가 제외 84㎡ 대지지분 약 <b>44㎡(13.3평)</b> ·
+        2026년 <b>개별공시지가 838.4만/㎡</b> · <b>공동주택 공시가 5.31~5.74억</b>.
+        감정평가법인(<b>하나·미래새한</b>) 선정이 이미 완료되었으며, 최종 분담금은 편입 고시 후 관리처분 단계에서 확정됩니다.
+      </div>
+    </div>
+    """)
+
+
+def build_valuation_waterfall_chart(val: dict) -> go.Figure:
+    plans = val["plans"]
+    cats = ["전용 59㎡", "전용 74㎡", "전용 84㎡"]
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            x=cats,
+            y=[val["buy_price_eok"]] * 3,
+            name="내 매수가 (12.5억)",
+            marker_color="#18181b",
+            text=[f"매수 {val['buy_price_eok']:.1f}억"] * 3,
+            textposition="inside",
+            textfont=dict(color="#faf9f6", size=11),
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            x=cats,
+            y=[max(0.0, p["extra_contrib_eok"]) for p in plans],
+            name="예상 추가분담금",
+            marker_color="#b45309",
+            text=[f"+{p['extra_contrib_eok']:.1f}억" if p["extra_contrib_eok"] > 0 else "환급" for p in plans],
+            textposition="inside",
+            textfont=dict(color="#faf9f6", size=11),
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=cats,
+            y=[p["gen_price_eok"] for p in plans],
+            mode="markers+text",
+            name="예상 일반분양가",
+            marker=dict(size=12, color="#1d4ed8", symbol="diamond"),
+            text=[f"일반 {p['gen_price_eok']:.1f}억" for p in plans],
+            textposition="bottom center",
+            textfont=dict(color="#1d4ed8", size=10.5),
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=cats,
+            y=[p["post_mkt_eok"] for p in plans],
+            mode="markers+text",
+            name="완공 후 예상시세",
+            marker=dict(size=14, color="#15803d", symbol="star"),
+            text=[f"{p['post_mkt_eok']:.1f}억 ({p['est_profit_eok']:+.1f}억)" for p in plans],
+            textposition="top center",
+            textfont=dict(color="#15803d", size=11),
+        )
+    )
+    max_y = max(p["post_mkt_eok"] for p in plans) * 1.18
+    fig.update_layout(
+        title=dict(text="라이프 101동 401호 · 평형별 총원가 vs 일반분양가 vs 완공시세", font=dict(size=14, color="#1c1917")),
+        barmode="stack",
+        height=390,
+        margin=dict(l=42, r=52, t=64, b=34),
+        yaxis=dict(range=[0, max_y], ticksuffix="억", gridcolor="rgba(0,0,0,0.06)"),
+        paper_bgcolor="#faf9f6",
+        plot_bgcolor="#f5f2ec",
+        font=dict(color="#1c1917", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0.0, bgcolor="rgba(250,249,246,0)"),
+    )
+    return fig
 
 
 def render_toheoje_panel() -> str:
@@ -569,7 +672,7 @@ def render_toheoje_panel() -> str:
           {TOHEOJE_INFO["moatown_pinpoint"]}
         </div>
         <div class="signal-item">
-          <span class="signal-tag" style="background:#15803d18; color:#15803d;">보유자 핵심 체크 (2026 연말)</span><br/>
+          <span class="signal-tag" style="background:#15803d18; color:#15803d;">보유자 핵심 체크 (연말~1월)</span><br/>
           {TOHEOJE_INFO["owner_action"]}
         </div>
       </div>
@@ -630,7 +733,7 @@ def build_life_apt_price_chart(buy_price_eok: float, live_trades: pd.DataFrame |
     fig.update_yaxes(range=[max(4.0, y_min), y_max], ticksuffix="억", side="right", gridcolor="rgba(0,0,0,0.06)")
     fig.update_layout(
         title=dict(text="둔촌동 라이프아파트 실거래가 흐름 vs 내 매수가 12.5억 (2021~2026)", font=dict(size=14, color="#1c1917")),
-        height=370,
+        height=390,
         margin=dict(l=32, r=60, t=58, b=28),
         paper_bgcolor="#faf9f6",
         plot_bgcolor="#f5f2ec",
@@ -647,14 +750,16 @@ def render_news_card_list(articles: list[dict], heading: str, search_query: str)
 
     rows = []
     for a in articles:
-        is_live = a.get("tag") == "실시간 뉴스"
-        t_bg = "rgba(21,128,61,0.12)" if is_live else "rgba(29,78,216,0.10)"
-        t_fg = "#15803d" if is_live else "#1d4ed8"
+        tag = a.get("tag", "")
+        if tag in ("실시간 뉴스", "공식문서", "사업성핵심", "편입추진"):
+            t_bg, t_fg = "rgba(21,128,61,0.12)", "#15803d"
+        else:
+            t_bg, t_fg = "rgba(29,78,216,0.10)", "#1d4ed8"
         sum_html = f'<div style="font-size:0.78rem; color:#57534e; margin-top:4px; line-height:1.48;">{a["summary"]}</div>' if a.get("summary") else ""
         rows.append(
             f'<div style="padding:12px 0; border-bottom:1px solid rgba(28,25,23,0.07);">'
             f'<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">'
-            f'<span style="display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:700; background:{t_bg}; color:{t_fg};">{a["tag"]}</span>'
+            f'<span style="display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:700; background:{t_bg}; color:{t_fg};">{tag}</span>'
             f'<span style="font-size:0.72rem; color:#78716c;">{a["source"]} · {a["date"]}</span>'
             f'</div>'
             f'<div style="margin-top:5px;"><a href="{a["url"]}" target="_blank" style="color:#1c1917; font-weight:700; font-size:0.89rem; text-decoration:none;">{a["title"]} ↗</a></div>'
