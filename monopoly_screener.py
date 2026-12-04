@@ -325,7 +325,7 @@ _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
 SCREENER_SCHEMA_V = "v4_12criteria"
-MODULE_REV = "r10_mcap_top50"
+MODULE_REV = "r11_dynamic_top50"
 
 US_TOP_MCAP_CATALOG: dict[str, tuple[str, str]] = {
     "AAPL": ("애플", "빅테크·플랫폼"),
@@ -336,10 +336,14 @@ US_TOP_MCAP_CATALOG: dict[str, tuple[str, str]] = {
     "META": ("메타 플랫폼스", "빅테크·플랫폼"),
     "AVGO": ("브로드컴", "반도체·AI"),
     "TSM": ("TSMC", "반도체·AI"),
+    "SPCX": ("스페이스X", "우주·AI·방산"),
+    "ANT": ("앤트로픽", "AI·소프트웨어"),
     "TSLA": ("테슬라", "전기차·AI"),
     "BRK-B": ("버크셔 해서웨이", "금융·지주"),
     "LLY": ("일라이 릴리", "헬스케어"),
     "WMT": ("월마트", "소비재·유통"),
+    "SKHY": ("SK하이닉스 (ADR)", "반도체·AI"),
+    "MU": ("마이크론", "반도체·AI"),
     "JPM": ("JP모건 체이스", "금융"),
     "V": ("비자", "금융·결제"),
     "XOM": ("엑슨모빌", "에너지"),
@@ -385,6 +389,21 @@ US_TOP_MCAP_CATALOG: dict[str, tuple[str, str]] = {
     "BLK": ("블랙록", "금융"),
 }
 
+_DUAL_CLASS_SKIP = {"GOOG", "BRK-A", "BRK.A", "NWS", "FOX", "BABA.F"}
+_SECTOR_EN_TO_KR = {
+    "Technology": "테크·AI",
+    "Communication Services": "빅테크·플랫폼",
+    "Consumer Cyclical": "소비재·유통",
+    "Consumer Defensive": "필수소비재",
+    "Financial Services": "금융",
+    "Healthcare": "헬스케어",
+    "Industrials": "산업재",
+    "Energy": "에너지",
+    "Basic Materials": "소재",
+    "Utilities": "유틸리티",
+    "Real Estate": "리츠·부동산",
+}
+
 
 def format_mcap_usd(mcap_usd: float | None) -> str:
     if not mcap_usd or mcap_usd <= 0:
@@ -397,42 +416,92 @@ def format_mcap_usd(mcap_usd: float | None) -> str:
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
-def fetch_us_marketcap_top50() -> list[dict]:
-    """Fetch live Market Cap ranking for top US mega-cap stocks via fast_info (~4-5s total)."""
+def fetch_us_marketcap_top50(mcap_v: str = "v2_dynamic") -> list[dict]:
+    """Dynamically fetch live US Market Cap TOP 50 via Yahoo Finance Screener (includes new IPOs like ANT, SPCX)."""
+    _ = mcap_v
+    rows: list[dict] = []
 
-    def _one(sym: str) -> dict | None:
-        try:
-            fi = yf.Ticker(sym).fast_info
-            mc = _safe_float(fi.get("marketCap")) if hasattr(fi, "get") else _safe_float(getattr(fi, "market_cap", None))
-            lp = _safe_float(fi.get("lastPrice")) if hasattr(fi, "get") else _safe_float(getattr(fi, "last_price", None))
-            pc = _safe_float(fi.get("previousClose")) if hasattr(fi, "get") else _safe_float(getattr(fi, "previous_close", None))
-            if not mc or not lp:
-                return None
-            chg = ((lp - pc) / pc * 100.0) if (pc and pc > 0) else 0.0
-            name_kr, sector = US_TOP_MCAP_CATALOG[sym]
-            return {
-                "symbol": sym,
-                "name_kr": name_kr,
-                "sector": sector,
-                "mcap_usd": mc,
-                "mcap_str": format_mcap_usd(mc),
-                "price": lp,
-                "chg_pct": chg,
-                "in_monopoly": sym in MONOPOLY_UNIVERSE,
-            }
-        except Exception:
-            return None
-
-    rows = []
-    with ThreadPoolExecutor(max_workers=10) as pool:
-        futs = {pool.submit(_one, sym): sym for sym in US_TOP_MCAP_CATALOG}
-        for fut in as_completed(futs, timeout=25):
-            try:
-                res = fut.result(timeout=8)
-                if res:
-                    rows.append(res)
-            except Exception:
+    # Primary: live dynamic Yahoo Finance EquityQuery screener (1 single API call, zero blind spots)
+    try:
+        q = yf.EquityQuery(
+            "and",
+            [
+                yf.EquityQuery("eq", ["region", "us"]),
+                yf.EquityQuery("gt", ["intradaymarketcap", 50_000_000_000]),
+            ],
+        )
+        res = yf.screen(q, size=80, sortField="intradaymarketcap", sortAsc=False)
+        quotes = res.get("quotes", []) if isinstance(res, dict) else []
+        seen: set[str] = set()
+        for qt in quotes:
+            sym = str(qt.get("symbol") or "").strip().upper()
+            if not sym or sym in seen or sym in _DUAL_CLASS_SKIP:
                 continue
+            # Filter out non-US OTC 5-letter 'F'/'Y' tickers unless explicitly listed/recognized
+            if len(sym) == 5 and sym.endswith(("F", "Y")) and sym not in US_TOP_MCAP_CATALOG:
+                continue
+            mc = _safe_float(qt.get("marketCap"))
+            lp = _safe_float(qt.get("regularMarketPrice"))
+            chg = _safe_float(qt.get("regularMarketChangePercent")) or 0.0
+            if not mc or not lp:
+                continue
+            seen.add(sym)
+            if sym in US_TOP_MCAP_CATALOG:
+                name_kr, sector = US_TOP_MCAP_CATALOG[sym]
+            else:
+                name_kr = qt.get("shortName") or qt.get("longName") or sym
+                raw_sec = qt.get("sectorDisp") or qt.get("sector") or ""
+                sector = _SECTOR_EN_TO_KR.get(raw_sec, raw_sec or "미국 대형주")
+            rows.append(
+                {
+                    "symbol": sym,
+                    "name_kr": name_kr,
+                    "sector": sector,
+                    "mcap_usd": mc,
+                    "mcap_str": format_mcap_usd(mc),
+                    "price": lp,
+                    "chg_pct": chg,
+                    "in_monopoly": sym in MONOPOLY_UNIVERSE,
+                }
+            )
+    except Exception:
+        rows = []
+
+    # Fallback: parallel fast_info over curated mega-cap catalog if screener endpoint is throttled
+    if len(rows) < 25:
+        def _one(sym: str) -> dict | None:
+            try:
+                fi = yf.Ticker(sym).fast_info
+                mc = _safe_float(fi.get("marketCap")) if hasattr(fi, "get") else _safe_float(getattr(fi, "market_cap", None))
+                lp = _safe_float(fi.get("lastPrice")) if hasattr(fi, "get") else _safe_float(getattr(fi, "last_price", None))
+                pc = _safe_float(fi.get("previousClose")) if hasattr(fi, "get") else _safe_float(getattr(fi, "previous_close", None))
+                if not mc or not lp:
+                    return None
+                chg = ((lp - pc) / pc * 100.0) if (pc and pc > 0) else 0.0
+                name_kr, sector = US_TOP_MCAP_CATALOG[sym]
+                return {
+                    "symbol": sym,
+                    "name_kr": name_kr,
+                    "sector": sector,
+                    "mcap_usd": mc,
+                    "mcap_str": format_mcap_usd(mc),
+                    "price": lp,
+                    "chg_pct": chg,
+                    "in_monopoly": sym in MONOPOLY_UNIVERSE,
+                }
+            except Exception:
+                return None
+
+        rows = []
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            futs = {pool.submit(_one, sym): sym for sym in US_TOP_MCAP_CATALOG}
+            for fut in as_completed(futs, timeout=25):
+                try:
+                    res = fut.result(timeout=8)
+                    if res:
+                        rows.append(res)
+                except Exception:
+                    continue
 
     rows.sort(key=lambda x: x["mcap_usd"], reverse=True)
     top50 = rows[:50]

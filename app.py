@@ -49,7 +49,7 @@ from macro_dashboard import (
     render_macro_regime_banner,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r10_mcap_top50":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r11_dynamic_top50":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
@@ -664,8 +664,8 @@ elif active_page == "👑 주식발굴":
 
     else:
         # 🏆 미국 시가총액 TOP 50 (클릭해서 바로 분석)
-        with st.spinner("미국 시가총액 TOP 50 실시간 순위를 불러오는 중..."):
-            top50_rows = fetch_us_marketcap_top50()
+        with st.spinner("Yahoo Finance 실시간 스크리너에서 미국 시가총액 TOP 50을 불러오는 중..."):
+            top50_rows = fetch_us_marketcap_top50(mcap_v="v2_dynamic")
 
         mc_f1, mc_f2, mc_f3 = st.columns([2.2, 1.2, 0.8], gap="small")
         with mc_f1:
