@@ -21,7 +21,7 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-RADAR_REV = "r3_card_guides"
+RADAR_REV = "r4_dxy_ma20"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -252,18 +252,23 @@ def load_reversal_radar_data(radar_v: str = RADAR_REV) -> dict:
     dxy_cooling = dxy_now is not None and dxy_ma20 is not None and dxy_now < dxy_ma20
     tnx_cooling = tnx_now is not None and tnx_ma20 is not None and tnx_now < tnx_ma20
     macro_peakout = dxy_cooling and tnx_cooling
+    ma_detail = (
+        f"달러 {dxy_now:.1f}(20일선 {dxy_ma20:.1f}) · 10년 금리 {tnx_now:.2f}%(20일선 {tnx_ma20:.2f}%)"
+        if (dxy_now and dxy_ma20 and tnx_now and tnx_ma20)
+        else ""
+    )
     if macro_peakout:
         mac_status, mac_col = "🟢 달러·금리 둘 다 내려감!", "#15803d"
-        mac_note = f"달러({dxy_now:.1f}) · 10년 금리({tnx_now:.2f}%) 모두 20일선 아래 — 주가 누르던 천장 열림"
+        mac_note = f"{ma_detail} — 둘 다 20일선 아래, 천장 열림"
     elif dxy_cooling or tnx_cooling:
         which = "달러" if dxy_cooling else "10년 금리"
         mac_status, mac_col = f"🟡 {which} 먼저 진정", "#b45309"
-        mac_note = f"달러 {dxy_now:.1f} · 10년 금리 {tnx_now:.2f}% — 나머지 하나도 꺾이면 호재"
+        mac_note = f"{ma_detail} — 나머지 하나도 20일선 아래면 호재"
     else:
         mac_status, mac_col = "🔴 달러·금리 둘 다 강세 압박", "#b91c1c"
         mac_note = (
-            f"달러 {dxy_now:.1f} · 10년 금리 {tnx_now:.2f}% 모두 20일선 위 — 기술주에 부담"
-            if (dxy_now and tnx_now)
+            f"{ma_detail} — 둘 다 20일선 위, 기술주 부담"
+            if ma_detail
             else "데이터 수신 대기"
         )
 
@@ -468,7 +473,7 @@ def build_reversal_radar_charts(radar: dict) -> go.Figure:
             "① 단기 공포 역전 (VIX ÷ 3개월 VIX · 1.0↑ 공포 폭증)",
             "② 채권 큰손 심리 (회사채 ÷ 국채 · 20일선 위면 안심)",
             "③ 하락 베팅 비율 (0.9↑ 바닥) & 1년 최저가 비율",
-            "④ 달러 지수(DXY) & 미국 10년 금리 (꺾이면 호재)",
+            "④ 달러(DXY) & 미국 10년 금리 · 20일선 (아래로 꺾이면 호재)",
         ),
     )
 
@@ -554,10 +559,11 @@ def build_reversal_radar_charts(radar: dict) -> go.Figure:
         )
         fig.update_yaxes(ticksuffix="%", row=2, col=1, secondary_y=True)
 
-    # (2,2) DXY (left) + 10Y Treasury Yield (right)
+    # (2,2) DXY (left) + 10Y Treasury Yield (right) with 20-day MAs
     dxy = ser["dxy"]
     tnx = ser["tnx"]
     if not dxy.empty:
+        dxy_20 = dxy.rolling(20).mean()
         fig.add_trace(
             go.Scatter(
                 x=dxy.index,
@@ -570,10 +576,24 @@ def build_reversal_radar_charts(radar: dict) -> go.Figure:
             col=2,
             secondary_y=False,
         )
+        if not dxy_20.dropna().empty:
+            fig.add_trace(
+                go.Scatter(
+                    x=dxy_20.index,
+                    y=dxy_20,
+                    name="DXY 20일선",
+                    line=dict(color="#78716c", width=1.4, dash="dash"),
+                    hovertemplate="%{y:.2f}<extra>DXY 20일선</extra>",
+                ),
+                row=2,
+                col=2,
+                secondary_y=False,
+            )
         dmin, dmax = float(dxy.min()), float(dxy.max())
         dpad = max((dmax - dmin) * 0.14, 0.5)
         fig.update_yaxes(range=[dmin - dpad, dmax + dpad], row=2, col=2, secondary_y=False)
     if not tnx.empty:
+        tnx_20 = tnx.rolling(20).mean()
         fig.add_trace(
             go.Scatter(
                 x=tnx.index,
@@ -586,6 +606,19 @@ def build_reversal_radar_charts(radar: dict) -> go.Figure:
             col=2,
             secondary_y=True,
         )
+        if not tnx_20.dropna().empty:
+            fig.add_trace(
+                go.Scatter(
+                    x=tnx_20.index,
+                    y=tnx_20,
+                    name="10년 금리 20일선",
+                    line=dict(color="#f59e0b", width=1.5, dash="dot"),
+                    hovertemplate="%{y:.2f}%<extra>10Y 20일선</extra>",
+                ),
+                row=2,
+                col=2,
+                secondary_y=True,
+            )
         tmin, tmax = float(tnx.min()), float(tnx.max())
         tpad = max((tmax - tmin) * 0.14, 0.08)
         fig.update_yaxes(range=[tmin - tpad, tmax + tpad], ticksuffix="%", row=2, col=2, secondary_y=True)
