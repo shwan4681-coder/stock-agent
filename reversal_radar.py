@@ -21,7 +21,7 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-RADAR_REV = "r2_plain_korean"
+RADAR_REV = "r3_card_guides"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -61,8 +61,9 @@ def _cnn_series(section: dict | None) -> pd.Series:
 
 
 @st.cache_data(ttl=900, show_spinner=False)
-def load_reversal_radar_data() -> dict:
+def load_reversal_radar_data(radar_v: str = RADAR_REV) -> dict:
     """Fetch all live Wall Street reversal indicators in 1 CNN call + 1 batched Yahoo download (~1.5s)."""
+    _ = radar_v
     # 1. CNN institutional sub-indicators (Put/Call, 52W High-Low, McClellan Breadth, Junk Bond, Safe Haven)
     cnn_raw: dict = {}
     try:
@@ -189,18 +190,18 @@ def load_reversal_radar_data() -> dict:
     tilt_txt = f"골고루 상승 ({rsp_spy_5d:+.2f}%)" if rsp_spy_5d >= 0 else f"대형주 쏠림 ({rsp_spy_5d:+.2f}%)"
     energy_txt = ""
     if mcclellan_now is not None:
-        e_lbl = "강함" if mcclellan_now >= 500 else "보통" if mcclellan_now > 0 else "침체 바닥"
-        energy_txt = f" · 매수체력 {mcclellan_now:,.0f}({e_lbl})"
+        e_lbl = "양호" if mcclellan_now >= 300 else "보통" if mcclellan_now > 0 else "침체 바닥"
+        energy_txt = f" · 매수체력 {e_lbl}({mcclellan_now:,.0f})"
 
     if breadth_washout:
         br_status, br_col = "🚨 업종 대부분 하락 (바닥권)", "#15803d"
-        br_note = f"50일선 위 업종 {sectors_above_ma50}/{sectors_valid}개뿐 — 팔 사람 다 털린 과매도 바닥권{energy_txt}"
+        br_note = f"50일선 위 업종 {sectors_above_ma50}/{sectors_valid}개뿐 — 팔 사람 다 털린 바닥권{energy_txt}"
     elif breadth_thrust:
         br_status, br_col = "🟢 전 종목 골고루 반등!", "#15803d"
-        br_note = f"50일선 위 업종 {sectors_above_ma50}/{sectors_valid}개 · 최근 5일 {tilt_txt}{energy_txt}"
+        br_note = f"50일선 위 업종 {sectors_above_ma50}/{sectors_valid}개 · {tilt_txt}{energy_txt}"
     else:
         br_status, br_col = "🟡 일부 업종만 오르는 중", "#b45309"
-        br_note = f"50일선 위 업종 {sectors_above_ma50}/{sectors_valid}개 · 최근 5일 {tilt_txt}{energy_txt}"
+        br_note = f"50일선 위 업종 {sectors_above_ma50}/{sectors_valid}개 · {tilt_txt}{energy_txt}"
 
     # ---- Indicator 4: NYSE 52-Week High-Low Net Strength & Contraction Divergence ----
     str_now = float(strength_s.iloc[-1]) if not strength_s.empty else None
@@ -318,6 +319,7 @@ def load_reversal_radar_data() -> dict:
             "status": vix_status,
             "color": vix_col,
             "note": vix_note,
+            "guide": "당장 내일 공포 ÷ 3개월 뒤 공포입니다. 1.0 위로 치솟았다가 다시 1.0 아래로 내려오면 큰 공포 고비를 넘긴 반등 신호입니다.",
         },
         {
             "num": "2",
@@ -327,6 +329,7 @@ def load_reversal_radar_data() -> dict:
             "status": cred_status,
             "color": cred_col,
             "note": cred_note,
+            "guide": "채권 큰손들이 안심하면 위험한 회사채를 다시 삽니다. 20일선 위로 올라오거나 주가보다 먼저 반등하면 안심 신호입니다.",
         },
         {
             "num": "3",
@@ -336,6 +339,7 @@ def load_reversal_radar_data() -> dict:
             "status": br_status,
             "color": br_col,
             "note": br_note,
+            "guide": "미국 11개 산업 중 몇 개가 버티는지 봅니다. 3개 이하로 무너지면 과매도 바닥, 전 종목이 골고루 오르면 건강한 반등입니다.",
         },
         {
             "num": "4",
@@ -345,6 +349,7 @@ def load_reversal_radar_data() -> dict:
             "status": hl_status,
             "color": hl_col,
             "note": hl_note,
+            "guide": "1년 최고가 종목 수에서 최저가 종목 수를 뺀 비율입니다. -4% 이하로 꺾였다가 다시 올라오면 개별주 바닥 다지기 신호입니다.",
         },
         {
             "num": "5",
@@ -354,6 +359,7 @@ def load_reversal_radar_data() -> dict:
             "status": pc_status,
             "color": pc_col,
             "note": pc_note,
+            "guide": "하락 보험(풋) ÷ 상승 베팅(콜) 비율입니다. 0.90 이상이면 다들 무서워해 반등 임박, 0.62 이하면 단기 과열 주의 구간입니다.",
         },
         {
             "num": "6",
@@ -363,6 +369,7 @@ def load_reversal_radar_data() -> dict:
             "status": mac_status,
             "color": mac_col,
             "note": mac_note,
+            "guide": "미국 주식을 짓누르는 두 개의 천장입니다. 달러와 10년 금리가 둘 다 20일선 아래로 꺾이면 기술주 반등에 큰 호재입니다.",
         },
     ]
 
@@ -396,6 +403,12 @@ def render_reversal_radar_html(radar: dict) -> str:
     cards_html = []
     for c in radar["cards"]:
         cc = c["color"]
+        guide_html = (
+            f'<div style="font-size:0.73rem; color:#78716c; line-height:1.45; margin-top:7px; padding-top:7px; border-top:1px dashed rgba(28,25,23,0.10);">'
+            f'💡 {c["guide"]}</div>'
+            if c.get("guide")
+            else ""
+        )
         cards_html.append(
             f'<div style="background:#f5f2ec; border:1px solid rgba(28,25,23,0.08); border-radius:16px; padding:15px 16px;">'
             f'<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">'
@@ -406,7 +419,8 @@ def render_reversal_radar_html(radar: dict) -> str:
             f'<span style="font-size:1.32rem; font-weight:800; color:#1c1917; white-space:nowrap; font-variant-numeric:tabular-nums;">{c["value"]}</span>'
             f'<span style="font-size:0.70rem; color:#78716c; text-align:right;">기준 {c["rule"]}</span>'
             f'</div>'
-            f'<div style="font-size:0.76rem; color:#57534e; line-height:1.45;">{c["note"]}</div>'
+            f'<div style="font-size:0.77rem; font-weight:600; color:#292524; line-height:1.45;">{c["note"]}</div>'
+            f'{guide_html}'
             f'</div>'
         )
 

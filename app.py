@@ -64,7 +64,7 @@ from monopoly_screener import (
     scan_monopoly_universe,
 )
 import reversal_radar
-if getattr(reversal_radar, "RADAR_REV", "") != "r2_plain_korean":
+if getattr(reversal_radar, "RADAR_REV", "") != "r3_card_guides":
     importlib.reload(reversal_radar)
 from reversal_radar import (
     build_reversal_radar_charts,
@@ -326,7 +326,7 @@ if active_page == "📊 시장현황":
         "단기 공포 · 채권 큰손 · 업종 건강도 · 1년 최저가 종목 · 하락 베팅 · 달러/금리"
     )
     try:
-        radar_data = load_reversal_radar_data()
+        radar_data = load_reversal_radar_data(radar_v="r3_card_guides")
         st.markdown(render_reversal_radar_html(radar_data), unsafe_allow_html=True)
         with st.expander("📖 초보자용 쉬운 해설 보기 (각 지표가 무슨 뜻인가요?)", expanded=False):
             st.markdown(
