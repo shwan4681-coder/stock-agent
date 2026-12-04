@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 import os
+from pathlib import Path
 import streamlit as st
 
 from realestate.agent_analyzer import (
@@ -60,6 +61,7 @@ from realestate.moatown_view import (
     render_news_card_list,
     render_official_feasibility_panel,
     render_presale_comparison_table,
+    render_royal_84_summary_panel,
     render_toheoje_panel,
     render_unified_moatown_panel,
     render_valuation_summary_cards,
@@ -399,6 +401,25 @@ def render_seoul_realestate_app() -> None:
 
         st.markdown('<div class="section-title">📊 제6차 대의원회 공식 사업성 분석 (2026.12.09 · 라이프 편입 논의 단계)</div>', unsafe_allow_html=True)
         st.markdown(render_official_feasibility_panel(), unsafe_allow_html=True)
+
+        st.markdown('<div class="section-title">🏢 84㎡ 로얄동 · 로얄층 · 뷰 도면 포인팅 (변경안 배치도 · PDF p.16)</div>', unsafe_allow_html=True)
+        assets_dir = Path(__file__).resolve().parent / "assets"
+        siteplan_img = assets_dir / "royal_84_siteplan_annotated.png"
+        plan_p11_img = assets_dir / "moatown_plan_change_p11.png"
+        if siteplan_img.exists():
+            st.image(
+                str(siteplan_img),
+                width="stretch",
+                caption="둔촌2동 모아주택 2구역 제6차 대의원회 변경안 배치도(35층 · 559세대 · 84㎡ 96세대) 기준 로얄동·조망 포인팅",
+            )
+        st.markdown(render_royal_84_summary_panel(), unsafe_allow_html=True)
+        if plan_p11_img.exists():
+            with st.expander("🗺️ 제1호 안건 · 라이프아파트 포함 관리계획 변경(안) 구역도 보기 (PDF p.11 · 2구역 23,300㎡)", expanded=False):
+                st.image(
+                    str(plan_p11_img),
+                    width="stretch",
+                    caption="제1호 안건 소규모주택정비 관리계획 변경(안): 라이프아파트(+5,741.75㎡) 포함 시 2구역 23,300㎡ 확장 구역계",
+                )
 
         st.markdown('<div class="section-title">🧮 내 라이프 101동 401호 감정평가액 · 59/74/84㎡ 분양가 · 분담금 계산기</div>', unsafe_allow_html=True)
         st.caption(

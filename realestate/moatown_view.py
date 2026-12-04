@@ -451,6 +451,40 @@ def render_official_feasibility_panel() -> str:
     """)
 
 
+def render_royal_84_summary_panel() -> str:
+    """Render concise 3-card royal building & view ranking for 84m2 units from PDF p.16."""
+    return _compact("""
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:13px; margin:10px 0 12px 0;">
+      <div class="glass-card" style="padding:16px 18px; border:1.5px solid rgba(220,38,38,0.34);">
+        <div class="card-kicker"><span style="color:#dc2626; font-weight:800;">🥇 1순위 로얄동 · 203동 남측</span><span class="ticker-badge" style="color:#dc2626; background:rgba(220,38,38,0.12);">35F · 34세대</span></div>
+        <div style="font-size:1.15rem; font-weight:900; color:#1c1917; margin:6px 0 4px 0;">판상형 정남향 · 로얄층 20~34층</div>
+        <div style="font-size:0.76rem; color:#44403c; line-height:1.5;">
+          앞동 <b>205동이 12층 저층</b>이라 <b>15층 이상</b>이면 영구 개방감 확보. 20층↑ 고층에서 <b>올림픽파크포레온 · 일자산 파노라마 뷰</b> 기대.
+        </div>
+      </div>
+      <div class="glass-card" style="padding:16px 18px; border:1px solid rgba(29,78,216,0.28);">
+        <div class="card-kicker"><span style="color:#1d4ed8; font-weight:800;">🥈 2순위 · 201동 서측</span><span class="ticker-badge" style="color:#1d4ed8; background:rgba(29,78,216,0.12);">29F · 28세대</span></div>
+        <div style="font-size:1.15rem; font-weight:900; color:#1c1917; margin:6px 0 4px 0;">판상형 정남향 · 로얄층 18~28층</div>
+        <div style="font-size:0.76rem; color:#44403c; line-height:1.5;">
+          단지 중앙광장 및 <b>202동(14층 저층)</b> 너머 <b>16층 이상</b> 탁 트인 남향 조망. 단, 2~8층 저층은 지하주차장 출입구 소음 주의.
+        </div>
+      </div>
+      <div class="glass-card" style="padding:16px 18px; border:1px solid rgba(180,83,9,0.28);">
+        <div class="card-kicker"><span style="color:#b45309; font-weight:800;">🥉 3순위 · 203동 북측</span><span class="ticker-badge" style="color:#b45309; background:rgba(180,83,9,0.12);">35F · 34세대</span></div>
+        <div style="font-size:1.15rem; font-weight:900; color:#1c1917; margin:6px 0 4px 0;">서향 시티뷰 · 로얄층 23~34층</div>
+        <div style="font-size:0.76rem; color:#44403c; line-height:1.5;">
+          서쪽 <b>올림픽파크서한포레스트(최고 20층)</b>를 넘기는 <b>23층↑ 초고층</b>에서 <b>올림픽공원 · 잠실 롯데타워 노을/야경 뷰</b> 특화.
+        </div>
+      </div>
+    </div>
+    <div style="padding:10px 14px; border-radius:12px; background:#f2efe9; font-size:0.78rem; color:#44403c; line-height:1.55; margin-bottom:14px;">
+      <b style="color:#1c1917;">📌 도면 해석 체크포인트:</b>
+      위 포인팅 도면은 제6차 대의원회 <b>제2호 안건 [변경(안)] 배치도(PDF p.16 · 최고 35층 · 559세대 · 84㎡ 96세대)</b> 원본 기준입니다.
+      향후 <b>제1호 안건(라이프아파트 +5,742㎡ 추가 편입 → 2구역 23,300㎡)</b>이 최종 고시되면 우측 하단 <b>라이프아파트 부지(남동 최전면)</b>까지 통합 재설계되며, 그 자리에 새로운 최전면 84㎡ 슈퍼 로얄동이 추가될 수 있습니다.
+    </div>
+    """)
+
+
 def render_unified_moatown_panel() -> str:
     steps_html = []
     for stp in UNIFIED_MOATOWN_STAGES:
