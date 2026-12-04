@@ -580,6 +580,113 @@ def render_presale_comparison_table(val: dict) -> str:
     """)
 
 
+def render_conservative_stress_panel(
+    buy_price_eok: float,
+    official_price_eok: float,
+    land_share_py: float,
+    land_unit_man: float,
+    appraisal_mode: str,
+    custom_appraisal_eok: float,
+    post_84_eok: float,
+) -> str:
+    """Side-by-side stress test comparing Official (141.85%) vs Conservative 2.5억 (115%) vs High-Cost 3.0억 (110%)."""
+    scenarios = [
+        (
+            "조합 공식안 (낙관)",
+            "공사비 840만/평 · 비례율 141.85%",
+            "일반 5,700만 · 조합원 30%↓",
+            141.85,
+            5700.0,
+            30.0,
+            "#15803d",
+            "rgba(21,128,61,0.10)",
+            "rgba(21,128,61,0.28)",
+            "제6차 대의원회",
+        ),
+        (
+            "실전 보수안 (권장 버퍼)",
+            "공사비 950만/평 · 비례율 115.0%",
+            "일반 5,500만 · 조합원 25%↓",
+            115.0,
+            5500.0,
+            25.0,
+            "#b45309",
+            "rgba(180,83,9,0.10)",
+            "rgba(180,83,9,0.34)",
+            "현실 자금계획",
+        ),
+        (
+            "공사비 급등 스트레스",
+            "공사비 1,000만+/평 · 비례율 110.0%",
+            "일반 5,500만 · 조합원 25%↓",
+            110.0,
+            5500.0,
+            25.0,
+            "#b91c1c",
+            "rgba(185,28,28,0.09)",
+            "rgba(185,28,28,0.28)",
+            "3억 버퍼 기준",
+        ),
+    ]
+
+    cards_html = []
+    for title, cost_sub, price_sub, prate, gpy, disc, accent, bg, bdr, badge in scenarios:
+        res = compute_life_101_401_valuation(
+            buy_price_eok=buy_price_eok,
+            official_price_eok=official_price_eok,
+            land_share_py=land_share_py,
+            land_unit_man=land_unit_man,
+            appraisal_mode=appraisal_mode,
+            custom_appraisal_eok=custom_appraisal_eok,
+            prop_rate_pct=prate,
+            gen_py_price_man=gpy,
+            member_discount_pct=disc,
+            post_84_eok=post_84_eok,
+        )
+        p59, p74, p84 = res["plans"][0], res["plans"][1], res["plans"][2]
+
+        def _fmt_contrib(x: float) -> str:
+            return f"+{x:.2f}억 분담" if x > 0 else f"{x:.2f}억 환급"
+
+        hl_style = f"border:1.5px solid {bdr};" if "권장" in title else f"border:1px solid {bdr};"
+        cards_html.append(
+            f'<div class="glass-card" style="padding:17px 19px; {hl_style}">'
+            f'<div class="card-kicker">'
+            f'<span style="color:#1c1917; font-weight:800;">{title}</span>'
+            f'<span class="ticker-badge" style="color:{accent}; background:{bg};">{badge}</span>'
+            f'</div>'
+            f'<div style="font-size:0.74rem; color:#57534e; margin-top:4px;">{cost_sub} · {price_sub}</div>'
+            f'<div style="margin:10px 0 8px 0; padding:10px 12px; border-radius:12px; background:{bg};">'
+            f'<div style="font-size:0.71rem; color:#57534e; font-weight:700;">국평 84㎡ 신청 시 예상 분담금 · 총원가</div>'
+            f'<div style="font-size:1.36rem; font-weight:900; color:{accent}; font-variant-numeric:tabular-nums; margin-top:2px;">{_fmt_contrib(p84["extra_contrib_eok"])}</div>'
+            f'<div style="font-size:0.76rem; color:#1c1917; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums;">'
+            f'총원가 {p84["total_cost_eok"]:.2f}억 · 완공시세 {p84["post_mkt_eok"]:.1f}억 → '
+            f'<span style="color:#15803d;">{p84["est_profit_eok"]:+.2f}억 ({p84["est_roi_pct"]:+.0f}%)</span>'
+            f'</div>'
+            f'</div>'
+            f'<div style="display:flex; justify-content:space-between; font-size:0.74rem; color:#57534e; padding-top:4px; border-top:1px solid rgba(28,25,23,0.08); font-variant-numeric:tabular-nums;">'
+            f'<span>권리가액 <b>{res["rights_eok"]:.2f}억</b></span>'
+            f'<span>59㎡ <b>{_fmt_contrib(p59["extra_contrib_eok"])}</b></span>'
+            f'<span>74㎡ <b>{_fmt_contrib(p74["extra_contrib_eok"])}</b></span>'
+            f'</div>'
+            f'</div>'
+        )
+
+    return _compact(f"""
+    <div style="margin:6px 0 16px 0;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:13px;">
+        {"".join(cards_html)}
+      </div>
+      <div style="margin-top:10px; padding:11px 15px; border-radius:12px; background:#f2efe9; font-size:0.79rem; color:#44403c; line-height:1.58;">
+        <b style="color:#1c1917;">🛡️ 실전 자금계획 가이드 (공사비 상승 대비):</b>
+        조합 공식안(공사비 840만/평 · 비례율 141.85%)은 84㎡도 소액 환급이지만, 실제 착공 시점 공사비가 <b>평당 950~1,000만 원대</b>로 올라 비례율이 <b>110~115%</b>까지 내려오면
+        <b>84㎡ 기준 추가분담금 약 2.5~3.0억(총원가 15.0~15.5억)</b>이 발생합니다.
+        그럼에도 완공 예상시세({post_84_eok:.1f}억) 대비 <b>+8.5~9.0억 수준의 안전마진</b>이 유지되므로, <b>분담금 현금 버퍼 2.5~3.0억 + 6~8년 보유 체력</b>을 기준으로 준비하시는 것이 가장 안전합니다.
+      </div>
+    </div>
+    """)
+
+
 def build_valuation_waterfall_chart(val: dict) -> go.Figure:
     plans = val["plans"]
     cats = ["전용 59㎡", "전용 74㎡", "전용 84㎡"]

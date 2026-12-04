@@ -55,6 +55,7 @@ from realestate.moatown_view import (
     compute_life_101_401_valuation,
     fetch_google_news_rss,
     fetch_life_apt_live_trades,
+    render_conservative_stress_panel,
     render_moatown_hero,
     render_news_card_list,
     render_official_feasibility_panel,
@@ -406,20 +407,22 @@ def render_seoul_realestate_app() -> None:
         )
 
         preset_opt = st.radio(
-            "사업성 시나리오 프리셋",
+            "사업성 시나리오 프리셋 (공사비 · 비례율 가정)",
             options=[
-                "조합 공식 대의원회 기준 (비례율 141.85% · 일반 5,700만 · 조합원 30%↓)",
-                "보수적 실전 기준 (비례율 115.0% · 일반 5,500만 · 조합원 25%↓)",
+                "실전 보수 기준 (공사비 950만 · 비례율 115% · 84㎡ 분담 ~2.5억 · 권장)",
+                "공사비 급등 스트레스 (공사비 1,000만+ · 비례율 110% · 84㎡ 분담 ~3.0억)",
+                "조합 공식 대의원회 기준 (공사비 840만 · 비례율 141.85% · 30%↓)",
             ],
             index=0,
             horizontal=True,
             key="re_moa_preset",
         )
-        is_official_preset = "141.85" in preset_opt
-        p_sfx = "off" if is_official_preset else "cons"
-        def_prop = 141.85 if is_official_preset else 115.00
-        def_gen_py = 5700 if is_official_preset else 5500
-        def_disc = 30 if is_official_preset else 25
+        if "141.85" in preset_opt:
+            p_sfx, def_prop, def_gen_py, def_disc = "off", 141.85, 5700, 30
+        elif "110%" in preset_opt:
+            p_sfx, def_prop, def_gen_py, def_disc = "stress", 110.00, 5500, 25
+        else:
+            p_sfx, def_prop, def_gen_py, def_disc = "cons", 115.00, 5500, 25
 
         v1, v2, v3, v4 = st.columns([1.3, 0.9, 0.9, 0.9], gap="small")
         with v1:
@@ -499,6 +502,20 @@ def render_seoul_realestate_app() -> None:
 
         st.markdown(render_valuation_summary_cards(val_res), unsafe_allow_html=True)
         st.markdown(render_presale_comparison_table(val_res), unsafe_allow_html=True)
+
+        st.markdown('<div class="section-title">🛡️ 공사비 상승 · 비례율 하락 3단계 스트레스 비교 (공식안 vs 2.5억 보수안 vs 3.0억 스트레스)</div>', unsafe_allow_html=True)
+        st.markdown(
+            render_conservative_stress_panel(
+                buy_price_eok=my_buy_eok,
+                official_price_eok=LIFE_APT_PROFILE["official_price_2026_eok"],
+                land_share_py=my_land_py,
+                land_unit_man=land_unit_man,
+                appraisal_mode=appraisal_mode,
+                custom_appraisal_eok=custom_app,
+                post_84_eok=post_84_eok,
+            ),
+            unsafe_allow_html=True,
+        )
 
         ch1, ch2 = st.columns([1.05, 0.95], gap="medium")
         with ch1:
