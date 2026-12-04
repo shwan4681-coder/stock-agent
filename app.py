@@ -49,7 +49,7 @@ from macro_dashboard import (
     render_macro_regime_banner,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r11_dynamic_top50":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r12_cloud_peg_rdcf":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
@@ -602,10 +602,10 @@ elif active_page == "👑 주식발굴":
 
     if discovery_mode == "👑 독점주 30 스크리너":
         with st.spinner("글로벌 독점·해자 우량주 30종목의 실시간 재무제표와 밸류에이션을 스캔하는 중..."):
-            monopoly_stocks = scan_monopoly_universe(schema_v="v4_12criteria")
+            monopoly_stocks = scan_monopoly_universe(schema_v="v5_cloud_peg_rdcf")
             if monopoly_stocks and len(monopoly_stocks[0].get("checklist", [])) < 12:
                 scan_monopoly_universe.clear()
-                monopoly_stocks = scan_monopoly_universe(schema_v="v4_12criteria")
+                monopoly_stocks = scan_monopoly_universe(schema_v="v5_cloud_peg_rdcf")
 
         st.markdown(render_monopoly_summary_cards(monopoly_stocks), unsafe_allow_html=True)
 

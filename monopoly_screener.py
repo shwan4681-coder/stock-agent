@@ -324,8 +324,8 @@ def _safe_float(val) -> float | None:
 _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
-SCREENER_SCHEMA_V = "v4_12criteria"
-MODULE_REV = "r11_dynamic_top50"
+SCREENER_SCHEMA_V = "v5_cloud_peg_rdcf"
+MODULE_REV = "r12_cloud_peg_rdcf"
 
 US_TOP_MCAP_CATALOG: dict[str, tuple[str, str]] = {
     "AAPL": ("애플", "빅테크·플랫폼"),
@@ -1168,6 +1168,20 @@ def analyze_single_stock(
     ev_ebitda_pass = ev_ebitda is not None and ev_ebitda <= 25.0
     per_eval = forward_pe if (forward_pe is not None and forward_pe > 0) else trailing_pe
     per_pass = per_eval is not None and 0 < per_eval <= 25.0
+
+    # Cloud fallback: recompute PEG using trailing_pe (mcap/net_income) when ticker.info is throttled
+    if (peg is None or peg <= 0) and per_eval is not None and per_eval > 0:
+        ni_cagr = None
+        if ni_s is not None and len(ni_s.dropna()) >= 2:
+            ns = ni_s.dropna().sort_index()
+            n_start, n_end = _safe_float(ns.iloc[0]), _safe_float(ns.iloc[-1])
+            n_yr = len(ns) - 1
+            if n_start and n_end and n_start > 0 and n_end > 0 and n_yr > 0:
+                ni_cagr = ((n_end / n_start) ** (1.0 / n_yr) - 1.0) * 100.0
+        growth_base = ni_cagr if (ni_cagr is not None and 3.0 <= ni_cagr <= 150.0) else rev_cagr_pct
+        if growth_base is not None and growth_base >= 3.0:
+            peg = per_eval / growth_base
+            peg_source = "TTM PER ÷ 성장률 자체 산출"
     if forward_pe is not None and forward_pe > 0:
         per_value_str = f"Fwd {forward_pe:.1f}x"
         per_note_str = (
@@ -1282,15 +1296,24 @@ def analyze_single_stock(
     elif mfi is not None and mfi >= 80.0:
         buy_points -= 10
 
+    val_pts = 0
     if peg is not None and 0 < peg <= 1.5:
-        buy_points += 20
+        val_pts += 20
         buy_reasons.append(f"PEG {peg:.2f} 저평가 성장")
     elif peg is not None and 0 < peg <= 2.2:
-        buy_points += 10
+        val_pts += 10
         buy_reasons.append(f"PEG {peg:.2f} 합리적 밸류")
-    elif forward_pe is not None and forward_pe <= 25.0:
-        buy_points += 10
-        buy_reasons.append(f"Fwd PER {forward_pe:.1f}x 양호")
+    elif per_eval is not None and 0 < per_eval <= 25.0:
+        val_pts += 10
+        buy_reasons.append(f"PER {per_eval:.1f}x 양호")
+
+    if reverse_dcf_pass and ev_ebitda_pass:
+        val_pts += 15
+        buy_reasons.append("리버스DCF·EV/EBITDA 저평가")
+    elif reverse_dcf_pass:
+        val_pts += 10
+        buy_reasons.append("리버스DCF 저평가")
+    buy_points += min(25, val_pts)
 
     if moat_score >= 80 and buy_points >= 55:
         signal = "🟢 강력 매수 관심"
@@ -1539,7 +1562,8 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
         rsi_str = f"{s['rsi']:.1f}" if s["rsi"] is not None else "-"
         rsi_col = "#1d8f34" if (s["rsi"] is not None and s["rsi"] <= 35) else "#d70015" if (s["rsi"] is not None and s["rsi"] >= 70) else "#1d1d1f"
         dd_col = "#1d8f34" if s["dd_pct"] <= -15 else "#0071e3" if s["dd_pct"] <= -8 else "#6e6e73"
-        pe_str = f"{s['forward_pe']:.1f}x" if s["forward_pe"] is not None else "-"
+        pe_disp = s.get("forward_pe") or s.get("trailing_pe")
+        pe_str = f"{pe_disp:.1f}x" if (pe_disp is not None and pe_disp > 0) else "-"
         peg_val = s.get("peg")
         peg_str = f"{peg_val:.2f}" if peg_val is not None else "-"
         peg_col = "#15803d" if (peg_val is not None and peg_val <= 1.5) else "#1d4ed8" if (peg_val is not None and peg_val <= 2.2) else "#b91c1c" if (peg_val is not None and peg_val > 2.5) else "#57534e"
