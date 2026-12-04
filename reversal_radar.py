@@ -21,7 +21,7 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-RADAR_REV = "r1_reversal_radar"
+RADAR_REV = "r2_plain_korean"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -115,18 +115,18 @@ def load_reversal_radar_data() -> dict:
         and vix_ratio_now < 1.00
     )
     if vix_unwound:
-        vix_status, vix_col = "🟢 역전 해소 반전!", "#15803d"
-        vix_note = f"최근 10일 내 백워데이션({vix_ratio_10d_max:.2f}) 찍고 1.0 하회 — 단기 바닥 반전 유력"
+        vix_status, vix_col = "🟢 공포 고비 넘김 (반등 신호)", "#15803d"
+        vix_note = f"최근 10일 내 단기 공포 역전({vix_ratio_10d_max:.2f}) 찍고 1.0 아래로 진정 — 바닥 반등 확률 높음"
     elif vix_panic:
-        vix_status, vix_col = "🚨 백워데이션 투매", "#b91c1c"
-        vix_note = f"단기 VIX({vix_now:.1f}) > 3개월 VIX3M({vix3m_now:.1f}) — 기관 패닉·항복 구간 진입"
+        vix_status, vix_col = "🚨 단기 공포 폭증", "#b91c1c"
+        vix_note = f"당장 내일 공포({vix_now:.1f})가 3개월 뒤({vix3m_now:.1f})보다 큼 — 무서워서 던지는 구간"
     elif vix_ratio_now is not None and vix_ratio_now >= 0.95:
-        vix_status, vix_col = "🟡 경계 · 변동성 확대", "#b45309"
-        vix_note = f"VIX {vix_now:.1f} / VIX3M {vix3m_now:.1f} — 역전(1.0) 근접 여부 주시"
+        vix_status, vix_col = "🟡 긴장감 커지는 중", "#b45309"
+        vix_note = f"당장 공포 {vix_now:.1f} / 3개월 공포 {vix3m_now:.1f} — 1.0 돌파 여부 주시"
     else:
-        vix_status, vix_col = "⚪ 콘탱고 정상", "#57534e"
+        vix_status, vix_col = "⚪ 평온 (정상)", "#57534e"
         vix_note = (
-            f"VIX {vix_now:.1f} / VIX3M {vix3m_now:.1f} — 패닉 없는 정상 곡선"
+            f"당장 공포 {vix_now:.1f} / 3개월 공포 {vix3m_now:.1f} — 공포 투매 없는 평상시 구간"
             if (vix_now and vix3m_now)
             else "데이터 수신 대기"
         )
@@ -148,19 +148,19 @@ def load_reversal_radar_data() -> dict:
     credit_divergence = hyg_ief_5d_chg > 0.35 and spy_5d_chg < -0.5
     credit_healthy = hyg_ief_now is not None and hyg_ief_ma20_now is not None and hyg_ief_now >= hyg_ief_ma20_now
     if credit_divergence:
-        cred_status, cred_col = "🟢 신용 선행 반등 (다이버전스)", "#15803d"
-        cred_note = f"주가 하락({spy_5d_chg:+.1f}%) 속 HYG/IEF 먼저 반등({hyg_ief_5d_chg:+.2f}%) — 스마트머니 복귀 신호"
+        cred_status, cred_col = "🟢 채권 큰손 먼저 매수!", "#15803d"
+        cred_note = f"주가는 빠지는데({spy_5d_chg:+.1f}%) 회사채가 먼저 반등({hyg_ief_5d_chg:+.2f}%) — 큰손 복귀 신호"
     elif credit_healthy:
-        cred_status, cred_col = "🔵 신용 안정 · 위험선호", "#1d4ed8"
+        cred_status, cred_col = "🔵 채권 시장 안심", "#1d4ed8"
         cred_note = (
-            f"HYG/IEF 20일선 상회"
-            + (f" · 정크본드 스프레드 {junk_spread_now:.2f}%p" if junk_spread_now is not None else "")
+            "회사채가 20일 평균선 위에서 안정적"
+            + (f" · 부도위험 금리차 {junk_spread_now:.2f}%p" if junk_spread_now is not None else "")
         )
     else:
-        cred_status, cred_col = "🟠 신용 경계 · 약세", "#c2410c"
+        cred_status, cred_col = "🟠 채권 큰손 경계 중", "#c2410c"
         cred_note = (
-            f"HYG/IEF 20일선 하회 ({hyg_ief_5d_chg:+.2f}% / 5일)"
-            + (f" · 정크 스프레드 {junk_spread_now:.2f}%p" if junk_spread_now is not None else "")
+            f"회사채가 20일 평균선 아래 (5일 {hyg_ief_5d_chg:+.2f}%)"
+            + (f" · 부도위험 금리차 {junk_spread_now:.2f}%p" if junk_spread_now is not None else "")
         )
 
     # ---- Indicator 3: Market Breadth (11 S&P Sectors > MA50 + RSP/SPY + NYSE McClellan) ----
@@ -186,18 +186,21 @@ def load_reversal_radar_data() -> dict:
         mcclellan_now is not None and mcclellan_now <= 0
     )
     breadth_thrust = (rsp_spy_5d >= 0.6 and mcclellan_turning_up)
+    tilt_txt = f"골고루 상승 ({rsp_spy_5d:+.2f}%)" if rsp_spy_5d >= 0 else f"대형주 쏠림 ({rsp_spy_5d:+.2f}%)"
+    energy_txt = ""
+    if mcclellan_now is not None:
+        e_lbl = "강함" if mcclellan_now >= 500 else "보통" if mcclellan_now > 0 else "침체 바닥"
+        energy_txt = f" · 매수체력 {mcclellan_now:,.0f}({e_lbl})"
+
     if breadth_washout:
-        br_status, br_col = "🚨 시장 폭 침체 (세척 구간)", "#15803d"
-        br_note = f"50일선 상회 섹터 {sectors_above_ma50}/{sectors_valid}개 · 맥클렐란 {mcclellan_now:,.0f}" if mcclellan_now is not None else f"50일선 상회 섹터 {sectors_above_ma50}/{sectors_valid}개"
+        br_status, br_col = "🚨 업종 대부분 하락 (바닥권)", "#15803d"
+        br_note = f"50일선 위 업종 {sectors_above_ma50}/{sectors_valid}개뿐 — 팔 사람 다 털린 과매도 바닥권{energy_txt}"
     elif breadth_thrust:
-        br_status, br_col = "🟢 확산 반전 (동일가중 강세)", "#15803d"
-        br_note = f"동일가중 RSP/SPY 5일 {rsp_spy_5d:+.2f}% · 50일선 위 섹터 {sectors_above_ma50}/{sectors_valid}개"
+        br_status, br_col = "🟢 전 종목 골고루 반등!", "#15803d"
+        br_note = f"50일선 위 업종 {sectors_above_ma50}/{sectors_valid}개 · 최근 5일 {tilt_txt}{energy_txt}"
     else:
-        br_status, br_col = "🟡 혼조 · 선별 장세", "#b45309"
-        br_note = (
-            f"50일선 상회 섹터 {sectors_above_ma50}/{sectors_valid}개 · RSP/SPY 5일 {rsp_spy_5d:+.2f}%"
-            + (f" · 맥클렐란 {mcclellan_now:,.0f}" if mcclellan_now is not None else "")
-        )
+        br_status, br_col = "🟡 일부 업종만 오르는 중", "#b45309"
+        br_note = f"50일선 위 업종 {sectors_above_ma50}/{sectors_valid}개 · 최근 5일 {tilt_txt}{energy_txt}"
 
     # ---- Indicator 4: NYSE 52-Week High-Low Net Strength & Contraction Divergence ----
     str_now = float(strength_s.iloc[-1]) if not strength_s.empty else None
@@ -210,33 +213,33 @@ def load_reversal_radar_data() -> dict:
         and str_now > str_20d_min + 1.5
     )
     if lows_improving:
-        hl_status, hl_col = "🟢 신저가 급감 (바닥 다이버전스)", "#15803d"
-        hl_note = f"최근 20일 최저({str_20d_min:+.1f}%) 대비 신저가 매물 뚜렷이 감소 ({str_now:+.1f}%)"
+        hl_status, hl_col = "🟢 최저가 종목 줄어드는 중!", "#15803d"
+        hl_note = f"최근 저점({str_20d_min:+.1f}%)보다 1년 최저가 종목이 확 줄어듦 ({str_now:+.1f}%) — 바닥 다지기"
     elif lows_extreme:
-        hl_status, hl_col = "🚨 신저가 속출 (과매도 투매)", "#b91c1c"
-        hl_note = f"NYSE 52주 신고가-신저가 순비율 {str_now:+.1f}% — 개별주 매도 압력 극심"
+        hl_status, hl_col = "🚨 1년 최저가 종목 속출", "#b91c1c"
+        hl_note = f"1년 최고가보다 최저가 종목이 훨씬 많음 ({str_now:+.1f}%) — 개별주 투매 심함"
     elif str_now is not None and str_now >= 3.0:
-        hl_status, hl_col = "🔵 신고가 우세 (강세)", "#1d4ed8"
-        hl_note = f"NYSE 52주 신고가 우위 ({str_now:+.1f}%) — 추세 건강"
+        hl_status, hl_col = "🔵 1년 최고가 종목 우세", "#1d4ed8"
+        hl_note = f"1년 최고가 종목이 많음 ({str_now:+.1f}%) — 건강한 상승장"
     else:
-        hl_status, hl_col = "⚪ 중립 구간", "#57534e"
-        hl_note = f"NYSE 52주 신고가-신저가 순비율 {str_now:+.1f}%" if str_now is not None else "데이터 수신 대기"
+        hl_status, hl_col = "⚪ 보통 수준", "#57534e"
+        hl_note = f"1년 최고가–최저가 차이 {str_now:+.1f}% (0%보다 아래면 하락 종목 우세)" if str_now is not None else "데이터 수신 대기"
 
     # ---- Indicator 5: CBOE 5-Day Equity Put/Call Ratio ----
     pc_now = float(put_call_s.iloc[-1]) if not put_call_s.empty else None
     pc_capitulation = pc_now is not None and pc_now >= 0.90
     if pc_capitulation:
-        pc_status, pc_col = "🟢 풋옵션 과매수 (항복 반등)", "#15803d"
-        pc_note = f"5일 평균 풋/콜 {pc_now:.2f} — 하락 헤지 포화 상태로 숏커버 반등 유력"
+        pc_status, pc_col = "🟢 하락 베팅 포화 (반등 임박)", "#15803d"
+        pc_note = f"최근 5일 평균 {pc_now:.2f} — 다들 하락에 걸어 더 팔 사람이 줄어든 반등 구간"
     elif pc_now is not None and pc_now >= 0.78:
-        pc_status, pc_col = "🟡 경계 · 헤지 증가", "#b45309"
-        pc_note = f"5일 평균 풋/콜 {pc_now:.2f} — 방어 심리 증가 (0.90↑ 시 투매 정점)"
+        pc_status, pc_col = "🟡 하락 걱정 늘어나는 중", "#b45309"
+        pc_note = f"최근 5일 평균 {pc_now:.2f} — 하락 대비 매수 증가 (0.90 넘으면 공포 정점)"
     elif pc_now is not None and pc_now <= 0.62:
-        pc_status, pc_col = "🔴 콜옵션 과열 (낙관)", "#b91c1c"
-        pc_note = f"5일 평균 풋/콜 {pc_now:.2f} — 단기 낙관 쏠림, 눌림 유의"
+        pc_status, pc_col = "🔴 상승 쏠림 (단기 과열)", "#b91c1c"
+        pc_note = f"최근 5일 평균 {pc_now:.2f} — 다들 오른다고 흥분한 상태, 눌림 주의"
     else:
-        pc_status, pc_col = "⚪ 균형 구간", "#57534e"
-        pc_note = f"5일 평균 풋/콜 {pc_now:.2f} (0.90↑ 공포 항복 / 0.62↓ 과열)" if pc_now is not None else "데이터 수신 대기"
+        pc_status, pc_col = "⚪ 균형 상태", "#57534e"
+        pc_note = f"최근 5일 평균 {pc_now:.2f} (0.90↑ 공포 바닥 / 0.62↓ 과열)" if pc_now is not None else "데이터 수신 대기"
 
     # ---- Indicator 6: Macro Peak-Out (DXY + US 10Y Treasury Yield + Safe-Haven Rotation) ----
     dxy_now = float(dxy_s.iloc[-1]) if not dxy_s.empty else None
@@ -249,16 +252,16 @@ def load_reversal_radar_data() -> dict:
     tnx_cooling = tnx_now is not None and tnx_ma20 is not None and tnx_now < tnx_ma20
     macro_peakout = dxy_cooling and tnx_cooling
     if macro_peakout:
-        mac_status, mac_col = "🟢 달러·금리 동반 피크아웃", "#15803d"
-        mac_note = f"DXY({dxy_now:.1f}) · 10년물({tnx_now:.2f}%) 모두 20일선 하회 — 성장주 반전 우호"
+        mac_status, mac_col = "🟢 달러·금리 둘 다 내려감!", "#15803d"
+        mac_note = f"달러({dxy_now:.1f}) · 10년 금리({tnx_now:.2f}%) 모두 20일선 아래 — 주가 누르던 천장 열림"
     elif dxy_cooling or tnx_cooling:
-        which = "달러(DXY)" if dxy_cooling else "10년물 금리"
-        mac_status, mac_col = f"🟡 {which} 진정 시작", "#b45309"
-        mac_note = f"DXY {dxy_now:.1f} · 10년물 {tnx_now:.2f}% — 나머지 축 꺾임 확인 필요"
+        which = "달러" if dxy_cooling else "10년 금리"
+        mac_status, mac_col = f"🟡 {which} 먼저 진정", "#b45309"
+        mac_note = f"달러 {dxy_now:.1f} · 10년 금리 {tnx_now:.2f}% — 나머지 하나도 꺾이면 호재"
     else:
-        mac_status, mac_col = "🔴 달러·금리 동반 압박", "#b91c1c"
+        mac_status, mac_col = "🔴 달러·금리 둘 다 강세 압박", "#b91c1c"
         mac_note = (
-            f"DXY {dxy_now:.1f} · 10년물 {tnx_now:.2f}% 모두 20일선 상회 — 밸류에이션 압박 지속"
+            f"달러 {dxy_now:.1f} · 10년 금리 {tnx_now:.2f}% 모두 20일선 위 — 기술주에 부담"
             if (dxy_now and tnx_now)
             else "데이터 수신 대기"
         )
@@ -267,96 +270,96 @@ def load_reversal_radar_data() -> dict:
     # Stage 1: Capitulation / Fear Washout (max 3)
     stage1_hits = []
     if vix_panic or vix_unwound:
-        stage1_hits.append("VIX 백워데이션")
+        stage1_hits.append("단기 공포 역전")
     if breadth_washout or lows_extreme:
-        stage1_hits.append("시장폭/신저가 세척")
+        stage1_hits.append("최저가 종목 급증")
     if pc_capitulation or (sh_now is not None and sh_now <= -5.0):
-        stage1_hits.append("풋옵션/안전자산 쏠림")
+        stage1_hits.append("하락 베팅 쏠림")
 
     # Stage 2: Reversal Confirmation (max 3)
     stage2_hits = []
     if vix_unwound:
-        stage2_hits.append("VIX 역전 해소")
+        stage2_hits.append("단기 공포 진정")
     if credit_divergence or credit_healthy:
-        stage2_hits.append("HYG/IEF 신용 지지")
+        stage2_hits.append("채권 큰손 안심")
     if macro_peakout or lows_improving or breadth_thrust:
-        stage2_hits.append("금리·신저가·확산 반전")
+        stage2_hits.append("금리·최저가·업종 회복")
 
     s1_cnt = len(stage1_hits)
     s2_cnt = len(stage2_hits)
 
     if s1_cnt >= 2 and s2_cnt >= 2:
-        regime_title = "🟢 1단계 투매 후 2단계 진짜 반전 포착"
+        regime_title = "🟢 충분히 떨어진 뒤 진짜 반등 신호 포착!"
         regime_color = "#15803d"
-        regime_desc = "공포 세척 이후 신용·변동성·내부 지표가 돌아서고 있습니다. 30년 경험상 가짜 반등이 아닌 본격 비중 확대 구간에 가장 가깝습니다."
+        regime_desc = "무서워서 던질 물량이 꽤 소화됐고, 공포 진정·채권 큰손·내부 지표도 돌아서고 있습니다. 가짜 반등일 가능성이 낮아 준비한 현금을 2~3번에 나눠 담기 좋은 자리입니다."
     elif s1_cnt >= 2 and s2_cnt <= 1:
-        regime_title = "🟡 1단계 공포·투매 진행 중 (2단계 반전 대기)"
+        regime_title = "🟡 공포 하락 진행 중 (반등 확인 대기)"
         regime_color = "#b45309"
-        regime_desc = "내부 매도 압력이 깊어져 1차 분할 관심권이지만, VIX 역전 해소·HYG/IEF 반등·금리 피크아웃 중 최소 2개 확인 전까지는 공격적 추격을 자제하세요."
+        regime_desc = "충분히 많이 떨어져 1차 소액 진입은 가능하지만, 아직 반등 확인 신호가 부족합니다. 몰빵하지 말고 2단계 반등 신호가 켜질 때까지 현금을 아껴두세요."
     elif s1_cnt == 1 and s2_cnt >= 2:
-        regime_title = "🔵 조정 마무리 · 회복 시도 구간"
+        regime_title = "🔵 조정 마무리 · 회복 시도 중"
         regime_color = "#1d4ed8"
-        regime_desc = "일부 과매도·신저가 세척이 나타나며 신용과 거시 여건이 받쳐주고 있습니다. 우량 독점주 중심의 점진적 분할 매수가 유리한 자리입니다."
+        regime_desc = "일부 과매도가 나온 뒤 채권 시장과 내부 지표가 받쳐주고 있습니다. 우량 독점주나 지수 ETF를 천천히 분할 매수하기 무난한 자리입니다."
     elif s1_cnt == 0 and (pc_now is not None and pc_now <= 0.65):
-        regime_title = "🔴 공포 부재 · 단기 낙관 주의"
+        regime_title = "🔴 공포 없음 · 단기 과열 주의"
         regime_color = "#b91c1c"
-        regime_desc = "투매나 헤지 쏠림이 전혀 없는 구간입니다. 신규 공격 매수보다 기존 보유 유지 및 현금 비중 관리가 우선입니다."
+        regime_desc = "시장에 경계심이 거의 없는 낙관 구간입니다. 따라 사지 말고 기존 보유 종목을 즐기면서 다음 조정 때 쓸 현금을 모아두세요."
     else:
-        regime_title = "⚪ 중립 · 방향성 탐색 구간"
+        regime_title = "⚪ 평범한 중립 구간 (관망)"
         regime_color = "#57534e"
-        regime_desc = "뚜렷한 항복 투매(1단계)나 극단적 과열이 아닌 중간 지대입니다. 6대 기관 지표가 한쪽으로 기울기를 기다리세요."
+        regime_desc = "큰 폭락 바닥도, 심한 과열도 아닌 중간 지대입니다. 무리해서 매매하지 말고 신호가 뚜렷해질 때까지 지켜보세요."
 
     cards = [
         {
             "num": "1",
-            "title": "VIX 기간구조 (VIX ÷ VIX3M)",
+            "title": "단기 공포 역전 (VIX ÷ 3개월 VIX)",
             "value": f"{vix_ratio_now:.2f}" if vix_ratio_now is not None else "N/A",
-            "rule": "≥1.03 투매 → <1.0 반전",
+            "rule": "1.03↑ 폭증 → 1.0↓ 반등",
             "status": vix_status,
             "color": vix_col,
             "note": vix_note,
         },
         {
             "num": "2",
-            "title": "하이일드 신용 (HYG ÷ IEF)",
+            "title": "채권 큰손 심리 (회사채 ÷ 국채)",
             "value": f"{hyg_ief_now:.3f}" if hyg_ief_now is not None else "N/A",
-            "rule": "20일선 상회 · 선행 반등",
+            "rule": "20일선 위면 안심",
             "status": cred_status,
             "color": cred_col,
             "note": cred_note,
         },
         {
             "num": "3",
-            "title": "시장 폭 · 확산 (S&P 11섹터)",
-            "value": f"{sectors_above_ma50}/{sectors_valid} 섹터",
-            "rule": "≤3 세척 · RSP/SPY 확산",
+            "title": "전체 업종 건강도 (미국 11개 업종)",
+            "value": f"{sectors_above_ma50}/{sectors_valid} 업종",
+            "rule": "3개↓ 바닥 · 골고루 상승",
             "status": br_status,
             "color": br_col,
             "note": br_note,
         },
         {
             "num": "4",
-            "title": "NYSE 52주 신고가–신저가",
+            "title": "1년 최저가 종목 비율 (NYSE)",
             "value": f"{str_now:+.1f}%" if str_now is not None else "N/A",
-            "rule": "≤-4% 투매 · 급감 반전",
+            "rule": "-4%↓ 투매 · 올라오면 반등",
             "status": hl_status,
             "color": hl_col,
             "note": hl_note,
         },
         {
             "num": "5",
-            "title": "CBOE 5일 Put/Call 비율",
+            "title": "하락 베팅 비율 (풋 ÷ 콜)",
             "value": f"{pc_now:.2f}" if pc_now is not None else "N/A",
-            "rule": "≥0.90 항복 / ≤0.62 과열",
+            "rule": "0.90↑ 바닥 / 0.62↓ 과열",
             "status": pc_status,
             "color": pc_col,
             "note": pc_note,
         },
         {
             "num": "6",
-            "title": "거시 압박 (달러 DXY · 10년금리)",
+            "title": "달러(DXY) · 미국 10년 금리",
             "value": f"{dxy_now:.1f} · {tnx_now:.2f}%" if (dxy_now and tnx_now) else "N/A",
-            "rule": "동반 20일선 하회 반전",
+            "rule": "둘 다 20일선 아래면 호재",
             "status": mac_status,
             "color": mac_col,
             "note": mac_note,
@@ -411,18 +414,18 @@ def render_reversal_radar_html(radar: dict) -> str:
     <div class="glass-card" style="padding:20px 22px; margin-top:8px;">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; padding-bottom:14px; border-bottom:1px solid rgba(28,25,23,0.08);">
         <div>
-          <div style="font-size:0.73rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#78716c;">Wall Street Reversal Radar · 2-Stage Bottom Engine</div>
+          <div style="font-size:0.73rem; font-weight:700; letter-spacing:0.04em; color:#78716c;">월가 바닥 · 반등 감지기 (2단계 체크)</div>
           <div style="font-size:1.22rem; font-weight:800; color:{rc}; margin-top:3px; letter-spacing:-0.02em;">{radar['regime_title']}</div>
           <div style="font-size:0.84rem; color:#57534e; margin-top:4px; line-height:1.5;">{radar['regime_desc']}</div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <div style="background:#f5f2ec; border:1px solid rgba(28,25,23,0.08); border-radius:12px; padding:8px 13px;">
-            <div style="font-size:0.70rem; font-weight:700; color:#78716c;">1단계 · 투매 세척</div>
+            <div style="font-size:0.70rem; font-weight:700; color:#78716c;">1단계 · 충분히 떨어졌나?</div>
             <div style="font-size:1.02rem; font-weight:800; color:#1c1917;">{radar['stage1_cnt']}/3 충족</div>
             <div style="font-size:0.70rem; color:#57534e;">{s1_txt}</div>
           </div>
           <div style="background:#f5f2ec; border:1px solid rgba(28,25,23,0.08); border-radius:12px; padding:8px 13px;">
-            <div style="font-size:0.70rem; font-weight:700; color:#78716c;">2단계 · 반전 확인</div>
+            <div style="font-size:0.70rem; font-weight:700; color:#78716c;">2단계 · 진짜 반등 시작됐나?</div>
             <div style="font-size:1.02rem; font-weight:800; color:#1c1917;">{radar['stage2_cnt']}/3 충족</div>
             <div style="font-size:0.70rem; color:#57534e;">{s2_txt}</div>
           </div>
@@ -448,10 +451,10 @@ def build_reversal_radar_charts(radar: dict) -> go.Figure:
             [{"secondary_y": True}, {"secondary_y": True}],
         ],
         subplot_titles=(
-            "① VIX / VIX3M 기간구조 (1.0↑ 백워데이션 투매)",
-            "② 하이일드 신용 스마트머니 (HYG ÷ IEF · 20일선)",
-            "③ CBOE 5일 Put/Call & NYSE 52주 신고가–신저가",
-            "④ 거시 압박: 달러(DXY) & 미국 10년물 금리 (%)",
+            "① 단기 공포 역전 (VIX ÷ 3개월 VIX · 1.0↑ 공포 폭증)",
+            "② 채권 큰손 심리 (회사채 ÷ 국채 · 20일선 위면 안심)",
+            "③ 하락 베팅 비율 (0.9↑ 바닥) & 1년 최저가 비율",
+            "④ 달러 지수(DXY) & 미국 10년 금리 (꺾이면 호재)",
         ),
     )
 

@@ -64,7 +64,7 @@ from monopoly_screener import (
     scan_monopoly_universe,
 )
 import reversal_radar
-if getattr(reversal_radar, "RADAR_REV", "") != "r1_reversal_radar":
+if getattr(reversal_radar, "RADAR_REV", "") != "r2_plain_korean":
     importlib.reload(reversal_radar)
 from reversal_radar import (
     build_reversal_radar_charts,
@@ -320,18 +320,28 @@ if active_page == "📊 시장현황":
                         st.error(f"AI 응답 오류: {exc}")
 
     # ---------------- 5.5 Wall Street 30-Year Veteran Reversal Radar ----------------
-    st.markdown('<div class="section-title">🧭 월가 30년 베테랑 반전 레이더</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">🧭 월가 바닥 · 반등 감지기</div>', unsafe_allow_html=True)
     st.caption(
-        "가짜 반등과 진짜 바닥 반전을 가르는 6대 기관 선행지표 · "
-        "VIX 기간구조 · HYG/IEF 신용 · S&P 11섹터 폭 · NYSE 52주 신저가 · CBOE Put/Call · 달러/10년금리"
+        "가짜 반등인지 진짜 바닥 반등인지 가려주는 6가지 핵심 지표 · "
+        "단기 공포 · 채권 큰손 · 업종 건강도 · 1년 최저가 종목 · 하락 베팅 · 달러/금리"
     )
     try:
         radar_data = load_reversal_radar_data()
         st.markdown(render_reversal_radar_html(radar_data), unsafe_allow_html=True)
-        st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+        with st.expander("📖 초보자용 쉬운 해설 보기 (각 지표가 무슨 뜻인가요?)", expanded=False):
+            st.markdown(
+                "- **1단계(충분히 떨어졌나?) + 2단계(진짜 반등 시작됐나?)**: 둘 다 2개 이상 켜지면 가짜 반등일 확률이 낮아져 **2~3회 분할 매수**하기 가장 좋은 구간입니다.\n"
+                "- **① 단기 공포 역전**: 당장 내일이 3개월 뒤보다 무서워지면 `1.0` 위로 치솟고, **다시 `1.0` 아래로 내려오면** 공포 고비를 넘긴 반등 신호입니다.\n"
+                "- **② 채권 큰손 심리**: 채권 큰손들이 안심하면 위험한 회사채를 다시 사면서 이 선이 **20일선 위로 올라옵니다**.\n"
+                "- **③ 전체 업종 건강도**: 미국 11개 산업 중 **3개 이하만 살아남으면 바닥권**, 전 종목이 골고루 오르면 건강한 반등입니다.\n"
+                "- **④ 1년 최저가 종목 비율**: 폭락장엔 `-4%` 아래로 떨어졌다가, **최저가 찍는 주식이 줄며 숫자가 올라오면** 바닥을 다지는 신호입니다.\n"
+                "- **⑤ 하락 베팅 비율 (풋 ÷ 콜)**: `0.90` 이상이면 다들 하락에 베팅해 더 팔 사람이 적은 바닥권, `0.62` 이하면 단기 과열입니다.\n"
+                "- **⑥ 달러 · 미국 10년 금리**: 미국 주식을 누르는 두 개의 천장입니다. **둘 다 20일선 아래로 꺾이면** 기술주에 큰 호재입니다."
+            )
+        st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
         st.plotly_chart(build_reversal_radar_charts(radar_data), width="stretch", theme=None)
     except Exception as exc:
-        st.warning(f"월가 반전 레이더 로딩 중 일시 오류: {exc}")
+        st.warning(f"월가 바닥·반등 감지기 로딩 중 일시 오류: {exc}")
 
     # ---------------- 6. Detailed Interactive Charts ----------------
     st.markdown('<div class="section-title">📈 상세 차트</div>', unsafe_allow_html=True)
