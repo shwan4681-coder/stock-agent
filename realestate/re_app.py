@@ -397,28 +397,7 @@ def render_seoul_realestate_app() -> None:
             unsafe_allow_html=True,
         )
 
-        st.markdown('<div class="section-title" style="margin-top:8px;">🏢 84㎡ 로얄동 · 로얄층 · 뷰 도면 포인팅 (변경안 배치도 · PDF p.16)</div>', unsafe_allow_html=True)
-        assets_dir = Path(__file__).resolve().parent / "assets"
-        siteplan_img = assets_dir / "royal_84_siteplan_annotated.jpg"
-        plan_p11_img = assets_dir / "moatown_plan_change_p11.jpg"
-        siteplan_html = render_embedded_image_card(
-            siteplan_img,
-            caption="둔촌2동 모아주택 2구역 제6차 대의원회 변경안 배치도(35층 · 559세대 · 84㎡ 96세대) 기준 로얄동·204동 29F 간섭·조망 포인팅",
-            alt="둔촌2동 2구역 84㎡ 로얄동 변경안 배치도 포인팅",
-        )
-        if siteplan_html:
-            st.markdown(siteplan_html, unsafe_allow_html=True)
-        st.markdown(render_royal_84_summary_panel(), unsafe_allow_html=True)
-        plan_p11_html = render_embedded_image_card(
-            plan_p11_img,
-            caption="제1호 안건 소규모주택정비 관리계획 변경(안): 라이프아파트(+5,741.75㎡) 포함 시 2구역 23,300㎡ 확장 구역계",
-            alt="제1호 안건 관리계획 변경안 구역도",
-        )
-        if plan_p11_html:
-            with st.expander("🗺️ 제1호 안건 · 라이프아파트 포함 관리계획 변경(안) 구역도 보기 (PDF p.11 · 2구역 23,300㎡)", expanded=False):
-                st.markdown(plan_p11_html, unsafe_allow_html=True)
-
-        st.markdown('<div class="section-title">🏗️ 둔촌2동 모아타운 통합 추진 현황 (1·2·3구역 통합 · 라이프 편입 대의원 논의)</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title" style="margin-top:8px;">🏗️ 둔촌2동 모아타운 통합 추진 현황 (1·2·3구역 통합 · 라이프 편입 대의원 논의)</div>', unsafe_allow_html=True)
         st.markdown(render_unified_moatown_panel(), unsafe_allow_html=True)
 
         st.markdown('<div class="section-title">📊 제6차 대의원회 공식 사업성 분석 (2026.12.09 · 라이프 편입 논의 단계)</div>', unsafe_allow_html=True)
@@ -550,6 +529,27 @@ def render_seoul_realestate_app() -> None:
         if life_live["is_live"]:
             with st.expander("📋 국토교통부 라이프아파트 최근 12개월 LIVE 실거래 내역", expanded=False):
                 st.dataframe(life_live["trades"], width="stretch", hide_index=True)
+
+        st.markdown('<div class="section-title">🏢 84㎡ 로얄동 · 로얄층 · 뷰 도면 포인팅 (변경안 배치도 · PDF p.16)</div>', unsafe_allow_html=True)
+        assets_dir = Path(__file__).resolve().parent / "assets"
+        siteplan_img = assets_dir / "royal_84_siteplan_annotated.jpg"
+        plan_p11_img = assets_dir / "moatown_plan_change_p11.jpg"
+        siteplan_html = render_embedded_image_card(
+            siteplan_img,
+            caption="둔촌2동 모아주택 2구역 제6차 대의원회 변경안 배치도(35층 · 559세대 · 84㎡ 96세대) 기준 로얄동·204동 29F 간섭·조망 포인팅",
+            alt="둔촌2동 2구역 84㎡ 로얄동 변경안 배치도 포인팅",
+        )
+        if siteplan_html:
+            st.markdown(siteplan_html, unsafe_allow_html=True)
+        st.markdown(render_royal_84_summary_panel(), unsafe_allow_html=True)
+        plan_p11_html = render_embedded_image_card(
+            plan_p11_img,
+            caption="제1호 안건 소규모주택정비 관리계획 변경(안): 라이프아파트(+5,741.75㎡) 포함 시 2구역 23,300㎡ 확장 구역계",
+            alt="제1호 안건 관리계획 변경안 구역도",
+        )
+        if plan_p11_html:
+            with st.expander("🗺️ 제1호 안건 · 라이프아파트 포함 관리계획 변경(안) 구역도 보기 (PDF p.11 · 2구역 23,300㎡)", expanded=False):
+                st.markdown(plan_p11_html, unsafe_allow_html=True)
 
         st.markdown('<div class="section-title">🚨 강동구·둔촌동 토지거래허가구역(토허제) &amp; 권리산정기준일</div>', unsafe_allow_html=True)
         st.markdown(render_toheoje_panel(), unsafe_allow_html=True)
