@@ -716,6 +716,7 @@ elif active_page == "👑 주식발굴":
                         "순위": f"{r['rank']}위",
                         "티커": r["symbol"],
                         "기업명": r["name_kr"],
+                        "섹터": r["sector"],
                         "주도 등급": r["grade"],
                         "주도점수": f"{r['leader_score']}점",
                         "RS 강도": f"{r['rs_rating']}/99",
