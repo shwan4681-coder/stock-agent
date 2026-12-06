@@ -49,7 +49,7 @@ from macro_dashboard import (
     render_macro_regime_banner,
 )
 import market_leaders
-if getattr(market_leaders, "LEADERS_REV", "") != "r1_market_leaders":
+if getattr(market_leaders, "LEADERS_REV", "") != "r2_top5_sector_leaders":
     importlib.reload(market_leaders)
 from market_leaders import (
     render_sector_leaders_html,
@@ -671,7 +671,7 @@ elif active_page == "👑 주식발굴":
 
     elif discovery_mode == "🔥 월가 주도주 랭킹":
         with st.spinner("미국 대형주·독점주와 11개 업종의 최근 1년 상대강도·정배열·하락방어력을 계산하는 중..."):
-            leader_data = scan_wall_street_leaders(rev="r1_market_leaders")
+            leader_data = scan_wall_street_leaders(rev="r2_top5_sector_leaders")
 
         st.markdown(render_sector_leaders_html(leader_data), unsafe_allow_html=True)
 

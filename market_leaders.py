@@ -15,7 +15,7 @@ from monopoly_screener import (
 )
 from ui_components import _compact_html
 
-LEADERS_REV = "r1_market_leaders"
+LEADERS_REV = "r2_top5_sector_leaders"
 
 SECTOR_ETF_KR: dict[str, str] = {
     "XLK": "테크·반도체",
@@ -29,6 +29,63 @@ SECTOR_ETF_KR: dict[str, str] = {
     "XLU": "유틸리티·전력",
     "XLB": "소재",
     "XLRE": "리츠·부동산",
+}
+
+# Official GICS sector representatives so every sector card shows accurate live Top 1/2/3 leaders
+SECTOR_REPRESENTATIVES: dict[str, list[str]] = {
+    "XLK": ["NVDA", "AAPL", "MSFT", "AVGO", "TSM", "MU", "AMD", "ORCL", "PLTR", "PANW", "ASML", "INTU", "NOW", "CRM", "CSCO", "IBM", "QCOM", "TXN", "ANT"],
+    "XLC": ["GOOGL", "META", "NFLX", "DIS", "TMUS", "VZ", "T", "CMCSA"],
+    "XLY": ["AMZN", "TSLA", "HD", "MCD", "BKNG", "LOW", "TJX", "SBUX", "MELI"],
+    "XLF": ["BRK-B", "JPM", "V", "MA", "BAC", "WFC", "GS", "MS", "BLK", "SPGI", "MCO", "AXP"],
+    "XLI": ["GE", "CAT", "RTX", "UBER", "HON", "UNP", "LMT", "ETN", "DE", "SPCX"],
+    "XLV": ["LLY", "UNH", "JNJ", "ABBV", "MRK", "ABT", "TMO", "AMGN", "ISRG", "IDXX", "DHR"],
+    "XLE": ["XOM", "CVX", "COP", "EOG", "SLB", "MPC"],
+    "XLP": ["WMT", "COST", "PG", "KO", "PEP", "PM", "MDLZ", "CL"],
+    "XLU": ["NEE", "SO", "DUK", "CEG", "VST", "AEP"],
+    "XLB": ["LIN", "SHW", "ECL", "FCX", "NEM", "APD"],
+    "XLRE": ["PLD", "AMT", "EQIX", "WELL", "SPG", "O"],
+}
+
+EXTRA_KR_NAMES: dict[str, str] = {
+    "TMO": "써모피셔",
+    "AMGN": "암젠",
+    "PANW": "팔로알토",
+    "DHR": "다나허",
+    "VZ": "버라이즌",
+    "T": "AT&T",
+    "CMCSA": "컴캐스트",
+    "LOW": "로우스",
+    "TJX": "TJX",
+    "SBUX": "스타벅스",
+    "AXP": "아멕스",
+    "HON": "허니웰",
+    "UNP": "유니온퍼시픽",
+    "LMT": "록히드마틴",
+    "ETN": "이튼",
+    "DE": "디어",
+    "COP": "코노코필립스",
+    "EOG": "EOG리소스",
+    "SLB": "슐럼버거",
+    "MPC": "마라톤페트롤",
+    "MDLZ": "몬델리즈",
+    "CL": "콜게이트",
+    "NEE": "넥스트에라",
+    "SO": "서던컴퍼니",
+    "DUK": "듀크에너지",
+    "CEG": "컨스텔레이션",
+    "VST": "비스트라",
+    "AEP": "아메리칸전력",
+    "SHW": "셔윈윌리엄스",
+    "ECL": "이콜랩",
+    "FCX": "프리포트맥모란",
+    "NEM": "뉴몬트",
+    "APD": "에어프로덕츠",
+    "PLD": "프롤로지스",
+    "AMT": "아메리칸타워",
+    "EQIX": "에퀴닉스",
+    "WELL": "웰타워",
+    "SPG": "사이먼프로퍼티",
+    "O": "리얼티인컴",
 }
 
 
@@ -67,6 +124,23 @@ def scan_wall_street_leaders(rev: str = LEADERS_REV) -> dict:
     for sym, (nk, sec) in US_TOP_MCAP_CATALOG.items():
         if sym not in meta_map:
             meta_map[sym] = {"name_kr": nk, "sector": sec, "mcap_usd": None}
+
+    # Include all 11-sector GICS representatives so every sector card has live Top 1/2/3 leaders
+    sym_to_etf: dict[str, str] = {}
+    for etf, syms in SECTOR_REPRESENTATIVES.items():
+        etf_kr = SECTOR_ETF_KR[etf]
+        for sym in syms:
+            sym_to_etf[sym] = etf
+            if sym not in meta_map:
+                meta_map[sym] = {
+                    "name_kr": EXTRA_KR_NAMES.get(sym, sym),
+                    "sector": etf_kr,
+                    "mcap_usd": None,
+                }
+            elif sym in EXTRA_KR_NAMES and meta_map[sym]["name_kr"] == sym or (
+                sym in EXTRA_KR_NAMES and meta_map[sym]["name_kr"].isascii()
+            ):
+                meta_map[sym]["name_kr"] = EXTRA_KR_NAMES[sym]
 
     stock_syms = sorted(meta_map.keys())
     sector_syms = list(SECTOR_ETF_KR.keys())
@@ -273,6 +347,23 @@ def scan_wall_street_leaders(rev: str = LEADERS_REV) -> dict:
     for rank, r in enumerate(prelim, 1):
         r["rank"] = rank
 
+    # Attach live Top 1/2/3 leading stocks to each of the 11 sector cards
+    by_sym = {r["symbol"]: r for r in prelim}
+    for sec_row in sector_rows:
+        etf = sec_row["etf"]
+        candidates = [by_sym[sym] for sym in SECTOR_REPRESENTATIVES.get(etf, []) if sym in by_sym]
+        candidates.sort(key=lambda x: (-x["leader_score"], -x["ret_3m"]))
+        sec_row["top_stocks"] = [
+            {
+                "symbol": c["symbol"],
+                "name_kr": c["name_kr"],
+                "leader_score": c["leader_score"],
+                "ret_3m": c["ret_3m"],
+                "dd_52w": c["dd_52w"],
+            }
+            for c in candidates[:3]
+        ]
+
     return {
         "spy_ret_1m": spy_ret_1m,
         "spy_ret_3m": spy_ret_3m,
@@ -283,26 +374,47 @@ def scan_wall_street_leaders(rev: str = LEADERS_REV) -> dict:
 
 
 def render_sector_leaders_html(leader_data: dict) -> str:
-    """Render Top 3 leading sectors + Bottom 3 lagging sectors strip in Apple Warm-Stone style."""
+    """Render Top 5 leading sectors + Bottom 3 lagging sectors, each with live Top 1/2/3 stocks."""
     sectors = leader_data.get("sectors", [])
     if not sectors:
         return ""
-    top3 = sectors[:3]
+    top5 = sectors[:5]
     bot3 = list(reversed(sectors[-3:]))
     spy3 = leader_data.get("spy_ret_3m", 0.0)
+    medals = ["🥇", "🥈", "🥉"]
 
-    def _pill(sec: dict, is_top: bool) -> str:
+    def _pill(sec: dict, is_top: bool, rank_num: int | None = None) -> str:
         col = "#15803d" if is_top else "#b91c1c"
-        bg = "rgba(21,128,61,0.08)" if is_top else "rgba(185,28,28,0.07)"
+        bg = "rgba(21,128,61,0.07)" if is_top else "rgba(185,28,28,0.06)"
         diff = sec["vs_spy_3m"]
-        return (
-            f'<div style="background:{bg}; border:1px solid {col}26; border-radius:12px; padding:9px 12px; flex:1; min-width:155px;">'
-            f'<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">'
-            f'<b style="font-size:0.82rem; color:#1c1917;">{sec["name_kr"]}</b>'
-            f'<span style="font-size:0.70rem; color:#78716c; font-weight:600;">{sec["etf"]}</span>'
+        rank_badge = f"{rank_num}위 · " if rank_num is not None else ""
+        top_lines = []
+        for idx, st_item in enumerate(sec.get("top_stocks", [])[:3]):
+            r3 = st_item["ret_3m"]
+            r3_col = "#15803d" if r3 >= 0 else "#b91c1c"
+            top_lines.append(
+                f'<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.72rem; line-height:1.55;">'
+                f'<span style="color:#292524; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{medals[idx]} <b>{st_item["name_kr"]}</b> <span style="color:#78716c;">{st_item["symbol"]}</span></span>'
+                f'<span style="color:{r3_col}; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums;">{r3:+.1f}%</span>'
+                f'</div>'
+            )
+        leaders_block = (
+            f'<div style="margin-top:8px; padding-top:7px; border-top:1px dashed rgba(28,25,23,0.10);">'
+            f'<div style="font-size:0.67rem; font-weight:700; color:#78716c; margin-bottom:2px;">업종 대장주 1·2·3위 (3개월)</div>'
+            f'{"".join(top_lines)}'
             f'</div>'
-            f'<div style="font-size:1.05rem; font-weight:800; color:{col}; margin-top:4px; font-variant-numeric:tabular-nums;">3개월 {sec["ret_3m"]:+.1f}%</div>'
-            f'<div style="font-size:0.71rem; color:#57534e; margin-top:2px;">S&amp;P500 대비 {diff:+.1f}%p · 1개월 {sec["ret_1m"]:+.1f}%</div>'
+            if top_lines
+            else ""
+        )
+        return (
+            f'<div style="background:{bg}; border:1px solid {col}26; border-radius:14px; padding:11px 13px;">'
+            f'<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">'
+            f'<b style="font-size:0.83rem; color:#1c1917;">{rank_badge}{sec["name_kr"]}</b>'
+            f'<span style="font-size:0.69rem; color:#78716c; font-weight:700;">{sec["etf"]}</span>'
+            f'</div>'
+            f'<div style="font-size:1.08rem; font-weight:800; color:{col}; margin-top:4px; font-variant-numeric:tabular-nums;">3개월 {sec["ret_3m"]:+.1f}%</div>'
+            f'<div style="font-size:0.70rem; color:#57534e; margin-top:1px;">S&amp;P500 대비 {diff:+.1f}%p · 1개월 {sec["ret_1m"]:+.1f}%</div>'
+            f'{leaders_block}'
             f'</div>'
         )
 
@@ -313,7 +425,7 @@ def render_sector_leaders_html(leader_data: dict) -> str:
     <div class="glass-card" style="padding:18px 20px; margin:8px 0 14px 0;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
         <div>
-          <span style="font-size:0.95rem; font-weight:800; color:#1c1917;">🔥 지금 미국 증시를 이끄는 주도 업종 TOP 3</span>
+          <span style="font-size:0.96rem; font-weight:800; color:#1c1917;">🔥 지금 미국 증시를 이끄는 주도 업종 TOP 5 &amp; 업종별 대장주</span>
           <span style="font-size:0.76rem; color:#78716c; margin-left:8px;">기준 S&amp;P 500 최근 3개월 {spy3:+.1f}%</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -321,11 +433,11 @@ def render_sector_leaders_html(leader_data: dict) -> str:
           <span style="font-size:0.74rem; font-weight:700; color:#1d4ed8; background:rgba(29,78,216,0.10); padding:3px 10px; border-radius:999px;">⚡ 강세 선도주 {strong_cnt}종목</span>
         </div>
       </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        {"".join(_pill(s, True) for s in top3)}
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:10px;">
+        {"".join(_pill(s, True, idx + 1) for idx, s in enumerate(top5))}
       </div>
-      <div style="font-size:0.74rem; font-weight:700; color:#78716c; margin:12px 0 6px 0;">❄️ 최근 3개월 소외 업종 하위 3개</div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <div style="font-size:0.74rem; font-weight:700; color:#78716c; margin:14px 0 7px 0;">❄️ 최근 3개월 소외 업종 하위 3개 (내부 상대 강세 1·2·3위)</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:10px;">
         {"".join(_pill(s, False) for s in bot3)}
       </div>
     </div>
