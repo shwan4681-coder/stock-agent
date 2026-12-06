@@ -48,6 +48,13 @@ from macro_dashboard import (
     render_macro_category_grid,
     render_macro_regime_banner,
 )
+import market_leaders
+if getattr(market_leaders, "LEADERS_REV", "") != "r1_market_leaders":
+    importlib.reload(market_leaders)
+from market_leaders import (
+    render_sector_leaders_html,
+    scan_wall_street_leaders,
+)
 import monopoly_screener
 if getattr(monopoly_screener, "MODULE_REV", "") != "r12_cloud_peg_rdcf":
     importlib.reload(monopoly_screener)
@@ -584,17 +591,17 @@ elif active_page == "👑 주식발굴":
         )
 
     st.markdown(
-        '<div class="section-title" style="margin-top:8px;">👑 독점 기업 · 시가총액 TOP 50 발굴</div>',
+        '<div class="section-title" style="margin-top:8px;">👑 독점주 · 월가 주도주 · 시가총액 TOP 50</div>',
         unsafe_allow_html=True,
     )
     st.caption(
-        "독점주 30종목 12대 기준 스크리너와 미국 시가총액 TOP 50 실시간 랭킹 — "
-        "원하는 종목을 클릭하면 12대 지표 · 리버스 DCF · 10년 매출 · 캔들/RSI/MFI/PER을 즉시 분석합니다."
+        "독점주 30 스크리너 · 월가 주도주(상대강도·신고가·정배열·하락방어) · 미국 시가총액 TOP 50 — "
+        "원하는 종목을 클릭하면 12대 기준 · 리버스 DCF · 10년 매출 · 캔들/RSI/MFI/PER을 즉시 분석합니다."
     )
 
     discovery_mode = st.segmented_control(
         "주식발굴 보기 모드",
-        options=["👑 독점주 30 스크리너", "🏆 미국 시가총액 TOP 50"],
+        options=["👑 독점주 30 스크리너", "🔥 월가 주도주 랭킹", "🏆 미국 시가총액 TOP 50"],
         default="👑 독점주 30 스크리너",
         key="discovery_view_mode",
         label_visibility="collapsed",
@@ -661,6 +668,96 @@ elif active_page == "👑 주식발굴":
             sel_label = st.selectbox("상세 분석할 기업 선택", options=stock_labels, index=0)
             sel_stock = monopoly_stocks[stock_labels.index(sel_label)]
             _render_stock_full_analysis(sel_stock, key_prefix=f"curated_{sel_stock['symbol']}")
+
+    elif discovery_mode == "🔥 월가 주도주 랭킹":
+        with st.spinner("미국 대형주·독점주와 11개 업종의 최근 1년 상대강도·정배열·하락방어력을 계산하는 중..."):
+            leader_data = scan_wall_street_leaders(rev="r1_market_leaders")
+
+        st.markdown(render_sector_leaders_html(leader_data), unsafe_allow_html=True)
+
+        with st.expander("📖 월가 주도주 점수는 어떻게 매기나요? (쉬운 설명)", expanded=False):
+            st.markdown(
+                "- **① 지수 대비 상대강도 RS (40점)**: 최근 1개월 단기 급등이 아니라 **3개월(40%) · 6개월(25%) · 9개월(20%) · 12개월(15%)** 동안 S&P 500보다 얼마나 더 강했는지 1~99점으로 순위를 매깁니다.\n"
+                "- **② 52주 신고가 근접 (25점)**: 1년 최고가 대비 **`-15%` 이내**에서 버티는 종목에 높은 점수를 줍니다. (반토막 난 종목은 주도주가 아닌 반등 후보)\n"
+                "- **③ 정배열 추세 (20점)**: **`현재가 > 50일선 > 200일선`** 정배열이면 만점.\n"
+                "- **④ 하락장 방어력 & 거래량 (15점)**: S&P 500이 크게 빠진 날 덜 빠졌는지(10점) + 오르는 날 거래량이 더 터졌는지(5점)."
+            )
+
+        ld_f1, ld_f2, ld_f3 = st.columns([2.2, 1.2, 0.8], gap="small")
+        with ld_f1:
+            ld_filter = st.radio(
+                "주도주 필터",
+                options=["전체 랭킹", "🔥 핵심 주도주만", "⚡ 선도주 이상 (64점↑)"],
+                horizontal=True,
+                label_visibility="collapsed",
+                key="leader_grade_filter",
+            )
+        with ld_f2:
+            ld_sectors = ["전체 업종"] + sorted({r["sector"] for r in leader_data["leaders"]})
+            sel_ld_sector = st.selectbox("주도주 업종 필터", options=ld_sectors, index=0, label_visibility="collapsed")
+        with ld_f3:
+            if st.button("🔄 주도주 갱신", width="stretch"):
+                scan_wall_street_leaders.clear()
+                st.rerun()
+
+        view_leaders = list(leader_data["leaders"])
+        if sel_ld_sector != "전체 업종":
+            view_leaders = [r for r in view_leaders if r["sector"] == sel_ld_sector]
+        if "핵심 주도주" in ld_filter:
+            view_leaders = [r for r in view_leaders if r["grade_code"] == "leader"]
+        elif "선도주 이상" in ld_filter:
+            view_leaders = [r for r in view_leaders if r["grade_code"] in ("leader", "strong")]
+
+        st.caption("👇 표에서 **원하는 주도주 행**을 클릭하면 아래에 12대 기준 · 리버스 DCF · 10년 매출 · 캔들/RSI/MFI/PER 분석이 바로 열립니다.")
+        if view_leaders:
+            df_leaders = pd.DataFrame(
+                [
+                    {
+                        "순위": f"{r['rank']}위",
+                        "티커": r["symbol"],
+                        "기업명": r["name_kr"],
+                        "주도 등급": r["grade"],
+                        "주도점수": f"{r['leader_score']}점",
+                        "RS 강도": f"{r['rs_rating']}/99",
+                        "3개월 수익": f"{r['ret_3m']:+.1f}%",
+                        "1개월 수익": f"{r['ret_1m']:+.1f}%",
+                        "52주 고점 대비": f"{r['dd_52w']:.1f}%",
+                        "추세": r["trend_label"],
+                        "하락장 방어": r["def_label"],
+                        "현재가": f"${r['price']:,.2f}",
+                    }
+                    for r in view_leaders
+                ]
+            )
+            ld_event = st.dataframe(
+                df_leaders,
+                width="stretch",
+                height=440,
+                hide_index=True,
+                on_select="rerun",
+                selection_mode="single-row",
+                key="wallstreet_leaders_table",
+            )
+            picked_ld = ld_event.selection.rows if (ld_event and hasattr(ld_event, "selection")) else []
+            if picked_ld:
+                st.session_state["leader_selected_sym"] = view_leaders[picked_ld[0]]["symbol"]
+
+            active_ld_sym = st.session_state.get("leader_selected_sym")
+            if active_ld_sym:
+                st.markdown(
+                    f'<div class="section-title">🔍 선택한 주도주 심층 분석 · {active_ld_sym}</div>',
+                    unsafe_allow_html=True,
+                )
+                with st.spinner(f"{active_ld_sym} 12대 기준 · 10년 매출 · 캔들/RSI/MFI/PER 분석 중..."):
+                    try:
+                        ld_stock = analyze_custom_ticker_cached(active_ld_sym)
+                        _render_stock_full_analysis(ld_stock, key_prefix=f"leader_{active_ld_sym}")
+                    except Exception as exc:
+                        st.error(f"{active_ld_sym} 분석 실패: {exc}")
+            else:
+                st.info("👆 위 월가 주도주 랭킹 표에서 궁금한 기업을 클릭하면 실시간 심층 분석이 바로 열립니다.")
+        else:
+            st.info("선택한 조건에 해당하는 주도주가 없습니다. 필터를 '전체 랭킹'으로 바꿔 보세요.")
 
     else:
         # 🏆 미국 시가총액 TOP 50 (클릭해서 바로 분석)
