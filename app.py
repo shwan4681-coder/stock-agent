@@ -65,7 +65,7 @@ from market_leaders import (
     scan_wall_street_leaders,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r12_cloud_peg_rdcf":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r13_rev_3y_est":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,

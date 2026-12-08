@@ -5,6 +5,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 import math
+import re
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -325,7 +326,7 @@ _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
 SCREENER_SCHEMA_V = "v5_cloud_peg_rdcf"
-MODULE_REV = "r12_cloud_peg_rdcf"
+MODULE_REV = "r13_rev_3y_est"
 
 US_TOP_MCAP_CATALOG: dict[str, tuple[str, str]] = {
     "AAPL": ("애플", "빅테크·플랫폼"),
@@ -651,6 +652,179 @@ def get_10y_annual_rows_usd(symbol: str, yahoo_rows: list[dict], fin_curr: str =
         curr_note = f" ({pref_curr}→USD 환산)" if pref_curr != "USD" else ""
         src = f"Yahoo Finance{curr_note}"
     return ordered, src
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _fetch_forward_3y_estimates(
+    symbol: str,
+    last_year_str: str,
+    last_rev_usd: float,
+    last_opm_pct: float | None,
+    fin_curr: str = "USD",
+) -> list[dict]:
+    """Fetch 3-year Wall Street consensus estimates (Yahoo 0y/+1y Revenue & EPS + Nasdaq +2y EPS-linked)."""
+    sym = symbol.strip().upper()
+    m_yr = re.search(r"\d{4}", str(last_year_str))
+    base_yr = int(m_yr.group()) if m_yr else 2025
+
+    re_df = pd.DataFrame()
+    ee_df = pd.DataFrame()
+    end_dates: dict[str, str] = {}
+    nq_rows: list[dict] = []
+
+    def _get_yf():
+        t = yf.Ticker(sym)
+        r_est = t.revenue_estimate
+        e_est = t.earnings_estimate
+        ed = {}
+        try:
+            raw = t._data.get_raw_json(
+                f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{sym}",
+                params={"modules": "earningsTrend"},
+            )
+            for item in raw.get("quoteSummary", {}).get("result", [{}])[0].get("earningsTrend", {}).get("trend", []):
+                p = item.get("period")
+                if p in ("0y", "+1y") and item.get("endDate"):
+                    ed[p] = str(item["endDate"])
+        except Exception:
+            pass
+        return r_est, e_est, ed
+
+    def _get_nasdaq():
+        nsym = sym.replace("-", ".")
+        hdr = {
+            "User-Agent": (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "Accept": "application/json, text/plain, */*",
+        }
+        resp = requests.get(f"https://api.nasdaq.com/api/analyst/{nsym}/earnings-forecast", headers=hdr, timeout=8)
+        if resp.status_code != 200:
+            return []
+        yf_obj = (resp.json().get("data") or {}).get("yearlyForecast") or {}
+        return yf_obj.get("rows") or []
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        fyf = pool.submit(_get_yf)
+        fnq = pool.submit(_get_nasdaq)
+        try:
+            re_df, ee_df, end_dates = fyf.result()
+        except Exception:
+            pass
+        try:
+            nq_rows = fnq.result()
+        except Exception:
+            pass
+
+    if re_df is None or re_df.empty or "0y" not in re_df.index:
+        return []
+
+    rev_curr = fin_curr
+    if "currency" in re_df.columns:
+        cval = str(re_df.loc["0y", "currency"] or "").strip().upper()
+        if cval and cval != "NAN":
+            rev_curr = cval
+    fx = _fx_to_usd(rev_curr)
+
+    est_rows: list[dict] = []
+    prev_rev = float(last_rev_usd) if (last_rev_usd and last_rev_usd > 0) else 0.0
+    prev_opm = float(last_opm_pct) if last_opm_pct is not None else None
+    last_rev_g = None
+    last_eps_g = None
+    last_est_yr = base_yr
+
+    for offset, period_key in [(1, "0y"), (2, "+1y")]:
+        if period_key not in re_df.index:
+            continue
+        avg_rev = _safe_float(re_df.loc[period_key, "avg"])
+        if not avg_rev or avg_rev <= 0:
+            continue
+        rev_usd = avg_rev * fx
+
+        ed = end_dates.get(period_key, "")
+        yr_num = int(ed[:4]) if (len(ed) >= 4 and ed[:4].isdigit()) else (last_est_yr + 1)
+        if yr_num <= last_est_yr:
+            yr_num = last_est_yr + 1
+
+        rev_g = ((rev_usd / prev_rev) - 1.0) if prev_rev > 0 else _safe_float(re_df.loc[period_key].get("growth"))
+        eps_g = _safe_float(ee_df.loc[period_key, "growth"]) if (ee_df is not None and period_key in ee_df.index and "growth" in ee_df.columns) else None
+        eps_val = _safe_float(ee_df.loc[period_key, "avg"]) if (ee_df is not None and period_key in ee_df.index and "avg" in ee_df.columns) else None
+        n_an = int(_safe_float(re_df.loc[period_key].get("numberOfAnalysts")) or 0)
+
+        est_opm = prev_opm
+        if prev_opm is not None and eps_g is not None and rev_g is not None and (1.0 + rev_g) > 0.35 and (1.0 + eps_g) > 0.35:
+            raw_opm = prev_opm * (1.0 + eps_g) / (1.0 + rev_g)
+            est_opm = max(-30.0, min(85.0, max(prev_opm - 6.0, min(prev_opm + 6.0, raw_opm))))
+
+        est_rows.append(
+            {
+                "year": f"{yr_num}E",
+                "year_int": yr_num,
+                "revenue_usd": rev_usd,
+                "op_margin_pct": est_opm,
+                "eps": eps_val,
+                "analysts": n_an,
+                "kind": f"컨센서스 ({n_an}명)" if n_an > 0 else "컨센서스",
+            }
+        )
+        prev_rev = rev_usd
+        prev_opm = est_opm
+        last_rev_g = rev_g
+        last_eps_g = eps_g
+        last_est_yr = yr_num
+
+    # Year 3 (+2y): link to Nasdaq Consensus EPS (+2y) if >= 2 analysts, else damped trend
+    if est_rows and prev_rev > 0:
+        y3_yr = last_est_yr + 1
+        nq_by_yr: dict[int, tuple[float, int]] = {}
+        for nr in nq_rows:
+            m_nq = re.search(r"(\d{4})", str(nr.get("fiscalEnd", "")))
+            eps_nq = _safe_float(nr.get("consensusEPSForecast"))
+            cnt_nq = int(_safe_float(nr.get("noOfEstimates")) or 0)
+            if m_nq and eps_nq is not None:
+                nq_by_yr[int(m_nq.group(1))] = (eps_nq, cnt_nq)
+
+        rev_g_3 = None
+        eps_g_3 = None
+        y3_kind = "추세 둔화 추정"
+        y3_eps = None
+        y3_an = 0
+
+        if y3_yr in nq_by_yr and last_est_yr in nq_by_yr:
+            eps3, cnt3 = nq_by_yr[y3_yr]
+            eps2, _ = nq_by_yr[last_est_yr]
+            if eps2 > 0 and eps3 > 0 and cnt3 >= 2:
+                eps_g_3 = (eps3 / eps2) - 1.0
+                lev = (last_rev_g / last_eps_g) if (last_rev_g is not None and last_eps_g is not None and last_eps_g > 0.03) else 0.90
+                lev = max(0.55, min(1.15, lev))
+                rev_g_3 = max(-0.25, min(0.85, eps_g_3 * lev))
+                y3_eps = eps3
+                y3_an = cnt3
+                y3_kind = f"컨센서스 EPS연동 ({cnt3}명)"
+
+        if rev_g_3 is None and last_rev_g is not None:
+            rev_g_3 = max(-0.15, min(0.50, last_rev_g * 0.72))
+
+        if rev_g_3 is not None:
+            rev_3 = prev_rev * (1.0 + rev_g_3)
+            est_opm_3 = prev_opm
+            if prev_opm is not None and eps_g_3 is not None and (1.0 + rev_g_3) > 0.35 and (1.0 + eps_g_3) > 0.35:
+                raw_opm3 = prev_opm * (1.0 + eps_g_3) / (1.0 + rev_g_3)
+                est_opm_3 = max(-30.0, min(85.0, max(prev_opm - 4.0, min(prev_opm + 4.0, raw_opm3))))
+            est_rows.append(
+                {
+                    "year": f"{y3_yr}E",
+                    "year_int": y3_yr,
+                    "revenue_usd": rev_3,
+                    "op_margin_pct": est_opm_3,
+                    "eps": y3_eps,
+                    "analysts": y3_an,
+                    "kind": y3_kind,
+                }
+            )
+
+    return est_rows
 
 
 _SEC_NI_TAGS_US = ["NetIncomeLoss"]
@@ -1676,26 +1850,41 @@ def render_stock_deep_dive_html(s: dict) -> str:
 
 
 def build_stock_revenue_10y_chart(s: dict) -> go.Figure:
-    """Full-width Apple Studio Light 10-year USD Revenue (with YoY %) + Operating Margin chart."""
+    """Full-width Apple Studio Light 10Y actual + 3Y consensus estimate USD Revenue & Operating Margin chart."""
     fin_curr = s.get("fin_curr") or _KNOWN_FIN_CURRENCY.get(s["symbol"], "USD")
     ann_10y, src_label = get_10y_annual_rows_usd(s["symbol"], s["annual_rows"], fin_curr=fin_curr)
 
+    est_3y: list[dict] = []
+    if ann_10y:
+        last_row = ann_10y[-1]
+        est_3y = _fetch_forward_3y_estimates(
+            s["symbol"],
+            last_year_str=str(last_row["year"]),
+            last_rev_usd=float(last_row["revenue_usd"]),
+            last_opm_pct=last_row.get("op_margin_pct"),
+            fin_curr=fin_curr,
+        )
+
+    all_rows = ann_10y + est_3y
     fig = make_subplots(specs=[[{"secondary_y": True}]])
-    max_rev_b = max([r["revenue_usd"] / 1e9 for r in ann_10y], default=10.0)
+    max_rev_b = max([r["revenue_usd"] / 1e9 for r in all_rows], default=10.0)
     left_y_max = max_rev_b * 1.48
-    opm_vals = [r["op_margin_pct"] for r in ann_10y if r.get("op_margin_pct") is not None]
+    opm_vals = [r["op_margin_pct"] for r in all_rows if r.get("op_margin_pct") is not None]
     right_y_min = min(0.0, min(opm_vals, default=0.0) * 1.35)
     right_y_max = max(75.0, max(opm_vals + [30.0]) * 1.26)
+    opm_span = max(right_y_max - right_y_min, 1.0)
+
+    def _opm_pos(opm_v, bar_ratio):
+        opm_ratio = ((opm_v - right_y_min) / opm_span) if opm_v is not None else 0.5
+        return "bottom center" if (opm_v is not None and (bar_ratio - 0.10) <= opm_ratio < bar_ratio) else "top center"
+
+    all_years = [r["year"] for r in all_rows]
 
     if ann_10y:
         years = [r["year"] for r in ann_10y]
         revs_b = [r["revenue_usd"] / 1e9 for r in ann_10y]
         opms = [r["op_margin_pct"] for r in ann_10y]
-        bar_texts = []
-        bar_positions = []
-        yoy_hover = []
-        opm_positions = []
-        opm_span = max(right_y_max - right_y_min, 1.0)
+        bar_texts, bar_positions, yoy_hover, opm_positions = [], [], [], []
         for idx, v in enumerate(revs_b):
             bar_ratio = (v / left_y_max) if left_y_max > 0 else 0.0
             place_inside = bar_ratio >= 0.18
@@ -1713,18 +1902,13 @@ def build_stock_revenue_10y_chart(s: dict) -> go.Figure:
                 bar_texts.append(f"<b>${v:.1f}B</b>")
                 yoy_hover.append("기준연도")
 
-            opm_v = opms[idx]
-            opm_ratio = ((opm_v - right_y_min) / opm_span) if opm_v is not None else 0.5
-            if opm_v is not None and (bar_ratio - 0.10) <= opm_ratio < bar_ratio:
-                opm_positions.append("bottom center")
-            else:
-                opm_positions.append("top center")
+            opm_positions.append(_opm_pos(opms[idx], bar_ratio))
 
         fig.add_trace(
             go.Bar(
                 x=years,
                 y=revs_b,
-                name="매출 ($B)",
+                name="매출 ($B · 실적)",
                 marker_color="#0071e3",
                 text=bar_texts,
                 textposition=bar_positions,
@@ -1733,7 +1917,7 @@ def build_stock_revenue_10y_chart(s: dict) -> go.Figure:
                 outsidetextfont=dict(color="#1d1d1f", size=10),
                 constraintext="none",
                 customdata=yoy_hover,
-                hovertemplate="<b>$%{y:,.1f}B</b> · 전년 대비 <b>%{customdata}</b><extra>매출 (USD)</extra>",
+                hovertemplate="<b>$%{y:,.1f}B</b> · 전년 대비 <b>%{customdata}</b><extra>실적 매출</extra>",
             ),
             secondary_y=False,
         )
@@ -1741,17 +1925,97 @@ def build_stock_revenue_10y_chart(s: dict) -> go.Figure:
             go.Scatter(
                 x=years,
                 y=opms,
-                name="영업이익률 (%)",
+                name="영업이익률 (% · 실적)",
                 mode="lines+markers+text",
                 line=dict(color="#1d8f34", width=2.4),
                 marker=dict(size=7, color="#1d8f34"),
                 text=[f"<b>{v:.1f}%</b>" if v is not None else "" for v in opms],
                 textposition=opm_positions,
                 textfont=dict(color="#15803d", size=10),
-                hovertemplate="<b>%{y:.1f}%</b><extra>영업이익률</extra>",
+                hovertemplate="<b>%{y:.1f}%</b><extra>실적 영업이익률</extra>",
             ),
             secondary_y=True,
         )
+
+    if est_3y and ann_10y:
+        est_years = [r["year"] for r in est_3y]
+        est_revs_b = [r["revenue_usd"] / 1e9 for r in est_3y]
+        est_opms = [r["op_margin_pct"] for r in est_3y]
+        prev_b = ann_10y[-1]["revenue_usd"] / 1e9
+
+        est_texts, est_positions, est_hover = [], [], []
+        for idx, (v, erow) in enumerate(zip(est_revs_b, est_3y)):
+            bar_ratio = (v / left_y_max) if left_y_max > 0 else 0.0
+            place_inside = bar_ratio >= 0.22
+            est_positions.append("inside" if place_inside else "outside")
+            base_v = prev_b if idx == 0 else est_revs_b[idx - 1]
+            yoy = ((v / base_v) - 1.0) * 100.0 if base_v > 0 else 0.0
+            yoy_col = "#047857" if yoy >= 20.0 else "#0369a1" if yoy >= 0.0 else "#b91c1c"
+            est_texts.append(f"<b>${v:.1f}B</b><br><span style='color:{yoy_col};'>({yoy:+.1f}%)</span>")
+            est_hover.append([f"{yoy:+.1f}%", erow["kind"]])
+
+        fig.add_vrect(
+            x0=len(ann_10y) - 0.5,
+            x1=len(all_rows) - 0.5,
+            fillcolor="rgba(14, 165, 233, 0.055)",
+            line_width=0,
+        )
+        fig.add_vline(
+            x=len(ann_10y) - 0.5,
+            line_dash="dash",
+            line_width=1.4,
+            line_color="#0284c7",
+            annotation_text=" 향후 3년 예상(E) →",
+            annotation_position="top left",
+            annotation_font=dict(color="#0369a1", size=11),
+        )
+        fig.add_trace(
+            go.Bar(
+                x=est_years,
+                y=est_revs_b,
+                name="매출 ($B · 예상 E)",
+                marker=dict(
+                    color="rgba(56, 189, 248, 0.26)",
+                    line=dict(color="#0284c7", width=1.8),
+                    pattern=dict(shape="/", fgcolor="rgba(2, 132, 199, 0.35)", solidity=0.25),
+                ),
+                text=est_texts,
+                textposition=est_positions,
+                insidetextanchor="end",
+                insidetextfont=dict(color="#0c4a6e", size=10),
+                outsidetextfont=dict(color="#0369a1", size=10),
+                constraintext="none",
+                customdata=est_hover,
+                hovertemplate="<b>$%{y:,.1f}B</b> · 전년 대비 <b>%{customdata[0]}</b><br>출처: %{customdata[1]}<extra>예상 매출 (E)</extra>",
+            ),
+            secondary_y=False,
+        )
+
+        # Bridge dotted line from last actual OPM to 3Y projected OPM
+        bridge_x = [ann_10y[-1]["year"]] + est_years
+        bridge_y = [ann_10y[-1]["op_margin_pct"]] + est_opms
+        bridge_pos = ["top center"]
+        for v_b, r_val in zip(est_opms, est_revs_b):
+            bridge_pos.append(_opm_pos(v_b, (r_val / left_y_max) if left_y_max > 0 else 0.0))
+        bridge_txt = [""] + [f"<b>{v:.1f}%</b>" if v is not None else "" for v in est_opms]
+
+        fig.add_trace(
+            go.Scatter(
+                x=bridge_x,
+                y=bridge_y,
+                name="영업이익률 (% · 예상)",
+                mode="lines+markers+text",
+                line=dict(color="#16a34a", width=2.2, dash="dot"),
+                marker=dict(size=7, color="#ffffff", line=dict(color="#16a34a", width=2.2)),
+                text=bridge_txt,
+                textposition=bridge_pos,
+                textfont=dict(color="#15803d", size=10),
+                hovertemplate="<b>%{y:.1f}%</b><extra>예상 영업이익률 (E)</extra>",
+            ),
+            secondary_y=True,
+        )
+
+    if all_rows:
         fig.add_hline(
             y=20.0,
             line_dash="dot",
@@ -1763,6 +2027,7 @@ def build_stock_revenue_10y_chart(s: dict) -> go.Figure:
         )
 
     n_yrs = len(ann_10y)
+    n_est = len(est_3y)
     fig.update_yaxes(
         range=[0, left_y_max],
         tickprefix="$",
@@ -1780,16 +2045,26 @@ def build_stock_revenue_10y_chart(s: dict) -> go.Figure:
         tickfont=dict(color="#1d8f34", size=11),
         secondary_y=True,
     )
-    fig.update_xaxes(type="category", automargin=True, gridcolor="rgba(0,0,0,0.04)", tickfont=dict(color="#6e6e73", size=11))
+    fig.update_xaxes(
+        type="category",
+        categoryorder="array",
+        categoryarray=all_years,
+        automargin=True,
+        gridcolor="rgba(0,0,0,0.04)",
+        tickfont=dict(color="#6e6e73", size=11),
+    )
+    est_tag = f" + 향후 {n_est}년 컨센서스(E)" if n_est > 0 else ""
+    src_full = f"{src_label} · Nasdaq Consensus" if n_est >= 3 else src_label
     fig.update_layout(
+        barmode="overlay",
         title=dict(
-            text=f"<b>{s['symbol']} 최근 {n_yrs}년 연간 매출 (USD $B · YoY %) & 영업이익률 (%)</b>  <span style='font-size:11px; color:#86868b;'>{src_label}</span>",
+            text=f"<b>{s['symbol']} 최근 {n_yrs}년 실적{est_tag} 매출 (USD $B · YoY %) & 영업이익률 (%)</b>  <span style='font-size:11px; color:#86868b;'>{src_full}</span>",
             font=dict(color="#1d1d1f", size=14),
             x=0.0,
             xanchor="left",
         ),
-        height=420,
-        margin=dict(l=54, r=58, t=78, b=34),
+        height=440,
+        margin=dict(l=54, r=58, t=82, b=34),
         paper_bgcolor="#faf9f6",
         plot_bgcolor="#f5f2ec",
         font=dict(color="#1d1d1f", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
