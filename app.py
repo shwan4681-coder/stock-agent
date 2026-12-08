@@ -87,6 +87,15 @@ from reversal_radar import (
     load_reversal_radar_data,
     render_reversal_radar_html,
 )
+import policy_rates
+if getattr(policy_rates, "POLICY_REV", "") != "r2_us_kr_dotplot":
+    importlib.reload(policy_rates)
+from policy_rates import (
+    build_fomc_dotplot_chart,
+    build_us_kr_rate_trend_chart,
+    load_policy_rates_and_dotplot,
+    render_policy_rates_summary_html,
+)
 import ui_components
 if getattr(ui_components, "UI_REV", "") != "m1_5pillar_ui_v3":
     importlib.reload(ui_components)
@@ -361,6 +370,37 @@ if active_page == "📊 시장현황":
         st.plotly_chart(build_reversal_radar_charts(radar_data), width="stretch", theme=None)
     except Exception as exc:
         st.warning(f"월가 바닥·반등 감지기 로딩 중 일시 오류: {exc}")
+
+    # ---------------- 5.8 US & Korea Policy Rate Trend + FOMC Dot Plot ----------------
+    st.markdown('<div class="section-title">🏦 한·미 기준금리 추이 &amp; 연준 FOMC 점도표</div>', unsafe_allow_html=True)
+    st.caption(
+        "연준(FRED) · 한국은행(BOK) 공식 기준금리 추이와 FOMC 위원들이 예상하는 향후 금리 점도표(SEP)입니다."
+    )
+    try:
+        policy_data = load_policy_rates_and_dotplot()
+        st.markdown(render_policy_rates_summary_html(policy_data), unsafe_allow_html=True)
+        rate_span = st.radio(
+            "금리 추이 조회 구간",
+            options=["최근 5년", "최근 8년 (2018~)", "2008~현재 (전체)"],
+            index=1,
+            horizontal=True,
+            label_visibility="collapsed",
+        )
+        pr_c1, pr_c2 = st.columns([1.22, 1.0], gap="medium")
+        with pr_c1:
+            st.plotly_chart(
+                build_us_kr_rate_trend_chart(policy_data, span_label=rate_span),
+                width="stretch",
+                theme=None,
+            )
+        with pr_c2:
+            dot_fig = build_fomc_dotplot_chart(policy_data)
+            if dot_fig is not None:
+                st.plotly_chart(dot_fig, width="stretch", theme=None)
+            else:
+                st.info("연준 FOMC 점도표 데이터를 일시적으로 불러오지 못했습니다.")
+    except Exception as exc:
+        st.warning(f"기준금리 · 점도표 로딩 중 일시 오류: {exc}")
 
     # ---------------- 6. Detailed Interactive Charts ----------------
     st.markdown('<div class="section-title">📈 상세 차트</div>', unsafe_allow_html=True)
