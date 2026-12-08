@@ -22,7 +22,7 @@ from agent_analyzer import (
     generate_agent_briefing,
 )
 import backtest_view
-if getattr(backtest_view, "BACKTEST_REV", "") != "m1_5pillar_bt_v2":
+if getattr(backtest_view, "BACKTEST_REV", "") != "m1_5pillar_bt_v3":
     importlib.reload(backtest_view)
 from backtest_view import (
     BACKTEST_MODES,
@@ -88,7 +88,7 @@ from reversal_radar import (
     render_reversal_radar_html,
 )
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m1_5pillar_ui_v2":
+if getattr(ui_components, "UI_REV", "") != "m1_5pillar_ui_v3":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
@@ -381,7 +381,7 @@ if active_page == "📊 시장현황":
                 label_visibility="collapsed",
             )
         with nq_ctrl2:
-            st.caption("💡 빨간 원은 M1 강력 매수(85점↑) 타점입니다. 우측 축에서 현재가·RSI·MFI를 확인하고 드래그로 확대할 수 있습니다.")
+            st.caption("💡 초록 원은 M1 강력 매수(85점↑) 타점입니다. 우측 축에서 현재가·RSI·MFI를 확인하고 드래그로 확대할 수 있습니다.")
         st.plotly_chart(
             build_nasdaq_chart(nasdaq, lookback_days=lookback_days, chart_style=nq_chart_style),
             width="stretch",
@@ -399,7 +399,7 @@ if active_page == "📊 시장현황":
                 label_visibility="collapsed",
             )
         with sp_ctrl2:
-            st.caption("💡 빨간 원은 M1 강력 매수(85점↑) 타점이며, 하단에서 고점 대비 -10%/-20% 낙폭 추이를 확인합니다.")
+            st.caption("💡 초록 원은 M1 강력 매수(85점↑) 타점이며, 하단에서 고점 대비 -10%/-20% 낙폭 추이를 확인합니다.")
         st.plotly_chart(
             build_sp500_drawdown_chart(sp500, lookback_days=lookback_days, chart_style=sp_chart_style),
             width="stretch",

@@ -14,7 +14,7 @@ from agent_analyzer import _lerp_score
 from indicators import compute_mfi, compute_reversal_pts_series, compute_rsi
 from ui_components import _compact_html
 
-BACKTEST_REV = "m1_5pillar_bt_v2"
+BACKTEST_REV = "m1_5pillar_bt_v3"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -338,9 +338,9 @@ def build_backtest_signal_chart(bt: dict) -> go.Figure:
             showlegend=False,
             hoverinfo="skip",
             marker=dict(
-                color="#ef4444",
-                size=18 if len(sb) > 150 else 24,
-                opacity=0.24,
+                color="#22c55e",
+                size=18 if len(sb) > 150 else 25,
+                opacity=0.30,
                 line=dict(width=0),
             ),
         )
@@ -350,11 +350,11 @@ def build_backtest_signal_chart(bt: dict) -> go.Figure:
             x=sb.index,
             y=sb["Close"],
             mode="markers",
-            name="🔴 강력 매수 (85~100점)",
+            name="🟢 강력 매수 (85~100점)",
             marker=dict(
-                color="#dc2626",
-                size=11 if len(sb) > 150 else 14,
-                line=dict(color="#ffffff", width=2.0),
+                color="#16a34a",
+                size=11 if len(sb) > 150 else 14.5,
+                line=dict(color="#ffffff", width=2.2),
             ),
             customdata=sb[["Score", "DD"]].values,
             hovertemplate="<b>강력 매수</b> %{x|%Y-%m-%d}<br>지수: %{customdata[0]:.0f}점 · 낙폭 %{customdata[1]:.1f}%<extra></extra>",

@@ -533,7 +533,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m1_5pillar_ui_v2"
+UI_REV = "m1_5pillar_ui_v3"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
@@ -573,16 +573,36 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
           </div>
           <div style="font-size:0.86rem; color:#57534e; margin-top:7px;">{buy_idx['comment']}</div>
         </div>
-        <div style="min-width:250px; flex:1; max-width:360px;">
-          <div style="position:relative; height:10px; border-radius:999px; background:linear-gradient(90deg, #b91c1c 0%, #c2410c 26%, #d97706 50%, #1d4ed8 74%, #15803d 100%); margin-top:6px;">
-            <div style="position:absolute; left:{score}%; top:-4px; width:18px; height:18px; border-radius:50%; background:#faf9f6; border:3px solid #18181b; box-shadow:0 2px 8px rgba(0,0,0,0.28); transform:translateX(-50%);"></div>
+        <div style="min-width:280px; flex:1.15; max-width:460px;">
+          <div style="position:relative; height:12px; display:flex; gap:2px; padding:1px; background:rgba(28,25,23,0.06); border-radius:999px; margin-top:6px;">
+            <div style="flex:25; background:#dc2626; border-radius:999px 2px 2px 999px; opacity:0.88;"></div>
+            <div style="flex:20; background:#ea580c; border-radius:2px; opacity:0.88;"></div>
+            <div style="flex:23; background:#d97706; border-radius:2px; opacity:0.88;"></div>
+            <div style="flex:17; background:#2563eb; border-radius:2px; opacity:0.92;"></div>
+            <div style="flex:15; background:#16a34a; border-radius:2px 999px 999px 2px; opacity:0.95;"></div>
+            <div style="position:absolute; left:{score}%; top:-4px; width:20px; height:20px; border-radius:50%; background:#faf9f6; border:3.5px solid #18181b; box-shadow:0 2px 8px rgba(0,0,0,0.32); transform:translateX(-50%);"></div>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#78716c; margin-top:7px; font-weight:600;">
-            <span>매수 금지</span>
-            <span>주의</span>
-            <span>관망</span>
-            <span>매수 추천</span>
-            <span>강력 매수</span>
+          <div style="display:flex; gap:2px; margin-top:8px; text-align:center; line-height:1.25;">
+            <div style="flex:25;">
+              <div style="font-size:0.68rem; font-weight:700; color:#b91c1c; white-space:nowrap;">매수금지</div>
+              <div style="font-size:0.63rem; color:#78716c; font-variant-numeric:tabular-nums;">0~24</div>
+            </div>
+            <div style="flex:20;">
+              <div style="font-size:0.68rem; font-weight:700; color:#c2410c; white-space:nowrap;">주의</div>
+              <div style="font-size:0.63rem; color:#78716c; font-variant-numeric:tabular-nums;">25~44</div>
+            </div>
+            <div style="flex:23;">
+              <div style="font-size:0.68rem; font-weight:700; color:#b45309; white-space:nowrap;">관망</div>
+              <div style="font-size:0.63rem; color:#78716c; font-variant-numeric:tabular-nums;">45~67</div>
+            </div>
+            <div style="flex:17;">
+              <div style="font-size:0.68rem; font-weight:700; color:#1d4ed8; white-space:nowrap;">매수추천</div>
+              <div style="font-size:0.63rem; color:#78716c; font-variant-numeric:tabular-nums;">68~84</div>
+            </div>
+            <div style="flex:15;">
+              <div style="font-size:0.68rem; font-weight:700; color:#15803d; white-space:nowrap;">강력매수</div>
+              <div style="font-size:0.63rem; color:#78716c; font-variant-numeric:tabular-nums;">85~100</div>
+            </div>
           </div>
         </div>
       </div>
@@ -826,7 +846,7 @@ def _add_strong_buy_markers(
     sub: pd.DataFrame,
     m1_hist: pd.DataFrame | None,
 ) -> None:
-    """Overlay vivid red M1 Strong Buy (>=85) markers on Row 1 of a market price chart."""
+    """Overlay vivid green M1 Strong Buy (>=85) markers on Row 1 of a market price chart."""
     if m1_hist is None or m1_hist.empty or sub.empty:
         return
     aligned = m1_hist.reindex(sub.index)
@@ -842,7 +862,7 @@ def _add_strong_buy_markers(
             mode="markers",
             showlegend=False,
             hoverinfo="skip",
-            marker=dict(color="#ef4444", size=22, opacity=0.25, line=dict(width=0)),
+            marker=dict(color="#22c55e", size=24, opacity=0.30, line=dict(width=0)),
         ),
         row=1,
         col=1,
@@ -852,10 +872,10 @@ def _add_strong_buy_markers(
             x=sb.index,
             y=y_vals,
             mode="markers",
-            name="🔴 강력 매수 (85~100점)",
-            marker=dict(color="#dc2626", size=13, line=dict(color="#ffffff", width=2.0)),
+            name="🟢 강력 매수 (85~100점)",
+            marker=dict(color="#16a34a", size=14, line=dict(color="#ffffff", width=2.2)),
             customdata=sb[["Score", "Rev_Label"]].values,
-            hovertemplate="M1 %{customdata[0]:.0f}점 (%{customdata[1]})<extra>🔴 강력 매수</extra>",
+            hovertemplate="M1 %{customdata[0]:.0f}점 (%{customdata[1]})<extra>🟢 강력 매수</extra>",
         ),
         row=1,
         col=1,
