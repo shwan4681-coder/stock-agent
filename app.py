@@ -65,7 +65,7 @@ from market_leaders import (
     scan_wall_street_leaders,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r13_rev_3y_est":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r14_fwd_3y_table":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
@@ -661,10 +661,10 @@ elif active_page == "👑 주식발굴":
 
     if discovery_mode == "👑 독점주 30 스크리너":
         with st.spinner("글로벌 독점·해자 우량주 30종목의 실시간 재무제표와 밸류에이션을 스캔하는 중..."):
-            monopoly_stocks = scan_monopoly_universe(schema_v="v5_cloud_peg_rdcf")
-            if monopoly_stocks and len(monopoly_stocks[0].get("checklist", [])) < 12:
+            monopoly_stocks = scan_monopoly_universe(schema_v="v6_fwd_3y_table")
+            if monopoly_stocks and (len(monopoly_stocks[0].get("checklist", [])) < 12 or "fwd_rev_3y_avg_pct" not in monopoly_stocks[0]):
                 scan_monopoly_universe.clear()
-                monopoly_stocks = scan_monopoly_universe(schema_v="v5_cloud_peg_rdcf")
+                monopoly_stocks = scan_monopoly_universe(schema_v="v6_fwd_3y_table")
 
         st.markdown(render_monopoly_summary_cards(monopoly_stocks), unsafe_allow_html=True)
 

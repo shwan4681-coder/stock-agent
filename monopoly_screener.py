@@ -325,8 +325,8 @@ def _safe_float(val) -> float | None:
 _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
-SCREENER_SCHEMA_V = "v5_cloud_peg_rdcf"
-MODULE_REV = "r13_rev_3y_est"
+SCREENER_SCHEMA_V = "v6_fwd_3y_table"
+MODULE_REV = "r14_fwd_3y_table"
 
 US_TOP_MCAP_CATALOG: dict[str, tuple[str, str]] = {
     "AAPL": ("애플", "빅테크·플랫폼"),
@@ -654,15 +654,15 @@ def get_10y_annual_rows_usd(symbol: str, yahoo_rows: list[dict], fin_curr: str =
     return ordered, src
 
 
-@st.cache_data(ttl=3600, show_spinner=False)
-def _fetch_forward_3y_estimates(
+def _compute_forward_3y_bundle(
     symbol: str,
     last_year_str: str,
     last_rev_usd: float,
     last_opm_pct: float | None,
     fin_curr: str = "USD",
-) -> list[dict]:
-    """Fetch 3-year Wall Street consensus estimates (Yahoo 0y/+1y Revenue & EPS + Nasdaq +2y EPS-linked)."""
+    ticker_obj: yf.Ticker | None = None,
+) -> tuple[list[dict], float | None, float | None]:
+    """Fetch 3Y forward Wall Street estimates (0y/+1y Revenue+EPS + +2y Consensus EPS) & 3Y averages."""
     sym = symbol.strip().upper()
     m_yr = re.search(r"\d{4}", str(last_year_str))
     base_yr = int(m_yr.group()) if m_yr else 2025
@@ -673,7 +673,7 @@ def _fetch_forward_3y_estimates(
     nq_rows: list[dict] = []
 
     def _get_yf():
-        t = yf.Ticker(sym)
+        t = ticker_obj if ticker_obj is not None else yf.Ticker(sym)
         r_est = t.revenue_estimate
         e_est = t.earnings_estimate
         ed = {}
@@ -699,7 +699,7 @@ def _fetch_forward_3y_estimates(
             ),
             "Accept": "application/json, text/plain, */*",
         }
-        resp = requests.get(f"https://api.nasdaq.com/api/analyst/{nsym}/earnings-forecast", headers=hdr, timeout=8)
+        resp = requests.get(f"https://api.nasdaq.com/api/analyst/{nsym}/earnings-forecast", headers=hdr, timeout=4)
         if resp.status_code != 200:
             return []
         yf_obj = (resp.json().get("data") or {}).get("yearlyForecast") or {}
@@ -718,7 +718,7 @@ def _fetch_forward_3y_estimates(
             pass
 
     if re_df is None or re_df.empty or "0y" not in re_df.index:
-        return []
+        return [], None, None
 
     rev_curr = fin_curr
     if "currency" in re_df.columns:
@@ -727,6 +727,14 @@ def _fetch_forward_3y_estimates(
             rev_curr = cval
     fx = _fx_to_usd(rev_curr)
 
+    nq_by_yr: dict[int, tuple[float, int]] = {}
+    for nr in nq_rows:
+        m_nq = re.search(r"(\d{4})", str(nr.get("fiscalEnd", "")))
+        eps_nq = _safe_float(nr.get("consensusEPSForecast"))
+        cnt_nq = int(_safe_float(nr.get("noOfEstimates")) or 0)
+        if m_nq and eps_nq is not None:
+            nq_by_yr[int(m_nq.group(1))] = (eps_nq, cnt_nq)
+
     est_rows: list[dict] = []
     prev_rev = float(last_rev_usd) if (last_rev_usd and last_rev_usd > 0) else 0.0
     prev_opm = float(last_opm_pct) if last_opm_pct is not None else None
@@ -734,7 +742,7 @@ def _fetch_forward_3y_estimates(
     last_eps_g = None
     last_est_yr = base_yr
 
-    for offset, period_key in [(1, "0y"), (2, "+1y")]:
+    for period_key in ("0y", "+1y"):
         if period_key not in re_df.index:
             continue
         avg_rev = _safe_float(re_df.loc[period_key, "avg"])
@@ -752,6 +760,14 @@ def _fetch_forward_3y_estimates(
         eps_val = _safe_float(ee_df.loc[period_key, "avg"]) if (ee_df is not None and period_key in ee_df.index and "avg" in ee_df.columns) else None
         n_an = int(_safe_float(re_df.loc[period_key].get("numberOfAnalysts")) or 0)
 
+        # Normalize one-time 0y GAAP distortion (e.g. AMZN/GOOGL) if Nasdaq same-basis consensus >= 5 analysts shows positive growth
+        if period_key == "+1y" and eps_g is not None and eps_g < -0.05 and rev_g is not None and rev_g > 0.08:
+            if yr_num in nq_by_yr and (yr_num - 1) in nq_by_yr:
+                nq_e2, nq_c2 = nq_by_yr[yr_num]
+                nq_e1, nq_c1 = nq_by_yr[yr_num - 1]
+                if nq_c2 >= 5 and nq_c1 >= 5 and nq_e1 > 0 and nq_e2 > nq_e1:
+                    eps_g = (nq_e2 / nq_e1) - 1.0
+
         est_opm = prev_opm
         if prev_opm is not None and eps_g is not None and rev_g is not None and (1.0 + rev_g) > 0.35 and (1.0 + eps_g) > 0.35:
             raw_opm = prev_opm * (1.0 + eps_g) / (1.0 + rev_g)
@@ -762,6 +778,8 @@ def _fetch_forward_3y_estimates(
                 "year": f"{yr_num}E",
                 "year_int": yr_num,
                 "revenue_usd": rev_usd,
+                "rev_g_pct": rev_g * 100.0 if rev_g is not None else None,
+                "eps_g_pct": eps_g * 100.0 if eps_g is not None else None,
                 "op_margin_pct": est_opm,
                 "eps": eps_val,
                 "analysts": n_an,
@@ -774,17 +792,9 @@ def _fetch_forward_3y_estimates(
         last_eps_g = eps_g
         last_est_yr = yr_num
 
-    # Year 3 (+2y): link to Nasdaq Consensus EPS (+2y) if >= 2 analysts, else damped trend
+    # Year 3 (+2y): link to Nasdaq Consensus EPS (+2y) safely, bounded by Year 2 revenue trend
     if est_rows and prev_rev > 0:
         y3_yr = last_est_yr + 1
-        nq_by_yr: dict[int, tuple[float, int]] = {}
-        for nr in nq_rows:
-            m_nq = re.search(r"(\d{4})", str(nr.get("fiscalEnd", "")))
-            eps_nq = _safe_float(nr.get("consensusEPSForecast"))
-            cnt_nq = int(_safe_float(nr.get("noOfEstimates")) or 0)
-            if m_nq and eps_nq is not None:
-                nq_by_yr[int(m_nq.group(1))] = (eps_nq, cnt_nq)
-
         rev_g_3 = None
         eps_g_3 = None
         y3_kind = "추세 둔화 추정"
@@ -794,17 +804,23 @@ def _fetch_forward_3y_estimates(
         if y3_yr in nq_by_yr and last_est_yr in nq_by_yr:
             eps3, cnt3 = nq_by_yr[y3_yr]
             eps2, _ = nq_by_yr[last_est_yr]
-            if eps2 > 0 and eps3 > 0 and cnt3 >= 2:
-                eps_g_3 = (eps3 / eps2) - 1.0
+            if eps2 >= 0.50 and eps3 > 0 and cnt3 >= 2:
+                eps_g_3 = max(-0.25, min(0.85, (eps3 / eps2) - 1.0))
                 lev = (last_rev_g / last_eps_g) if (last_rev_g is not None and last_eps_g is not None and last_eps_g > 0.03) else 0.90
                 lev = max(0.55, min(1.15, lev))
-                rev_g_3 = max(-0.25, min(0.85, eps_g_3 * lev))
+                rev_g_3 = eps_g_3 * lev
+                if last_rev_g is not None and last_rev_g > 0.05:
+                    rev_g_3 = max(last_rev_g * 0.50, min(last_rev_g * 1.05, rev_g_3))
+                else:
+                    rev_g_3 = max(-0.20, min(0.60, rev_g_3))
                 y3_eps = eps3
                 y3_an = cnt3
                 y3_kind = f"컨센서스 EPS연동 ({cnt3}명)"
 
         if rev_g_3 is None and last_rev_g is not None:
             rev_g_3 = max(-0.15, min(0.50, last_rev_g * 0.72))
+        if eps_g_3 is None and last_eps_g is not None:
+            eps_g_3 = max(-0.20, min(0.50, last_eps_g * 0.72))
 
         if rev_g_3 is not None:
             rev_3 = prev_rev * (1.0 + rev_g_3)
@@ -817,6 +833,8 @@ def _fetch_forward_3y_estimates(
                     "year": f"{y3_yr}E",
                     "year_int": y3_yr,
                     "revenue_usd": rev_3,
+                    "rev_g_pct": rev_g_3 * 100.0,
+                    "eps_g_pct": eps_g_3 * 100.0 if eps_g_3 is not None else None,
                     "op_margin_pct": est_opm_3,
                     "eps": y3_eps,
                     "analysts": y3_an,
@@ -824,6 +842,28 @@ def _fetch_forward_3y_estimates(
                 }
             )
 
+    rev_gs = [r["rev_g_pct"] for r in est_rows if r.get("rev_g_pct") is not None]
+    eps_gs = [r["eps_g_pct"] for r in est_rows if r.get("eps_g_pct") is not None]
+    fwd_rev_3y_avg = (sum(rev_gs) / len(rev_gs)) if rev_gs else None
+    fwd_eps_3y_avg = (sum(eps_gs) / len(eps_gs)) if eps_gs else None
+    return est_rows, fwd_rev_3y_avg, fwd_eps_3y_avg
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _fetch_forward_3y_estimates(
+    symbol: str,
+    last_year_str: str,
+    last_rev_usd: float,
+    last_opm_pct: float | None,
+    fin_curr: str = "USD",
+) -> list[dict]:
+    est_rows, _, _ = _compute_forward_3y_bundle(
+        symbol=symbol,
+        last_year_str=last_year_str,
+        last_rev_usd=last_rev_usd,
+        last_opm_pct=last_opm_pct,
+        fin_curr=fin_curr,
+    )
     return est_rows
 
 
@@ -1596,6 +1636,23 @@ def analyze_single_stock(
         },
     ]
 
+    fwd_3y_rows: list[dict] = []
+    fwd_rev_3y_avg_pct = None
+    fwd_eps_3y_avg_pct = None
+    if annual_rows:
+        try:
+            lr_usd = float(annual_rows[-1]["revenue"]) * fx
+            fwd_3y_rows, fwd_rev_3y_avg_pct, fwd_eps_3y_avg_pct = _compute_forward_3y_bundle(
+                symbol=sym,
+                last_year_str=str(annual_rows[-1]["year"]),
+                last_rev_usd=lr_usd,
+                last_opm_pct=annual_rows[-1].get("op_margin_pct"),
+                fin_curr=fin_curr,
+                ticker_obj=ticker,
+            )
+        except Exception:
+            pass
+
     return {
         "symbol": sym,
         "name_kr": meta["name_kr"],
@@ -1610,6 +1667,9 @@ def analyze_single_stock(
         "rsi": rsi,
         "mfi": mfi,
         "rev_cagr_pct": rev_cagr_pct,
+        "fwd_3y_rows": fwd_3y_rows,
+        "fwd_rev_3y_avg_pct": fwd_rev_3y_avg_pct,
+        "fwd_eps_3y_avg_pct": fwd_eps_3y_avg_pct,
         "op_years_pass": op_years_pass,
         "op_years_total": op_years_total,
         "avg_op_margin": avg_op_margin,
@@ -1655,11 +1715,11 @@ def scan_monopoly_universe(schema_v: str = SCREENER_SCHEMA_V) -> list[dict]:
     """Fetch and score all curated wide-moat monopoly stocks politely for Cloud stability."""
     _ = schema_v
     results = []
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         futures = {pool.submit(analyze_single_stock, sym): sym for sym in MONOPOLY_UNIVERSE}
-        for fut in as_completed(futures, timeout=45):
+        for fut in as_completed(futures, timeout=60):
             try:
-                results.append(fut.result(timeout=15))
+                results.append(fut.result(timeout=20))
             except Exception:
                 continue
     order = {"strong_buy": 0, "accumulate": 1, "watch": 2, "filtered": 3}
@@ -1728,6 +1788,12 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
         sc = _apple_signal_color(s["signal_color"])
         rev_str = f"{s['rev_cagr_pct']:+.1f}%" if s["rev_cagr_pct"] is not None else "-"
         rev_col = "#1d8f34" if (s["rev_cagr_pct"] is not None and s["rev_cagr_pct"] >= 20.0) else "#1d1d1f"
+        fwd_r = s.get("fwd_rev_3y_avg_pct")
+        fwd_e = s.get("fwd_eps_3y_avg_pct")
+        fwd_r_str = f"{fwd_r:+.1f}%" if fwd_r is not None else "-"
+        fwd_e_str = f"{fwd_e:+.1f}%" if fwd_e is not None else "-"
+        fwd_r_col = "#15803d" if (fwd_r is not None and fwd_r >= 15.0) else "#0071e3" if (fwd_r is not None and fwd_r >= 5.0) else "#b91c1c" if (fwd_r is not None and fwd_r < 0.0) else "#1d1d1f"
+        fwd_e_col = "#15803d" if (fwd_e is not None and fwd_e >= 15.0) else "#b91c1c" if (fwd_e is not None and fwd_e < 0.0) else "#57534e"
         op_str = f"{s['avg_op_margin']:.1f}% ({s['op_years_pass']}/{s['op_years_total']}년)" if s["avg_op_margin"] is not None else "-"
         op_col = "#1d8f34" if (s["op_years_total"] >= 3 and s["op_years_pass"] == s["op_years_total"]) else "#c96a00"
         roe_str = f"ROE {s['roe_pct']:.0f}%" if s["roe_pct"] is not None else (f"ROA {s['roa_pct']:.0f}%" if s.get("roa_pct") is not None else "ROE -")
@@ -1762,6 +1828,7 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
             f'<tr style="border-bottom:1px solid rgba(0,0,0,0.06);">'
             f'<td style="padding:13px 10px;"><b style="color:#1d1d1f; font-size:0.92rem;">{s["name_kr"]}</b> <span class="ticker-badge">{s["symbol"]}</span> <span style="font-size:0.72rem; font-weight:600; color:#57534e; font-variant-numeric:tabular-nums;">시총 {mcap_str}</span><div style="font-size:0.74rem; color:#6e6e73; margin-top:2px;">{s["moat_type"]} · 점유율 약 {s["market_share_pct"]}%</div></td>'
             f'<td style="padding:13px 8px; text-align:right; white-space:nowrap; color:{rev_col}; font-weight:600; font-variant-numeric:tabular-nums;">{rev_str}</td>'
+            f'<td style="padding:13px 8px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;"><b style="color:{fwd_r_col};">매출 {fwd_r_str}</b><div style="font-size:0.73rem; font-weight:600; color:{fwd_e_col};">EPS {fwd_e_str}</div></td>'
             f'<td style="padding:13px 8px; text-align:right; white-space:nowrap; color:{op_col}; font-weight:600; font-variant-numeric:tabular-nums;">{op_str}</td>'
             f'<td style="padding:13px 8px; text-align:center; white-space:nowrap; font-size:0.78rem; color:#6e6e73; font-variant-numeric:tabular-nums;">{roe_str}<br/>GM {gm_str} · FCF {fcf_str}</td>'
             f'<td style="padding:13px 8px; text-align:right; white-space:nowrap; color:#1d1d1f; font-weight:600; font-variant-numeric:tabular-nums;">${s["price"]:,.2f}<div style="font-size:0.74rem; color:{dd_col};">고점 {s["dd_pct"]:.1f}%</div></td>'
@@ -1777,13 +1844,14 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
     <div class="glass-card" style="padding:20px 20px; overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <span style="font-weight:700; font-size:0.98rem; color:#1d1d1f;">글로벌 독점 · 과독점 스크리너</span>
-        <span style="font-size:0.76rem; color:#86868b;">매수 신호 우선 → 해자 · 버핏 점수 순 · 적정가 할인율 10% 기준</span>
+        <span style="font-size:0.76rem; color:#86868b;">매수 신호 우선 → 해자 · 버핏 점수 순 · 적정가 할인율 10% 기준 · 향후 3년 예상(매출·EPS 평균)</span>
       </div>
       <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
         <thead>
           <tr style="border-bottom:1px solid rgba(0,0,0,0.10); color:#86868b; font-size:0.74rem; font-weight:600;">
             <th style="padding:9px 10px; text-align:left; white-space:nowrap;">기업 · 독점 분야</th>
-            <th style="padding:9px 8px; text-align:right; white-space:nowrap;">매출 CAGR</th>
+            <th style="padding:9px 8px; text-align:right; white-space:nowrap;">과거 CAGR</th>
+            <th style="padding:9px 8px; text-align:right; white-space:nowrap;">향후 3년 예상(E)</th>
             <th style="padding:9px 8px; text-align:right; white-space:nowrap;">영업이익률 (연속)</th>
             <th style="padding:9px 8px; text-align:center; white-space:nowrap;">버핏 3대 지표</th>
             <th style="padding:9px 8px; text-align:right; white-space:nowrap;">현재가 / 낙폭</th>
@@ -1857,13 +1925,19 @@ def build_stock_revenue_10y_chart(s: dict) -> go.Figure:
     est_3y: list[dict] = []
     if ann_10y:
         last_row = ann_10y[-1]
-        est_3y = _fetch_forward_3y_estimates(
-            s["symbol"],
-            last_year_str=str(last_row["year"]),
-            last_rev_usd=float(last_row["revenue_usd"]),
-            last_opm_pct=last_row.get("op_margin_pct"),
-            fin_curr=fin_curr,
-        )
+        m_last = re.search(r"\d{4}", str(last_row["year"]))
+        last_yr_int = int(m_last.group()) if m_last else 2025
+        pre_est = [r for r in (s.get("fwd_3y_rows") or []) if int(r.get("year_int", 0)) > last_yr_int]
+        if len(pre_est) >= 2:
+            est_3y = pre_est
+        else:
+            est_3y = _fetch_forward_3y_estimates(
+                s["symbol"],
+                last_year_str=str(last_row["year"]),
+                last_rev_usd=float(last_row["revenue_usd"]),
+                last_opm_pct=last_row.get("op_margin_pct"),
+                fin_curr=fin_curr,
+            )
 
     all_rows = ann_10y + est_3y
     fig = make_subplots(specs=[[{"secondary_y": True}]])
