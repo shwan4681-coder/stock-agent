@@ -22,7 +22,7 @@ from agent_analyzer import (
     generate_agent_briefing,
 )
 import backtest_view
-if getattr(backtest_view, "BACKTEST_REV", "") != "m1_5pillar_bt":
+if getattr(backtest_view, "BACKTEST_REV", "") != "m1_5pillar_bt_v2":
     importlib.reload(backtest_view)
 from backtest_view import (
     BACKTEST_MODES,
