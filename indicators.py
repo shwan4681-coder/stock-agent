@@ -138,7 +138,7 @@ def summarize_index(df: pd.DataFrame, symbol: str, name: str) -> dict:
     }
 
 
-IND_REV = "m1_5pillar_ind"
+IND_REV = "m1_5pillar_ind_v2"
 
 
 def compute_ftd_series(df: pd.DataFrame, min_dd: float = -8.0, min_gain: float = 1.5) -> pd.Series:
@@ -280,3 +280,92 @@ def summarize_reversal_context(
         "hyg_ok": hyg_ok,
         "hyg_ief_5d": hyg_ief_5d,
     }
+
+
+def lerp_score(val: float, best_val: float, worst_val: float, max_pts: int) -> int:
+    """Linearly map val between worst_val (0 pts) and best_val (max_pts)."""
+    if worst_val == best_val:
+        return 0
+    ratio = (val - worst_val) / (best_val - worst_val)
+    clamped = max(0.0, min(1.0, ratio))
+    return int(round(clamped * max_pts))
+
+
+def build_fg_proxy_series(
+    df_idx: pd.DataFrame,
+    sp_close: pd.Series | None,
+    vix_close: pd.Series | None,
+    cnn_history: pd.DataFrame | None = None,
+) -> pd.Series:
+    """Build daily Fear & Greed series (live CNN 1Y history + vol/mom/RSI proxy for earlier dates)."""
+    rv20 = df_idx["Close"].pct_change().rolling(20).std() * (252 ** 0.5) * 100.0
+    if vix_close is not None and len(vix_close) > 0:
+        vol_used = vix_close.reindex(df_idx.index).ffill().combine_first(rv20)
+    else:
+        vol_used = rv20
+
+    mom_src = sp_close.reindex(df_idx.index).ffill() if (sp_close is not None and len(sp_close) > 0) else df_idx["Close"]
+    ma125 = mom_src.rolling(125).mean()
+    mom_pct = (mom_src / ma125 - 1.0) * 100.0
+    mom_rsi = compute_rsi(mom_src, 14)
+
+    vol_score = (100.0 - (vol_used - 11.0) * 3.2).clip(0.0, 100.0)
+    mom_score = (50.0 + mom_pct * 4.5).clip(0.0, 100.0)
+    fg = (0.45 * vol_score + 0.35 * mom_score + 0.20 * mom_rsi.clip(0.0, 100.0)).clip(0.0, 100.0)
+
+    if cnn_history is not None and not cnn_history.empty:
+        cnn_s = cnn_history.copy()
+        cnn_s["dt"] = pd.to_datetime(cnn_s["date"]).dt.normalize()
+        cnn_daily = cnn_s.groupby("dt")["score"].last()
+        for dt, val in cnn_daily.items():
+            if dt in fg.index:
+                fg.loc[dt] = float(val)
+    return fg
+
+
+def compute_m1_score_series(
+    df_idx: pd.DataFrame,
+    fg_series: pd.Series,
+    vix_close: pd.Series | None = None,
+    vix3m_close: pd.Series | None = None,
+    hyg_close: pd.Series | None = None,
+    ief_close: pd.Series | None = None,
+) -> pd.DataFrame:
+    """Compute daily M1 (5-Pillar 20x5) Buy Score, DD, Disp200, and Reversal tag."""
+    rsi = df_idx["RSI_14"]
+    mfi = df_idx["MFI_14"]
+    dd = df_idx["Drawdown_Pct"]
+    disp = (df_idx["Close"] / df_idx["MA_200"] - 1.0) * 100.0
+    rev_pts, rev_lbl = compute_reversal_pts_series(
+        df_idx, rsi, vix=vix_close, vix3m=vix3m_close, hyg=hyg_close, ief=ief_close
+    )
+
+    scores = []
+    for dt in df_idx.index:
+        fg_v = fg_series.loc[dt]
+        rsi_v = rsi.loc[dt]
+        mfi_v = mfi.loc[dt]
+        dd_v = dd.loc[dt]
+        disp_v = disp.loc[dt]
+        rev_v = rev_pts.loc[dt]
+        if pd.isna(fg_v) or pd.isna(rsi_v) or pd.isna(dd_v):
+            scores.append(float("nan"))
+            continue
+        fg_p = lerp_score(float(fg_v), 15.0, 80.0, 20)
+        rsi_p = lerp_score(float(rsi_v), 30.0, 72.0, 20)
+        mfi_p = lerp_score(float(mfi_v), 22.0, 80.0, 20) if pd.notna(mfi_v) else rsi_p
+        dd20 = lerp_score(float(dd_v), -20.0, -1.0, 20)
+        disp20 = lerp_score(float(disp_v), -12.0, 8.0, 20) if pd.notna(disp_v) else 10
+        val_p = int(round((dd20 + disp20) / 2.0))
+        scores.append(float(max(0, min(100, fg_p + rsi_p + mfi_p + val_p + int(rev_v)))))
+
+    return pd.DataFrame(
+        {
+            "Score": scores,
+            "DD": dd,
+            "Disp200": disp,
+            "Rev_Pts": rev_pts,
+            "Rev_Label": rev_lbl,
+        },
+        index=df_idx.index,
+    )

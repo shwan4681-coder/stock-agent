@@ -8,9 +8,14 @@ import requests
 import streamlit as st
 import yfinance as yf
 
-from indicators import summarize_index, summarize_reversal_context
+from indicators import (
+    build_fg_proxy_series,
+    compute_m1_score_series,
+    summarize_index,
+    summarize_reversal_context,
+)
 
-FETCHER_REV = "m1_rev_v1"
+FETCHER_REV = "m1_rev_v2"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -164,11 +169,11 @@ def fetch_fear_and_greed() -> dict:
 
 @st.cache_data(ttl=180, show_spinner=False)
 def fetch_reversal_context() -> dict:
-    """Fetch 2-month VIX, VIX3M, HYG, and IEF closes and summarize M1 reversal context."""
+    """Fetch 5-year VIX, VIX3M, HYG, and IEF closes and summarize M1 reversal context + series."""
     try:
         raw = yf.download(
             ["^VIX", "^VIX3M", "HYG", "IEF"],
-            period="2mo",
+            period="5y",
             interval="1d",
             auto_adjust=True,
             progress=False,
@@ -177,24 +182,61 @@ def fetch_reversal_context() -> dict:
         closes = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else pd.DataFrame()
         if getattr(closes.index, "tz", None) is not None:
             closes.index = closes.index.tz_localize(None)
-        return summarize_reversal_context(
-            closes["^VIX"].dropna() if "^VIX" in closes.columns else None,
-            closes["^VIX3M"].dropna() if "^VIX3M" in closes.columns else None,
-            closes["HYG"].dropna() if "HYG" in closes.columns else None,
-            closes["IEF"].dropna() if "IEF" in closes.columns else None,
-        )
+        closes.index = pd.to_datetime(closes.index).normalize()
+        vix_s = closes["^VIX"].dropna() if "^VIX" in closes.columns else None
+        vix3m_s = closes["^VIX3M"].dropna() if "^VIX3M" in closes.columns else None
+        hyg_s = closes["HYG"].dropna() if "HYG" in closes.columns else None
+        ief_s = closes["IEF"].dropna() if "IEF" in closes.columns else None
+        summary = summarize_reversal_context(vix_s, vix3m_s, hyg_s, ief_s)
+        summary["series"] = {"vix": vix_s, "vix3m": vix3m_s, "hyg": hyg_s, "ief": ief_s}
+        return summary
     except Exception:
-        return summarize_reversal_context(None, None, None, None)
+        summary = summarize_reversal_context(None, None, None, None)
+        summary["series"] = {}
+        return summary
+
+
+def _compute_idx_m1_history(
+    idx_dict: dict,
+    sp_close: pd.Series,
+    cnn_hist: pd.DataFrame | None,
+    rev_series: dict,
+) -> pd.DataFrame:
+    df_idx = idx_dict["df"]
+    fg_s = build_fg_proxy_series(df_idx, sp_close, rev_series.get("vix"), cnn_history=cnn_hist)
+    return compute_m1_score_series(
+        df_idx,
+        fg_s,
+        vix_close=rev_series.get("vix"),
+        vix3m_close=rev_series.get("vix3m"),
+        hyg_close=rev_series.get("hyg"),
+        ief_close=rev_series.get("ief"),
+    )
 
 
 def load_all_market_data(nasdaq_symbol: str = "^IXIC") -> dict:
-    """Load S&P 500, NASDAQ (Composite + 100), VIX, CNN Fear & Greed Index, and M1 reversal context."""
+    """Load S&P 500, NASDAQ (Composite + 100), VIX, CNN Fear & Greed Index, and 5Y M1 chart history."""
     sp500 = fetch_index_data("^GSPC", "S&P 500", period="5y")
     nasdaq_comp = fetch_index_data("^IXIC", "NASDAQ 종합", period="5y")
     nasdaq_100 = fetch_index_data("^NDX", "NASDAQ 100", period="5y")
     vix = fetch_vix()
     fg = fetch_fear_and_greed()
     reversal = fetch_reversal_context()
+
+    rev_series = reversal.get("series") or {}
+    sp_close = sp500["df"]["Close"]
+    cnn_hist = fg.get("history")
+
+    nasdaq_comp["m1_history"] = _compute_idx_m1_history(nasdaq_comp, sp_close, cnn_hist, rev_series)
+    nasdaq_100["m1_history"] = _compute_idx_m1_history(nasdaq_100, sp_close, cnn_hist, rev_series)
+
+    sp_m1 = _compute_idx_m1_history(sp500, sp_close, cnn_hist, rev_series)
+    nq_m1 = nasdaq_comp["m1_history"].reindex(sp_m1.index)
+    use_mkt = (nq_m1["Score"] >= 85) & (sp_m1["Score"].fillna(0) < 85)
+    if bool(use_mkt.any()):
+        sp_m1.loc[use_mkt, "Score"] = nq_m1.loc[use_mkt, "Score"]
+        sp_m1.loc[use_mkt, "Rev_Label"] = "시장M1 · " + nq_m1.loc[use_mkt, "Rev_Label"].astype(str)
+    sp500["m1_history"] = sp_m1
 
     selected_nasdaq = nasdaq_comp if nasdaq_symbol == "^IXIC" else nasdaq_100
     return {

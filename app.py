@@ -11,7 +11,7 @@ import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 
 import indicators
-if getattr(indicators, "IND_REV", "") != "m1_5pillar_ind":
+if getattr(indicators, "IND_REV", "") != "m1_5pillar_ind_v2":
     importlib.reload(indicators)
 import agent_analyzer
 if getattr(agent_analyzer, "AGENT_REV", "") != "m1_5pillar_v1":
@@ -39,7 +39,7 @@ from crash_history import (
     render_history_summary_cards,
 )
 import data_fetcher
-if getattr(data_fetcher, "FETCHER_REV", "") != "m1_rev_v1":
+if getattr(data_fetcher, "FETCHER_REV", "") != "m1_rev_v2":
     importlib.reload(data_fetcher)
 from data_fetcher import load_all_market_data
 from dca_calculator import (
@@ -88,7 +88,7 @@ from reversal_radar import (
     render_reversal_radar_html,
 )
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m1_5pillar_ui":
+if getattr(ui_components, "UI_REV", "") != "m1_5pillar_ui_v2":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
@@ -381,7 +381,7 @@ if active_page == "📊 시장현황":
                 label_visibility="collapsed",
             )
         with nq_ctrl2:
-            st.caption("💡 우측 축에서 현재가·RSI·MFI를 확인할 수 있으며 드래그로 확대할 수 있습니다.")
+            st.caption("💡 빨간 원은 M1 강력 매수(85점↑) 타점입니다. 우측 축에서 현재가·RSI·MFI를 확인하고 드래그로 확대할 수 있습니다.")
         st.plotly_chart(
             build_nasdaq_chart(nasdaq, lookback_days=lookback_days, chart_style=nq_chart_style),
             width="stretch",
@@ -399,7 +399,7 @@ if active_page == "📊 시장현황":
                 label_visibility="collapsed",
             )
         with sp_ctrl2:
-            st.caption("💡 고점 기준선과 -10% 조정장 / -20% 약세장 낙폭 추이를 함께 확인합니다.")
+            st.caption("💡 빨간 원은 M1 강력 매수(85점↑) 타점이며, 하단에서 고점 대비 -10%/-20% 낙폭 추이를 확인합니다.")
         st.plotly_chart(
             build_sp500_drawdown_chart(sp500, lookback_days=lookback_days, chart_style=sp_chart_style),
             width="stretch",

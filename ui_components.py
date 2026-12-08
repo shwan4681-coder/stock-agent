@@ -533,7 +533,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m1_5pillar_ui"
+UI_REV = "m1_5pillar_ui_v2"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
@@ -821,6 +821,47 @@ def _slice_period(df: pd.DataFrame, lookback_days: int) -> pd.DataFrame:
     return df.tail(lookback_days)
 
 
+def _add_strong_buy_markers(
+    fig: go.Figure,
+    sub: pd.DataFrame,
+    m1_hist: pd.DataFrame | None,
+) -> None:
+    """Overlay vivid red M1 Strong Buy (>=85) markers on Row 1 of a market price chart."""
+    if m1_hist is None or m1_hist.empty or sub.empty:
+        return
+    aligned = m1_hist.reindex(sub.index)
+    sb = aligned[aligned["Score"] >= 85].dropna(subset=["Score"])
+    if sb.empty:
+        return
+
+    y_vals = sub.loc[sb.index, "Close"]
+    fig.add_trace(
+        go.Scatter(
+            x=sb.index,
+            y=y_vals,
+            mode="markers",
+            showlegend=False,
+            hoverinfo="skip",
+            marker=dict(color="#ef4444", size=22, opacity=0.25, line=dict(width=0)),
+        ),
+        row=1,
+        col=1,
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=sb.index,
+            y=y_vals,
+            mode="markers",
+            name="🔴 강력 매수 (85~100점)",
+            marker=dict(color="#dc2626", size=13, line=dict(color="#ffffff", width=2.0)),
+            customdata=sb[["Score", "Rev_Label"]].values,
+            hovertemplate="M1 %{customdata[0]:.0f}점 (%{customdata[1]})<extra>🔴 강력 매수</extra>",
+        ),
+        row=1,
+        col=1,
+    )
+
+
 def build_nasdaq_chart(
     idx: dict,
     lookback_days: int = 252,
@@ -920,6 +961,7 @@ def build_nasdaq_chart(
         row=1,
         col=1,
     )
+    _add_strong_buy_markers(fig, sub, idx.get("m1_history"))
     fig.add_hline(
         y=ath_price,
         line_dash="dash",
@@ -1113,6 +1155,7 @@ def build_sp500_drawdown_chart(
         row=1,
         col=1,
     )
+    _add_strong_buy_markers(fig, sub, sp.get("m1_history"))
     fig.add_hline(
         y=ath_price,
         line_dash="dash",
