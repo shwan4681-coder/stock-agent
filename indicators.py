@@ -97,6 +97,16 @@ def summarize_index(df: pd.DataFrame, symbol: str, name: str) -> dict:
     ma20 = float(latest["MA_20"]) if pd.notna(latest["MA_20"]) else None
     ma50 = float(latest["MA_50"]) if pd.notna(latest["MA_50"]) else None
     ma200 = float(latest["MA_200"]) if pd.notna(latest["MA_200"]) else None
+    disp_ma200_pct = ((price / ma200 - 1.0) * 100.0) if (ma200 is not None and ma200 > 0) else 0.0
+
+    ftd8_active = False
+    rsi_turn_active = False
+    if len(enriched) >= 60:
+        ftd8_s = compute_ftd_series(enriched, min_dd=-8.0, min_gain=1.5)
+        ftd8_active = bool(ftd8_s.rolling(12).max().fillna(0).iloc[-1])
+    if len(enriched) >= 20:
+        rsi_turn_s = compute_rsi_turn_series(enriched["RSI_14"])
+        rsi_turn_active = bool(rsi_turn_s.iloc[-1])
 
     return {
         "symbol": symbol,
@@ -122,4 +132,151 @@ def summarize_index(df: pd.DataFrame, symbol: str, name: str) -> dict:
         "ma20": ma20,
         "ma50": ma50,
         "ma200": ma200,
+        "disp_ma200_pct": disp_ma200_pct,
+        "ftd8_active": ftd8_active,
+        "rsi_turn_active": rsi_turn_active,
+    }
+
+
+IND_REV = "m1_5pillar_ind"
+
+
+def compute_ftd_series(df: pd.DataFrame, min_dd: float = -8.0, min_gain: float = 1.5) -> pd.Series:
+    """Detect William O'Neil Follow-Through Days (day 4..10 bounce after correction low on higher volume)."""
+    if df is None or len(df) < 60:
+        return pd.Series(False, index=df.index if df is not None else None, dtype=bool)
+    c = df["Close"]
+    v = df["Volume"] if "Volume" in df.columns else pd.Series(0.0, index=df.index)
+    pct1 = c.pct_change() * 100.0
+    vol_up = (v > v.shift(1)).fillna(False)
+
+    high_1y = df["High"].rolling(252, min_periods=60).max()
+    dd_from_1y = (df["Low"] / high_1y - 1.0) * 100.0
+    is_new_20d_low = df["Low"] <= df["Low"].rolling(20).min()
+    in_corr = dd_from_1y.rolling(20).min() <= min_dd
+
+    sig = pd.Series(False, index=df.index, dtype=bool)
+    days_since_low = 999
+    low_ref = float("nan")
+    for i in range(60, len(df)):
+        if bool(is_new_20d_low.iloc[i]) and pd.notna(dd_from_1y.iloc[i]) and float(dd_from_1y.iloc[i]) <= min_dd:
+            days_since_low = 0
+            low_ref = float(df["Low"].iloc[i])
+        else:
+            days_since_low += 1
+            if low_ref == low_ref and float(c.iloc[i]) < low_ref:
+                days_since_low = 0
+                low_ref = float(df["Low"].iloc[i])
+
+        if 4 <= days_since_low <= 10 and bool(in_corr.iloc[i]):
+            if pd.notna(pct1.iloc[i]) and float(pct1.iloc[i]) >= min_gain and bool(vol_up.iloc[i]):
+                sig.iloc[i] = True
+                days_since_low = 999
+    return sig
+
+
+def compute_rsi_turn_series(
+    rsi: pd.Series,
+    min_rsi: float = 30.0,
+    bounce: float = 4.0,
+    max_rsi: float = 48.0,
+    turn_window: int = 5,
+) -> pd.Series:
+    """Detect RSI oversold rebound (12d min <= min_rsi and bounced >= bounce while <= max_rsi) over turn_window."""
+    if rsi is None or len(rsi) == 0:
+        return pd.Series(False, index=rsi.index if rsi is not None else None, dtype=bool)
+    rsi_12d_min = rsi.rolling(12).min()
+    turn = (rsi_12d_min <= min_rsi) & (rsi >= rsi_12d_min + bounce) & (rsi <= max_rsi)
+    return turn.rolling(turn_window).max().fillna(0).astype(bool)
+
+
+def compute_reversal_pts_series(
+    df: pd.DataFrame,
+    rsi: pd.Series,
+    vix: pd.Series | None = None,
+    vix3m: pd.Series | None = None,
+    hyg: pd.Series | None = None,
+    ief: pd.Series | None = None,
+) -> tuple[pd.Series, pd.Series]:
+    """Compute M1 Pillar-5 (0~20pt) Wall Street reversal confirmation series and tier label series."""
+    idx = df.index
+    ftd8_win12 = compute_ftd_series(df, min_dd=-8.0, min_gain=1.5).rolling(12).max().fillna(0).astype(bool)
+    rsi_turn_win5 = compute_rsi_turn_series(rsi, min_rsi=30.0, bounce=4.0, max_rsi=48.0, turn_window=5)
+
+    if vix is not None and vix3m is not None:
+        vr = (vix / vix3m).reindex(idx).ffill()
+        vr12_max = vr.rolling(12).max()
+        vix_unwind_105 = ((vr12_max >= 1.05) & (vr < 1.00)).fillna(False)
+        vix_unwind_103 = ((vr12_max >= 1.03) & (vr < 1.00)).fillna(False)
+        vix_panic = (vr >= 1.03).fillna(False)
+    else:
+        vix_unwind_105 = pd.Series(False, index=idx, dtype=bool)
+        vix_unwind_103 = pd.Series(False, index=idx, dtype=bool)
+        vix_panic = pd.Series(False, index=idx, dtype=bool)
+
+    if hyg is not None and ief is not None:
+        hi = (hyg / ief).reindex(idx).ffill()
+        hi_ma20 = hi.rolling(20).mean()
+        hi_5d = hi.pct_change(5) * 100.0
+        hyg_ok = ((hi >= hi_ma20) | (hi_5d >= 0.25)).fillna(False)
+    else:
+        hyg_ok = pd.Series(False, index=idx, dtype=bool)
+
+    pts = pd.Series(0, index=idx, dtype=int)
+    label = pd.Series("반전 대기", index=idx, dtype=object)
+
+    tiers = [
+        (hyg_ok, 5, "신용안정(HYG)"),
+        (vix_panic, 8, "VIX 패닉진입"),
+        (rsi_turn_win5, 13, "RSI 반등확인"),
+        (ftd8_win12, 17, "오닐 FTD 확인"),
+        (vix_unwind_103, 18, "VIX 1.03 해소"),
+        (vix_unwind_105, 20, "VIX 1.05 해소"),
+    ]
+    for mask, score, lbl in tiers:
+        m = mask.fillna(False).astype(bool)
+        pts = pts.where(~m, score)
+        label = label.where(~m, lbl)
+    return pts, label
+
+
+def summarize_reversal_context(
+    vix_s: pd.Series | None,
+    vix3m_s: pd.Series | None,
+    hyg_s: pd.Series | None,
+    ief_s: pd.Series | None,
+) -> dict:
+    """Summarize latest VIX/VIX3M term-structure unwind and HYG/IEF credit-spread posture."""
+    vix_ratio = None
+    vix_12d_max = None
+    vix_unwind_105 = False
+    vix_unwind_103 = False
+    vix_panic = False
+
+    if vix_s is not None and vix3m_s is not None and len(vix_s) > 0 and len(vix3m_s) > 0:
+        vr = (vix_s / vix3m_s.reindex(vix_s.index).ffill()).dropna()
+        if len(vr) > 0:
+            vix_ratio = float(vr.iloc[-1])
+            vix_12d_max = float(vr.tail(12).max())
+            vix_unwind_105 = vix_12d_max >= 1.05 and vix_ratio < 1.00
+            vix_unwind_103 = vix_12d_max >= 1.03 and vix_ratio < 1.00
+            vix_panic = vix_ratio >= 1.03
+
+    hyg_ok = False
+    hyg_ief_5d = None
+    if hyg_s is not None and ief_s is not None and len(hyg_s) >= 20 and len(ief_s) >= 20:
+        hi = (hyg_s / ief_s.reindex(hyg_s.index).ffill()).dropna()
+        if len(hi) >= 20:
+            ma20 = float(hi.tail(20).mean())
+            hyg_ief_5d = float((hi.iloc[-1] / hi.iloc[-6] - 1.0) * 100.0) if len(hi) >= 6 else 0.0
+            hyg_ok = float(hi.iloc[-1]) >= ma20 or hyg_ief_5d >= 0.25
+
+    return {
+        "vix_ratio": vix_ratio,
+        "vix_12d_max": vix_12d_max,
+        "vix_unwind_105": vix_unwind_105,
+        "vix_unwind_103": vix_unwind_103,
+        "vix_panic": vix_panic,
+        "hyg_ok": hyg_ok,
+        "hyg_ief_5d": hyg_ief_5d,
     }

@@ -10,13 +10,19 @@ import requests
 import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 
+import indicators
+if getattr(indicators, "IND_REV", "") != "m1_5pillar_ind":
+    importlib.reload(indicators)
+import agent_analyzer
+if getattr(agent_analyzer, "AGENT_REV", "") != "m1_5pillar_v1":
+    importlib.reload(agent_analyzer)
 from agent_analyzer import (
     ask_gemini_agent,
     compute_market_buy_index,
     generate_agent_briefing,
 )
 import backtest_view
-if not hasattr(backtest_view, "BACKTEST_MODES"):
+if getattr(backtest_view, "BACKTEST_REV", "") != "m1_5pillar_bt":
     importlib.reload(backtest_view)
 from backtest_view import (
     BACKTEST_MODES,
@@ -32,6 +38,9 @@ from crash_history import (
     render_crash_history_table,
     render_history_summary_cards,
 )
+import data_fetcher
+if getattr(data_fetcher, "FETCHER_REV", "") != "m1_rev_v1":
+    importlib.reload(data_fetcher)
 from data_fetcher import load_all_market_data
 from dca_calculator import (
     STRATEGIES,
@@ -78,6 +87,9 @@ from reversal_radar import (
     load_reversal_radar_data,
     render_reversal_radar_html,
 )
+import ui_components
+if getattr(ui_components, "UI_REV", "") != "m1_5pillar_ui":
+    importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
     build_fear_greed_history_chart,
@@ -948,7 +960,7 @@ elif active_page == "📜 폭락사건":
         unsafe_allow_html=True,
     )
     st.caption(
-        "우리가 만든 4대 지표(공포·탐욕, RSI·MFI, 고점 낙폭) 매수 추천 지수를 "
+        "M1 5대 지표(공포·탐욕, RSI, MFI, 고점 낙폭·200일선, 월가 반전확인[FTD·VIX해소·RSI반등]) 매수 추천 지수를 "
         "최근 10년, 나스닥 설립 이후 55년(1971~), S&P 500 98년(1928 대공황~) 실제 데이터로 검증한 결과입니다."
     )
     st.markdown(render_century_highlight_strip(), unsafe_allow_html=True)

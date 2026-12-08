@@ -132,11 +132,14 @@ def build_alert_payload(
         tags = ["green_circle", "chart_with_upwards_trend"]
 
     fg_badge = "😱 극단적 공포 (Extreme Fear)" if extreme_fear_triggered else fg["kr_label"]
+    rev_item = buy_idx["items"][-1] if buy_idx.get("items") else {"value": "N/A", "pts": 0}
+    disp200 = nq.get("disp_ma200_pct", 0.0)
     lines = [
         f"⏱ {now_s}",
-        f"📊 시장 매수지수: {score}/100점 ({buy_idx['grade']})",
+        f"📊 M1 매수지수: {score}/100점 ({buy_idx['grade']})",
         f"• 공탐지수: {fg_val:.1f} ({fg_badge}) · 전일 {fg.get('previous_close', fg_val):.1f}",
-        f"• 나스닥 RSI {nq['rsi']:.1f} · MFI {nq['mfi']:.1f} · 고점 낙폭 {nq['dd_ath_pct']:.1f}%",
+        f"• 나스닥 RSI {nq['rsi']:.1f} · MFI {nq['mfi']:.1f} · 낙폭 {nq['dd_ath_pct']:.1f}% · 200선 {disp200:+.1f}%",
+        f"• 월가 반전확인: {rev_item['value']} ({rev_item['pts']}/20점)",
     ]
 
     if strong_stocks:

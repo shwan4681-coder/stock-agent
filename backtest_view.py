@@ -11,8 +11,10 @@ import streamlit as st
 import yfinance as yf
 
 from agent_analyzer import _lerp_score
-from indicators import compute_mfi, compute_rsi
+from indicators import compute_mfi, compute_reversal_pts_series, compute_rsi
 from ui_components import _compact_html
+
+BACKTEST_REV = "m1_5pillar_bt"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -83,14 +85,27 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
     symbol = "^GSPC" if is_sp else "^IXIC"
     index_name = "S&P 500 (^GSPC)" if is_sp else "NASDAQ 종합 (^IXIC)"
 
+    def _opt_close(sym: str, **kwargs) -> pd.Series | None:
+        try:
+            s = _clean(yf.Ticker(sym).history(interval="1d", auto_adjust=False, **kwargs))["Close"]
+            return s if not s.empty else None
+        except Exception:
+            return None
+
     if is_10y:
-        raw = _clean(yf.Ticker("^IXIC").history(start="2015-06-01", interval="1d", auto_adjust=False))
-        sp_ref = _clean(yf.Ticker("^GSPC").history(start="2015-06-01", interval="1d", auto_adjust=False))["Close"]
-        vix_close = _clean(yf.Ticker("^VIX").history(start="2015-06-01", interval="1d", auto_adjust=False))["Close"]
+        raw = _clean(yf.Ticker("^IXIC").history(start="2014-01-01", interval="1d", auto_adjust=False))
+        sp_ref = _clean(yf.Ticker("^GSPC").history(start="2014-01-01", interval="1d", auto_adjust=False))["Close"]
+        vix_close = _clean(yf.Ticker("^VIX").history(start="2014-01-01", interval="1d", auto_adjust=False))["Close"]
+        vix3m_close = _opt_close("^VIX3M", start="2014-01-01")
+        hyg_close = _opt_close("HYG", start="2014-01-01")
+        ief_close = _opt_close("IEF", start="2014-01-01")
     else:
         raw = _clean(yf.Ticker(symbol).history(period="max", interval="1d", auto_adjust=False))
         sp_ref = raw["Close"]
         vix_close = _clean(yf.Ticker("^VIX").history(period="max", interval="1d", auto_adjust=False))["Close"]
+        vix3m_close = _opt_close("^VIX3M", period="max")
+        hyg_close = _opt_close("HYG", period="max")
+        ief_close = _opt_close("IEF", period="max")
 
     cnn_series = _fetch_cnn_1y()
 
@@ -99,6 +114,17 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
 
     has_vol = (df["Volume"] > 0).rolling(14).min() == 1
     df["MFI"] = compute_mfi(df["High"], df["Low"], df["Close"], df["Volume"], 14).where(has_vol, np.nan)
+    df["MA200"] = df["Close"].rolling(200).mean()
+    df["Disp200"] = (df["Close"] / df["MA200"] - 1.0) * 100.0
+    rev_pts_s, _ = compute_reversal_pts_series(
+        df,
+        df["RSI"],
+        vix=vix_close,
+        vix3m=vix3m_close,
+        hyg=hyg_close,
+        ief=ief_close,
+    )
+    df["Rev_Pts"] = rev_pts_s
 
     # 5-year rolling high matches the live app's 5y ATH logic; also track true all-time high
     if is_10y:
@@ -137,16 +163,16 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
         df = df.dropna(subset=["RSI", "DD", "FG"]).copy()
 
     scores, grades = [], []
-    for fg_v, rsi_v, mfi_v, dd_v in zip(df["FG"], df["RSI"], df["MFI"], df["DD"]):
-        fg_p = _lerp_score(float(fg_v), 10.0, 80.0, 25)
-        rsi_p = _lerp_score(float(rsi_v), 30.0, 72.0, 25)
-        dd_p = _lerp_score(float(dd_v), -20.0, -1.0, 25)
-        if pd.notna(mfi_v):
-            mfi_p = _lerp_score(float(mfi_v), 20.0, 80.0, 25)
-            sc = fg_p + rsi_p + mfi_p + dd_p
-        else:
-            sc = int(round((fg_p + rsi_p + dd_p) * (100.0 / 75.0)))
-        sc = max(0, min(100, sc))
+    for fg_v, rsi_v, mfi_v, dd_v, disp_v, rev_v in zip(
+        df["FG"], df["RSI"], df["MFI"], df["DD"], df["Disp200"], df["Rev_Pts"]
+    ):
+        fg_p = _lerp_score(float(fg_v), 15.0, 80.0, 20)
+        rsi_p = _lerp_score(float(rsi_v), 30.0, 72.0, 20)
+        mfi_p = _lerp_score(float(mfi_v), 22.0, 80.0, 20) if pd.notna(mfi_v) else rsi_p
+        dd20 = _lerp_score(float(dd_v), -20.0, -1.0, 20)
+        disp20 = _lerp_score(float(disp_v), -12.0, 8.0, 20) if pd.notna(disp_v) else 10
+        val_p = int(round((dd20 + disp20) / 2.0))
+        sc = max(0, min(100, fg_p + rsi_p + mfi_p + val_p + int(rev_v)))
         scores.append(sc)
         grades.append(_classify_grade(sc))
 
@@ -251,23 +277,23 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
 
 
 def render_century_highlight_strip() -> str:
-    """Quick 3-card comparison strip summarizing 10Y NASDAQ, 55Y NASDAQ, and 98Y S&P 500."""
+    """Quick 3-card comparison strip summarizing M1 10Y NASDAQ, 55Y NASDAQ, and 98Y S&P 500."""
     return _compact_html("""
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin:10px 0 16px 0;">
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>나스닥 최근 10년</span><span class="ticker-badge">2016~2026</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 평균 +33.6%</div>
-        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 1.7%) 진입 시 · 승률 80%</div>
+        <div class="card-kicker"><span>M1 · 나스닥 최근 10년</span><span class="ticker-badge">2016~2026</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 평균 +62.2%</div>
+        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 0.5%) 진입 시 · 승률 100%</div>
       </div>
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>나스닥 전 역사 55년</span><span class="ticker-badge">1971~2026</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">5년 평균 +96.5%</div>
-        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 2.7%) 진입 시 · 5년 승률 93%</div>
+        <div class="card-kicker"><span>M1 · 나스닥 전 역사 55년</span><span class="ticker-badge">1971~2026</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">5년 평균 +106.1%</div>
+        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 1.4%) 진입 시 · 5년 승률 95%</div>
       </div>
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>S&amp;P 500 초장기 98년</span><span class="ticker-badge">1928~2026</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">5년 평균 +54.5%</div>
-        <div style="font-size:0.76rem; color:#57534e;">1929년 대공황 포함 전 등급 1위 · 승률 78%</div>
+        <div class="card-kicker"><span>M1 · S&amp;P 500 초장기 98년</span><span class="ticker-badge">1928~2026</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">5년 평균 +53.3%</div>
+        <div style="font-size:0.76rem; color:#57534e;">1929년 대공황 포함 전 등급 1위 · 승률 76%</div>
       </div>
     </div>
     """)
@@ -407,11 +433,11 @@ def render_backtest_tables_html(bt: dict) -> str:
         f"최근 1년 CNN 실데이터 · 이전 구간 VIX/20일 실현변동성+모멘텀 보정 (상관계수 r={bt['corr']:.2f})"
     )
     lesson_html = (
-        "1929년 대공황(1차 폭락 후 3년간 추가 하락) 같은 세기적 공황에서는 초반부터 강력 매수가 켜집니다. "
-        "하지만 <b style='color:#1c1917;'>분할 매수 + 5년 장기 보유</b>를 적용하면 대공황을 포함하고도 🟢 강력 매수가 전 등급 1위(+54.5% / 나스닥 +96.5%)입니다."
+        "1929년 대공황(1차 폭락 후 3년간 추가 하락) 같은 세기적 공황에서는 초반 반등(FTD)과 함께 강력 매수가 켜집니다. "
+        "하지만 <b style='color:#1c1917;'>분할 매수 + 5년 장기 보유</b>를 적용하면 대공황을 포함하고도 M1 🟢 강력 매수가 전 등급 1위(S&P500 +53.3% / 나스닥 +106.1%)입니다."
         if bt["mode"] != "nq_10y"
-        else "🟢 강력 매수(85점↑)는 10년 중 상위 1.7%만 울리는 희귀 구간으로 1년 평균 수익률이 가장 높습니다. "
-        "2022년형 계단식 하락장에 대비해 <b style='color:#1c1917;'>강력 매수 = 3~4회 분할 매수 개시 신호</b>로 쓰면 승률이 극대화됩니다."
+        else "M1 🟢 강력 매수(85점↑)는 10년 중 상위 0.5%만 울리는 정예 바닥+반전확인 신호로 6개월·1년 승률 100%(1년 평균 +62.2%)를 기록했습니다. "
+        "월가 반전확인(FTD·VIX 해소·RSI 반등)이 반영되어 <b style='color:#1c1917;'>칼날 잡기를 피하면서 분할 매수 개시 신호</b>로 활용하기에 최적입니다."
     )
 
     return _compact_html(f"""

@@ -8,7 +8,9 @@ import requests
 import streamlit as st
 import yfinance as yf
 
-from indicators import summarize_index
+from indicators import summarize_index, summarize_reversal_context
+
+FETCHER_REV = "m1_rev_v1"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -160,13 +162,39 @@ def fetch_fear_and_greed() -> dict:
         }
 
 
+@st.cache_data(ttl=180, show_spinner=False)
+def fetch_reversal_context() -> dict:
+    """Fetch 2-month VIX, VIX3M, HYG, and IEF closes and summarize M1 reversal context."""
+    try:
+        raw = yf.download(
+            ["^VIX", "^VIX3M", "HYG", "IEF"],
+            period="2mo",
+            interval="1d",
+            auto_adjust=True,
+            progress=False,
+            threads=False,
+        )
+        closes = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else pd.DataFrame()
+        if getattr(closes.index, "tz", None) is not None:
+            closes.index = closes.index.tz_localize(None)
+        return summarize_reversal_context(
+            closes["^VIX"].dropna() if "^VIX" in closes.columns else None,
+            closes["^VIX3M"].dropna() if "^VIX3M" in closes.columns else None,
+            closes["HYG"].dropna() if "HYG" in closes.columns else None,
+            closes["IEF"].dropna() if "IEF" in closes.columns else None,
+        )
+    except Exception:
+        return summarize_reversal_context(None, None, None, None)
+
+
 def load_all_market_data(nasdaq_symbol: str = "^IXIC") -> dict:
-    """Load S&P 500, NASDAQ (Composite + 100), VIX, and CNN Fear & Greed Index."""
+    """Load S&P 500, NASDAQ (Composite + 100), VIX, CNN Fear & Greed Index, and M1 reversal context."""
     sp500 = fetch_index_data("^GSPC", "S&P 500", period="5y")
     nasdaq_comp = fetch_index_data("^IXIC", "NASDAQ 종합", period="5y")
     nasdaq_100 = fetch_index_data("^NDX", "NASDAQ 100", period="5y")
     vix = fetch_vix()
     fg = fetch_fear_and_greed()
+    reversal = fetch_reversal_context()
 
     selected_nasdaq = nasdaq_comp if nasdaq_symbol == "^IXIC" else nasdaq_100
     return {
@@ -176,4 +204,5 @@ def load_all_market_data(nasdaq_symbol: str = "^IXIC") -> dict:
         "nasdaq_100": nasdaq_100,
         "vix": vix,
         "fear_greed": fg,
+        "reversal": reversal,
     }

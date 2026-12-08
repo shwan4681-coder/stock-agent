@@ -112,12 +112,38 @@ def fetch_fear_greed_standalone(vix_price: float | None) -> dict:
         }
 
 
+def fetch_reversal_context_standalone() -> dict:
+    from indicators import summarize_reversal_context
+
+    try:
+        raw = yf.download(
+            ["^VIX", "^VIX3M", "HYG", "IEF"],
+            period="2mo",
+            interval="1d",
+            auto_adjust=True,
+            progress=False,
+            threads=False,
+        )
+        closes = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else pd.DataFrame()
+        if getattr(closes.index, "tz", None) is not None:
+            closes.index = closes.index.tz_localize(None)
+        return summarize_reversal_context(
+            closes["^VIX"].dropna() if "^VIX" in closes.columns else None,
+            closes["^VIX3M"].dropna() if "^VIX3M" in closes.columns else None,
+            closes["HYG"].dropna() if "HYG" in closes.columns else None,
+            closes["IEF"].dropna() if "IEF" in closes.columns else None,
+        )
+    except Exception:
+        return summarize_reversal_context(None, None, None, None)
+
+
 def collect_market_snapshot() -> tuple[dict, dict]:
     sp500 = fetch_index_standalone("^GSPC", "S&P 500")
     nasdaq = fetch_index_standalone("^IXIC", "NASDAQ 종합")
     nasdaq_100 = fetch_index_standalone("^NDX", "NASDAQ 100")
     vix = fetch_vix_standalone()
     fg = fetch_fear_greed_standalone(vix.get("price"))
+    reversal = fetch_reversal_context_standalone()
     data = {
         "sp500": sp500,
         "nasdaq": nasdaq,
@@ -125,6 +151,7 @@ def collect_market_snapshot() -> tuple[dict, dict]:
         "nasdaq_100": nasdaq_100,
         "vix": vix,
         "fear_greed": fg,
+        "reversal": reversal,
     }
     briefing = generate_agent_briefing(data)
     return data, briefing

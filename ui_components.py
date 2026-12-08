@@ -533,17 +533,21 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
+UI_REV = "m1_5pillar_ui"
+
+
 def render_market_buy_index_card(buy_idx: dict) -> str:
     """Render top-of-dashboard Market Buy Recommendation Index card (0~100)."""
     score = buy_idx["score"]
     color = buy_idx["color"]
     chips = []
     for it in buy_idx["items"]:
+        max_p = int(it.get("max_pts", 20))
         if it["met"]:
-            st_html = '<span style="color:#15803d; font-weight:700;">✅ 25/25점</span>'
+            st_html = f'<span style="color:#15803d; font-weight:700;">✅ {int(it["pts"])}/{max_p}점</span>'
             bd = "rgba(21, 128, 61, 0.28)"
         else:
-            st_html = f'<span style="color:#78716c; font-weight:600;">{int(it["pts"])}/25점</span>'
+            st_html = f'<span style="color:#78716c; font-weight:600;">{int(it["pts"])}/{max_p}점</span>'
             bd = "rgba(28, 25, 23, 0.07)"
         chips.append(
             f'<div style="background:#f2efe9; border:1px solid {bd}; border-radius:14px; padding:11px 13px;">'
@@ -561,11 +565,11 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
     <div class="glass-card" style="margin-bottom:18px; padding:22px 26px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
         <div>
-          <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#78716c;">현 시황 매수 추천 지수 · 4대 핵심 지표 종합</div>
+          <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#78716c;">현 시황 매수 추천 지수 · M1 5대 핵심 지표 종합</div>
           <div style="display:flex; align-items:center; gap:12px; margin-top:6px; flex-wrap:wrap;">
             <span style="font-size:2.35rem; font-weight:800; letter-spacing:-0.04em; color:#1c1917; font-variant-numeric:tabular-nums; line-height:1;">{score}<span style="font-size:1.05rem; font-weight:600; color:#78716c;"> / 100</span></span>
             <span style="display:inline-flex; align-items:center; padding:6px 15px; border-radius:999px; font-size:0.94rem; font-weight:700; background:{color}16; color:{color}; border:1px solid {color}38;">{buy_idx['grade']}</span>
-            <span style="font-size:0.78rem; font-weight:600; color:#57534e; background:#ece8e0; padding:4px 10px; border-radius:999px;">핵심 조건 {buy_idx['met_count']}/4 완전 충족</span>
+            <span style="font-size:0.78rem; font-weight:600; color:#57534e; background:#ece8e0; padding:4px 10px; border-radius:999px;">핵심 조건 {buy_idx['met_count']}/{len(buy_idx['items'])} 완전 충족</span>
           </div>
           <div style="font-size:0.86rem; color:#57534e; margin-top:7px;">{buy_idx['comment']}</div>
         </div>
@@ -582,7 +586,7 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
           </div>
         </div>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; margin-top:16px;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:10px; margin-top:16px;">
         {"".join(chips)}
       </div>
     </div>

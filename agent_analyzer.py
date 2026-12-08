@@ -201,6 +201,9 @@ def _lerp_score(val: float, best_val: float, worst_val: float, max_pts: int = 25
     return max(0, min(max_pts - 1, int(ratio * max_pts)))
 
 
+AGENT_REV = "m1_5pillar_v1"
+
+
 def compute_market_buy_index(data: dict) -> dict:
     """Compute transparent 0~100 Market Buy Recommendation Index from 4 core conditions (25 pts each).
 
@@ -215,34 +218,67 @@ def compute_market_buy_index(data: dict) -> dict:
     mfi_val = nq.get("mfi")
     dd_val = float(nq["dd_ath_pct"])
 
-    # 1) Fear & Greed <= 10 -> 25 pts, >= 80 -> 0 pts
-    fg_pts = _lerp_score(fg_val, best_val=10.0, worst_val=80.0, max_pts=25)
-    fg_met = fg_val <= 10.0
+    # 1) Fear & Greed <= 15 -> 20 pts, >= 80 -> 0 pts
+    fg_pts = _lerp_score(fg_val, best_val=15.0, worst_val=80.0, max_pts=20)
+    fg_met = fg_val <= 15.0
 
-    # 2) NASDAQ RSI <= 30 -> 25 pts, >= 72 -> 0 pts
-    rsi_pts = _lerp_score(float(rsi_val), best_val=30.0, worst_val=72.0, max_pts=25) if rsi_val is not None else 12
+    # 2) NASDAQ RSI <= 30 -> 20 pts, >= 72 -> 0 pts
+    rsi_pts = _lerp_score(float(rsi_val), best_val=30.0, worst_val=72.0, max_pts=20) if rsi_val is not None else 10
     rsi_met = rsi_val is not None and rsi_val <= 30.0
 
-    # 3) NASDAQ MFI <= 20 -> 25 pts, >= 80 -> 0 pts
-    mfi_pts = _lerp_score(float(mfi_val), best_val=20.0, worst_val=80.0, max_pts=25) if mfi_val is not None else 12
-    mfi_met = mfi_val is not None and mfi_val <= 20.0
+    # 3) NASDAQ MFI <= 22 -> 20 pts, >= 80 -> 0 pts
+    mfi_pts = _lerp_score(float(mfi_val), best_val=22.0, worst_val=80.0, max_pts=20) if mfi_val is not None else rsi_pts
+    mfi_met = mfi_val is not None and mfi_val <= 22.0
 
-    # 4) NASDAQ Drawdown <= -20% -> 25 pts, >= -1% -> 0 pts
-    dd_pts = _lerp_score(dd_val, best_val=-20.0, worst_val=-1.0, max_pts=25)
-    dd_met = dd_val <= -20.0
+    # 4) Deep Discount: avg of Drawdown (-20%..-1%) and 200D MA Disparity (-12%..+8%) -> 0~20 pts
+    ma200 = nq.get("ma200")
+    disp200 = nq.get("disp_ma200_pct")
+    if disp200 is None:
+        disp200 = ((float(nq["price"]) / float(ma200) - 1.0) * 100.0) if (ma200 and ma200 > 0) else 0.0
+    else:
+        disp200 = float(disp200)
+    dd20 = _lerp_score(dd_val, best_val=-20.0, worst_val=-1.0, max_pts=20)
+    disp20 = _lerp_score(disp200, best_val=-12.0, worst_val=8.0, max_pts=20)
+    val_pts = round((dd20 + disp20) / 2.0)
+    val_met = (dd_val <= -20.0) and (disp200 <= -12.0)
 
-    total = max(0, min(100, fg_pts + rsi_pts + mfi_pts + dd_pts))
+    # 5) Wall Street Reversal Confirmation (0~20 pts, highest matching tier)
+    rev_ctx = data.get("reversal") or {}
+    ftd8_active = bool(nq.get("ftd8_active", False))
+    rsi_turn_active = bool(nq.get("rsi_turn_active", False))
+    vix_unwind_105 = bool(rev_ctx.get("vix_unwind_105", False))
+    vix_unwind_103 = bool(rev_ctx.get("vix_unwind_103", False))
+    vix_panic = bool(rev_ctx.get("vix_panic", False))
+    hyg_ok = bool(rev_ctx.get("hyg_ok", False))
+
+    if vix_unwind_105:
+        rev_pts, rev_lbl = 20, "VIX 1.05 해소"
+    elif vix_unwind_103:
+        rev_pts, rev_lbl = 18, "VIX 1.03 해소"
+    elif ftd8_active:
+        rev_pts, rev_lbl = 17, "오닐 FTD 확인"
+    elif rsi_turn_active:
+        rev_pts, rev_lbl = 13, "RSI 반등확인"
+    elif vix_panic:
+        rev_pts, rev_lbl = 8, "VIX 패닉진입"
+    elif hyg_ok:
+        rev_pts, rev_lbl = 5, "신용안정(HYG)"
+    else:
+        rev_pts, rev_lbl = 0, "반전 대기"
+    rev_met = rev_pts >= 13
+
+    total = max(0, min(100, fg_pts + rsi_pts + mfi_pts + val_pts + rev_pts))
 
     if total >= 85:
         grade = "🟢 강력 매수"
         en_grade = "STRONG BUY"
         color = "#15803d"
-        comment = "공포·과매도·고점 낙폭 조건이 집중 충족된 드문 분할 매수 기회 구간입니다."
+        comment = "공포·과매도·낙폭·월가 반전 확인(M1 5대 지표)이 동시에 충족된 고확률 바닥 매수 구간입니다."
     elif total >= 68:
         grade = "🔵 매수 추천"
         en_grade = "BUY"
         color = "#1d4ed8"
-        comment = "하락 과매도 신호가 우세합니다. 보유 시드를 구간별로 나누어 매수하기 유리한 자리입니다."
+        comment = "과매도·할인 신호가 뚜렷합니다. 반전 확인(FTD/VIX 해소) 여부를 체크하며 분할 매수하기 유리합니다."
     elif total >= 45:
         grade = "🟡 중립 · 관망"
         en_grade = "NEUTRAL"
@@ -262,35 +298,48 @@ def compute_market_buy_index(data: dict) -> dict:
     items = [
         {
             "label": "1. 공포·탐욕 지수",
-            "rule": "10 이하",
+            "rule": "15 이하 (만점)",
             "value": f"{fg_val:.1f}",
             "pts": fg_pts,
+            "max_pts": 20,
             "met": fg_met,
         },
         {
             "label": "2. 나스닥 RSI(14)",
-            "rule": "30 이하",
+            "rule": "30 이하 (만점)",
             "value": f"{rsi_val:.1f}" if rsi_val is not None else "N/A",
             "pts": rsi_pts,
+            "max_pts": 20,
             "met": rsi_met,
         },
         {
             "label": "3. 나스닥 MFI(14)",
-            "rule": "20 이하",
+            "rule": "22 이하 (만점)",
             "value": f"{mfi_val:.1f}" if mfi_val is not None else "N/A",
             "pts": mfi_pts,
+            "max_pts": 20,
             "met": mfi_met,
         },
         {
-            "label": f"4. {nq['name']} 낙폭",
-            "rule": "-20% 이하",
-            "value": f"{dd_val:.2f}%",
-            "pts": dd_pts,
-            "met": dd_met,
+            "label": f"4. {nq['name']} 낙폭·200선",
+            "rule": "낙폭-20%·이격-12%",
+            "value": f"{dd_val:.1f}% / {disp200:+.1f}%",
+            "pts": val_pts,
+            "max_pts": 20,
+            "met": val_met,
+        },
+        {
+            "label": "5. 월가 반전 확인",
+            "rule": "FTD·VIX해소·RSI턴",
+            "value": rev_lbl,
+            "pts": rev_pts,
+            "max_pts": 20,
+            "met": rev_met,
         },
     ]
 
     return {
+        "model": "M1 (5-Pillar 20×5)",
         "score": total,
         "grade": grade,
         "en_grade": en_grade,
