@@ -13,7 +13,7 @@ import streamlit as st
 
 from ui_components import _compact_html
 
-POLICY_REV = "r2_us_kr_dotplot"
+POLICY_REV = "r3_us_kr_dotplot_horizons"
 
 FRED_UPPER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2008-12-16"
 FRED_LOWER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL&cosd=2008-12-16"
@@ -372,19 +372,30 @@ def build_us_kr_rate_trend_chart(pr: dict, span_label: str = "최근 8년 (2018~
     return fig
 
 
-def build_fomc_dotplot_chart(pr: dict) -> go.Figure | None:
-    """Build official FOMC Dot Plot scatter chart spreading participant dots horizontally."""
+def build_fomc_dotplot_chart(pr: dict, max_years: int = 3) -> go.Figure | None:
+    """Build official FOMC Dot Plot scatter chart with selectable horizon (2Y, 3Y, or 4Y+Longer Run)."""
     dp = pr.get("dotplot")
     if not dp or not dp.get("dots"):
         return None
 
-    horizons = dp["horizons"]
+    all_horizons = dp["horizons"]
+    year_horizons = [h for h in all_horizons if "longer" not in h.lower()]
+    if max_years >= 4:
+        horizons = list(all_horizons)
+    else:
+        horizons = year_horizons[:max_years]
+    if not horizons:
+        horizons = list(all_horizons)
+
+    allowed = set(horizons)
     label_map = {h: ("장기 중립" if "longer" in h.lower() else f"{h}말") for h in horizons}
     x_pos_map = {h: idx for idx, h in enumerate(horizons)}
 
     xs, ys, hover_texts = [], [], []
     for entry in dp["dots"]:
         h = entry["horizon"]
+        if h not in allowed:
+            continue
         r = entry["rate"]
         cnt = entry["count"]
         cx = x_pos_map[h]
@@ -395,6 +406,9 @@ def build_fomc_dotplot_chart(pr: dict) -> go.Figure | None:
             xs.append(cx + offset)
             ys.append(r)
             hover_texts.append(f"<b>{label_map[h]}</b> · {r:.3f}%<br>위원 {cnt}명 동일 예상")
+
+    if not ys:
+        return None
 
     fig = go.Figure()
     fig.add_trace(
@@ -455,6 +469,7 @@ def build_fomc_dotplot_chart(pr: dict) -> go.Figure | None:
         tickvals=list(range(len(horizons))),
         ticktext=[label_map[h] for h in horizons],
         range=[-0.55, len(horizons) - 0.45],
+        zeroline=False,
         gridcolor="rgba(0,0,0,0.05)",
         tickfont=dict(color="#1c1917", size=11.5),
     )
@@ -467,10 +482,16 @@ def build_fomc_dotplot_chart(pr: dict) -> go.Figure | None:
         gridcolor="rgba(0,0,0,0.06)",
         tickfont=dict(color="#57534e", size=11),
     )
+    span_tag = "4년+장기" if max_years >= 4 else f"{max_years}년"
     fig.update_layout(
-        title=dict(text=f"🎯 연준 FOMC 점도표 ({dp['sep_date']} SEP)", font=dict(size=14, color="#1c1917")),
-        height=410,
-        margin=dict(l=28, r=62, t=64, b=28),
+        title=dict(
+            text=f"🎯 연준 FOMC 점도표 · {span_tag} ({dp['sep_date']} SEP)",
+            font=dict(size=14, color="#1c1917"),
+            x=0.0,
+            xanchor="left",
+        ),
+        height=420,
+        margin=dict(l=28, r=74, t=82, b=28),
         paper_bgcolor="#faf9f6",
         plot_bgcolor="#f5f2ec",
         font=dict(color="#1c1917", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),

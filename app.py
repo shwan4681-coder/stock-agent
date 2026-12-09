@@ -88,7 +88,7 @@ from reversal_radar import (
     render_reversal_radar_html,
 )
 import policy_rates
-if getattr(policy_rates, "POLICY_REV", "") != "r2_us_kr_dotplot":
+if getattr(policy_rates, "POLICY_REV", "") != "r3_us_kr_dotplot_horizons":
     importlib.reload(policy_rates)
 from policy_rates import (
     build_fomc_dotplot_chart,
@@ -379,22 +379,30 @@ if active_page == "📊 시장현황":
     try:
         policy_data = load_policy_rates_and_dotplot()
         st.markdown(render_policy_rates_summary_html(policy_data), unsafe_allow_html=True)
-        rate_span = st.radio(
-            "금리 추이 조회 구간",
-            options=["최근 5년", "최근 8년 (2018~)", "2008~현재 (전체)"],
-            index=1,
-            horizontal=True,
-            label_visibility="collapsed",
-        )
         pr_c1, pr_c2 = st.columns([1.22, 1.0], gap="medium")
         with pr_c1:
+            rate_span = st.radio(
+                "금리 추이 조회 구간",
+                options=["최근 5년", "최근 8년 (2018~)", "2008~현재 (전체)"],
+                index=1,
+                horizontal=True,
+                label_visibility="collapsed",
+            )
             st.plotly_chart(
                 build_us_kr_rate_trend_chart(policy_data, span_label=rate_span),
                 width="stretch",
                 theme=None,
             )
         with pr_c2:
-            dot_fig = build_fomc_dotplot_chart(policy_data)
+            dot_span = st.radio(
+                "점도표 전망 기간",
+                options=["2년", "3년", "4년 (장기포함)"],
+                index=1,
+                horizontal=True,
+                label_visibility="collapsed",
+            )
+            dot_years = 2 if dot_span == "2년" else (3 if dot_span == "3년" else 5)
+            dot_fig = build_fomc_dotplot_chart(policy_data, max_years=dot_years)
             if dot_fig is not None:
                 st.plotly_chart(dot_fig, width="stretch", theme=None)
             else:
