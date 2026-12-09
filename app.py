@@ -88,7 +88,7 @@ from reversal_radar import (
     render_reversal_radar_html,
 )
 import policy_rates
-if getattr(policy_rates, "POLICY_REV", "") != "r5_clean_layout":
+if getattr(policy_rates, "POLICY_REV", "") != "r6_q_above_year":
     importlib.reload(policy_rates)
 from policy_rates import (
     build_fomc_dotplot_chart,
@@ -378,7 +378,7 @@ if active_page == "📊 시장현황":
         "매 분기(3·6·9·12월) 흐름은 CME 연방기금·SOFR 선물 실시간 시장 예상금리로 함께 보여드립니다."
     )
     try:
-        policy_data = load_policy_rates_and_dotplot()
+        policy_data = load_policy_rates_and_dotplot(policy_v="r6_q_above_year")
         st.markdown(render_policy_rates_summary_html(policy_data), unsafe_allow_html=True)
         pr_c1, pr_c2 = st.columns([1.22, 1.0], gap="medium")
         with pr_c1:

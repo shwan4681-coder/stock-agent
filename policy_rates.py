@@ -14,7 +14,7 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-POLICY_REV = "r5_clean_layout"
+POLICY_REV = "r6_q_above_year"
 
 FRED_UPPER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2008-12-16"
 FRED_LOWER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL&cosd=2008-12-16"
@@ -207,8 +207,9 @@ def _fetch_quarterly_futures() -> list[dict]:
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def load_policy_rates_and_dotplot() -> dict:
+def load_policy_rates_and_dotplot(policy_v: str = POLICY_REV) -> dict:
     """Load US Fed target range, BOK base rate, FOMC Dot Plot, and quarterly CME futures curve in parallel."""
+    _ = policy_v
     us_upper = pd.Series(dtype=float)
     us_lower = pd.Series(dtype=float)
     kr_changes = pd.DataFrame(columns=["date", "rate"])
@@ -466,26 +467,58 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
     if (not dp or not dp.get("dots")) and not fut_all:
         return None
 
-    # Build quarterly timeline slots (Q4 hosts both futures + official SEP Dot Plot; Longer run at end if max_years >= 4)
+    # Build quarterly timeline slots: Quarter on top (Q1~Q4), Year underneath on year-start ticks
     if fut_all:
         n_q = {1: 5, 2: 9, 3: 13}.get(max_years, len(fut_all))
         vis_fut = fut_all[:n_q]
-        slots = [{"key": f["q_key"], "label": f["label"], "year_h": str(f["year"]) if f["q"] == 4 else None} for f in vis_fut]
+        slots = []
+        seen_yr: set[int] = set()
+        for f in vis_fut:
+            yr_i, q_i = int(f["year"]), int(f["q"])
+            q_lbl = f"Q{q_i}"
+            if yr_i not in seen_yr:
+                seen_yr.add(yr_i)
+                tick_lbl = f"<b>{q_lbl}</b><br><span style='color:#78716c; font-size:10px;'>{yr_i}</span>"
+            else:
+                tick_lbl = f"<b>{q_lbl}</b>"
+            slots.append(
+                {
+                    "key": f["q_key"],
+                    "label": tick_lbl,
+                    "hover_label": f"{yr_i} Q{q_i}",
+                    "year_h": str(yr_i) if q_i == 4 else None,
+                }
+            )
     else:
         all_h = dp["horizons"]
         yr_h = [h for h in all_h if "longer" not in h.lower()]
         sel_h = all_h if max_years >= 4 else yr_h[: max_years + 1]
-        slots = [{"key": h, "label": f"{h}말" if "longer" not in h.lower() else "장기 중립", "year_h": h} for h in sel_h]
+        slots = [
+            {
+                "key": h,
+                "label": ("<b>장기</b><br><span style='color:#78716c; font-size:10px;'>중립</span>" if "longer" in h.lower() else f"<b>Q4</b><br><span style='color:#78716c; font-size:10px;'>{h}</span>"),
+                "hover_label": ("장기 중립" if "longer" in h.lower() else f"{h}말"),
+                "year_h": h,
+            }
+            for h in sel_h
+        ]
         vis_fut = []
 
     has_longer = dp and any("longer" in h.lower() for h in dp["horizons"])
     if max_years >= 4 and has_longer and not any(s["key"] == "Longer run" for s in slots):
         longer_h = next(h for h in dp["horizons"] if "longer" in h.lower())
-        slots.append({"key": longer_h, "label": "장기 중립", "year_h": longer_h})
+        slots.append(
+            {
+                "key": longer_h,
+                "label": "<b>장기</b><br><span style='color:#78716c; font-size:10px;'>중립</span>",
+                "hover_label": "장기 중립",
+                "year_h": longer_h,
+            }
+        )
 
     x_by_key = {s["key"]: idx for idx, s in enumerate(slots)}
     x_by_year_h = {s["year_h"]: idx for idx, s in enumerate(slots) if s["year_h"]}
-    label_by_year_h = {s["year_h"]: s["label"] for s in slots if s["year_h"]}
+    label_by_year_h = {s["year_h"]: s["hover_label"] for s in slots if s["year_h"]}
 
     xs, ys, hover_texts = [], [], []
     if dp and dp.get("dots"):
@@ -624,15 +657,15 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
             y=0.96,
             yanchor="top",
         ),
-        height=435,
-        margin=dict(l=28, r=70, t=58, b=76),
+        height=450,
+        margin=dict(l=28, r=70, t=58, b=88),
         paper_bgcolor="#faf9f6",
         plot_bgcolor="#f5f2ec",
         font=dict(color="#1c1917", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
         legend=dict(
             orientation="h",
             yanchor="top",
-            y=-0.16,
+            y=-0.22,
             xanchor="left",
             x=0.0,
             bgcolor="rgba(250,249,246,0)",
