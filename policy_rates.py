@@ -14,7 +14,7 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-POLICY_REV = "r4_quarterly_futures_dotplot"
+POLICY_REV = "r5_clean_layout"
 
 FRED_UPPER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2008-12-16"
 FRED_LOWER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL&cosd=2008-12-16"
@@ -150,7 +150,7 @@ def _fetch_quarterly_futures() -> list[dict]:
                 "q_key": f"{yr} Q{q}",
                 "year": yr,
                 "q": q,
-                "label": f"'{yy}.{m_num}(Q{q})",
+                "label": f"{yy}.{m_num}",
                 "zq_sym": f"ZQ{m_code}{yy}.CBT" if idx < 5 else None,
                 "sr_sym": f"SR3{m_code}{yy}.CME",
             }
@@ -517,6 +517,11 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
             )
         )
 
+    # Precompute median & futures map for zero-collision text positioning
+    vis_h = [h for h in dp["horizons"] if h in x_by_year_h and h in dp["medians"]] if (dp and dp.get("medians")) else []
+    med_by_x = {x_by_year_h[h]: dp["medians"][h] for h in vis_h}
+    fut_by_x = {x_by_key[f["q_key"]]: f["implied_rate"] for f in vis_fut} if vis_fut else {}
+
     # Quarterly CME Market Futures Curve (Q1/Q2/Q3/Q4 every 3 months!)
     fut_ys = []
     if vis_fut:
@@ -524,7 +529,11 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
         fy_vals = [f["implied_rate"] for f in vis_fut]
         fut_ys = fy_vals
         f_texts = [f"{f['implied_rate']:.2f}%" for f in vis_fut]
-        f_custom = [[f["label"], f["source"]] for f in vis_fut]
+        f_pos = [
+            "bottom center" if (fx in med_by_x and fy < med_by_x[fx]) else "top center"
+            for fx, fy in zip(fx_vals, fy_vals)
+        ]
+        f_custom = [[f["q_key"], f["source"]] for f in vis_fut]
         fig.add_trace(
             go.Scatter(
                 x=fx_vals,
@@ -534,7 +543,7 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
                 line=dict(color="#0f766e", width=2.8),
                 marker=dict(color="#14b8a6", size=8, line=dict(color="#ffffff", width=1.4)),
                 text=f_texts,
-                textposition="top center",
+                textposition=f_pos,
                 textfont=dict(color="#0f766e", size=10),
                 customdata=f_custom,
                 hovertemplate="<b>%{customdata[0]}</b> · <b>%{y:.2f}%</b><br>출처: %{customdata[1]}<extra>시장 컨센서스</extra>",
@@ -543,26 +552,28 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
 
     # Official FOMC Median path (Q4 dots connected)
     med_ys = []
-    if dp and dp.get("medians"):
-        vis_h = [h for h in dp["horizons"] if h in x_by_year_h and h in dp["medians"]]
-        if vis_h:
-            med_x = [x_by_year_h[h] for h in vis_h]
-            med_ys = [dp["medians"][h] for h in vis_h]
-            med_labels = [f"{dp['reported_medians'].get(h, dp['medians'][h]):.1f}%" for h in vis_h]
-            fig.add_trace(
-                go.Scatter(
-                    x=med_x,
-                    y=med_ys,
-                    mode="lines+markers+text",
-                    name="연준 점도표 중앙값",
-                    line=dict(color="#d97706", width=2.0, dash="dash"),
-                    marker=dict(color="#f59e0b", size=10, symbol="diamond", line=dict(color="#1c1917", width=1.3)),
-                    text=med_labels,
-                    textposition="bottom center",
-                    textfont=dict(color="#92400e", size=10.5, family="-apple-system, sans-serif"),
-                    hovertemplate="연준 중앙값: %{y:.3f}%<extra></extra>",
-                )
+    if vis_h:
+        med_x = [x_by_year_h[h] for h in vis_h]
+        med_ys = [dp["medians"][h] for h in vis_h]
+        med_labels = [f"{dp['reported_medians'].get(h, dp['medians'][h]):.1f}%" for h in vis_h]
+        med_pos = [
+            "top center" if (mx in fut_by_x and my > fut_by_x[mx]) else "bottom center"
+            for mx, my in zip(med_x, med_ys)
+        ]
+        fig.add_trace(
+            go.Scatter(
+                x=med_x,
+                y=med_ys,
+                mode="lines+markers+text",
+                name="연준 점도표 중앙값",
+                line=dict(color="#d97706", width=2.0, dash="dash"),
+                marker=dict(color="#f59e0b", size=10, symbol="diamond", line=dict(color="#1c1917", width=1.3)),
+                text=med_labels,
+                textposition=med_pos,
+                textfont=dict(color="#92400e", size=10.5, family="-apple-system, sans-serif"),
+                hovertemplate="연준 중앙값: %{y:.3f}%<extra></extra>",
             )
+        )
 
     # Current Fed target midpoint reference line
     cur_mid = None
@@ -588,6 +599,7 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
     fig.update_xaxes(
         tickvals=list(range(len(slots))),
         ticktext=[s["label"] for s in slots],
+        tickangle=0,
         range=[-0.55, len(slots) - 0.45],
         zeroline=False,
         gridcolor="rgba(0,0,0,0.05)",
@@ -602,24 +614,25 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
         gridcolor="rgba(0,0,0,0.06)",
         tickfont=dict(color="#57534e", size=11),
     )
-    span_tag = "4년+장기" if max_years >= 4 else f"향후 {max_years}년 (분기별)"
-    sep_note = f" · {dp['sep_date']} SEP" if (dp and dp.get("sep_date")) else ""
+    span_tag = "4년+장기" if max_years >= 4 else f"{max_years}년 분기별"
     fig.update_layout(
         title=dict(
-            text=f"🎯 분기별 시장 금리 전망(CME) vs 연준 점도표 · {span_tag}{sep_note}",
-            font=dict(size=13.5, color="#1c1917"),
+            text=f"🎯 분기별 금리 전망 · {span_tag}",
+            font=dict(size=14, color="#1c1917"),
             x=0.0,
             xanchor="left",
+            y=0.96,
+            yanchor="top",
         ),
-        height=420,
-        margin=dict(l=28, r=74, t=82, b=34),
+        height=435,
+        margin=dict(l=28, r=70, t=58, b=76),
         paper_bgcolor="#faf9f6",
         plot_bgcolor="#f5f2ec",
         font=dict(color="#1c1917", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
         legend=dict(
             orientation="h",
-            yanchor="bottom",
-            y=1.02,
+            yanchor="top",
+            y=-0.16,
             xanchor="left",
             x=0.0,
             bgcolor="rgba(250,249,246,0)",

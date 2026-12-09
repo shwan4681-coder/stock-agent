@@ -88,7 +88,7 @@ from reversal_radar import (
     render_reversal_radar_html,
 )
 import policy_rates
-if getattr(policy_rates, "POLICY_REV", "") != "r4_quarterly_futures_dotplot":
+if getattr(policy_rates, "POLICY_REV", "") != "r5_clean_layout":
     importlib.reload(policy_rates)
 from policy_rates import (
     build_fomc_dotplot_chart,
