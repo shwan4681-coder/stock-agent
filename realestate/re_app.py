@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import hashlib
+import hmac
 import os
 from pathlib import Path
 import streamlit as st
@@ -79,6 +81,62 @@ from realestate.ui_components import (
     render_seoul_oscillator_card,
     render_supply_demand_dial_card,
 )
+
+
+_MOATOWN_PW_SALT = "dunchon_moa_v1:"
+_MOATOWN_PW_HASH = "d51f331d4c43834d6faaf0226b7e2e3a83a84bd68eb6125e8376d60193b15869"
+
+
+def _verify_moatown_password(entered: str) -> bool:
+    pw = entered.strip()
+    if not pw:
+        return False
+    secret_pw = ""
+    try:
+        secret_pw = str(st.secrets.get("MOATOWN_PASSWORD", "")).strip()
+    except Exception:
+        secret_pw = ""
+    if secret_pw:
+        return hmac.compare_digest(pw, secret_pw)
+    digest = hashlib.sha256((_MOATOWN_PW_SALT + pw).encode("utf-8")).hexdigest()
+    return hmac.compare_digest(digest, _MOATOWN_PW_HASH)
+
+
+def _render_moatown_lock_gate() -> bool:
+    """Gate the Moa Town tab behind a password; returns True once unlocked in session."""
+    if st.session_state.get("re_moatown_unlocked", False):
+        return True
+
+    _, mid, _ = st.columns([1, 1.5, 1])
+    with mid:
+        st.markdown(
+            """
+            <div class="glass-card" style="padding:26px 24px 18px 24px; margin-top:18px; text-align:center;">
+              <div style="font-size:2.1rem; line-height:1;">🔒</div>
+              <div style="font-size:1.18rem; font-weight:800; color:#1c1917; margin-top:10px;">모아타운 전용 보안 잠금</div>
+              <div style="font-size:0.82rem; color:#57534e; margin-top:6px; line-height:1.5;">
+                둔촌2동 모아타운 비공개 대의원회 자료 및 개인 자산 시뮬레이션 보호를 위해<br/>비밀번호 입력 후 열람할 수 있습니다.
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        with st.form("re_moatown_auth_form", clear_on_submit=False):
+            pw_input = st.text_input(
+                "비밀번호 입력",
+                type="password",
+                placeholder="4자리 비밀번호 입력 후 Enter",
+                max_chars=24,
+                key="re_moatown_pw_input",
+            )
+            submitted = st.form_submit_button("🔓 잠금 해제", type="primary", width="stretch")
+        if submitted:
+            if _verify_moatown_password(pw_input):
+                st.session_state["re_moatown_unlocked"] = True
+                st.rerun()
+            else:
+                st.error("비밀번호가 올바르지 않습니다. 다시 입력해 주세요.")
+    return False
 
 
 def render_seoul_realestate_app() -> None:
@@ -381,6 +439,9 @@ def render_seoul_realestate_app() -> None:
     # TAB 3: 모아타운 (둔촌2동 통합 모아타운 & 라이프아파트 101동 401호)
     # ==========================================================================
     elif active_page == "🏗️ 모아타운":
+        if not _render_moatown_lock_gate():
+            return
+
         life_live = fetch_life_apt_live_trades(molit_key)
         live_price = (
             float(life_live["trades"].iloc[0]["price_eok"])
@@ -571,6 +632,13 @@ def render_seoul_realestate_app() -> None:
         st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
         toh_articles = (live_toh[:4] if live_toh else []) + CURATED_ARTICLES["toheoje"]
         st.markdown(render_news_card_list(toh_articles, "🚨 강동구 · 둔촌동 토지거래허가구역(토허제) 최신 동향", "강동구 둔촌동 토지거래허가구역"), unsafe_allow_html=True)
+
+        st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+        _, lock_col = st.columns([4.2, 1.0])
+        with lock_col:
+            if st.button("🔒 모아타운 다시 잠그기", key="re_moatown_relock", width="stretch"):
+                st.session_state["re_moatown_unlocked"] = False
+                st.rerun()
 
     # ==========================================================================
     # TAB 4: 거시·금리
