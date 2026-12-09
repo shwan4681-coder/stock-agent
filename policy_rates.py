@@ -10,10 +10,11 @@ import pandas as pd
 import plotly.graph_objects as go
 import requests
 import streamlit as st
+import yfinance as yf
 
 from ui_components import _compact_html
 
-POLICY_REV = "r3_us_kr_dotplot_horizons"
+POLICY_REV = "r4_quarterly_futures_dotplot"
 
 FRED_UPPER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2008-12-16"
 FRED_LOWER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL&cosd=2008-12-16"
@@ -133,20 +134,94 @@ def _fetch_latest_fomc_sep() -> dict:
     }
 
 
+def _fetch_quarterly_futures() -> list[dict]:
+    """Fetch quarterly (Mar/Jun/Sep/Dec) CME Fed Funds (ZQ) & SOFR (SR3) implied rate curve."""
+    now = datetime.now()
+    cur_q = (now.month - 1) // 3 + 1
+    q_code = {1: ("H", "03"), 2: ("M", "06"), 3: ("U", "09"), 4: ("Z", "12")}
+
+    quarters: list[dict] = []
+    yr, q = now.year, cur_q
+    for idx in range(16):
+        m_code, m_num = q_code[q]
+        yy = str(yr)[-2:]
+        quarters.append(
+            {
+                "q_key": f"{yr} Q{q}",
+                "year": yr,
+                "q": q,
+                "label": f"'{yy}.{m_num}(Q{q})",
+                "zq_sym": f"ZQ{m_code}{yy}.CBT" if idx < 5 else None,
+                "sr_sym": f"SR3{m_code}{yy}.CME",
+            }
+        )
+        q += 1
+        if q > 4:
+            q = 1
+            yr += 1
+
+    syms = [x["zq_sym"] for x in quarters if x["zq_sym"]] + [x["sr_sym"] for x in quarters]
+    raw = yf.download(syms, period="5d", interval="1d", progress=False, threads=False)
+    closes = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else pd.DataFrame()
+    if closes.empty:
+        return []
+
+    def _last_px(sym: str | None) -> float | None:
+        if not sym or sym not in closes.columns:
+            return None
+        s = closes[sym].dropna()
+        return float(s.iloc[-1]) if not s.empty else None
+
+    # Estimate SR3 vs ZQ basis spread across overlapping quarters (usually ~0.04~0.10%p)
+    diffs = []
+    for qt in quarters:
+        z_px = _last_px(qt["zq_sym"])
+        s_px = _last_px(qt["sr_sym"])
+        if z_px is not None and s_px is not None:
+            diffs.append((100.0 - s_px) - (100.0 - z_px))
+    basis = diffs[-1] if diffs else 0.05
+
+    curve: list[dict] = []
+    for qt in quarters:
+        z_px = _last_px(qt["zq_sym"])
+        s_px = _last_px(qt["sr_sym"])
+        if z_px is not None:
+            rate = 100.0 - z_px
+            src = "CME 연방기금선물(ZQ)"
+        elif s_px is not None:
+            rate = (100.0 - s_px) - basis
+            src = "CME SOFR선물 연동(SR3)"
+        else:
+            continue
+        curve.append(
+            {
+                "q_key": qt["q_key"],
+                "year": qt["year"],
+                "q": qt["q"],
+                "label": qt["label"],
+                "implied_rate": rate,
+                "source": src,
+            }
+        )
+    return curve
+
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def load_policy_rates_and_dotplot() -> dict:
-    """Load US Fed target range, Bank of Korea base rate, and latest FOMC Dot Plot in parallel."""
+    """Load US Fed target range, BOK base rate, FOMC Dot Plot, and quarterly CME futures curve in parallel."""
     us_upper = pd.Series(dtype=float)
     us_lower = pd.Series(dtype=float)
     kr_changes = pd.DataFrame(columns=["date", "rate"])
     dotplot = None
+    futures_curve: list[dict] = []
     errors = []
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=5) as pool:
         f_us_up = pool.submit(_fetch_fred_series, FRED_UPPER_URL)
         f_us_lo = pool.submit(_fetch_fred_series, FRED_LOWER_URL)
         f_kr = pool.submit(_fetch_kr_changes)
         f_dot = pool.submit(_fetch_latest_fomc_sep)
+        f_fut = pool.submit(_fetch_quarterly_futures)
 
         try:
             us_upper = f_us_up.result()
@@ -163,6 +238,11 @@ def load_policy_rates_and_dotplot() -> dict:
             dotplot = f_dot.result()
         except Exception as exc:
             errors.append(f"FOMC 점도표: {exc}")
+
+        try:
+            futures_curve = f_fut.result()
+        except Exception as exc:
+            errors.append(f"CME 선물 커브: {exc}")
 
     # Align daily series from 2008-12-16 (or min available) through today
     today = pd.Timestamp.today().normalize()
@@ -207,17 +287,19 @@ def load_policy_rates_and_dotplot() -> dict:
         "latest_kr_date": latest_kr_dt,
         "spread_kr_us": spread_kr_us,
         "dotplot": dotplot,
+        "futures_curve": futures_curve,
         "errors": errors,
     }
 
 
 def render_policy_rates_summary_html(pr: dict) -> str:
-    """Render 4-column summary KPI strip for US Rate, KR Rate, Spread, and Fed Dot Plot Path."""
+    """Render 4-column summary KPI strip for US Rate, KR Rate, Spread, and Quarterly Market vs Dot Plot."""
     us_up = pr.get("latest_us_upper")
     us_lo = pr.get("latest_us_lower")
     kr_r = pr.get("latest_kr_rate")
     sp = pr.get("spread_kr_us")
     dp = pr.get("dotplot") or {}
+    fut = pr.get("futures_curve") or []
 
     us_str = f"{us_lo:.2f}~{us_up:.2f}%" if (us_lo is not None and us_up is not None) else "N/A"
     kr_str = f"{kr_r:.2f}%" if kr_r is not None else "N/A"
@@ -232,6 +314,11 @@ def render_policy_rates_summary_html(pr: dict) -> str:
         path_parts.append(f"{lbl} {v:.1f}%")
     path_str = " → ".join(path_parts) if path_parts else "데이터 불러오는 중"
     sep_dt = dp.get("sep_date", "-")
+
+    fut_sub = "FOMC 위원 연말 목표금리 중간값"
+    if fut:
+        peak_pt = max(fut, key=lambda x: x["implied_rate"])
+        fut_sub = f"CME 선물 예상 피크 {peak_pt['label']} {peak_pt['implied_rate']:.2f}%"
 
     return _compact_html(f"""
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin:8px 0 14px 0;">
@@ -251,9 +338,9 @@ def render_policy_rates_summary_html(pr: dict) -> str:
         <div style="font-size:0.75rem; color:#57534e;">{sp_desc}</div>
       </div>
       <div class="glass-card" style="padding:14px 18px;">
-        <div class="card-kicker"><span>🎯 연준 점도표 중앙값</span><span class="ticker-badge">{sep_dt} SEP</span></div>
-        <div style="font-size:0.96rem; font-weight:700; color:#1c1917; margin:8px 0 4px 0; line-height:1.35; font-variant-numeric:tabular-nums;">{path_str}</div>
-        <div style="font-size:0.74rem; color:#57534e;">FOMC 위원 연말 목표금리 중간값</div>
+        <div class="card-kicker"><span>🎯 연준 점도표 · 시장선물</span><span class="ticker-badge">{sep_dt} SEP</span></div>
+        <div style="font-size:0.95rem; font-weight:700; color:#1c1917; margin:8px 0 4px 0; line-height:1.35; font-variant-numeric:tabular-nums;">{path_str}</div>
+        <div style="font-size:0.74rem; color:#0f766e; font-weight:600;">{fut_sub}</div>
       </div>
     </div>
     """)
@@ -372,80 +459,110 @@ def build_us_kr_rate_trend_chart(pr: dict, span_label: str = "최근 8년 (2018~
     return fig
 
 
-def build_fomc_dotplot_chart(pr: dict, max_years: int = 3) -> go.Figure | None:
-    """Build official FOMC Dot Plot scatter chart with selectable horizon (2Y, 3Y, or 4Y+Longer Run)."""
+def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
+    """Build quarterly (Q1~Q4) CME Futures Curve overlaid with official FOMC Q4 Dot Plot & Medians."""
     dp = pr.get("dotplot")
-    if not dp or not dp.get("dots"):
+    fut_all = pr.get("futures_curve") or []
+    if (not dp or not dp.get("dots")) and not fut_all:
         return None
 
-    all_horizons = dp["horizons"]
-    year_horizons = [h for h in all_horizons if "longer" not in h.lower()]
-    if max_years >= 4:
-        horizons = list(all_horizons)
+    # Build quarterly timeline slots (Q4 hosts both futures + official SEP Dot Plot; Longer run at end if max_years >= 4)
+    if fut_all:
+        n_q = {1: 5, 2: 9, 3: 13}.get(max_years, len(fut_all))
+        vis_fut = fut_all[:n_q]
+        slots = [{"key": f["q_key"], "label": f["label"], "year_h": str(f["year"]) if f["q"] == 4 else None} for f in vis_fut]
     else:
-        horizons = year_horizons[:max_years]
-    if not horizons:
-        horizons = list(all_horizons)
+        all_h = dp["horizons"]
+        yr_h = [h for h in all_h if "longer" not in h.lower()]
+        sel_h = all_h if max_years >= 4 else yr_h[: max_years + 1]
+        slots = [{"key": h, "label": f"{h}말" if "longer" not in h.lower() else "장기 중립", "year_h": h} for h in sel_h]
+        vis_fut = []
 
-    allowed = set(horizons)
-    label_map = {h: ("장기 중립" if "longer" in h.lower() else f"{h}말") for h in horizons}
-    x_pos_map = {h: idx for idx, h in enumerate(horizons)}
+    has_longer = dp and any("longer" in h.lower() for h in dp["horizons"])
+    if max_years >= 4 and has_longer and not any(s["key"] == "Longer run" for s in slots):
+        longer_h = next(h for h in dp["horizons"] if "longer" in h.lower())
+        slots.append({"key": longer_h, "label": "장기 중립", "year_h": longer_h})
+
+    x_by_key = {s["key"]: idx for idx, s in enumerate(slots)}
+    x_by_year_h = {s["year_h"]: idx for idx, s in enumerate(slots) if s["year_h"]}
+    label_by_year_h = {s["year_h"]: s["label"] for s in slots if s["year_h"]}
 
     xs, ys, hover_texts = [], [], []
-    for entry in dp["dots"]:
-        h = entry["horizon"]
-        if h not in allowed:
-            continue
-        r = entry["rate"]
-        cnt = entry["count"]
-        cx = x_pos_map[h]
-        # Symmetric horizontal spread per bucket (max width +/- 0.28)
-        step = min(0.046, 0.56 / max(cnt, 1))
-        for k in range(cnt):
-            offset = (k - (cnt - 1) / 2.0) * step
-            xs.append(cx + offset)
-            ys.append(r)
-            hover_texts.append(f"<b>{label_map[h]}</b> · {r:.3f}%<br>위원 {cnt}명 동일 예상")
-
-    if not ys:
-        return None
+    if dp and dp.get("dots"):
+        for entry in dp["dots"]:
+            h = entry["horizon"]
+            if h not in x_by_year_h:
+                continue
+            r = entry["rate"]
+            cnt = entry["count"]
+            cx = x_by_year_h[h]
+            step = min(0.036, 0.44 / max(cnt, 1))
+            for k in range(cnt):
+                offset = (k - (cnt - 1) / 2.0) * step
+                xs.append(cx + offset)
+                ys.append(r)
+                hover_texts.append(f"<b>{label_by_year_h[h]} (연준 점도표)</b> · {r:.3f}%<br>FOMC 위원 {cnt}명 예상")
 
     fig = go.Figure()
-    fig.add_trace(
-        go.Scatter(
-            x=xs,
-            y=ys,
-            mode="markers",
-            name="FOMC 위원 개별 점",
-            marker=dict(
-                color="#1d4ed8",
-                size=9,
-                line=dict(color="#ffffff", width=1.2),
-                opacity=0.88,
-            ),
-            text=hover_texts,
-            hovertemplate="%{text}<extra></extra>",
+    if xs:
+        fig.add_trace(
+            go.Scatter(
+                x=xs,
+                y=ys,
+                mode="markers",
+                name="연준 위원 점 (Q4)",
+                marker=dict(color="#1d4ed8", size=7.5, line=dict(color="#ffffff", width=1.0), opacity=0.72),
+                text=hover_texts,
+                hovertemplate="%{text}<extra></extra>",
+            )
         )
-    )
 
-    # Median path line + diamond markers
-    med_x = [x_pos_map[h] for h in horizons if h in dp["medians"]]
-    med_y = [dp["medians"][h] for h in horizons if h in dp["medians"]]
-    med_labels = [f"{dp['reported_medians'].get(h, dp['medians'][h]):.1f}%" for h in horizons if h in dp["medians"]]
-    fig.add_trace(
-        go.Scatter(
-            x=med_x,
-            y=med_y,
-            mode="lines+markers+text",
-            name="중앙값 경로 (Median)",
-            line=dict(color="#d97706", width=2.2, dash="dash"),
-            marker=dict(color="#f59e0b", size=11, symbol="diamond", line=dict(color="#1c1917", width=1.4)),
-            text=med_labels,
-            textposition="top center",
-            textfont=dict(color="#92400e", size=11, family="-apple-system, sans-serif"),
-            hovertemplate="중앙값: %{y:.3f}%<extra></extra>",
+    # Quarterly CME Market Futures Curve (Q1/Q2/Q3/Q4 every 3 months!)
+    fut_ys = []
+    if vis_fut:
+        fx_vals = [x_by_key[f["q_key"]] for f in vis_fut]
+        fy_vals = [f["implied_rate"] for f in vis_fut]
+        fut_ys = fy_vals
+        f_texts = [f"{f['implied_rate']:.2f}%" for f in vis_fut]
+        f_custom = [[f["label"], f["source"]] for f in vis_fut]
+        fig.add_trace(
+            go.Scatter(
+                x=fx_vals,
+                y=fy_vals,
+                mode="lines+markers+text",
+                name="분기별 시장 선물 (CME)",
+                line=dict(color="#0f766e", width=2.8),
+                marker=dict(color="#14b8a6", size=8, line=dict(color="#ffffff", width=1.4)),
+                text=f_texts,
+                textposition="top center",
+                textfont=dict(color="#0f766e", size=10),
+                customdata=f_custom,
+                hovertemplate="<b>%{customdata[0]}</b> · <b>%{y:.2f}%</b><br>출처: %{customdata[1]}<extra>시장 컨센서스</extra>",
+            )
         )
-    )
+
+    # Official FOMC Median path (Q4 dots connected)
+    med_ys = []
+    if dp and dp.get("medians"):
+        vis_h = [h for h in dp["horizons"] if h in x_by_year_h and h in dp["medians"]]
+        if vis_h:
+            med_x = [x_by_year_h[h] for h in vis_h]
+            med_ys = [dp["medians"][h] for h in vis_h]
+            med_labels = [f"{dp['reported_medians'].get(h, dp['medians'][h]):.1f}%" for h in vis_h]
+            fig.add_trace(
+                go.Scatter(
+                    x=med_x,
+                    y=med_ys,
+                    mode="lines+markers+text",
+                    name="연준 점도표 중앙값",
+                    line=dict(color="#d97706", width=2.0, dash="dash"),
+                    marker=dict(color="#f59e0b", size=10, symbol="diamond", line=dict(color="#1c1917", width=1.3)),
+                    text=med_labels,
+                    textposition="bottom center",
+                    textfont=dict(color="#92400e", size=10.5, family="-apple-system, sans-serif"),
+                    hovertemplate="연준 중앙값: %{y:.3f}%<extra></extra>",
+                )
+            )
 
     # Current Fed target midpoint reference line
     cur_mid = None
@@ -462,16 +579,19 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 3) -> go.Figure | None:
             annotation_bgcolor="#dc2626",
         )
 
-    y_min = min(ys + ([cur_mid] if cur_mid is not None else [])) - 0.35
-    y_max = max(ys + ([cur_mid] if cur_mid is not None else [])) + 0.45
+    all_ys = ys + fut_ys + med_ys + ([cur_mid] if cur_mid is not None else [])
+    if not all_ys:
+        return None
+    y_min = min(all_ys) - 0.35
+    y_max = max(all_ys) + 0.45
 
     fig.update_xaxes(
-        tickvals=list(range(len(horizons))),
-        ticktext=[label_map[h] for h in horizons],
-        range=[-0.55, len(horizons) - 0.45],
+        tickvals=list(range(len(slots))),
+        ticktext=[s["label"] for s in slots],
+        range=[-0.55, len(slots) - 0.45],
         zeroline=False,
         gridcolor="rgba(0,0,0,0.05)",
-        tickfont=dict(color="#1c1917", size=11.5),
+        tickfont=dict(color="#1c1917", size=10.5),
     )
     fig.update_yaxes(
         range=[y_min, y_max],
@@ -482,16 +602,17 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 3) -> go.Figure | None:
         gridcolor="rgba(0,0,0,0.06)",
         tickfont=dict(color="#57534e", size=11),
     )
-    span_tag = "4년+장기" if max_years >= 4 else f"{max_years}년"
+    span_tag = "4년+장기" if max_years >= 4 else f"향후 {max_years}년 (분기별)"
+    sep_note = f" · {dp['sep_date']} SEP" if (dp and dp.get("sep_date")) else ""
     fig.update_layout(
         title=dict(
-            text=f"🎯 연준 FOMC 점도표 · {span_tag} ({dp['sep_date']} SEP)",
-            font=dict(size=14, color="#1c1917"),
+            text=f"🎯 분기별 시장 금리 전망(CME) vs 연준 점도표 · {span_tag}{sep_note}",
+            font=dict(size=13.5, color="#1c1917"),
             x=0.0,
             xanchor="left",
         ),
         height=420,
-        margin=dict(l=28, r=74, t=82, b=28),
+        margin=dict(l=28, r=74, t=82, b=34),
         paper_bgcolor="#faf9f6",
         plot_bgcolor="#f5f2ec",
         font=dict(color="#1c1917", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
@@ -502,7 +623,7 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 3) -> go.Figure | None:
             xanchor="left",
             x=0.0,
             bgcolor="rgba(250,249,246,0)",
-            font=dict(color="#57534e", size=11.5),
+            font=dict(color="#57534e", size=11),
         ),
         hovermode="closest",
         hoverlabel=dict(bgcolor="#ffffff", bordercolor="#d6d3d1", font=dict(color="#1c1917", size=12)),

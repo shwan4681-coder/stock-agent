@@ -88,7 +88,7 @@ from reversal_radar import (
     render_reversal_radar_html,
 )
 import policy_rates
-if getattr(policy_rates, "POLICY_REV", "") != "r3_us_kr_dotplot_horizons":
+if getattr(policy_rates, "POLICY_REV", "") != "r4_quarterly_futures_dotplot":
     importlib.reload(policy_rates)
 from policy_rates import (
     build_fomc_dotplot_chart,
@@ -372,9 +372,10 @@ if active_page == "📊 시장현황":
         st.warning(f"월가 바닥·반등 감지기 로딩 중 일시 오류: {exc}")
 
     # ---------------- 5.8 US & Korea Policy Rate Trend + FOMC Dot Plot ----------------
-    st.markdown('<div class="section-title">🏦 한·미 기준금리 추이 &amp; 연준 FOMC 점도표</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">🏦 한·미 기준금리 추이 &amp; 분기별 금리 전망 (선물 · 점도표)</div>', unsafe_allow_html=True)
     st.caption(
-        "연준(FRED) · 한국은행(BOK) 공식 기준금리 추이와 FOMC 위원들이 예상하는 향후 금리 점도표(SEP)입니다."
+        "연준 공식 점도표(SEP)는 매 분기 발표되지만 위원들의 점은 각 해 연말(Q4)만 찍히기 때문에, "
+        "매 분기(3·6·9·12월) 흐름은 CME 연방기금·SOFR 선물 실시간 시장 예상금리로 함께 보여드립니다."
     )
     try:
         policy_data = load_policy_rates_and_dotplot()
@@ -396,12 +397,12 @@ if active_page == "📊 시장현황":
         with pr_c2:
             dot_span = st.radio(
                 "점도표 전망 기간",
-                options=["2년", "3년", "4년 (장기포함)"],
+                options=["1년 (5분기)", "2년 (9분기)", "3년 (13분기)", "4년 (장기포함)"],
                 index=1,
                 horizontal=True,
                 label_visibility="collapsed",
             )
-            dot_years = 2 if dot_span == "2년" else (3 if dot_span == "3년" else 5)
+            dot_years = 1 if "1년" in dot_span else (2 if "2년" in dot_span else (3 if "3년" in dot_span else 4))
             dot_fig = build_fomc_dotplot_chart(policy_data, max_years=dot_years)
             if dot_fig is not None:
                 st.plotly_chart(dot_fig, width="stretch", theme=None)
