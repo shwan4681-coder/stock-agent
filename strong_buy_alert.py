@@ -28,6 +28,7 @@ from monopoly_screener import MONOPOLY_UNIVERSE, analyze_single_stock
 MARKET_STRONG_BUY_THRESHOLD = 85
 EXTREME_FEAR_THRESHOLD = 25.0
 STATE_FILE = Path(".alert_state/last_alert.json")
+WIDGET_FILE = Path(__file__).resolve().parent / "widget_signal.json"
 
 
 def _today_kst() -> str:
@@ -66,6 +67,93 @@ def scan_strong_buy_stocks() -> list[dict]:
                 continue
     results.sort(key=lambda x: (-x["moat_score"], -x["buy_points"]))
     return results
+
+
+def build_widget_payload(
+    snapshot: dict,
+    buy_idx: dict,
+    strong_stocks: list[dict],
+    dashboard_url: str = "",
+) -> dict:
+    """Build compact JSON payload consumed by the iPhone Scriptable iOS widget."""
+    nq = snapshot["nasdaq"]
+    sp = snapshot["sp500"]
+    fg = snapshot["fear_greed"]
+    now_kst = datetime.now(timezone(timedelta(hours=9)))
+
+    existing_url = ""
+    if not dashboard_url and WIDGET_FILE.exists():
+        try:
+            existing_url = str(json.loads(WIDGET_FILE.read_text(encoding="utf-8")).get("dashboard_url", "")).strip()
+        except Exception:
+            existing_url = ""
+
+    items = buy_idx.get("items") or []
+    rev_item = items[-1] if items else {"value": "N/A", "pts": 0}
+    short_names = ["공탐", "RSI", "MFI", "낙폭·200", "반전확인"]
+    compact_items = [
+        {
+            "label": short_names[i] if i < len(short_names) else it["label"],
+            "val": it["value"],
+            "pts": int(it["pts"]),
+            "max": int(it.get("max_pts", 20)),
+            "met": bool(it["met"]),
+        }
+        for i, it in enumerate(items)
+    ]
+
+    top_stocks = [
+        {
+            "sym": s["symbol"],
+            "name": s["name_kr"],
+            "price": round(float(s["price"]), 2),
+            "chg_pct": round(float(s.get("chg_pct", 0.0)), 2),
+            "dd_pct": round(float(s["dd_pct"]), 1),
+            "upside_pct": round(float(s["dcf_upside_pct"]), 1) if s.get("dcf_upside_pct") is not None else None,
+            "moat": int(s["moat_score"]),
+        }
+        for s in strong_stocks[:8]
+    ]
+
+    return {
+        "updated_kst": now_kst.strftime("%m/%d %H:%M KST"),
+        "updated_iso": now_kst.isoformat(timespec="seconds"),
+        "m1": {
+            "score": int(buy_idx["score"]),
+            "grade": buy_idx["grade"],
+            "en_grade": buy_idx["en_grade"],
+            "color": buy_idx["color"],
+            "met_count": int(buy_idx["met_count"]),
+            "total_pillars": len(items),
+            "market_strong": bool(buy_idx["score"] >= MARKET_STRONG_BUY_THRESHOLD),
+            "reversal_label": str(rev_item["value"]),
+            "reversal_pts": int(rev_item["pts"]),
+            "items": compact_items,
+        },
+        "market": {
+            "fear_greed": round(float(fg["score"]), 1),
+            "fear_greed_label": fg["kr_label"],
+            "extreme_fear": bool(
+                float(fg["score"]) <= EXTREME_FEAR_THRESHOLD
+                or "extreme fear" in str(fg.get("rating", "")).lower()
+            ),
+            "nasdaq_price": round(float(nq["price"]), 2),
+            "nasdaq_chg_pct": round(float(nq.get("change_pct", 0.0)), 2),
+            "nasdaq_dd_pct": round(float(nq["dd_ath_pct"]), 1),
+            "nasdaq_rsi": round(float(nq["rsi"]), 1) if nq.get("rsi") is not None else None,
+            "nasdaq_mfi": round(float(nq["mfi"]), 1) if nq.get("mfi") is not None else None,
+            "nasdaq_disp200_pct": round(float(nq.get("disp_ma200_pct", 0.0)), 1),
+            "sp500_price": round(float(sp["price"]), 2),
+            "sp500_dd_pct": round(float(sp["dd_ath_pct"]), 1),
+        },
+        "strong_buy_count": len(strong_stocks),
+        "strong_buy_top": top_stocks,
+        "dashboard_url": dashboard_url.strip() or existing_url,
+    }
+
+
+def save_widget_payload(payload: dict) -> None:
+    WIDGET_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def send_ntfy_push(
@@ -167,6 +255,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Strong-Buy Alert Scanner -> iPhone ntfy push")
     parser.add_argument("--dry-run", action="store_true", help="Print alert message without sending push")
     parser.add_argument("--force", action="store_true", help="Force send notification even if already alerted today")
+    parser.add_argument("--widget-only", action="store_true", help="Update widget_signal.json without sending push")
     args = parser.parse_args()
 
     print("1/2) Collecting live US market indicators...")
@@ -187,6 +276,15 @@ def main() -> int:
     strong_stocks = scan_strong_buy_stocks()
     strong_syms = [s["symbol"] for s in strong_stocks]
     print(f"     Strong Buy stocks ({len(strong_syms)}): {strong_syms}")
+
+    dashboard_url = os.environ.get("DASHBOARD_URL", "").strip()
+    widget_payload = build_widget_payload(snapshot, buy_idx, strong_stocks, dashboard_url=dashboard_url)
+    save_widget_payload(widget_payload)
+    print(f"     Updated {WIDGET_FILE} (M1={buy_idx['score']}, StrongBuy={len(strong_stocks)})")
+
+    if args.widget_only:
+        print("[WIDGET ONLY] Push skipped.")
+        return 0
 
     today = _today_kst()
     prev = load_alert_state()

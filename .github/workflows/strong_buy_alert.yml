@@ -13,6 +13,9 @@ on:
         default: true
         type: boolean
 
+permissions:
+  contents: write
+
 jobs:
   check-strong-buy:
     runs-on: ubuntu-latest
@@ -47,6 +50,19 @@ jobs:
             python strong_buy_alert.py --force
           else
             python strong_buy_alert.py
+          fi
+
+      - name: Commit updated widget_signal.json for iPhone iOS Widget
+        if: always()
+        run: |
+          if [ -f widget_signal.json ]; then
+            git config user.name "stock-agent-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add widget_signal.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: update iOS widget_signal.json [skip ci]"
+              git push
+            fi
           fi
 
       - name: Save alert state (anti-duplicate)
