@@ -29,6 +29,7 @@ MARKET_STRONG_BUY_THRESHOLD = 85
 EXTREME_FEAR_THRESHOLD = 25.0
 STATE_FILE = Path(".alert_state/last_alert.json")
 WIDGET_FILE = Path(__file__).resolve().parent / "widget_signal.json"
+DEFAULT_DASHBOARD_URL = "https://stock-agent-seokhwan.streamlit.app/"
 
 
 def _today_kst() -> str:
@@ -148,7 +149,7 @@ def build_widget_payload(
         },
         "strong_buy_count": len(strong_stocks),
         "strong_buy_top": top_stocks,
-        "dashboard_url": dashboard_url.strip() or existing_url,
+        "dashboard_url": dashboard_url.strip() or existing_url or DEFAULT_DASHBOARD_URL,
     }
 
 
@@ -277,7 +278,7 @@ def main() -> int:
     strong_syms = [s["symbol"] for s in strong_stocks]
     print(f"     Strong Buy stocks ({len(strong_syms)}): {strong_syms}")
 
-    dashboard_url = os.environ.get("DASHBOARD_URL", "").strip()
+    dashboard_url = os.environ.get("DASHBOARD_URL", "").strip() or DEFAULT_DASHBOARD_URL
     widget_payload = build_widget_payload(snapshot, buy_idx, strong_stocks, dashboard_url=dashboard_url)
     save_widget_payload(widget_payload)
     print(f"     Updated {WIDGET_FILE} (M1={buy_idx['score']}, StrongBuy={len(strong_stocks)})")
@@ -334,7 +335,6 @@ def main() -> int:
         return 0
 
     topic = os.environ.get("NTFY_TOPIC", "").strip()
-    dashboard_url = os.environ.get("DASHBOARD_URL", "").strip()
     if not topic:
         print("ERROR: NTFY_TOPIC environment variable is not set.", file=sys.stderr)
         return 1

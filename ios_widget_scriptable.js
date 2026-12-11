@@ -15,7 +15,7 @@
 
 const FEED_URL =
   "https://raw.githubusercontent.com/shwan4681-coder/stock-agent/main/widget_signal.json";
-const DASHBOARD_FALLBACK_URL = ""; // 예: "https://your-app.streamlit.app"
+const DASHBOARD_FALLBACK_URL = "https://stock-agent-seokhwan.streamlit.app/";
 const UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 
@@ -328,7 +328,7 @@ function computeLiveFromFeeds(nqJson, spJson, vixJson, vix3mJson, hygJson, iefJs
       },
       strong_buy_count: base ? base.strong_buy_count : 0,
       strong_buy_top: base ? base.strong_buy_top : [],
-      dashboard_url: (base && base.dashboard_url) || "",
+      dashboard_url: (base && base.dashboard_url) || DASHBOARD_FALLBACK_URL,
     },
   };
 }
@@ -406,8 +406,14 @@ function addSegmentedBar(parent, score, widthPx) {
   }
 }
 
+function resolveTapUrl(data) {
+  const fromData = data && typeof data.dashboard_url === "string" ? data.dashboard_url.trim() : "";
+  return fromData || DASHBOARD_FALLBACK_URL;
+}
+
 function createErrorWidget(msg) {
   const w = new ListWidget();
+  w.url = DASHBOARD_FALLBACK_URL;
   w.backgroundColor = new Color("#faf9f6");
   const t = w.addText("US Market Agent");
   t.font = Font.boldSystemFont(13);
@@ -421,6 +427,8 @@ function createErrorWidget(msg) {
 
 function buildLockScreenWidget(data, family) {
   const w = new ListWidget();
+  const tapUrl = resolveTapUrl(data);
+  if (tapUrl) w.url = tapUrl;
   const score = data.m1.score;
   const pal = gradePalette(score);
   if (family === "accessoryCircular") {
@@ -450,7 +458,7 @@ function buildWidget(data, statusTag) {
   }
 
   const w = new ListWidget();
-  const tapUrl = (data.dashboard_url && data.dashboard_url.trim()) || DASHBOARD_FALLBACK_URL;
+  const tapUrl = resolveTapUrl(data);
   if (tapUrl) w.url = tapUrl;
 
   w.backgroundColor = new Color("#faf9f6");
