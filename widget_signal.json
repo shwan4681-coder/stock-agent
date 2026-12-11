@@ -1,6 +1,6 @@
 {
-  "updated_kst": "12/11 09:15 KST",
-  "updated_iso": "2026-12-11T09:15:49+09:00",
+  "updated_kst": "12/11 16:25 KST",
+  "updated_iso": "2026-12-11T16:25:19+09:00",
   "m1": {
     "score": 73,
     "grade": "🔵 매수 추천",
@@ -28,7 +28,7 @@
       },
       {
         "label": "MFI",
-        "val": "43.9",
+        "val": "43.6",
         "pts": 12,
         "max": 20,
         "met": false
@@ -57,7 +57,7 @@
     "nasdaq_chg_pct": -3.03,
     "nasdaq_dd_pct": -15.8,
     "nasdaq_rsi": 38.3,
-    "nasdaq_mfi": 43.9,
+    "nasdaq_mfi": 43.6,
     "nasdaq_disp200_pct": -7.6,
     "sp500_price": 7046.57,
     "sp500_dd_pct": -10.2
@@ -106,7 +106,7 @@
       "price": 1247.01,
       "chg_pct": -4.75,
       "dd_pct": -37.6,
-      "upside_pct": -36.3,
+      "upside_pct": -36.2,
       "moat": 93
     },
     {
