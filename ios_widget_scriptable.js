@@ -20,10 +20,18 @@ const UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 
 function lerpScore(val, bestVal, worstVal, maxPts) {
-  if (val == null || Number.isNaN(val) || worstVal === bestVal) return Math.floor(maxPts / 2);
-  const ratio = (val - worstVal) / (bestVal - worstVal);
-  const clamped = Math.max(0.0, Math.min(1.0, ratio));
-  return Math.round(clamped * maxPts);
+  if (val == null || Number.isNaN(val)) return Math.floor(maxPts / 2);
+  if (val <= bestVal) return maxPts;
+  if (val >= worstVal) return 0;
+  const ratio = (worstVal - val) / (worstVal - bestVal);
+  return Math.max(0, Math.min(maxPts - 1, Math.floor(ratio * maxPts)));
+}
+
+function bankersRound(x) {
+  const f = Math.floor(x);
+  const diff = x - f;
+  if (Math.abs(diff - 0.5) < 1e-9) return f % 2 === 0 ? f : f + 1;
+  return Math.round(x);
 }
 
 function parseYahooBars(json) {
@@ -262,7 +270,7 @@ function computeLiveFromFeeds(nqJson, spJson, vixJson, vix3mJson, hygJson, iefJs
   const mfiPts = mfiNow != null ? lerpScore(mfiNow, 22.0, 80.0, 20) : rsiPts;
   const dd20 = lerpScore(ddPct, -20.0, -1.0, 20);
   const disp20 = lerpScore(disp200, -12.0, 8.0, 20);
-  const valPts = Math.round((dd20 + disp20) / 2.0);
+  const valPts = bankersRound((dd20 + disp20) / 2.0);
   const total = Math.max(0, Math.min(100, fgPts + rsiPts + mfiPts + valPts + revPts));
 
   let grade = "🔴 매수 금지", enGrade = "DO NOT BUY", color = "#b91c1c";
