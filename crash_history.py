@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 
 from ui_components import _compact_html
 
-CRASH_REV = "crash_days_v3"
+CRASH_REV = "crash_days_v4"
 
 
 # Historical US major corrections & bear markets (peak-to-trough max drawdown & trough-to-new-ATH recovery)
@@ -159,16 +159,29 @@ CRASH_EVENTS: list[dict] = [
 ]
 
 
-def _drawdown_duration(idx_info: dict | None) -> tuple[str, int, int]:
-    """Return (peak_date_str, calendar_days_since_peak, trading_days_since_peak)."""
+def _drawdown_duration(idx_info: dict | None) -> tuple[str, str, int]:
+    """Return (peak_ym_str, peak_ymd_str, calendar_days_since_peak)."""
     if not idx_info or not idx_info.get("ath_date") or not idx_info.get("last_date"):
-        return "", 0, 0
+        return "", "", 0
     ath_dt = pd.Timestamp(idx_info["ath_date"]).tz_localize(None)
     last_dt = pd.Timestamp(idx_info["last_date"]).tz_localize(None)
     cal_days = max(0, int((last_dt - ath_dt).days))
-    df_idx = idx_info.get("df")
-    td_days = int((df_idx.index.tz_localize(None) > ath_dt).sum()) if (df_idx is not None and len(df_idx) > 0) else 0
-    return ath_dt.strftime("%Y.%m.%d"), cal_days, td_days
+    return ath_dt.strftime("%Y.%m"), ath_dt.strftime("%Y.%m.%d"), cal_days
+
+
+def _format_elapsed_months(days: int) -> str:
+    """Format elapsed duration in months/years matching CRASH_EVENTS labels (e.g., '약 2.3개월', '약 1년 3개월')."""
+    if days <= 0:
+        return "전고점 부근"
+    months = days / 30.4375
+    if months < 12.0:
+        return f"약 {months:.1f}개월"
+    yrs = int(months // 12)
+    rem = int(round(months % 12))
+    if rem == 12:
+        yrs += 1
+        rem = 0
+    return f"약 {yrs}년 {rem}개월" if rem > 0 else f"약 {yrs}년"
 
 
 def _classify_live_tier(sp_now_dd: float, nq_now_dd: float) -> tuple[str, str, str]:
@@ -199,10 +212,10 @@ def render_history_summary_cards(
 
     # Find closest historical event to today's NASDAQ drawdown
     closest = min(CRASH_EVENTS, key=lambda e: abs(e["nq_dd"] - nq_now_dd))
-    _, sp_days, _ = _drawdown_duration(sp_info)
-    nq_ath, nq_days, _ = _drawdown_duration(nq_info)
+    _, _, sp_days = _drawdown_duration(sp_info)
+    _, _, nq_days = _drawdown_duration(nq_info)
     dur_days = max(sp_days, nq_days)
-    day_badge = f"고점 후 {dur_days}일째" if dur_days > 0 else "전고점 부근"
+    day_badge = f"진행 {_format_elapsed_months(dur_days)}" if dur_days > 0 else "전고점 부근"
 
     return _compact_html(f"""
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin:10px 0 18px 0;">
@@ -238,36 +251,40 @@ def render_crash_history_table(
     nq_info: dict | None = None,
 ) -> str:
     """Render complete luxury HTML chronicle table including a highlighted current-drawdown row at the top."""
-    sp_ath, sp_days, sp_td = _drawdown_duration(sp_info)
-    nq_ath, nq_days, nq_td = _drawdown_duration(nq_info)
+    sp_ym, sp_ymd, sp_days = _drawdown_duration(sp_info)
+    nq_ym, nq_ymd, nq_days = _drawdown_duration(nq_info)
     tier_lbl, tier_bg, tier_fg = _classify_live_tier(sp_now_dd, nq_now_dd)
 
     main_days = max(sp_days, nq_days)
-    start_str = nq_ath or sp_ath
-    if main_days > 0 and start_str:
-        period_sub = f"{start_str} ~ 현재 · {main_days}일째 (약 {main_days / 30.4:.1f}개월)"
+    main_m_str = _format_elapsed_months(main_days)
+    start_ym = nq_ym or sp_ym
+    start_ymd = nq_ymd or sp_ymd
+    if main_days > 0 and start_ym:
+        period_sub = f"{start_ym} ~ 현재"
         cause_txt = (
-            f"5년 고점({start_str}) 대비 {main_days}일째(약 {main_days / 30.4:.1f}개월) 조정 진행 중 — "
-            "과거 조정·폭락 사례와 낙폭·경과 일수를 비교해 분할 매수 기준점으로 활용하세요."
+            f"5년 고점({start_ymd}) 대비 {main_m_str}째 조정 진행 중 — "
+            "과거 조정·폭락 사례와 낙폭·회복 기간을 비교해 분할 매수 기준점으로 활용하세요."
         )
     else:
         period_sub = "진행 중 · 5년 고점 대비"
         cause_txt = "현재 고점 대비 낙폭을 과거 조정·폭락 사례와 직접 비교해 분할 매수 기준점으로 활용하세요."
 
+    sp_m_str = _format_elapsed_months(sp_days)
+    nq_m_str = _format_elapsed_months(nq_days)
     sp_rec_html = (
-        f'<div style="font-weight:700; color:#1d4ed8; white-space:nowrap;">{sp_days}일째</div>'
-        f'<div style="font-size:0.71rem; color:#78716c; white-space:nowrap;">{sp_td}거래일 · 진행 중</div>'
+        f'<div style="font-weight:700; color:#1d4ed8; white-space:nowrap;">{sp_m_str}</div>'
+        f'<div style="font-size:0.71rem; color:#78716c; white-space:nowrap;">진행 중</div>'
         if sp_days > 0
         else "전고점 부근"
     )
     nq_rec_html = (
-        f'<div style="font-weight:700; color:#1d4ed8; white-space:nowrap;">{nq_days}일째</div>'
-        f'<div style="font-size:0.71rem; color:#78716c; white-space:nowrap;">{nq_td}거래일 · 진행 중</div>'
+        f'<div style="font-weight:700; color:#1d4ed8; white-space:nowrap;">{nq_m_str}</div>'
+        f'<div style="font-size:0.71rem; color:#78716c; white-space:nowrap;">진행 중</div>'
         if nq_days > 0
         else "전고점 부근"
     )
 
-    live_title = f"📍 현재 시황 ({main_days}일째)" if main_days > 0 else "📍 현재 시황 (전고점 부근)"
+    live_title = "📍 현재 시황 (진행 중)" if main_days > 0 else "📍 현재 시황 (전고점 부근)"
     rows = [
         f'<tr style="background:rgba(29, 78, 216, 0.06); border-bottom:1.5px solid rgba(29, 78, 216, 0.25);">'
         f'<td style="padding:13px 10px;"><b style="color:#1d4ed8; font-size:0.92rem; white-space:nowrap;">{live_title}</b><div style="font-size:0.74rem; color:#57534e; margin-top:2px; font-variant-numeric:tabular-nums; white-space:nowrap;">{period_sub}</div></td>'
