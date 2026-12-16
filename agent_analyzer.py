@@ -201,7 +201,7 @@ def _lerp_score(val: float, best_val: float, worst_val: float, max_pts: int = 25
     return max(0, min(max_pts - 1, int(ratio * max_pts)))
 
 
-AGENT_REV = "m1_5pillar_v2"
+AGENT_REV = "m1_5pillar_v3"
 
 
 def compute_market_buy_index(data: dict) -> dict:
@@ -289,12 +289,54 @@ def compute_market_buy_index(data: dict) -> dict:
         hyg_txt = "데이터 대기"
 
     rev_checks = [
-        {"label": "VIX 1.05 해소", "pts": 20, "active": vix_unwind_105, "applied": rev_pts == 20, "val": f"현재 {vr_txt} · 기준 최고≥1.05 & 현재<1.00"},
-        {"label": "VIX 1.03 해소", "pts": 18, "active": vix_unwind_103, "applied": rev_pts == 18, "val": f"현재 {vr_txt} · 기준 최고≥1.03 & 현재<1.00"},
-        {"label": "오닐 FTD 확인", "pts": 17, "active": ftd8_active, "applied": rev_pts == 17, "val": "최근 12일 20일저점 4~10일차 거래량↑ +1.5%↑"},
-        {"label": "RSI 반등확인", "pts": 13, "active": rsi_turn_active, "applied": rev_pts == 13, "val": f"12일저점 {r12_txt} → 현재 {rsi_cur_txt} · 기준 30↓ 후 +4↑(5일유지)"},
-        {"label": "VIX 패닉진입", "pts": 8, "active": vix_panic, "applied": rev_pts == 8, "val": f"현재 VIX/3M {f'{vix_ratio:.2f}' if vix_ratio is not None else 'N/A'} · 기준 ≥1.03"},
-        {"label": "신용안정(HYG)", "pts": 5, "active": hyg_ok, "applied": rev_pts == 5, "val": f"HYG/IEF {hyg_txt} · 기준 20일선↑ 또는 +0.25%↑"},
+        {
+            "label": "VIX 1.05 해소",
+            "pts": 20,
+            "active": vix_unwind_105,
+            "applied": rev_pts == 20,
+            "desc": "단기 공포(VIX/3M) ≥1.05 급등 후 1.00 미만 진정",
+            "val": f"현재 {vr_txt}",
+        },
+        {
+            "label": "VIX 1.03 해소",
+            "pts": 18,
+            "active": vix_unwind_103,
+            "applied": rev_pts == 18,
+            "desc": "단기 공포(VIX/3M) ≥1.03 역전 후 1.00 미만 진정",
+            "val": f"현재 {vr_txt}",
+        },
+        {
+            "label": "오닐 FTD 확인",
+            "pts": 17,
+            "active": ftd8_active,
+            "applied": rev_pts == 17,
+            "desc": "20일 저점(-8%↓) 후 4~10일차 거래량↑ +1.5%↑ (12일 유지)",
+            "val": f"판정: {'최근 12일 내 FTD 발생' if ftd8_active else '최근 12일 내 미발생'}",
+        },
+        {
+            "label": "RSI 반등확인 (RSI턴)",
+            "pts": 13,
+            "active": rsi_turn_active,
+            "applied": rev_pts == 13,
+            "desc": "12일간 RSI 30↓ 과매도 후 +4↑(48↓) 반등 시 5거래일 유지",
+            "val": f"12일최저 {r12_txt} → 현재 {rsi_cur_txt}",
+        },
+        {
+            "label": "VIX 패닉진입",
+            "pts": 8,
+            "active": vix_panic,
+            "applied": rev_pts == 8,
+            "desc": "단기 VIX가 3개월물(VIX3M)보다 3%↑ 높은 공포 정점(≥1.03)",
+            "val": f"현재 VIX/3M {f'{vix_ratio:.2f}' if vix_ratio is not None else 'N/A'}",
+        },
+        {
+            "label": "신용안정 (HYG/IEF)",
+            "pts": 5,
+            "active": hyg_ok,
+            "applied": rev_pts == 5,
+            "desc": "회사채(HYG)/국채(IEF) 비율 20일선↑ 또는 5일 +0.25%↑",
+            "val": f"현재 {hyg_txt}",
+        },
     ]
 
     total = max(0, min(100, fg_pts + rsi_pts + mfi_pts + val_pts + rev_pts))

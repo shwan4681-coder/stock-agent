@@ -143,7 +143,7 @@ def summarize_index(df: pd.DataFrame, symbol: str, name: str) -> dict:
     }
 
 
-IND_REV = "m1_5pillar_ind_v2"
+IND_REV = "m1_5pillar_ind_v3"
 
 
 def compute_ftd_series(df: pd.DataFrame, min_dd: float = -8.0, min_gain: float = 1.5) -> pd.Series:

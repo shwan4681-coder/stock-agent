@@ -11,10 +11,10 @@ import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 
 import indicators
-if getattr(indicators, "IND_REV", "") != "m1_5pillar_ind_v2":
+if getattr(indicators, "IND_REV", "") != "m1_5pillar_ind_v3":
     importlib.reload(indicators)
 import agent_analyzer
-if getattr(agent_analyzer, "AGENT_REV", "") != "m1_5pillar_v1":
+if getattr(agent_analyzer, "AGENT_REV", "") != "m1_5pillar_v3":
     importlib.reload(agent_analyzer)
 from agent_analyzer import (
     ask_gemini_agent,
@@ -97,7 +97,7 @@ from policy_rates import (
     render_policy_rates_summary_html,
 )
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m1_5pillar_ui_v3":
+if getattr(ui_components, "UI_REV", "") != "m1_5pillar_ui_v5":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
