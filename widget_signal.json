@@ -1,140 +1,140 @@
 {
-  "updated_kst": "12/16 01:11 KST",
-  "updated_iso": "2026-12-16T01:11:57+09:00",
+  "updated_kst": "12/16 16:16 KST",
+  "updated_iso": "2026-12-16T16:16:10+09:00",
   "m1": {
-    "score": 61,
-    "grade": "🟡 중립 · 관망",
-    "en_grade": "NEUTRAL",
-    "color": "#b45309",
-    "met_count": 0,
+    "score": 75,
+    "grade": "🔵 매수 추천",
+    "en_grade": "BUY",
+    "color": "#1d4ed8",
+    "met_count": 1,
     "total_pillars": 5,
     "market_strong": false,
-    "reversal_label": "반전 대기",
-    "reversal_pts": 0,
+    "reversal_label": "RSI 반등확인",
+    "reversal_pts": 13,
     "items": [
       {
         "label": "공탐",
-        "val": "23.1",
+        "val": "22.1",
         "pts": 17,
         "max": 20,
         "met": false
       },
       {
         "label": "RSI",
-        "val": "40.1",
+        "val": "39.0",
         "pts": 15,
         "max": 20,
         "met": false
       },
       {
         "label": "MFI",
-        "val": "38.0",
-        "pts": 14,
+        "val": "36.3",
+        "pts": 15,
         "max": 20,
         "met": false
       },
       {
         "label": "낙폭·200",
-        "val": "-15.6% / -7.3%",
+        "val": "-15.9% / -7.7%",
         "pts": 15,
         "max": 20,
         "met": false
       },
       {
         "label": "반전확인",
-        "val": "반전 대기",
-        "pts": 0,
+        "val": "RSI 반등확인",
+        "pts": 13,
         "max": 20,
-        "met": false
+        "met": true
       }
     ]
   },
   "market": {
-    "fear_greed": 23.1,
+    "fear_greed": 22.1,
     "fear_greed_label": "극단적 공포",
     "extreme_fear": true,
-    "nasdaq_price": 23395.52,
-    "nasdaq_chg_pct": 0.37,
-    "nasdaq_dd_pct": -15.6,
-    "nasdaq_rsi": 40.1,
-    "nasdaq_mfi": 38.0,
-    "nasdaq_disp200_pct": -7.3,
-    "sp500_price": 6968.94,
-    "sp500_dd_pct": -11.2
+    "nasdaq_price": 23308.75,
+    "nasdaq_chg_pct": -1.18,
+    "nasdaq_dd_pct": -15.9,
+    "nasdaq_rsi": 39.0,
+    "nasdaq_mfi": 36.3,
+    "nasdaq_disp200_pct": -7.7,
+    "sp500_price": 6984.58,
+    "sp500_dd_pct": -11.0
   },
   "strong_buy_count": 12,
   "strong_buy_top": [
     {
       "sym": "NVDA",
       "name": "엔비디아",
-      "price": 122.11,
-      "chg_pct": -1.22,
-      "dd_pct": -49.8,
-      "upside_pct": -6.0,
+      "price": 123.62,
+      "chg_pct": -3.07,
+      "dd_pct": -49.2,
+      "upside_pct": -3.7,
       "moat": 100
     },
     {
       "sym": "INTU",
       "name": "인튜이트",
-      "price": 273.58,
-      "chg_pct": -0.9,
-      "dd_pct": -66.4,
-      "upside_pct": 133.9,
+      "price": 276.06,
+      "chg_pct": -0.52,
+      "dd_pct": -66.1,
+      "upside_pct": 134.4,
+      "moat": 95
+    },
+    {
+      "sym": "AVGO",
+      "name": "브로드컴",
+      "price": 348.12,
+      "chg_pct": -0.76,
+      "dd_pct": -29.7,
+      "upside_pct": -33.6,
       "moat": 95
     },
     {
       "sym": "FICO",
       "name": "페어 아이작 (FICO)",
-      "price": 618.26,
-      "chg_pct": -0.81,
-      "dd_pct": -72.1,
-      "upside_pct": 59.9,
+      "price": 623.3,
+      "chg_pct": 1.91,
+      "dd_pct": -71.9,
+      "upside_pct": 62.1,
       "moat": 93
     },
     {
       "sym": "ASML",
       "name": "ASML",
-      "price": 1296.21,
-      "chg_pct": 1.94,
-      "dd_pct": -35.2,
-      "upside_pct": -38.8,
+      "price": 1271.57,
+      "chg_pct": -3.16,
+      "dd_pct": -36.4,
+      "upside_pct": -37.7,
       "moat": 93
     },
     {
       "sym": "TSM",
       "name": "TSMC",
-      "price": 320.83,
-      "chg_pct": -0.73,
-      "dd_pct": -34.2,
-      "upside_pct": -35.3,
+      "price": 323.2,
+      "chg_pct": -2.35,
+      "dd_pct": -33.7,
+      "upside_pct": -34.5,
       "moat": 92
     },
     {
       "sym": "BKNG",
       "name": "부킹 홀딩스",
-      "price": 147.58,
-      "chg_pct": -2.52,
-      "dd_pct": -36.8,
-      "upside_pct": 85.9,
+      "price": 151.4,
+      "chg_pct": -2.62,
+      "dd_pct": -35.2,
+      "upside_pct": 87.3,
       "moat": 92
     },
     {
       "sym": "MSFT",
       "name": "마이크로소프트",
-      "price": 428.75,
-      "chg_pct": 0.13,
-      "dd_pct": -23.3,
-      "upside_pct": -10.3,
+      "price": 428.19,
+      "chg_pct": -2.66,
+      "dd_pct": -23.4,
+      "upside_pct": -8.9,
       "moat": 88
-    },
-    {
-      "sym": "GOOGL",
-      "name": "알파벳 (구글)",
-      "price": 266.19,
-      "chg_pct": -0.15,
-      "dd_pct": -34.9,
-      "upside_pct": -46.0,
-      "moat": 85
     }
   ],
   "dashboard_url": "https://stock-agent-seokhwan.streamlit.app/"
