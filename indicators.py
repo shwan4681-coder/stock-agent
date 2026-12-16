@@ -101,12 +101,16 @@ def summarize_index(df: pd.DataFrame, symbol: str, name: str) -> dict:
 
     ftd8_active = False
     rsi_turn_active = False
+    rsi_12d_min = None
     if len(enriched) >= 60:
         ftd8_s = compute_ftd_series(enriched, min_dd=-8.0, min_gain=1.5)
         ftd8_active = bool(ftd8_s.rolling(12).max().fillna(0).iloc[-1])
     if len(enriched) >= 20:
         rsi_turn_s = compute_rsi_turn_series(enriched["RSI_14"])
         rsi_turn_active = bool(rsi_turn_s.iloc[-1])
+        r12 = enriched["RSI_14"].tail(12).min()
+        if pd.notna(r12):
+            rsi_12d_min = float(r12)
 
     return {
         "symbol": symbol,
@@ -135,6 +139,7 @@ def summarize_index(df: pd.DataFrame, symbol: str, name: str) -> dict:
         "disp_ma200_pct": disp_ma200_pct,
         "ftd8_active": ftd8_active,
         "rsi_turn_active": rsi_turn_active,
+        "rsi_12d_min": rsi_12d_min,
     }
 
 
@@ -263,13 +268,15 @@ def summarize_reversal_context(
             vix_panic = vix_ratio >= 1.03
 
     hyg_ok = False
+    hyg_above_ma20 = False
     hyg_ief_5d = None
     if hyg_s is not None and ief_s is not None and len(hyg_s) >= 20 and len(ief_s) >= 20:
         hi = (hyg_s / ief_s.reindex(hyg_s.index).ffill()).dropna()
         if len(hi) >= 20:
             ma20 = float(hi.tail(20).mean())
+            hyg_above_ma20 = float(hi.iloc[-1]) >= ma20
             hyg_ief_5d = float((hi.iloc[-1] / hi.iloc[-6] - 1.0) * 100.0) if len(hi) >= 6 else 0.0
-            hyg_ok = float(hi.iloc[-1]) >= ma20 or hyg_ief_5d >= 0.25
+            hyg_ok = hyg_above_ma20 or hyg_ief_5d >= 0.25
 
     return {
         "vix_ratio": vix_ratio,
@@ -278,6 +285,7 @@ def summarize_reversal_context(
         "vix_unwind_103": vix_unwind_103,
         "vix_panic": vix_panic,
         "hyg_ok": hyg_ok,
+        "hyg_above_ma20": hyg_above_ma20,
         "hyg_ief_5d": hyg_ief_5d,
     }
 

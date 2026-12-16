@@ -201,17 +201,11 @@ def _lerp_score(val: float, best_val: float, worst_val: float, max_pts: int = 25
     return max(0, min(max_pts - 1, int(ratio * max_pts)))
 
 
-AGENT_REV = "m1_5pillar_v1"
+AGENT_REV = "m1_5pillar_v2"
 
 
 def compute_market_buy_index(data: dict) -> dict:
-    """Compute transparent 0~100 Market Buy Recommendation Index from 4 core conditions (25 pts each).
-
-    1. CNN Fear & Greed <= 10 (25 pts)
-    2. NASDAQ RSI(14) <= 30 (25 pts)
-    3. NASDAQ MFI(14) <= 20 (25 pts)
-    4. NASDAQ Drawdown from ATH <= -20% (25 pts)
-    """
+    """Compute M1 5-Pillar (20×5 = 100 pts) Market Buy Recommendation Index with live breakdown."""
     fg_val = float(data["fear_greed"]["score"])
     nq = data["nasdaq"]
     rsi_val = nq.get("rsi")
@@ -267,6 +261,42 @@ def compute_market_buy_index(data: dict) -> dict:
         rev_pts, rev_lbl = 0, "반전 대기"
     rev_met = rev_pts >= 13
 
+    rsi_12d_min = nq.get("rsi_12d_min")
+    if rsi_12d_min is None and nq.get("df") is not None and "RSI_14" in nq["df"].columns:
+        r_tail = nq["df"]["RSI_14"].tail(12).dropna()
+        if len(r_tail) > 0:
+            rsi_12d_min = float(r_tail.min())
+
+    vix_ratio = rev_ctx.get("vix_ratio")
+    vix_12d_max = rev_ctx.get("vix_12d_max")
+    hyg_ief_5d = rev_ctx.get("hyg_ief_5d")
+    hyg_above_ma20 = rev_ctx.get("hyg_above_ma20")
+    if hyg_above_ma20 is None and rev_ctx.get("series"):
+        s_map = rev_ctx["series"]
+        hyg_s, ief_s = s_map.get("hyg"), s_map.get("ief")
+        if hyg_s is not None and ief_s is not None and len(hyg_s) >= 20 and len(ief_s) >= 20:
+            hi = (hyg_s / ief_s.reindex(hyg_s.index).ffill()).dropna()
+            if len(hi) >= 20:
+                hyg_above_ma20 = float(hi.iloc[-1]) >= float(hi.tail(20).mean())
+
+    vr_txt = f"{vix_ratio:.2f} (12일최고 {vix_12d_max:.2f})" if (vix_ratio is not None and vix_12d_max is not None) else "데이터 대기"
+    r12_txt = f"{rsi_12d_min:.1f}" if rsi_12d_min is not None else "N/A"
+    rsi_cur_txt = f"{rsi_val:.1f}" if rsi_val is not None else "N/A"
+    if hyg_ief_5d is not None:
+        ma_pos = "20일선 상회" if hyg_above_ma20 else ("20일선 하회" if hyg_above_ma20 is False else "중립")
+        hyg_txt = f"{ma_pos} · 5일 {hyg_ief_5d:+.2f}%"
+    else:
+        hyg_txt = "데이터 대기"
+
+    rev_checks = [
+        {"label": "VIX 1.05 해소", "pts": 20, "active": vix_unwind_105, "applied": rev_pts == 20, "val": f"현재 {vr_txt} · 기준 최고≥1.05 & 현재<1.00"},
+        {"label": "VIX 1.03 해소", "pts": 18, "active": vix_unwind_103, "applied": rev_pts == 18, "val": f"현재 {vr_txt} · 기준 최고≥1.03 & 현재<1.00"},
+        {"label": "오닐 FTD 확인", "pts": 17, "active": ftd8_active, "applied": rev_pts == 17, "val": "최근 12일 20일저점 4~10일차 거래량↑ +1.5%↑"},
+        {"label": "RSI 반등확인", "pts": 13, "active": rsi_turn_active, "applied": rev_pts == 13, "val": f"12일저점 {r12_txt} → 현재 {rsi_cur_txt} · 기준 30↓ 후 +4↑(5일유지)"},
+        {"label": "VIX 패닉진입", "pts": 8, "active": vix_panic, "applied": rev_pts == 8, "val": f"현재 VIX/3M {f'{vix_ratio:.2f}' if vix_ratio is not None else 'N/A'} · 기준 ≥1.03"},
+        {"label": "신용안정(HYG)", "pts": 5, "active": hyg_ok, "applied": rev_pts == 5, "val": f"HYG/IEF {hyg_txt} · 기준 20일선↑ 또는 +0.25%↑"},
+    ]
+
     total = max(0, min(100, fg_pts + rsi_pts + mfi_pts + val_pts + rev_pts))
 
     if total >= 85:
@@ -303,6 +333,7 @@ def compute_market_buy_index(data: dict) -> dict:
             "pts": fg_pts,
             "max_pts": 20,
             "met": fg_met,
+            "detail": f"CNN 공탐 {fg_val:.1f}점 (15↓ 만점 ~ 80↑ 0점 선형)",
         },
         {
             "label": "2. 나스닥 RSI(14)",
@@ -311,6 +342,7 @@ def compute_market_buy_index(data: dict) -> dict:
             "pts": rsi_pts,
             "max_pts": 20,
             "met": rsi_met,
+            "detail": f"RSI {rsi_val:.1f} (30↓ 만점 ~ 72↑ 0점 선형)" if rsi_val is not None else "RSI 데이터 대기",
         },
         {
             "label": "3. 나스닥 MFI(14)",
@@ -319,6 +351,7 @@ def compute_market_buy_index(data: dict) -> dict:
             "pts": mfi_pts,
             "max_pts": 20,
             "met": mfi_met,
+            "detail": f"MFI {mfi_val:.1f} (22↓ 만점 ~ 80↑ 0점 선형)" if mfi_val is not None else "MFI 데이터 대기",
         },
         {
             "label": f"4. {nq['name']} 낙폭·200선",
@@ -327,6 +360,7 @@ def compute_market_buy_index(data: dict) -> dict:
             "pts": val_pts,
             "max_pts": 20,
             "met": val_met,
+            "detail": f"낙폭 {dd_val:.1f}%({dd20}점) · 200선 {disp200:+.1f}%({disp20}점) 평균",
         },
         {
             "label": "5. 월가 반전 확인",
@@ -335,6 +369,7 @@ def compute_market_buy_index(data: dict) -> dict:
             "pts": rev_pts,
             "max_pts": 20,
             "met": rev_met,
+            "detail": f"VIX/3M {vr_txt} · RSI저점 {r12_txt} · HYG {hyg_txt}",
         },
     ]
 
@@ -347,6 +382,7 @@ def compute_market_buy_index(data: dict) -> dict:
         "comment": comment,
         "met_count": sum(1 for it in items if it["met"]),
         "items": items,
+        "rev_checks": rev_checks,
     }
 
 

@@ -533,7 +533,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m1_5pillar_ui_v3"
+UI_REV = "m1_5pillar_ui_v4"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
@@ -549,6 +549,7 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
         else:
             st_html = f'<span style="color:#78716c; font-weight:600;">{int(it["pts"])}/{max_p}점</span>'
             bd = "rgba(28, 25, 23, 0.07)"
+        detail_txt = it.get("detail") or f'기준 {it["rule"]}'
         chips.append(
             f'<div style="background:#f2efe9; border:1px solid {bd}; border-radius:14px; padding:11px 13px;">'
             f'<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:#57534e; font-weight:600;">'
@@ -558,7 +559,44 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
             f'<span style="font-size:1.12rem; font-weight:700; color:#1c1917; font-variant-numeric:tabular-nums;">{it["value"]}</span>'
             f'<span style="font-size:0.71rem; color:#78716c;">기준 {it["rule"]}</span>'
             f'</div>'
+            f'<div style="font-size:0.69rem; color:#78716c; margin-top:4px; line-height:1.35;">{detail_txt}</div>'
             f'</div>'
+        )
+
+    pts_sum_expr = " + ".join(str(int(it["pts"])) for it in buy_idx["items"])
+    rev_rows = []
+    for chk in buy_idx.get("rev_checks") or []:
+        if chk.get("applied"):
+            tag_html = f'<span style="color:#15803d; font-weight:700;">✅ {chk["pts"]}점 적용</span>'
+            row_bg = "#dcfce7"
+            row_bd = "rgba(21,128,61,0.28)"
+        elif chk.get("active"):
+            tag_html = f'<span style="color:#1d4ed8; font-weight:600;">충족 ({chk["pts"]}점·상위적용)</span>'
+            row_bg = "#eff6ff"
+            row_bd = "rgba(37,99,235,0.20)"
+        else:
+            tag_html = f'<span style="color:#78716c; font-weight:600;">미충족 ({chk["pts"]}점)</span>'
+            row_bg = "#faf9f6"
+            row_bd = "rgba(28,25,23,0.07)"
+        rev_rows.append(
+            f'<div style="background:{row_bg}; border:1px solid {row_bd}; border-radius:10px; padding:7px 10px;">'
+            f'<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.73rem; gap:6px;">'
+            f'<span style="font-weight:700; color:#1c1917;">{chk["label"]}</span>{tag_html}'
+            f'</div>'
+            f'<div style="font-size:0.69rem; color:#57534e; margin-top:2px; font-variant-numeric:tabular-nums;">{chk["val"]}</div>'
+            f'</div>'
+        )
+
+    breakdown_html = ""
+    if rev_rows:
+        breakdown_html = (
+            '<div style="margin-top:12px; padding:12px 14px; background:#f5f2eb; border:1px solid rgba(28,25,23,0.08); border-radius:14px;">'
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">'
+            '<span style="font-size:0.76rem; font-weight:700; color:#1c1917;">📐 지표 산출 근거 · 5번 월가 반전 확인 실시간 세부 판정</span>'
+            f'<span style="font-size:0.72rem; font-weight:600; color:#57534e; font-variant-numeric:tabular-nums;">합계: {pts_sum_expr} = {score}점 (6가지 반전 조건 중 최고 1개만 반영 · 모두 미충족 시 0점)</span>'
+            '</div>'
+            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:7px;">{"".join(rev_rows)}</div>'
+            '</div>'
         )
 
     return _compact_html(f"""
@@ -609,6 +647,7 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:10px; margin-top:16px;">
         {"".join(chips)}
       </div>
+      {breakdown_html}
     </div>
     """)
 
