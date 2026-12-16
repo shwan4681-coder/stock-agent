@@ -31,6 +31,9 @@ from backtest_view import (
     render_century_highlight_strip,
     run_buy_index_backtest,
 )
+import crash_history
+if getattr(crash_history, "CRASH_REV", "") != "crash_days_v2":
+    importlib.reload(crash_history)
 from crash_history import (
     CRASH_EVENTS,
     build_crash_drawdown_chart,
@@ -970,7 +973,10 @@ elif active_page == "📜 폭락사건":
     sp_dd_now = data["sp500"]["dd_ath_pct"]
     nq_dd_now = data["nasdaq_comp"]["dd_ath_pct"]
 
-    st.markdown(render_history_summary_cards(sp_dd_now, nq_dd_now), unsafe_allow_html=True)
+    st.markdown(
+        render_history_summary_cards(sp_dd_now, nq_dd_now, data["sp500"], data["nasdaq_comp"]),
+        unsafe_allow_html=True,
+    )
 
     hist_filter = st.radio(
         "사건 규모 필터",
@@ -985,7 +991,10 @@ elif active_page == "📜 폭락사건":
     else:
         shown_events = CRASH_EVENTS
 
-    st.markdown(render_crash_history_table(shown_events, sp_dd_now, nq_dd_now), unsafe_allow_html=True)
+    st.markdown(
+        render_crash_history_table(shown_events, sp_dd_now, nq_dd_now, data["sp500"], data["nasdaq_comp"]),
+        unsafe_allow_html=True,
+    )
 
     st.markdown('<div class="section-title">📊 역대 낙폭 &amp; 회복기간 시각화</div>', unsafe_allow_html=True)
     st.plotly_chart(

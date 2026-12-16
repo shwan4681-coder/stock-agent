@@ -8,6 +8,8 @@ import plotly.graph_objects as go
 
 from ui_components import _compact_html
 
+CRASH_REV = "crash_days_v2"
+
 
 # Historical US major corrections & bear markets (peak-to-trough max drawdown & trough-to-new-ATH recovery)
 CRASH_EVENTS: list[dict] = [
@@ -157,7 +159,36 @@ CRASH_EVENTS: list[dict] = [
 ]
 
 
-def render_history_summary_cards(sp_now_dd: float, nq_now_dd: float) -> str:
+def _drawdown_duration(idx_info: dict | None) -> tuple[str, int, int]:
+    """Return (peak_date_str, calendar_days_since_peak, trading_days_since_peak)."""
+    if not idx_info or not idx_info.get("ath_date") or not idx_info.get("last_date"):
+        return "", 0, 0
+    ath_dt = pd.Timestamp(idx_info["ath_date"]).tz_localize(None)
+    last_dt = pd.Timestamp(idx_info["last_date"]).tz_localize(None)
+    cal_days = max(0, int((last_dt - ath_dt).days))
+    df_idx = idx_info.get("df")
+    td_days = int((df_idx.index.tz_localize(None) > ath_dt).sum()) if (df_idx is not None and len(df_idx) > 0) else 0
+    return ath_dt.strftime("%Y.%m.%d"), cal_days, td_days
+
+
+def _classify_live_tier(sp_now_dd: float, nq_now_dd: float) -> tuple[str, str, str]:
+    if sp_now_dd <= -30.0 or nq_now_dd <= -40.0:
+        return "대폭락", "rgba(185, 28, 28, 0.12)", "#b91c1c"
+    if sp_now_dd <= -20.0 or nq_now_dd <= -20.0:
+        return "약세장", "rgba(180, 83, 9, 0.12)", "#b45309"
+    if sp_now_dd <= -10.0 or nq_now_dd <= -10.0:
+        return "조정장", "rgba(29, 78, 216, 0.14)", "#1d4ed8"
+    if sp_now_dd <= -3.0 or nq_now_dd <= -3.0:
+        return "눌림목", "rgba(21, 128, 61, 0.12)", "#15803d"
+    return "신고가권", "rgba(21, 128, 61, 0.12)", "#15803d"
+
+
+def render_history_summary_cards(
+    sp_now_dd: float,
+    nq_now_dd: float,
+    sp_info: dict | None = None,
+    nq_info: dict | None = None,
+) -> str:
     """Render 4 luxury summary KPI cards comparing current drawdown against US market history."""
     sp_avg = float(np.mean([e["sp_dd"] for e in CRASH_EVENTS]))
     nq_avg = float(np.mean([e["nq_dd"] for e in CRASH_EVENTS]))
@@ -168,11 +199,15 @@ def render_history_summary_cards(sp_now_dd: float, nq_now_dd: float) -> str:
 
     # Find closest historical event to today's NASDAQ drawdown
     closest = min(CRASH_EVENTS, key=lambda e: abs(e["nq_dd"] - nq_now_dd))
+    _, sp_days, _ = _drawdown_duration(sp_info)
+    nq_ath, nq_days, _ = _drawdown_duration(nq_info)
+    dur_days = max(sp_days, nq_days)
+    day_badge = f"고점 후 {dur_days}일째" if dur_days > 0 else "전고점 부근"
 
     return _compact_html(f"""
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin:10px 0 18px 0;">
       <div class="glass-card" style="padding:18px 20px;">
-        <div class="card-kicker"><span>현재 실시간 낙폭</span><span class="ticker-badge">TODAY</span></div>
+        <div class="card-kicker"><span>현재 진행 낙폭</span><span class="ticker-badge">{day_badge}</span></div>
         <div style="font-size:1.55rem; font-weight:700; color:#b45309; margin:8px 0 4px 0; letter-spacing:-0.03em; font-variant-numeric:tabular-nums;">S&amp;P {sp_now_dd:.1f}% · 나스닥 {nq_now_dd:.1f}%</div>
         <div style="font-size:0.77rem; color:#57534e;">가장 유사한 과거: <b style="color:#1c1917;">{closest['era']} {closest['name']}</b></div>
       </div>
@@ -195,17 +230,53 @@ def render_history_summary_cards(sp_now_dd: float, nq_now_dd: float) -> str:
     """)
 
 
-def render_crash_history_table(events: list[dict], sp_now_dd: float, nq_now_dd: float) -> str:
-    """Render complete luxury HTML chronicle table including a highlighted TODAY row at the top."""
+def render_crash_history_table(
+    events: list[dict],
+    sp_now_dd: float,
+    nq_now_dd: float,
+    sp_info: dict | None = None,
+    nq_info: dict | None = None,
+) -> str:
+    """Render complete luxury HTML chronicle table including a highlighted current-drawdown row at the top."""
+    sp_ath, sp_days, sp_td = _drawdown_duration(sp_info)
+    nq_ath, nq_days, nq_td = _drawdown_duration(nq_info)
+    tier_lbl, tier_bg, tier_fg = _classify_live_tier(sp_now_dd, nq_now_dd)
+
+    main_days = max(sp_days, nq_days)
+    start_str = nq_ath or sp_ath
+    if main_days > 0 and start_str:
+        period_sub = f"{start_str} ~ 현재 · {main_days}일째 (약 {main_days / 30.4:.1f}개월)"
+        cause_txt = (
+            f"5년 고점({start_str}) 대비 {main_days}일째(약 {main_days / 30.4:.1f}개월) 조정 진행 중 — "
+            "과거 조정·폭락 사례와 낙폭·경과 일수를 비교해 분할 매수 기준점으로 활용하세요."
+        )
+    else:
+        period_sub = "진행 중 · 5년 고점 대비"
+        cause_txt = "현재 고점 대비 낙폭을 과거 조정·폭락 사례와 직접 비교해 분할 매수 기준점으로 활용하세요."
+
+    sp_rec_html = (
+        f'<div style="font-weight:700; color:#1d4ed8;">{sp_days}일째</div>'
+        f'<div style="font-size:0.71rem; color:#78716c;">{sp_td}거래일 · 진행 중</div>'
+        if sp_days > 0
+        else "전고점 부근"
+    )
+    nq_rec_html = (
+        f'<div style="font-weight:700; color:#1d4ed8;">{nq_days}일째</div>'
+        f'<div style="font-size:0.71rem; color:#78716c;">{nq_td}거래일 · 진행 중</div>'
+        if nq_days > 0
+        else "전고점 부근"
+    )
+
+    live_title = f"📍 현재 시황 ({main_days}일째)" if main_days > 0 else "📍 현재 시황 (전고점 부근)"
     rows = [
         f'<tr style="background:rgba(29, 78, 216, 0.06); border-bottom:1.5px solid rgba(29, 78, 216, 0.25);">'
-        f'<td style="padding:13px 10px;"><b style="color:#1d4ed8; font-size:0.92rem;">📍 현재 시황 (실시간)</b><div style="font-size:0.74rem; color:#57534e; margin-top:2px;">진행 중 · 5년 고점 대비</div></td>'
-        f'<td style="padding:13px 8px; text-align:center;"><span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.73rem; font-weight:700; background:rgba(29,78,216,0.14); color:#1d4ed8;">LIVE</span></td>'
+        f'<td style="padding:13px 10px;"><b style="color:#1d4ed8; font-size:0.92rem;">{live_title}</b><div style="font-size:0.74rem; color:#57534e; margin-top:2px; font-variant-numeric:tabular-nums;">{period_sub}</div></td>'
+        f'<td style="padding:13px 8px; text-align:center;"><span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.73rem; font-weight:700; background:{tier_bg}; color:{tier_fg};">{tier_lbl}</span></td>'
         f'<td style="padding:13px 8px; text-align:right; font-weight:800; color:#1d4ed8; font-variant-numeric:tabular-nums;">{sp_now_dd:.2f}%</td>'
-        f'<td style="padding:13px 8px; text-align:center; color:#57534e; font-size:0.8rem;">진행 중</td>'
+        f'<td style="padding:13px 8px; text-align:center; color:#57534e; font-size:0.8rem;">{sp_rec_html}</td>'
         f'<td style="padding:13px 8px; text-align:right; font-weight:800; color:#1d4ed8; font-variant-numeric:tabular-nums;">{nq_now_dd:.2f}%</td>'
-        f'<td style="padding:13px 8px; text-align:center; color:#57534e; font-size:0.8rem;">진행 중</td>'
-        f'<td style="padding:13px 10px; font-size:0.78rem; color:#1c1917;">현재 고점 대비 낙폭을 과거 조정·폭락 사례와 직접 비교해 분할 매수 기준점으로 활용하세요.</td>'
+        f'<td style="padding:13px 8px; text-align:center; color:#57534e; font-size:0.8rem;">{nq_rec_html}</td>'
+        f'<td style="padding:13px 10px; font-size:0.78rem; color:#1c1917;">{cause_txt}</td>'
         f'</tr>'
     ]
 
