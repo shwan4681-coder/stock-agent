@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 
 from ui_components import _compact_html
 
-CRASH_REV = "crash_days_v4"
+CRASH_REV = "crash_days_v5"
 
 
 # Historical US major corrections & bear markets (peak-to-trough max drawdown & trough-to-new-ATH recovery)
@@ -19,9 +19,11 @@ CRASH_EVENTS: list[dict] = [
         "period": "2025.02 ~ 2025.04",
         "tier": "약세·급락",
         "sp_dd": -18.9,
+        "sp_drop_label": "약 1.6개월",
         "sp_rec_months": 2.7,
         "sp_rec_label": "약 2.7개월",
         "nq_dd": -24.3,
+        "nq_drop_label": "약 3.7개월",
         "nq_rec_months": 2.7,
         "nq_rec_label": "약 2.7개월",
         "cause": "전면적 상호관세 발표 충격 → 관세 유예 협상 및 빅테크 실적 반등으로 초고속 V자 회복",
@@ -32,9 +34,11 @@ CRASH_EVENTS: list[dict] = [
         "period": "2022.01 ~ 2022.10",
         "tier": "약세장",
         "sp_dd": -25.4,
+        "sp_drop_label": "약 9.2개월",
         "sp_rec_months": 15.0,
         "sp_rec_label": "약 1년 3개월",
         "nq_dd": -36.4,
+        "nq_drop_label": "약 1년 1개월",
         "nq_rec_months": 16.0,
         "nq_rec_label": "약 1년 4개월",
         "cause": "연준 40년 만의 초고속 금리인상(0%→5.25%) 및 러-우 전쟁 에너지 쇼크",
@@ -45,9 +49,11 @@ CRASH_EVENTS: list[dict] = [
         "period": "2020.02 ~ 2020.03",
         "tier": "대폭락",
         "sp_dd": -33.9,
+        "sp_drop_label": "약 1.1개월",
         "sp_rec_months": 5.0,
         "sp_rec_label": "약 5개월",
         "nq_dd": -30.1,
+        "nq_drop_label": "약 1.1개월",
         "nq_rec_months": 2.5,
         "nq_rec_label": "약 2.5개월",
         "cause": "글로벌 봉쇄로 33일 만에 폭락 → 연준 무제한 양적완화·재정부양으로 사상 최단기 회복",
@@ -58,9 +64,11 @@ CRASH_EVENTS: list[dict] = [
         "period": "2018.09 ~ 2018.12",
         "tier": "약세·조정",
         "sp_dd": -19.8,
+        "sp_drop_label": "약 3.1개월",
         "sp_rec_months": 4.0,
         "sp_rec_label": "약 4개월",
         "nq_dd": -23.6,
+        "nq_drop_label": "약 3.8개월",
         "nq_rec_months": 4.0,
         "nq_rec_label": "약 4개월",
         "cause": "연준 매파적 금리인상 + 미중 관세 충돌 → 2019년 초 연준 피벗(완화 전환) 직후 반등",
@@ -71,9 +79,11 @@ CRASH_EVENTS: list[dict] = [
         "period": "2015.05 ~ 2016.02",
         "tier": "조정장",
         "sp_dd": -14.2,
+        "sp_drop_label": "약 8.8개월",
         "sp_rec_months": 5.0,
         "sp_rec_label": "약 5개월",
         "nq_dd": -18.2,
+        "nq_drop_label": "약 6.8개월",
         "nq_rec_months": 5.0,
         "nq_rec_label": "약 5개월",
         "cause": "중국 경기 둔화·위안화 절하 및 WTI 유가 $26대 폭락에 따른 신흥국·에너지 신용 불안",
@@ -84,9 +94,11 @@ CRASH_EVENTS: list[dict] = [
         "period": "2011.04 ~ 2011.10",
         "tier": "조정장",
         "sp_dd": -19.4,
+        "sp_drop_label": "약 5.1개월",
         "sp_rec_months": 5.0,
         "sp_rec_label": "약 5개월",
         "nq_dd": -18.7,
+        "nq_drop_label": "약 5.1개월",
         "nq_rec_months": 4.0,
         "nq_rec_label": "약 4개월",
         "cause": "S&P의 미국 국가신용등급 사상 첫 강등(AAA→AA+) 및 그리스·남유럽 재정위기 확산",
@@ -97,9 +109,11 @@ CRASH_EVENTS: list[dict] = [
         "period": "2007.10 ~ 2009.03",
         "tier": "대폭락",
         "sp_dd": -56.8,
+        "sp_drop_label": "약 1년 5개월",
         "sp_rec_months": 49.0,
         "sp_rec_label": "약 4년 1개월",
         "nq_dd": -55.6,
+        "nq_drop_label": "약 1년 4개월",
         "nq_rec_months": 24.0,
         "nq_rec_label": "약 2년 (07고점)",
         "cause": "미국 주택 버블 붕괴 및 리먼 브라더스 파산으로 글로벌 금융시스템 붕괴 위기",
@@ -110,9 +124,11 @@ CRASH_EVENTS: list[dict] = [
         "period": "2000.03 ~ 2002.10",
         "tier": "대폭락",
         "sp_dd": -49.1,
+        "sp_drop_label": "약 2년 7개월",
         "sp_rec_months": 55.0,
         "sp_rec_label": "약 4년 7개월",
         "nq_dd": -78.0,
+        "nq_drop_label": "약 2년 7개월",
         "nq_rec_months": 150.0,
         "nq_rec_label": "약 12년 6개월",
         "cause": "실적 없는 인터넷주 극단적 거품(PER 100배+) 붕괴 + 9.11 테러·회계 스캔들 겹침",
@@ -123,9 +139,11 @@ CRASH_EVENTS: list[dict] = [
         "period": "1990.07 ~ 1990.10",
         "tier": "약세·조정",
         "sp_dd": -19.9,
+        "sp_drop_label": "약 2.9개월",
         "sp_rec_months": 4.0,
         "sp_rec_label": "약 4개월",
         "nq_dd": -31.1,
+        "nq_drop_label": "약 3.1개월",
         "nq_rec_months": 5.0,
         "nq_rec_label": "약 5개월",
         "cause": "이라크의 쿠웨이트 침공으로 유가 급등 및 단기 경기침체 → 전쟁 조기 종결로 신속 반등",
@@ -136,9 +154,11 @@ CRASH_EVENTS: list[dict] = [
         "period": "1987.08 ~ 1987.12",
         "tier": "대폭락",
         "sp_dd": -33.5,
+        "sp_drop_label": "약 3.3개월",
         "sp_rec_months": 20.0,
         "sp_rec_label": "약 1년 8개월",
         "nq_dd": -35.9,
+        "nq_drop_label": "약 1.9개월",
         "nq_rec_months": 22.0,
         "nq_rec_label": "약 1년 10개월",
         "cause": "프로그램 매매 연쇄 투매로 하루 만에 다우 -22.6% 폭락 (실물 경기침체 없이 2년 내 회복)",
@@ -149,14 +169,34 @@ CRASH_EVENTS: list[dict] = [
         "period": "1973.01 ~ 1974.10",
         "tier": "대폭락",
         "sp_dd": -48.2,
+        "sp_drop_label": "약 1년 9개월",
         "sp_rec_months": 69.0,
         "sp_rec_label": "약 5년 9개월",
         "nq_dd": -59.9,
+        "nq_drop_label": "약 1년 9개월",
         "nq_rec_months": 46.0,
         "nq_rec_label": "약 3년 10개월",
         "cause": "중동 석유 금수조치로 유가 4배 폭등 + 극심한 스태그플레이션과 워터게이트 정치 위기",
     },
 ]
+
+
+def _max_dd_drop_info(idx_info: dict | None, fallback_days: int, fallback_dd: float) -> tuple[float, int]:
+    """Return (max_drawdown_pct_since_peak, days_from_peak_to_trough)."""
+    if not idx_info or not idx_info.get("ath_date") or idx_info.get("df") is None:
+        return fallback_dd, fallback_days
+    df_idx = idx_info["df"]
+    if df_idx is None or len(df_idx) == 0 or "Drawdown_Pct" not in df_idx.columns:
+        return fallback_dd, fallback_days
+    ath_dt = pd.Timestamp(idx_info["ath_date"]).tz_localize(None)
+    idx_naive = df_idx.index.tz_localize(None)
+    sub = df_idx.loc[idx_naive >= ath_dt]
+    if sub.empty:
+        return fallback_dd, fallback_days
+    trough_dt = pd.Timestamp(sub["Drawdown_Pct"].idxmin()).tz_localize(None)
+    max_dd = float(sub["Drawdown_Pct"].min())
+    drop_days = max(0, int((trough_dt - ath_dt).days))
+    return max_dd, drop_days
 
 
 def _drawdown_duration(idx_info: dict | None) -> tuple[str, str, int]:
@@ -271,6 +311,22 @@ def render_crash_history_table(
 
     sp_m_str = _format_elapsed_months(sp_days)
     nq_m_str = _format_elapsed_months(nq_days)
+    sp_max_dd, sp_drop_days = _max_dd_drop_info(sp_info, sp_days, sp_now_dd)
+    nq_max_dd, nq_drop_days = _max_dd_drop_info(nq_info, nq_days, nq_now_dd)
+
+    def _live_dd_cell(now_dd: float, max_dd: float, drop_days: int) -> str:
+        drop_lbl = _format_elapsed_months(drop_days)
+        if drop_days <= 0:
+            sub_lbl = "전고점 부근"
+        elif max_dd < now_dd - 0.35:
+            sub_lbl = f"최대 {max_dd:.1f}% · {drop_lbl}"
+        else:
+            sub_lbl = f"하락 {drop_lbl}"
+        return (
+            f'<div style="font-weight:800; color:#1d4ed8; white-space:nowrap;">{now_dd:.2f}%</div>'
+            f'<div style="font-size:0.71rem; color:#78716c; font-weight:500; white-space:nowrap;">{sub_lbl}</div>'
+        )
+
     sp_rec_html = (
         f'<div style="font-weight:700; color:#1d4ed8; white-space:nowrap;">{sp_m_str}</div>'
         f'<div style="font-size:0.71rem; color:#78716c; white-space:nowrap;">진행 중</div>'
@@ -289,9 +345,9 @@ def render_crash_history_table(
         f'<tr style="background:rgba(29, 78, 216, 0.06); border-bottom:1.5px solid rgba(29, 78, 216, 0.25);">'
         f'<td style="padding:13px 10px;"><b style="color:#1d4ed8; font-size:0.92rem; white-space:nowrap;">{live_title}</b><div style="font-size:0.74rem; color:#57534e; margin-top:2px; font-variant-numeric:tabular-nums; white-space:nowrap;">{period_sub}</div></td>'
         f'<td style="padding:13px 8px; text-align:center; white-space:nowrap;"><span style="display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.73rem; font-weight:700; background:{tier_bg}; color:{tier_fg}; white-space:nowrap;">{tier_lbl}</span></td>'
-        f'<td style="padding:13px 8px; text-align:right; font-weight:800; color:#1d4ed8; font-variant-numeric:tabular-nums; white-space:nowrap;">{sp_now_dd:.2f}%</td>'
+        f'<td style="padding:13px 8px; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;">{_live_dd_cell(sp_now_dd, sp_max_dd, sp_drop_days)}</td>'
         f'<td style="padding:13px 8px; text-align:center; color:#57534e; font-size:0.8rem; white-space:nowrap;">{sp_rec_html}</td>'
-        f'<td style="padding:13px 8px; text-align:right; font-weight:800; color:#1d4ed8; font-variant-numeric:tabular-nums; white-space:nowrap;">{nq_now_dd:.2f}%</td>'
+        f'<td style="padding:13px 8px; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;">{_live_dd_cell(nq_now_dd, nq_max_dd, nq_drop_days)}</td>'
         f'<td style="padding:13px 8px; text-align:center; color:#57534e; font-size:0.8rem; white-space:nowrap;">{nq_rec_html}</td>'
         f'<td style="padding:13px 10px; font-size:0.78rem; color:#1c1917;">{cause_txt}</td>'
         f'</tr>'
@@ -305,13 +361,15 @@ def render_crash_history_table(
         else:
             bg, fg = "rgba(21, 128, 61, 0.12)", "#15803d"
 
+        sp_drop_sub = f'<div style="font-size:0.71rem; color:#78716c; font-weight:500; white-space:nowrap;">하락 {e["sp_drop_label"]}</div>' if e.get("sp_drop_label") else ""
+        nq_drop_sub = f'<div style="font-size:0.71rem; color:#78716c; font-weight:500; white-space:nowrap;">하락 {e["nq_drop_label"]}</div>' if e.get("nq_drop_label") else ""
         rows.append(
             f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);">'
             f'<td style="padding:13px 10px;"><b style="color:#1c1917; font-size:0.9rem;">{e["era"]} {e["name"]}</b><div style="font-size:0.73rem; color:#78716c; margin-top:2px; font-variant-numeric:tabular-nums; white-space:nowrap;">{e["period"]}</div></td>'
             f'<td style="padding:13px 8px; text-align:center; white-space:nowrap;"><span style="display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.73rem; font-weight:600; background:{bg}; color:{fg}; white-space:nowrap;">{e["tier"]}</span></td>'
-            f'<td style="padding:13px 8px; text-align:right; font-weight:700; color:#b91c1c; font-variant-numeric:tabular-nums; white-space:nowrap;">{e["sp_dd"]:.1f}%</td>'
+            f'<td style="padding:13px 8px; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;"><div style="font-weight:700; color:#b91c1c;">{e["sp_dd"]:.1f}%</div>{sp_drop_sub}</td>'
             f'<td style="padding:13px 8px; text-align:center; font-weight:600; color:#15803d; font-size:0.82rem; white-space:nowrap;">{e["sp_rec_label"]}</td>'
-            f'<td style="padding:13px 8px; text-align:right; font-weight:700; color:#b91c1c; font-variant-numeric:tabular-nums; white-space:nowrap;">{e["nq_dd"]:.1f}%</td>'
+            f'<td style="padding:13px 8px; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;"><div style="font-weight:700; color:#b91c1c;">{e["nq_dd"]:.1f}%</div>{nq_drop_sub}</td>'
             f'<td style="padding:13px 8px; text-align:center; font-weight:600; color:#15803d; font-size:0.82rem; white-space:nowrap;">{e["nq_rec_label"]}</td>'
             f'<td style="padding:13px 10px; font-size:0.78rem; color:#57534e; line-height:1.45;">{e["cause"]}</td>'
             f'</tr>'
@@ -321,7 +379,7 @@ def render_crash_history_table(
     <div class="glass-card" style="padding:20px 22px; overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <span style="font-weight:700; font-size:0.98rem; color:#1c1917;">📜 미국 증시 역대 주요 조정 · 폭락 &amp; 회복기간 연대기</span>
-        <span style="font-size:0.75rem; color:#78716c;">낙폭: 고점→저점 최대 하락률 · 회복기간: 저점→전고점 재돌파 소요 기간</span>
+        <span style="font-size:0.75rem; color:#78716c;">낙폭·하락기간: 고점→저점 최대 하락률 및 소요 기간 · 회복기간: 저점→전고점 재돌파 소요 기간</span>
       </div>
       <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
         <thead>

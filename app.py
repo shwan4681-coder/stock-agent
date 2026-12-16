@@ -32,7 +32,7 @@ from backtest_view import (
     run_buy_index_backtest,
 )
 import crash_history
-if getattr(crash_history, "CRASH_REV", "") != "crash_days_v4":
+if getattr(crash_history, "CRASH_REV", "") != "crash_days_v5":
     importlib.reload(crash_history)
 from crash_history import (
     CRASH_EVENTS,
