@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 
 from ui_components import _compact_html
 
-CRASH_REV = "crash_days_v2"
+CRASH_REV = "crash_days_v3"
 
 
 # Historical US major corrections & bear markets (peak-to-trough max drawdown & trough-to-new-ATH recovery)
@@ -255,14 +255,14 @@ def render_crash_history_table(
         cause_txt = "현재 고점 대비 낙폭을 과거 조정·폭락 사례와 직접 비교해 분할 매수 기준점으로 활용하세요."
 
     sp_rec_html = (
-        f'<div style="font-weight:700; color:#1d4ed8;">{sp_days}일째</div>'
-        f'<div style="font-size:0.71rem; color:#78716c;">{sp_td}거래일 · 진행 중</div>'
+        f'<div style="font-weight:700; color:#1d4ed8; white-space:nowrap;">{sp_days}일째</div>'
+        f'<div style="font-size:0.71rem; color:#78716c; white-space:nowrap;">{sp_td}거래일 · 진행 중</div>'
         if sp_days > 0
         else "전고점 부근"
     )
     nq_rec_html = (
-        f'<div style="font-weight:700; color:#1d4ed8;">{nq_days}일째</div>'
-        f'<div style="font-size:0.71rem; color:#78716c;">{nq_td}거래일 · 진행 중</div>'
+        f'<div style="font-weight:700; color:#1d4ed8; white-space:nowrap;">{nq_days}일째</div>'
+        f'<div style="font-size:0.71rem; color:#78716c; white-space:nowrap;">{nq_td}거래일 · 진행 중</div>'
         if nq_days > 0
         else "전고점 부근"
     )
@@ -270,12 +270,12 @@ def render_crash_history_table(
     live_title = f"📍 현재 시황 ({main_days}일째)" if main_days > 0 else "📍 현재 시황 (전고점 부근)"
     rows = [
         f'<tr style="background:rgba(29, 78, 216, 0.06); border-bottom:1.5px solid rgba(29, 78, 216, 0.25);">'
-        f'<td style="padding:13px 10px;"><b style="color:#1d4ed8; font-size:0.92rem;">{live_title}</b><div style="font-size:0.74rem; color:#57534e; margin-top:2px; font-variant-numeric:tabular-nums;">{period_sub}</div></td>'
-        f'<td style="padding:13px 8px; text-align:center;"><span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.73rem; font-weight:700; background:{tier_bg}; color:{tier_fg};">{tier_lbl}</span></td>'
-        f'<td style="padding:13px 8px; text-align:right; font-weight:800; color:#1d4ed8; font-variant-numeric:tabular-nums;">{sp_now_dd:.2f}%</td>'
-        f'<td style="padding:13px 8px; text-align:center; color:#57534e; font-size:0.8rem;">{sp_rec_html}</td>'
-        f'<td style="padding:13px 8px; text-align:right; font-weight:800; color:#1d4ed8; font-variant-numeric:tabular-nums;">{nq_now_dd:.2f}%</td>'
-        f'<td style="padding:13px 8px; text-align:center; color:#57534e; font-size:0.8rem;">{nq_rec_html}</td>'
+        f'<td style="padding:13px 10px;"><b style="color:#1d4ed8; font-size:0.92rem; white-space:nowrap;">{live_title}</b><div style="font-size:0.74rem; color:#57534e; margin-top:2px; font-variant-numeric:tabular-nums; white-space:nowrap;">{period_sub}</div></td>'
+        f'<td style="padding:13px 8px; text-align:center; white-space:nowrap;"><span style="display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.73rem; font-weight:700; background:{tier_bg}; color:{tier_fg}; white-space:nowrap;">{tier_lbl}</span></td>'
+        f'<td style="padding:13px 8px; text-align:right; font-weight:800; color:#1d4ed8; font-variant-numeric:tabular-nums; white-space:nowrap;">{sp_now_dd:.2f}%</td>'
+        f'<td style="padding:13px 8px; text-align:center; color:#57534e; font-size:0.8rem; white-space:nowrap;">{sp_rec_html}</td>'
+        f'<td style="padding:13px 8px; text-align:right; font-weight:800; color:#1d4ed8; font-variant-numeric:tabular-nums; white-space:nowrap;">{nq_now_dd:.2f}%</td>'
+        f'<td style="padding:13px 8px; text-align:center; color:#57534e; font-size:0.8rem; white-space:nowrap;">{nq_rec_html}</td>'
         f'<td style="padding:13px 10px; font-size:0.78rem; color:#1c1917;">{cause_txt}</td>'
         f'</tr>'
     ]
@@ -290,12 +290,12 @@ def render_crash_history_table(
 
         rows.append(
             f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);">'
-            f'<td style="padding:13px 10px;"><b style="color:#1c1917; font-size:0.9rem;">{e["era"]} {e["name"]}</b><div style="font-size:0.73rem; color:#78716c; margin-top:2px; font-variant-numeric:tabular-nums;">{e["period"]}</div></td>'
-            f'<td style="padding:13px 8px; text-align:center;"><span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.73rem; font-weight:600; background:{bg}; color:{fg};">{e["tier"]}</span></td>'
-            f'<td style="padding:13px 8px; text-align:right; font-weight:700; color:#b91c1c; font-variant-numeric:tabular-nums;">{e["sp_dd"]:.1f}%</td>'
-            f'<td style="padding:13px 8px; text-align:center; font-weight:600; color:#15803d; font-size:0.82rem;">{e["sp_rec_label"]}</td>'
-            f'<td style="padding:13px 8px; text-align:right; font-weight:700; color:#b91c1c; font-variant-numeric:tabular-nums;">{e["nq_dd"]:.1f}%</td>'
-            f'<td style="padding:13px 8px; text-align:center; font-weight:600; color:#15803d; font-size:0.82rem;">{e["nq_rec_label"]}</td>'
+            f'<td style="padding:13px 10px;"><b style="color:#1c1917; font-size:0.9rem;">{e["era"]} {e["name"]}</b><div style="font-size:0.73rem; color:#78716c; margin-top:2px; font-variant-numeric:tabular-nums; white-space:nowrap;">{e["period"]}</div></td>'
+            f'<td style="padding:13px 8px; text-align:center; white-space:nowrap;"><span style="display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.73rem; font-weight:600; background:{bg}; color:{fg}; white-space:nowrap;">{e["tier"]}</span></td>'
+            f'<td style="padding:13px 8px; text-align:right; font-weight:700; color:#b91c1c; font-variant-numeric:tabular-nums; white-space:nowrap;">{e["sp_dd"]:.1f}%</td>'
+            f'<td style="padding:13px 8px; text-align:center; font-weight:600; color:#15803d; font-size:0.82rem; white-space:nowrap;">{e["sp_rec_label"]}</td>'
+            f'<td style="padding:13px 8px; text-align:right; font-weight:700; color:#b91c1c; font-variant-numeric:tabular-nums; white-space:nowrap;">{e["nq_dd"]:.1f}%</td>'
+            f'<td style="padding:13px 8px; text-align:center; font-weight:600; color:#15803d; font-size:0.82rem; white-space:nowrap;">{e["nq_rec_label"]}</td>'
             f'<td style="padding:13px 10px; font-size:0.78rem; color:#57534e; line-height:1.45;">{e["cause"]}</td>'
             f'</tr>'
         )
@@ -309,12 +309,12 @@ def render_crash_history_table(
       <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
         <thead>
           <tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.74rem; font-weight:600;">
-            <th style="padding:9px 10px; text-align:left; min-width:170px;">사건명 · 기간</th>
-            <th style="padding:9px 8px; text-align:center;">구분</th>
-            <th style="padding:9px 8px; text-align:right;">S&amp;P 500 낙폭</th>
-            <th style="padding:9px 8px; text-align:center;">S&amp;P 회복기간</th>
-            <th style="padding:9px 8px; text-align:right;">나스닥 낙폭</th>
-            <th style="padding:9px 8px; text-align:center;">나스닥 회복기간</th>
+            <th style="padding:9px 10px; text-align:left; min-width:210px; white-space:nowrap;">사건명 · 기간</th>
+            <th style="padding:9px 8px; text-align:center; white-space:nowrap;">구분</th>
+            <th style="padding:9px 8px; text-align:right; white-space:nowrap;">S&amp;P 500 낙폭</th>
+            <th style="padding:9px 8px; text-align:center; white-space:nowrap;">S&amp;P 회복기간</th>
+            <th style="padding:9px 8px; text-align:right; white-space:nowrap;">나스닥 낙폭</th>
+            <th style="padding:9px 8px; text-align:center; white-space:nowrap;">나스닥 회복기간</th>
             <th style="padding:9px 10px; text-align:left; min-width:220px;">배경 및 회복 특징</th>
           </tr>
         </thead>
