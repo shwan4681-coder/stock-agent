@@ -11,10 +11,10 @@ import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 
 import indicators
-if getattr(indicators, "IND_REV", "") != "m2_ortho_ind_v2":
+if getattr(indicators, "IND_REV", "") != "m2_ortho_ind_v3":
     importlib.reload(indicators)
 import agent_analyzer
-if getattr(agent_analyzer, "AGENT_REV", "") != "m2_ortho_v2":
+if getattr(agent_analyzer, "AGENT_REV", "") != "m2_ortho_v3":
     importlib.reload(agent_analyzer)
 from agent_analyzer import (
     ask_gemini_agent,
@@ -22,7 +22,7 @@ from agent_analyzer import (
     generate_agent_briefing,
 )
 import backtest_view
-if getattr(backtest_view, "BACKTEST_REV", "") != "m2_ortho_bt_v2":
+if getattr(backtest_view, "BACKTEST_REV", "") != "m2_ortho_bt_v3":
     importlib.reload(backtest_view)
 from backtest_view import (
     BACKTEST_MODES,
@@ -46,7 +46,7 @@ if getattr(data_fetcher, "FETCHER_REV", "") != "m2_ortho_v1":
     importlib.reload(data_fetcher)
 from data_fetcher import load_all_market_data
 import dca_calculator
-if getattr(dca_calculator, "DCA_REV", "") != "m2_mult_v1":
+if getattr(dca_calculator, "DCA_REV", "") != "m2_mult_v2":
     importlib.reload(dca_calculator)
 from dca_calculator import (
     STRATEGIES,
@@ -104,7 +104,7 @@ from policy_rates import (
     render_policy_rates_summary_html,
 )
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m2_ortho_ui_v2":
+if getattr(ui_components, "UI_REV", "") != "m2_ortho_ui_v3":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
@@ -437,7 +437,7 @@ if active_page == "📊 시장현황":
                 label_visibility="collapsed",
             )
         with nq_ctrl2:
-            st.caption("💡 초록 원은 M2 직교 강력 매수(85점↑) 타점입니다. 우측 축에서 현재가·RSI·MFI를 확인하고 드래그로 확대할 수 있습니다.")
+            st.caption("💡 초록 원은 강력 매수(85점↑) 타점입니다. 우측 축에서 현재가·RSI·MFI를 확인하고 드래그로 확대할 수 있습니다.")
         st.plotly_chart(
             build_nasdaq_chart(nasdaq, lookback_days=lookback_days, chart_style=nq_chart_style),
             width="stretch",
@@ -455,7 +455,7 @@ if active_page == "📊 시장현황":
                 label_visibility="collapsed",
             )
         with sp_ctrl2:
-            st.caption("💡 초록 원은 M2 직교 강력 매수(85점↑) 타점이며, 하단에서 고점 대비 -10%/-20% 낙폭 추이를 확인합니다.")
+            st.caption("💡 초록 원은 강력 매수(85점↑) 타점이며, 하단에서 고점 대비 -10%/-20% 낙폭 추이를 확인합니다.")
         st.plotly_chart(
             build_sp500_drawdown_chart(sp500, lookback_days=lookback_days, chart_style=sp_chart_style),
             width="stretch",
@@ -475,10 +475,10 @@ elif active_page == "🧮 분할매수":
         unsafe_allow_html=True,
     )
     st.caption(
-        "현재 M2 점수 비례 권장 적립 배수(0.5x~3.0x)와 고점 대비 -5% 구간별(최대 -30%) 분할 매수 금액·예상 평단가를 함께 계산합니다."
+        "오늘 매수지수 점수에 맞춰 평소 매달 투자하는 금액의 몇 배(절반~3배)를 넣을지 알려드리고, 고점 대비 -5% 하락 구간별 분할 매수 금액과 예상 평단가도 함께 계산합니다."
     )
 
-    # Control Row 0: M2 Score-Proportional Monthly DCA Multiplier
+    # Control Row 0: Score-Based Monthly Buy Amount Guide
     m_c1, m_c2 = st.columns([0.8, 1.4], gap="medium")
     with m_c1:
         currency_label = st.radio("통화", options=["원화 (₩)", "달러 ($)"], horizontal=True)
@@ -486,18 +486,18 @@ elif active_page == "🧮 분할매수":
     with m_c2:
         if currency == "KRW":
             monthly_man = st.number_input(
-                "월 기본 정액 적립액 (만원 단위 · 1.0x 기준)",
+                "평소 매달 투자하는 금액 (만원 단위 · 1배 기준)",
                 min_value=5,
                 max_value=500_000,
                 value=100,
                 step=10,
-                help="예: 100 입력 시 평상시 100만원, 68점↑ 200만원(2.0x), 85점↑ 300만원(3.0x)",
+                help="예: 100만원 입력 → 비쌀 땐 50만원(절반), 보통 땐 100만원(1배), 68점↑ 200만원(2배), 85점↑ 300만원(3배)",
             )
             monthly_base = float(monthly_man) * 10_000.0
         else:
             monthly_base = float(
                 st.number_input(
-                    "월 기본 정액 적립액 (USD $ · 1.0x 기준)",
+                    "평소 매달 투자하는 금액 (USD $ · 1배 기준)",
                     min_value=50,
                     max_value=1_000_000,
                     value=1_000,
@@ -1046,7 +1046,7 @@ elif active_page == "📜 폭락사건":
         unsafe_allow_html=True,
     )
     st.caption(
-        "M2 직교 5대 지표(공포·탐욕, RSI·MFI 통합, VIX 변동성·기간구조, 고점 낙폭·200일선, 월가 반전확인[FTD·VIX해소·RSI반등]) 매수 추천 지수를 "
+        "중복을 제거한 5대 핵심 지표(공포·탐욕, RSI·MFI 통합, VIX 변동성·기간구조, 고점 낙폭·200일선, 월가 반전확인) 매수 추천 지수를 "
         "최근 10년, 나스닥 설립 이후 55년(1971~), S&P 500 98년(1928 대공황~) 실제 데이터로 검증한 결과입니다."
     )
     st.markdown(render_century_highlight_strip(), unsafe_allow_html=True)

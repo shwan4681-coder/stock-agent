@@ -533,7 +533,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m2_ortho_ui_v2"
+UI_REV = "m2_ortho_ui_v3"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
@@ -594,32 +594,32 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
         breakdown_html = (
             '<div style="margin-top:12px; padding:12px 14px; background:#f5f2eb; border:1px solid rgba(28,25,23,0.08); border-radius:14px;">'
             '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">'
-            '<span style="font-size:0.76rem; font-weight:700; color:#1c1917;">📐 M2 직교 지표 산출 근거 · 5번 월가 반전 확인(FTD·VIX해소·RSI턴) 상세 설명</span>'
+            '<span style="font-size:0.76rem; font-weight:700; color:#1c1917;">📐 점수 계산 근거 · 5번 월가 반전 확인(FTD·VIX해소·RSI턴) 상세 설명</span>'
             f'<span style="font-size:0.72rem; font-weight:600; color:#57534e; font-variant-numeric:tabular-nums;">합계: {pts_sum_expr} = {score}점 (6가지 조건 중 최고 1개만 반영 · 모두 미충족 시 0점)</span>'
             '</div>'
             f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:7px;">{"".join(rev_rows)}</div>'
-            '<div style="margin-top:8px; font-size:0.71rem; color:#57534e;">💡 <b style="color:#1c1917;">계단식 하락장(2022년형) 대비:</b> 매수 추천(68~84점) 구간은 2~3주 간격 소액 분할만 진행하고, 강력 매수(85점↑) 구간에서 현금 비중을 크게 싣는 운용이 가장 안정적입니다.</div>'
+            '<div style="margin-top:8px; font-size:0.71rem; color:#57534e; line-height:1.45;">💡 <b style="color:#1c1917;">이 지수 읽는 법:</b> 비슷한 신호(RSI·MFI) 중복을 빼고 서로 다른 5가지 관점(심리 · 과매도 · 공포변동성 · 낙폭 · 반전확인)을 각 20점씩 합산합니다. 비쌀 때(44점↓)는 평소 절반만 사서 현금을 모아두고, 68점↑엔 2배 · 85점↑엔 3배씩 나눠 사서 평균 매수가를 낮추는 용도입니다.</div>'
             '</div>'
         )
 
-    model_id = buy_idx.get("model_id", "M2-ortho-2026-12-17")
-    mult_short = buy_idx.get("multiplier_short", "1.0x")
+    mult_short = buy_idx.get("multiplier_short", "1배")
     mult_action = buy_idx.get("multiplier_action", "")
     return _compact_html(f"""
     <div class="glass-card" style="margin-bottom:18px; padding:22px 26px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
         <div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:0.74rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#78716c;">현 시황 매수 추천 지수 · M2 직교 5대 핵심 지표</span>
-            <span style="font-size:0.68rem; font-weight:600; color:#57534e; background:#ece8e0; padding:2px 8px; border-radius:999px;">🔒 고정 {model_id}</span>
+            <span style="font-size:0.74rem; font-weight:700; letter-spacing:0.04em; color:#78716c;">현 시황 매수 추천 지수 · 5대 핵심 지표 종합 (중복제거 v2)</span>
+            <span style="font-size:0.68rem; font-weight:600; color:#57534e; background:#ece8e0; padding:2px 8px; border-radius:999px;">📌 2026.12.17 기준 고정</span>
           </div>
           <div style="display:flex; align-items:center; gap:10px; margin-top:6px; flex-wrap:wrap;">
             <span style="font-size:2.35rem; font-weight:800; letter-spacing:-0.04em; color:#1c1917; font-variant-numeric:tabular-nums; line-height:1;">{score}<span style="font-size:1.05rem; font-weight:600; color:#78716c;"> / 100</span></span>
             <span style="display:inline-flex; align-items:center; padding:6px 15px; border-radius:999px; font-size:0.94rem; font-weight:700; background:{color}16; color:{color}; border:1px solid {color}38;">{buy_idx['grade']}</span>
-            <span style="display:inline-flex; align-items:center; padding:5px 12px; border-radius:999px; font-size:0.82rem; font-weight:700; background:#18181b; color:#faf9f6;">권장 적립 배수 {mult_short}</span>
+            <span style="display:inline-flex; align-items:center; padding:5px 12px; border-radius:999px; font-size:0.82rem; font-weight:700; background:#18181b; color:#faf9f6;">평소 투자금의 {mult_short} 매수</span>
             <span style="font-size:0.78rem; font-weight:600; color:#57534e; background:#ece8e0; padding:4px 10px; border-radius:999px;">핵심 조건 {buy_idx['met_count']}/{len(buy_idx['items'])} 완전 충족</span>
           </div>
-          <div style="font-size:0.86rem; color:#57534e; margin-top:7px;">{buy_idx['comment']} <span style="color:#1c1917; font-weight:600;">({mult_action})</span></div>
+          <div style="font-size:0.85rem; color:#57534e; margin-top:7px;">{buy_idx['comment']}</div>
+          <div style="font-size:0.78rem; color:#1c1917; font-weight:600; margin-top:4px;">💰 매수 가이드: {mult_action}</div>
         </div>
         <div style="min-width:280px; flex:1.15; max-width:460px;">
           <div style="position:relative; height:12px; display:flex; gap:2px; padding:1px; background:rgba(28,25,23,0.06); border-radius:999px; margin-top:6px;">
@@ -924,7 +924,7 @@ def _add_strong_buy_markers(
             name="🟢 강력 매수 (85~100점)",
             marker=dict(color="#16a34a", size=14, line=dict(color="#ffffff", width=2.2)),
             customdata=sb[["Score", "Rev_Label"]].values,
-            hovertemplate="M2 %{customdata[0]:.0f}점 (%{customdata[1]})<extra>🟢 강력 매수</extra>",
+            hovertemplate="매수지수 %{customdata[0]:.0f}점 (%{customdata[1]})<extra>🟢 강력 매수</extra>",
         ),
         row=1,
         col=1,

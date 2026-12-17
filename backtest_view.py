@@ -21,7 +21,7 @@ from indicators import (
 )
 from ui_components import _compact_html
 
-BACKTEST_REV = "m2_ortho_bt_v2"
+BACKTEST_REV = "m2_ortho_bt_v3"
 SIGNAL_LOG_FILE = Path(__file__).resolve().parent / "signal_history.csv"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
@@ -348,23 +348,23 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
 
 
 def render_century_highlight_strip() -> str:
-    """Quick 3-card comparison strip summarizing M2 orthogonal 10Y NASDAQ, 55Y NASDAQ, and 98Y S&P 500 (in-sample)."""
+    """Quick 3-card comparison strip summarizing 10Y NASDAQ, 55Y NASDAQ, and unseen 2000-2026 validation in plain Korean."""
     return _compact_html(f"""
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin:10px 0 16px 0;">
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>M2 · 나스닥 10년 (표본 내)</span><span class="ticker-badge">독립 5사건</span></div>
+        <div class="card-kicker"><span>나스닥 10년 과거 기록</span><span class="ticker-badge">실제 바닥 5번</span></div>
         <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 평균 +62.7%</div>
-        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 0.9%) · 소표본이므로 미래 재현 보장 X</div>
+        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 0.9%) · 5번뿐이라 미래도 100% 보장은 아님</div>
       </div>
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>M2 · 나스닥 55년 (표본 내)</span><span class="ticker-badge">독립 15사건</span></div>
+        <div class="card-kicker"><span>나스닥 55년 과거 기록</span><span class="ticker-badge">실제 바닥 15번</span></div>
         <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 +36.3% · 5년 +124.4%</div>
-        <div style="font-size:0.76rem; color:#57534e;">첫 진입 1년 +23.7% (최악 -46.2%) · 2007년 전 일부 프록시</div>
+        <div style="font-size:0.76rem; color:#57534e;">첫 매수일 1년 +23.7% (최악 -46.2%) · 2007년 전 일부 대체값</div>
       </div>
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>미공개 2000~2026 검증</span><span class="ticker-badge">{MODEL_FREEZE_ID}</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">적립 우위 87.1%</div>
-        <div style="font-size:0.76rem; color:#57534e;">1971~98 학습→2000~26 1년 +27.3% · 3년 가중적립 +24.9%</div>
+        <div class="card-kicker"><span>안 본 미래(2000~2026) 시험</span><span class="ticker-badge">기준 고정 완료</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">분할 매수 우위 87%</div>
+        <div style="font-size:0.76rem; color:#57534e;">1971~98 규칙을 2000~26년에 적용 시 1년 +27.3% · 3년 적립 +24.9%</div>
       </div>
     </div>
     """)
@@ -520,18 +520,18 @@ def render_backtest_tables_html(bt: dict) -> str:
 
     th_3y = '<th style="padding:9px 10px; text-align:right;">저점 후 3년</th>' if show_3y else ""
     method_note = (
-        f"표본 내 참고 결과 · CNN 최근 1년 실데이터 / 이전 프록시(r={bt['corr']:.2f}) · VIX 1990~ / VIX3M·HYG 2007~"
+        f"과거 참고 기록 · CNN 공탐 최근 1년 실데이터(이전 추정치 r={bt['corr']:.2f}) · VIX 1990~ · VIX3M/HYG 2007~"
     )
     lesson_html = (
-        "이 표는 과거 데이터를 보며 설계·선택한 <b style='color:#1c1917;'>표본 내(In-sample) 검증</b>이며, "
-        "2007년 이전에는 VIX3M·HYG가 없어 기간구조가 중립(5점)으로 고정되고 1990년 이전은 20일 변동성으로 대체됩니다. "
-        "1929년 대공황·2000년 닷컴버블에서는 첫 강력 매수 이후에도 -46%~-60% 추가 하락이 발생하므로 "
-        "<b style='color:#1c1917;'>단발 몰빵용이 아니라 점수 비례 분할매수 비중 조절기(0.5x~3.0x)</b>로 활용하는 것이 정석입니다."
+        "이 표는 과거 차트를 참고해 만든 공식의 <b style='color:#1c1917;'>과거 성적표</b>입니다. "
+        "2007년 이전에는 VIX3M·HYG 데이터가 없어 해당 항목이 중간값(5점)으로 계산되고, 1990년 이전엔 주가 변동성으로 대체했습니다. "
+        "대공황·닷컴버블 같은 초대형 하락장에서는 첫 강력 매수 이후에도 -46%~-60% 더 빠질 수 있으므로 "
+        "<b style='color:#1c1917;'>한 번에 몰빵하지 말고 평소 투자금의 0.5배~3배로 나눠 사는 기준</b>으로 쓰세요."
         if bt["mode"] != "nq_10y"
-        else "최근 10년 나스닥에서 M2 🟢 강력 매수(85점↑)는 24거래일(독립 5개 사건) 기준 1년 평균 +62.7%를 기록했지만, "
-        "<b style='color:#1c1917;'>독립 표본 수가 적어 100% 승률이 미래에도 반복된다고 가정하면 과적합 위험</b>이 큽니다. "
-        "1971~1998년으로만 고른 기준을 미공개 2000~2026년에 적용해도 +27.3%(승률 81%, 전체 평균 +10.5% 대비 우위)가 유지되므로 "
-        "<b style='color:#1c1917;'>점수 비례 분할매수(0.5x~3.0x) 가중치</b>로 쓰시는 것이 안전합니다."
+        else "최근 10년 나스닥에서 🟢 강력 매수(85점↑)는 24일(실제 큰 바닥 5번) 동안 1년 평균 +62.7%를 기록했지만, "
+        "<b style='color:#1c1917;'>횟수가 5번뿐이라 앞으로도 무조건 100% 수익을 보장하지는 않습니다.</b> "
+        "대신 1971~1998년 규칙을 안 본 2000~2026년에 시험해도 +27.3%(전체 평균 +10.5% 대비 우위)가 유지되므로 "
+        "<b style='color:#1c1917;'>비쌀 때 절반만 사고 쌀 때 2~3배 나눠 사는 기준</b>으로 활용하는 게 가장 안전합니다."
     )
 
     # Build independent-episode rows
@@ -569,14 +569,14 @@ def render_backtest_tables_html(bt: dict) -> str:
                 f'</tr>'
             )
         regime_html = (
-            '<div style="font-weight:700; font-size:0.86rem; color:#1c1917; margin:14px 0 6px 0;">🧱 데이터 수집 기간별 분리 검증 (프록시 · 공백 투명 공개, 85점↑)</div>'
+            '<div style="font-weight:700; font-size:0.86rem; color:#1c1917; margin:14px 0 6px 0;">🧱 시대별 데이터 현황 (옛날 데이터 빈칸·대체 계산 공개, 85점↑)</div>'
             '<table style="width:100%; border-collapse:collapse; font-size:0.81rem;">'
             '<thead><tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.73rem;">'
             '<th style="padding:7px 10px; text-align:left;">기간</th>'
-            '<th style="padding:7px 8px; text-align:left;">실제 데이터 / 프록시 상태</th>'
-            '<th style="padding:7px 8px; text-align:right;">발생일 / 사건</th>'
+            '<th style="padding:7px 8px; text-align:left;">실제 데이터 / 대체 계산 여부</th>'
+            '<th style="padding:7px 8px; text-align:right;">발생일 / 바닥 횟수</th>'
             '<th style="padding:7px 8px; text-align:right;">전체일 1년 (승률)</th>'
-            '<th style="padding:7px 8px; text-align:right;">첫 진입 1년 (최악)</th>'
+            '<th style="padding:7px 8px; text-align:right;">첫날 매수 1년 (최악)</th>'
             f'</tr></thead><tbody>{"".join(reg_rows)}</tbody></table>'
         )
 
@@ -592,9 +592,8 @@ def render_backtest_tables_html(bt: dict) -> str:
                 last_mult = str(log_df["multiplier"].iloc[-1])
                 oos_log_html = (
                     f'<div style="margin-top:12px; padding:11px 14px; border-radius:12px; background:#eff6ff; border:1px solid rgba(29,78,216,0.18); font-size:0.78rem; color:#1e3a8a; line-height:1.5;">'
-                    f'🔒 <b>실시간 표본 외(Out-of-Sample) 자동 기록 중</b> · 고정 모델 <code style="background:rgba(29,78,216,0.1); padding:1px 5px; border-radius:4px;">{MODEL_FREEZE_ID}</code> ({MODEL_FREEZE_DATE} 고정) · '
-                    f'누적 <b>{len(log_df)}거래일</b> 기록 ({first_d} ~ {last_d}, 최신 {last_sc}점 / 비중 {last_mult}) — '
-                    f'앞으로 매 거래일 자동 저장되어 기준값 수정 없는 진짜 미래 성과를 검증합니다.'
+                    f'📌 <b>2026.12.17부터 실시간 성적표 자동 기록 중</b> (기준 공식 고정 · 누적 <b>{len(log_df)}거래일</b>: {first_d} ~ {last_d}, 최신 {last_sc}점 / 평소 투자금의 {last_mult}) — '
+                    f'앞으로 공식을 바꾸지 않고 매일 자동 저장해 진짜 미래 적중률을 기록합니다.'
                     f'</div>'
                 )
         except Exception:
@@ -603,22 +602,22 @@ def render_backtest_tables_html(bt: dict) -> str:
     honesty_card = (
         '<div class="glass-card" style="padding:20px 22px; overflow-x:auto; margin-bottom:16px;">'
         '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">'
-        '<span style="font-weight:700; font-size:0.96rem; color:#1c1917;">🔍 과적합 점검 · 날짜 중복 제거(독립 사건) &amp; 데이터 공백 안내</span>'
-        '<span style="font-size:0.73rem; color:#78716c;">40거래일 이상 간격 첫 진입일 기준 (겹치는 날짜 착시 제거)</span>'
+        '<span style="font-weight:700; font-size:0.96rem; color:#1c1917;">🔍 과적합 점검 · 겹치는 날짜 뺀 실제 바닥 횟수 &amp; 데이터 한계 공개</span>'
+        '<span style="font-size:0.73rem; color:#78716c;">40거래일 이상 떨어진 첫 진입일만 카운트 (연속 날짜 뻥튀기 제거)</span>'
         '</div>'
         '<table style="width:100%; border-collapse:collapse; font-size:0.82rem;">'
         '<thead><tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.73rem;">'
         '<th style="padding:8px 10px; text-align:left;">진입 기준</th>'
-        '<th style="padding:8px 8px; text-align:right;">독립 사건 수</th>'
-        '<th style="padding:8px 8px; text-align:right;">첫 진입 1년 평균</th>'
-        '<th style="padding:8px 8px; text-align:right;">첫 진입 승률</th>'
-        '<th style="padding:8px 8px; text-align:right;">최악 1년 수익률</th>'
+        '<th style="padding:8px 8px; text-align:right;">실제 바닥 횟수</th>'
+        '<th style="padding:8px 8px; text-align:right;">첫날 매수 1년 평균</th>'
+        '<th style="padding:8px 8px; text-align:right;">첫날 매수 승률</th>'
+        '<th style="padding:8px 8px; text-align:right;">최악 1년 손실</th>'
         f'</tr></thead><tbody>{"".join(ep_rows)}</tbody></table>'
         f'{regime_html}'
         '<div style="margin-top:12px; padding:10px 13px; border-radius:12px; background:#f5f2eb; font-size:0.78rem; color:#57534e; line-height:1.5;">'
-        '🧪 <b style="color:#1c1917;">워크포워드 미공개 검증 (나스닥 1971~1998 학습 → 2000~2026 미공개 적용):</b> '
-        '학습 구간 최적 기준을 미공개 26년에 그대로 적용 시 85점↑ 1년 평균 <b>+27.3% (승률 80.8%)</b>로 전체 평균(+10.5%)을 상회했으며, '
-        '사전 고정 배수(0.5x~3.0x) 3년 월적립식은 균등 적립(+20.8%) 대비 <b>+24.9% (우위율 87.1%)</b>를 기록했습니다.'
+        '🧪 <b style="color:#1c1917;">안 본 미래 시험 결과 (1971~1998년 규칙 → 2000~2026년 시험):</b> '
+        '1998년 이전 차트만 보고 만든 규칙을 2000~2026년에 그대로 써도 85점↑ 1년 평균 <b>+27.3% (승률 80.8%)</b>로 평소(+10.5%)보다 높았고, '
+        '점수에 따라 평소 투자금의 0.5배~3배씩 나눠 사면 똑같이 적립할 때(+20.8%)보다 <b>+24.9% (87% 구간 우위)</b>로 유리했습니다.'
         '</div>'
         f'{oos_log_html}'
         '</div>'

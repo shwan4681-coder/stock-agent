@@ -393,11 +393,11 @@ async function loadSignal() {
 }
 
 function buyMultiplierShort(score) {
-  if (score >= 85) return "3.0x";
-  if (score >= 68) return "2.0x";
-  if (score >= 45) return "1.0x";
-  if (score >= 25) return "0.5x";
-  return "0.5x↓";
+  if (score >= 85) return "3배";
+  if (score >= 68) return "2배";
+  if (score >= 45) return "1배";
+  if (score >= 25) return "0.5배";
+  return "절반↓";
 }
 
 function gradePalette(score) {
@@ -460,12 +460,12 @@ function buildLockScreenWidget(data, family) {
     const s = w.addText(`${score}`);
     s.font = Font.boldRoundedSystemFont(20);
     s.centerAlignText();
-    const g = w.addText("M2");
+    const g = w.addText("v2");
     g.font = Font.mediumSystemFont(10);
     g.centerAlignText();
     return w;
   }
-  const t1 = w.addText(`M2 ${score}점 · ${pal.tag}`);
+  const t1 = w.addText(`매수지수 ${score}점 · ${pal.tag}`);
   t1.font = Font.boldSystemFont(13);
   const m = data.market;
   const t2 = w.addText(`공탐 ${m.fear_greed} · 나스닥 ${m.nasdaq_dd_pct}%`);
@@ -498,7 +498,7 @@ function buildWidget(data, statusTag) {
     const hdr = w.addStack();
     hdr.layoutHorizontally();
     hdr.centerAlignContent();
-    const k = hdr.addText("M2 매수지수");
+    const k = hdr.addText("매수지수 v2");
     k.font = Font.semiboldSystemFont(11);
     k.textColor = new Color("#78716c");
     hdr.addSpacer();
@@ -551,7 +551,7 @@ function buildWidget(data, statusTag) {
   left.layoutVertically();
   left.size = new Size(146, 0);
 
-  const lHdr = left.addText("US M2 매수지수");
+  const lHdr = left.addText("US 매수지수 v2");
   lHdr.font = Font.boldSystemFont(10.5);
   lHdr.textColor = new Color("#78716c");
 
@@ -634,7 +634,7 @@ function buildWidget(data, statusTag) {
 
   if (family === "large" && data.m1.items) {
     right.addSpacer(8);
-    const pTitle = right.addText("📊 M2 직교 5대 지표 점수");
+    const pTitle = right.addText("📊 5대 핵심 지표 점수 (v2)");
     pTitle.font = Font.boldSystemFont(11);
     pTitle.textColor = new Color("#1c1917");
     right.addSpacer(4);

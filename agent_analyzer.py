@@ -198,7 +198,7 @@ def generate_agent_briefing(data: dict) -> dict:
     }
 
 
-AGENT_REV = "m2_ortho_v2"
+AGENT_REV = "m2_ortho_v3"
 
 
 def compute_market_buy_index(data: dict) -> dict:
@@ -359,12 +359,12 @@ def compute_market_buy_index(data: dict) -> dict:
         grade = "🟢 강력 매수"
         en_grade = "STRONG BUY"
         color = "#15803d"
-        comment = "공포·과매도·VIX 스트레스·낙폭·월가 반전 확인(M2 직교 5대 지표)이 동시에 충족된 고확률 바닥 구간입니다."
+        comment = "공포·과매도·변동성(VIX)·낙폭·반전 신호 5가지가 동시에 몰린 바닥 구간입니다."
     elif total >= 68:
         grade = "🔵 매수 추천"
         en_grade = "BUY"
         color = "#1d4ed8"
-        comment = "과매도·변동성·할인 신호가 누적되었습니다. 2~3주 간격 소액 분할 접근 후 85점↑에서 비중을 실으세요."
+        comment = "주가가 충분히 할인되고 공포가 커진 구간입니다. 2~3주 간격으로 나눠 사며 대응하세요."
     elif total >= 45:
         grade = "🟡 중립 · 관망"
         en_grade = "NEUTRAL"
@@ -452,7 +452,7 @@ def compute_market_buy_index(data: dict) -> dict:
 
     mult_info = compute_buy_multiplier(total)
     return {
-        "model": "M2 (직교 5-Pillar 20×5)",
+        "model": "v2 (중복제거 5대 지표 · 20×5)",
         "model_id": MODEL_FREEZE_ID,
         "score": total,
         "grade": grade,
