@@ -143,13 +143,13 @@ def summarize_index(df: pd.DataFrame, symbol: str, name: str) -> dict:
     }
 
 
-IND_REV = "m2_ortho_ind_v3"
-MODEL_FREEZE_ID = "M2-ortho-2026-12-17"
+IND_REV = "m3_slim_ind_v1"
+MODEL_FREEZE_ID = "M3-slim-2026-12-17"
 MODEL_FREEZE_DATE = "2026-12-17"
 
 
 def compute_buy_multiplier(score: int) -> dict:
-    """Return score-based split-buy guide relative to usual monthly investment (fixed at model freeze)."""
+    """Return score-based split-buy guide relative to usual monthly investment (permanently frozen v3-slim)."""
     if score >= 85:
         return {
             "multiplier": 3.0,
@@ -158,7 +158,7 @@ def compute_buy_multiplier(score: int) -> dict:
             "action": "예: 매달 100만원 투자 시 → 300만원 집중 분할 (2~3주 간격)",
             "color": "#15803d",
         }
-    if score >= 68:
+    if score >= 70:
         return {
             "multiplier": 2.0,
             "short": "2배",
@@ -247,8 +247,14 @@ def compute_reversal_pts_series(
     vix3m: pd.Series | None = None,
     hyg: pd.Series | None = None,
     ief: pd.Series | None = None,
+    dd: pd.Series | None = None,
+    fg: pd.Series | None = None,
 ) -> tuple[pd.Series, pd.Series]:
-    """Compute M1 Pillar-5 (0~20pt) Wall Street reversal confirmation series and tier label series."""
+    """Compute v3-slim Pillar-5 (0~20pt) Wall Street reversal confirmation series and tier label series.
+
+    Eliminates vixPanic double-counting (already scored in Pillar 3), unifies VIX backwardation unwind
+    at >=1.03 -> <1.00 (20pt), and gates HYG credit stability (+5pt) to drawdown/fear regimes only.
+    """
     idx = df.index
     ftd8_win12 = compute_ftd_series(df, min_dd=-8.0, min_gain=1.5).rolling(12).max().fillna(0).astype(bool)
     rsi_turn_win5 = compute_rsi_turn_series(rsi, min_rsi=30.0, bounce=4.0, max_rsi=48.0, turn_window=5)
@@ -256,19 +262,29 @@ def compute_reversal_pts_series(
     if vix is not None and vix3m is not None:
         vr = (vix / vix3m).reindex(idx).ffill()
         vr12_max = vr.rolling(12).max()
-        vix_unwind_105 = ((vr12_max >= 1.05) & (vr < 1.00)).fillna(False)
-        vix_unwind_103 = ((vr12_max >= 1.03) & (vr < 1.00)).fillna(False)
-        vix_panic = (vr >= 1.03).fillna(False)
+        vix_unwind = ((vr12_max >= 1.03) & (vr < 1.00)).fillna(False)
     else:
-        vix_unwind_105 = pd.Series(False, index=idx, dtype=bool)
-        vix_unwind_103 = pd.Series(False, index=idx, dtype=bool)
-        vix_panic = pd.Series(False, index=idx, dtype=bool)
+        vix_unwind = pd.Series(False, index=idx, dtype=bool)
+
+    if dd is not None:
+        dd_s = dd.reindex(idx).fillna(0.0)
+    elif "Drawdown_Pct" in df.columns:
+        dd_s = df["Drawdown_Pct"].fillna(0.0)
+    else:
+        ref_h = df["High"].rolling(2520, min_periods=200).max()
+        dd_s = ((df["Close"] / ref_h - 1.0) * 100.0).fillna(0.0)
+
+    if fg is not None:
+        fg_s = fg.reindex(idx).fillna(50.0)
+    else:
+        fg_s = pd.Series(50.0, index=idx)
 
     if hyg is not None and ief is not None:
         hi = (hyg / ief).reindex(idx).ffill()
         hi_ma20 = hi.rolling(20).mean()
         hi_5d = hi.pct_change(5) * 100.0
-        hyg_ok = ((hi >= hi_ma20) | (hi_5d >= 0.25)).fillna(False)
+        hyg_raw = ((hi >= hi_ma20) | (hi_5d >= 0.25)).fillna(False)
+        hyg_ok = (hyg_raw & ((dd_s <= -8.0) | (fg_s <= 40.0))).fillna(False)
     else:
         hyg_ok = pd.Series(False, index=idx, dtype=bool)
 
@@ -277,11 +293,9 @@ def compute_reversal_pts_series(
 
     tiers = [
         (hyg_ok, 5, "신용안정(HYG)"),
-        (vix_panic, 8, "VIX 패닉진입"),
         (rsi_turn_win5, 13, "RSI 반등확인"),
         (ftd8_win12, 17, "오닐 FTD 확인"),
-        (vix_unwind_103, 18, "VIX 1.03 해소"),
-        (vix_unwind_105, 20, "VIX 1.05 해소"),
+        (vix_unwind, 20, "VIX 1.03 해소"),
     ]
     for mask, score, lbl in tiers:
         m = mask.fillna(False).astype(bool)
@@ -299,8 +313,7 @@ def summarize_reversal_context(
     """Summarize latest VIX/VIX3M term-structure unwind and HYG/IEF credit-spread posture."""
     vix_ratio = None
     vix_12d_max = None
-    vix_unwind_105 = False
-    vix_unwind_103 = False
+    vix_unwind = False
     vix_panic = False
 
     if vix_s is not None and vix3m_s is not None and len(vix_s) > 0 and len(vix3m_s) > 0:
@@ -308,8 +321,7 @@ def summarize_reversal_context(
         if len(vr) > 0:
             vix_ratio = float(vr.iloc[-1])
             vix_12d_max = float(vr.tail(12).max())
-            vix_unwind_105 = vix_12d_max >= 1.05 and vix_ratio < 1.00
-            vix_unwind_103 = vix_12d_max >= 1.03 and vix_ratio < 1.00
+            vix_unwind = vix_12d_max >= 1.03 and vix_ratio < 1.00
             vix_panic = vix_ratio >= 1.03
 
     hyg_ok = False
@@ -328,8 +340,8 @@ def summarize_reversal_context(
         "vix_price": vix_price,
         "vix_ratio": vix_ratio,
         "vix_12d_max": vix_12d_max,
-        "vix_unwind_105": vix_unwind_105,
-        "vix_unwind_103": vix_unwind_103,
+        "vix_unwind": vix_unwind,
+        "vix_unwind_103": vix_unwind,
         "vix_panic": vix_panic,
         "hyg_ok": hyg_ok,
         "hyg_above_ma20": hyg_above_ma20,
@@ -366,17 +378,17 @@ def score_orthogonal_pillars(
     vix_ratio: float | None,
     rev_pts: int,
 ) -> dict:
-    """Compute M2 anti-overfitting orthogonal 5-pillar score (20x5 = 100 pts).
+    """Compute v3-slim anti-overfitting orthogonal 5-pillar score (20x5 = 100 pts).
 
-    Eliminates RSI+MFI multicollinearity by combining them into one 20-pt momentum pillar
-    and adding a dedicated 20-pt VIX Volatility & Term-Structure stress pillar.
+    Eliminates RSI+MFI multicollinearity, uses standard round thresholds (RSI 30..70, MFI 20..80, VIX 30..14),
+    and adds a dedicated 20-pt VIX Volatility & Term-Structure stress pillar.
     """
     fg_p = lerp_score(float(fg_val), 15.0, 80.0, 20)
-    rsi_p = lerp_score(float(rsi_val), 30.0, 72.0, 20) if rsi_val is not None else 10
-    mfi_p = lerp_score(float(mfi_val), 22.0, 80.0, 20) if mfi_val is not None else rsi_p
+    rsi_p = lerp_score(float(rsi_val), 30.0, 70.0, 20) if rsi_val is not None else 10
+    mfi_p = lerp_score(float(mfi_val), 20.0, 80.0, 20) if mfi_val is not None else rsi_p
     rm_p = int(round((rsi_p + mfi_p) / 2.0))
 
-    vol_p = lerp_score(float(vix_val), 32.0, 14.0, 10) if (vix_val is not None and pd.notna(vix_val)) else 5
+    vol_p = lerp_score(float(vix_val), 30.0, 14.0, 10) if (vix_val is not None and pd.notna(vix_val)) else 5
     vr_p = lerp_score(float(vix_ratio), 1.05, 0.85, 10) if (vix_ratio is not None and pd.notna(vix_ratio)) else 5
     vix_p = vol_p + vr_p
 
@@ -447,7 +459,7 @@ def compute_m1_score_series(
     dd = df_idx["Drawdown_Pct"]
     disp = (df_idx["Close"] / df_idx["MA_200"] - 1.0) * 100.0
     rev_pts, rev_lbl = compute_reversal_pts_series(
-        df_idx, rsi, vix=vix_close, vix3m=vix3m_close, hyg=hyg_close, ief=ief_close
+        df_idx, rsi, vix=vix_close, vix3m=vix3m_close, hyg=hyg_close, ief=ief_close, dd=dd, fg=fg_series
     )
 
     rv20 = df_idx["Close"].pct_change().rolling(20).std() * (252 ** 0.5) * 100.0

@@ -309,7 +309,7 @@ def build_alert_payload(
     disp200 = nq.get("disp_ma200_pct", 0.0)
     lines = [
         f"⏱ {now_s}",
-        f"📊 미국증시 매수지수 v2: {score}/100점 ({buy_idx['grade']} · 평소 투자금의 {buy_idx.get('multiplier_short', '1배')})",
+        f"📊 미국증시 매수지수 v3: {score}/100점 ({buy_idx['grade']} · 평소 투자금의 {buy_idx.get('multiplier_short', '1배')})",
         f"• 공탐지수: {fg_val:.1f} ({fg_badge}) · 전일 {fg.get('previous_close', fg_val):.1f}",
         f"• 나스닥 RSI {nq['rsi']:.1f} · MFI {nq['mfi']:.1f} · 낙폭 {nq['dd_ath_pct']:.1f}% · 200선 {disp200:+.1f}%",
         f"• 월가 반전확인: {rev_item['value']} ({rev_item['pts']}/20점)",

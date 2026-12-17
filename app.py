@@ -11,10 +11,10 @@ import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 
 import indicators
-if getattr(indicators, "IND_REV", "") != "m2_ortho_ind_v3":
+if getattr(indicators, "IND_REV", "") != "m3_slim_ind_v1":
     importlib.reload(indicators)
 import agent_analyzer
-if getattr(agent_analyzer, "AGENT_REV", "") != "m2_ortho_v3":
+if getattr(agent_analyzer, "AGENT_REV", "") != "m3_slim_v1":
     importlib.reload(agent_analyzer)
 from agent_analyzer import (
     ask_gemini_agent,
@@ -22,7 +22,7 @@ from agent_analyzer import (
     generate_agent_briefing,
 )
 import backtest_view
-if getattr(backtest_view, "BACKTEST_REV", "") != "m2_ortho_bt_v3":
+if getattr(backtest_view, "BACKTEST_REV", "") != "m3_slim_bt_v1":
     importlib.reload(backtest_view)
 from backtest_view import (
     BACKTEST_MODES,
@@ -32,7 +32,7 @@ from backtest_view import (
     run_buy_index_backtest,
 )
 import crash_history
-if getattr(crash_history, "CRASH_REV", "") != "crash_days_v5":
+if getattr(crash_history, "CRASH_REV", "") != "crash_days_v6":
     importlib.reload(crash_history)
 from crash_history import (
     CRASH_EVENTS,
@@ -42,11 +42,11 @@ from crash_history import (
     render_history_summary_cards,
 )
 import data_fetcher
-if getattr(data_fetcher, "FETCHER_REV", "") != "m2_ortho_v1":
+if getattr(data_fetcher, "FETCHER_REV", "") != "m3_slim_v1":
     importlib.reload(data_fetcher)
 from data_fetcher import load_all_market_data
 import dca_calculator
-if getattr(dca_calculator, "DCA_REV", "") != "m2_mult_v2":
+if getattr(dca_calculator, "DCA_REV", "") != "m3_slim_dca_v1":
     importlib.reload(dca_calculator)
 from dca_calculator import (
     STRATEGIES,
@@ -104,7 +104,7 @@ from policy_rates import (
     render_policy_rates_summary_html,
 )
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m2_ortho_ui_v3":
+if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v1":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
@@ -491,7 +491,7 @@ elif active_page == "🧮 분할매수":
                 max_value=500_000,
                 value=100,
                 step=10,
-                help="예: 100만원 입력 → 비쌀 땐 50만원(절반), 보통 땐 100만원(1배), 68점↑ 200만원(2배), 85점↑ 300만원(3배)",
+                help="예: 100만원 입력 → 비쌀 땐 50만원(절반), 보통 땐 100만원(1배), 70점↑ 200만원(2배), 85점↑ 300만원(3배)",
             )
             monthly_base = float(monthly_man) * 10_000.0
         else:

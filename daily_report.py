@@ -48,7 +48,7 @@ def _clean_hist(hist: pd.DataFrame) -> pd.DataFrame:
 
 def fetch_index_standalone(symbol: str, name: str) -> dict:
     ticker = yf.Ticker(symbol)
-    hist = _clean_hist(ticker.history(period="5y", interval="1d", auto_adjust=False))
+    hist = _clean_hist(ticker.history(period="10y", interval="1d", auto_adjust=False))
     if hist.empty:
         raise RuntimeError(f"{symbol} 데이터를 불러오지 못했습니다.")
     return summarize_index(hist, symbol=symbol, name=name)

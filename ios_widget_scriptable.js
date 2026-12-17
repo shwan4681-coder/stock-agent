@@ -2,8 +2,8 @@
 // US Market Stock Agent — Real-Time iPhone iOS Widget (Scriptable)
 // =====================================================================
 // 특징:
-// - 아이폰이 위젯 새로고침 시마다 Yahoo Finance + CNN 공탐지수를 직접 0.8초 만에
-//   실시간 계산하여 웹 대시보드와 100% 동일한 M1 지수를 표시합니다! (GitHub 지연 영향 X)
+// - 아이폰이 위젯 새로고침 시마다 Yahoo Finance(10년 고점) + CNN 공탐지수를 직접 0.8초 만에
+//   실시간 계산하여 웹 대시보드와 100% 동일한 v3 최종 지수를 표시합니다! (GitHub 지연 영향 X)
 // - 독점주 30 강력매수 TOP 종목은 GitHub widget_signal.json에서 자동 연동됩니다.
 //
 // 설치 방법:
@@ -241,45 +241,40 @@ function computeLiveFromFeeds(nqJson, spJson, vixJson, vix3mJson, hygJson, iefJs
     fgRating = base.market.fear_greed_label;
   }
 
-  // Reversal pillars
+  // Reversal pillars (v3-slim: no vixPanic double-count, unified >=1.03 unwind, HYG gated to drawdown/fear)
   const ftdActive = computeFtdActive(nqBars, -8.0, 1.5, 12);
   const rsiTurnActive = computeRsiTurnActive(rsiArr, 30.0, 4.0, 48.0, 5);
   const vr = alignRatio(vixBars, vix3mBars);
-  let vixUnwind105 = false;
-  let vixUnwind103 = false;
-  let vixPanic = false;
+  let vixUnwind = false;
   if (vr.length > 0) {
     const vrNow = vr[vr.length - 1];
     const vr12Max = Math.max(...vr.slice(-12));
-    vixUnwind105 = vr12Max >= 1.05 && vrNow < 1.0;
-    vixUnwind103 = vr12Max >= 1.03 && vrNow < 1.0;
-    vixPanic = vrNow >= 1.03;
+    vixUnwind = vr12Max >= 1.03 && vrNow < 1.0;
   }
   const hi = alignRatio(hygBars, iefBars);
-  let hygOk = false;
+  let hygRawOk = false;
   if (hi.length >= 20) {
     const hiNow = hi[hi.length - 1];
     const ma20Hi = hi.slice(-20).reduce((a, b) => a + b, 0) / 20.0;
     const hi5d = hi.length >= 6 ? (hiNow / hi[hi.length - 6] - 1.0) * 100.0 : 0.0;
-    hygOk = hiNow >= ma20Hi || hi5d >= 0.25;
+    hygRawOk = hiNow >= ma20Hi || hi5d >= 0.25;
   }
+  const hygOk = hygRawOk && (ddPct <= -8.0 || fgVal <= 40.0);
 
   let revPts = 0;
   let revLbl = "반전 대기";
-  if (vixUnwind105) { revPts = 20; revLbl = "VIX 1.05 해소"; }
-  else if (vixUnwind103) { revPts = 18; revLbl = "VIX 1.03 해소"; }
+  if (vixUnwind) { revPts = 20; revLbl = "VIX 1.03 해소"; }
   else if (ftdActive) { revPts = 17; revLbl = "오닐 FTD 확인"; }
   else if (rsiTurnActive) { revPts = 13; revLbl = "RSI 반등확인"; }
-  else if (vixPanic) { revPts = 8; revLbl = "VIX 패닉진입"; }
   else if (hygOk) { revPts = 5; revLbl = "신용안정(HYG)"; }
 
   const fgPts = lerpScore(fgVal, 15.0, 80.0, 20);
-  const rsiPts = lerpScore(rsiNow, 30.0, 72.0, 20);
-  const mfiPts = mfiNow != null ? lerpScore(mfiNow, 22.0, 80.0, 20) : rsiPts;
+  const rsiPts = lerpScore(rsiNow, 30.0, 70.0, 20);
+  const mfiPts = mfiNow != null ? lerpScore(mfiNow, 20.0, 80.0, 20) : rsiPts;
   const rmPts = bankersRound((rsiPts + mfiPts) / 2.0);
   const vixNow = vixBars.length > 0 ? vixBars[vixBars.length - 1].close : null;
   const vrNow = vr.length > 0 ? vr[vr.length - 1] : null;
-  const volPts = vixNow != null ? lerpScore(vixNow, 32.0, 14.0, 10) : 5;
+  const volPts = vixNow != null ? lerpScore(vixNow, 30.0, 14.0, 10) : 5;
   const vrPts = vrNow != null ? lerpScore(vrNow, 1.05, 0.85, 10) : 5;
   const vixPts = volPts + vrPts;
   const dd20 = lerpScore(ddPct, -20.0, -1.0, 20);
@@ -289,7 +284,7 @@ function computeLiveFromFeeds(nqJson, spJson, vixJson, vix3mJson, hygJson, iefJs
 
   let grade = "🔴 매수 금지", enGrade = "DO NOT BUY", color = "#b91c1c";
   if (total >= 85) { grade = "🟢 강력 매수"; enGrade = "STRONG BUY"; color = "#15803d"; }
-  else if (total >= 68) { grade = "🔵 매수 추천"; enGrade = "BUY"; color = "#1d4ed8"; }
+  else if (total >= 70) { grade = "🔵 매수 추천"; enGrade = "BUY"; color = "#1d4ed8"; }
   else if (total >= 45) { grade = "🟡 중립 · 관망"; enGrade = "NEUTRAL"; color = "#b45309"; }
   else if (total >= 25) { grade = "🟠 매수 주의"; enGrade = "CAUTION"; color = "#c2410c"; }
 
@@ -297,8 +292,8 @@ function computeLiveFromFeeds(nqJson, spJson, vixJson, vix3mJson, hygJson, iefJs
   const vixValTxt = (vixNow != null && vrNow != null) ? `${vixNow.toFixed(1)}/${vrNow.toFixed(2)}` : (vixNow != null ? vixNow.toFixed(1) : "N/A");
   const items = [
     { label: "공탐", val: fgVal.toFixed(1), pts: fgPts, max: 20, met: fgVal <= 15.0 },
-    { label: "RSI·MFI", val: rmVal, pts: rmPts, max: 20, met: rsiNow != null && rsiNow <= 30.0 && mfiNow != null && mfiNow <= 22.0 },
-    { label: "VIX·3M", val: vixValTxt, pts: vixPts, max: 20, met: vixNow != null && vixNow >= 32.0 && vrNow != null && vrNow >= 1.05 },
+    { label: "RSI·MFI", val: rmVal, pts: rmPts, max: 20, met: rsiNow != null && rsiNow <= 30.0 && mfiNow != null && mfiNow <= 20.0 },
+    { label: "VIX·3M", val: vixValTxt, pts: vixPts, max: 20, met: vixNow != null && vixNow >= 30.0 && vrNow != null && vrNow >= 1.05 },
     { label: "낙폭·200", val: `${ddPct.toFixed(1)}% / ${disp200 >= 0 ? "+" : ""}${disp200.toFixed(1)}%`, pts: valPts, max: 20, met: ddPct <= -20.0 && disp200 <= -12.0 },
     { label: "반전확인", val: revLbl, pts: revPts, max: 20, met: revPts >= 13 },
   ];
@@ -365,8 +360,8 @@ async function loadSignal() {
   const cachePath = fm.joinPath(fm.documentsDirectory(), "stock_agent_widget_cache.json");
 
   const [nqJ, spJ, vixJ, vix3mJ, hygJ, iefJ, cnnJ, ghJ] = await Promise.all([
-    fetchJsonSafe("https://query1.finance.yahoo.com/v8/finance/chart/%5EIXIC?range=5y&interval=1d"),
-    fetchJsonSafe("https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=5y&interval=1d"),
+    fetchJsonSafe("https://query1.finance.yahoo.com/v8/finance/chart/%5EIXIC?range=10y&interval=1d"),
+    fetchJsonSafe("https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=10y&interval=1d"),
     fetchJsonSafe("https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?range=2mo&interval=1d"),
     fetchJsonSafe("https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX3M?range=2mo&interval=1d"),
     fetchJsonSafe("https://query1.finance.yahoo.com/v8/finance/chart/HYG?range=2mo&interval=1d"),
@@ -394,7 +389,7 @@ async function loadSignal() {
 
 function buyMultiplierShort(score) {
   if (score >= 85) return "3배";
-  if (score >= 68) return "2배";
+  if (score >= 70) return "2배";
   if (score >= 45) return "1배";
   if (score >= 25) return "0.5배";
   return "절반↓";
@@ -402,7 +397,7 @@ function buyMultiplierShort(score) {
 
 function gradePalette(score) {
   if (score >= 85) return { accent: "#16a34a", bgTint: "#dcfce7", pillText: "#14532d", tag: "강력 매수" };
-  if (score >= 68) return { accent: "#2563eb", bgTint: "#dbeafe", pillText: "#1e3a8a", tag: "매수 추천" };
+  if (score >= 70) return { accent: "#2563eb", bgTint: "#dbeafe", pillText: "#1e3a8a", tag: "매수 추천" };
   if (score >= 45) return { accent: "#d97706", bgTint: "#fef3c7", pillText: "#78350f", tag: "중립 관망" };
   if (score >= 25) return { accent: "#ea580c", bgTint: "#ffedd5", pillText: "#7c2d12", tag: "매수 주의" };
   return { accent: "#dc2626", bgTint: "#fee2e2", pillText: "#7f1d1d", tag: "매수 금지" };
@@ -412,8 +407,8 @@ function addSegmentedBar(parent, score, widthPx) {
   const segs = [
     { min: 0, max: 24, w: 25, c: "#dc2626" },
     { min: 25, max: 44, w: 20, c: "#ea580c" },
-    { min: 45, max: 67, w: 23, c: "#d97706" },
-    { min: 68, max: 84, w: 17, c: "#2563eb" },
+    { min: 45, max: 69, w: 25, c: "#d97706" },
+    { min: 70, max: 84, w: 15, c: "#2563eb" },
     { min: 85, max: 100, w: 15, c: "#16a34a" },
   ];
   const bar = parent.addStack();
@@ -460,7 +455,7 @@ function buildLockScreenWidget(data, family) {
     const s = w.addText(`${score}`);
     s.font = Font.boldRoundedSystemFont(20);
     s.centerAlignText();
-    const g = w.addText("v2");
+    const g = w.addText("v3");
     g.font = Font.mediumSystemFont(10);
     g.centerAlignText();
     return w;
@@ -498,7 +493,7 @@ function buildWidget(data, statusTag) {
     const hdr = w.addStack();
     hdr.layoutHorizontally();
     hdr.centerAlignContent();
-    const k = hdr.addText("매수지수 v2");
+    const k = hdr.addText("매수지수 v3");
     k.font = Font.semiboldSystemFont(11);
     k.textColor = new Color("#78716c");
     hdr.addSpacer();
@@ -551,7 +546,7 @@ function buildWidget(data, statusTag) {
   left.layoutVertically();
   left.size = new Size(146, 0);
 
-  const lHdr = left.addText("US 매수지수 v2");
+  const lHdr = left.addText("US 매수지수 v3");
   lHdr.font = Font.boldSystemFont(10.5);
   lHdr.textColor = new Color("#78716c");
 
@@ -634,7 +629,7 @@ function buildWidget(data, statusTag) {
 
   if (family === "large" && data.m1.items) {
     right.addSpacer(8);
-    const pTitle = right.addText("📊 5대 핵심 지표 점수 (v2)");
+    const pTitle = right.addText("📊 5대 핵심 지표 점수 (v3)");
     pTitle.font = Font.boldSystemFont(11);
     pTitle.textColor = new Color("#1c1917");
     right.addSpacer(4);

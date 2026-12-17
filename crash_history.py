@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 
 from ui_components import _compact_html
 
-CRASH_REV = "crash_days_v5"
+CRASH_REV = "crash_days_v6"
 
 
 # Historical US major corrections & bear markets (peak-to-trough max drawdown & trough-to-new-ATH recovery)
@@ -302,11 +302,11 @@ def render_crash_history_table(
     if main_days > 0 and start_ym:
         period_sub = f"{start_ym} ~ 현재"
         cause_txt = (
-            f"5년 고점({start_ymd}) 대비 {main_m_str}째 조정 진행 중 — "
+            f"10년 고점({start_ymd}) 대비 {main_m_str}째 조정 진행 중 — "
             "과거 조정·폭락 사례와 낙폭·회복 기간을 비교해 분할 매수 기준점으로 활용하세요."
         )
     else:
-        period_sub = "진행 중 · 5년 고점 대비"
+        period_sub = "진행 중 · 10년 고점 대비"
         cause_txt = "현재 고점 대비 낙폭을 과거 조정·폭락 사례와 직접 비교해 분할 매수 기준점으로 활용하세요."
 
     sp_m_str = _format_elapsed_months(sp_days)

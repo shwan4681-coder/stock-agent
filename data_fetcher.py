@@ -16,7 +16,7 @@ from indicators import (
     summarize_reversal_context,
 )
 
-FETCHER_REV = "m2_ortho_v1"
+FETCHER_REV = "m3_slim_v1"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -41,7 +41,7 @@ def _clean_yf_history(hist: pd.DataFrame) -> pd.DataFrame:
 
 
 @st.cache_data(ttl=60, show_spinner=False)
-def fetch_index_data(symbol: str, name: str, period: str = "5y") -> dict:
+def fetch_index_data(symbol: str, name: str, period: str = "10y") -> dict:
     """Fetch historical + latest market data from Yahoo Finance (no API key required)."""
     ticker = yf.Ticker(symbol)
     hist = _clean_yf_history(ticker.history(period=period, interval="1d", auto_adjust=False))
@@ -192,11 +192,11 @@ def fetch_fear_and_greed() -> dict:
 
 @st.cache_data(ttl=180, show_spinner=False)
 def fetch_reversal_context() -> dict:
-    """Fetch 5-year VIX, VIX3M, HYG, and IEF closes and summarize M1 reversal context + series."""
+    """Fetch 10-year VIX, VIX3M, HYG, and IEF closes and summarize v3-slim reversal context + series."""
     try:
         raw = yf.download(
             ["^VIX", "^VIX3M", "HYG", "IEF"],
-            period="5y",
+            period="10y",
             interval="1d",
             auto_adjust=True,
             progress=False,
@@ -238,10 +238,10 @@ def _compute_idx_m1_history(
 
 
 def load_all_market_data(nasdaq_symbol: str = "^IXIC") -> dict:
-    """Load S&P 500, NASDAQ (Composite + 100), VIX, CNN Fear & Greed Index, and 5Y M1 chart history."""
-    sp500 = fetch_index_data("^GSPC", "S&P 500", period="5y")
-    nasdaq_comp = fetch_index_data("^IXIC", "NASDAQ 종합", period="5y")
-    nasdaq_100 = fetch_index_data("^NDX", "NASDAQ 100", period="5y")
+    """Load S&P 500, NASDAQ (Composite + 100), VIX, CNN Fear & Greed Index, and 10Y buy-index chart history."""
+    sp500 = fetch_index_data("^GSPC", "S&P 500", period="10y")
+    nasdaq_comp = fetch_index_data("^IXIC", "NASDAQ 종합", period="10y")
+    nasdaq_100 = fetch_index_data("^NDX", "NASDAQ 100", period="10y")
     vix = fetch_vix()
     fg = fetch_fear_and_greed()
     reversal = fetch_reversal_context()

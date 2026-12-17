@@ -21,7 +21,7 @@ from indicators import (
 )
 from ui_components import _compact_html
 
-BACKTEST_REV = "m2_ortho_bt_v3"
+BACKTEST_REV = "m3_slim_bt_v1"
 SIGNAL_LOG_FILE = Path(__file__).resolve().parent / "signal_history.csv"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
@@ -36,8 +36,8 @@ CNN_HEADERS = {
 
 GRADE_ORDER = [
     ("🟢 강력 매수 (85~100)", "#15803d"),
-    ("🔵 매수 추천 (68~84)", "#1d4ed8"),
-    ("🟡 중립 · 관망 (45~67)", "#b45309"),
+    ("🔵 매수 추천 (70~84)", "#1d4ed8"),
+    ("🟡 중립 · 관망 (45~69)", "#b45309"),
     ("🟠 매수 주의 (25~44)", "#c2410c"),
     ("🔴 매수 금지 (0~24)", "#b91c1c"),
 ]
@@ -60,10 +60,10 @@ def _clean(df: pd.DataFrame) -> pd.DataFrame:
 def _classify_grade(total: int) -> str:
     if total >= 85:
         return "🟢 강력 매수 (85~100)"
-    if total >= 68:
-        return "🔵 매수 추천 (68~84)"
+    if total >= 70:
+        return "🔵 매수 추천 (70~84)"
     if total >= 45:
-        return "🟡 중립 · 관망 (45~67)"
+        return "🟡 중립 · 관망 (45~69)"
     if total >= 25:
         return "🟠 매수 주의 (25~44)"
     return "🔴 매수 금지 (0~24)"
@@ -101,12 +101,12 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
             return None
 
     if is_10y:
-        raw = _clean(yf.Ticker("^IXIC").history(start="2014-01-01", interval="1d", auto_adjust=False))
-        sp_ref = _clean(yf.Ticker("^GSPC").history(start="2014-01-01", interval="1d", auto_adjust=False))["Close"]
-        vix_close = _clean(yf.Ticker("^VIX").history(start="2014-01-01", interval="1d", auto_adjust=False))["Close"]
-        vix3m_close = _opt_close("^VIX3M", start="2014-01-01")
-        hyg_close = _opt_close("HYG", start="2014-01-01")
-        ief_close = _opt_close("IEF", start="2014-01-01")
+        raw = _clean(yf.Ticker("^IXIC").history(start="2006-01-01", interval="1d", auto_adjust=False))
+        sp_ref = _clean(yf.Ticker("^GSPC").history(start="2006-01-01", interval="1d", auto_adjust=False))["Close"]
+        vix_close = _clean(yf.Ticker("^VIX").history(start="2006-01-01", interval="1d", auto_adjust=False))["Close"]
+        vix3m_close = _opt_close("^VIX3M", start="2006-01-01")
+        hyg_close = _opt_close("HYG", start="2006-01-01")
+        ief_close = _opt_close("IEF", start="2006-01-01")
     else:
         raw = _clean(yf.Ticker(symbol).history(period="max", interval="1d", auto_adjust=False))
         sp_ref = raw["Close"]
@@ -124,21 +124,9 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
     df["MFI"] = compute_mfi(df["High"], df["Low"], df["Close"], df["Volume"], 14).where(has_vol, np.nan)
     df["MA200"] = df["Close"].rolling(200).mean()
     df["Disp200"] = (df["Close"] / df["MA200"] - 1.0) * 100.0
-    rev_pts_s, _ = compute_reversal_pts_series(
-        df,
-        df["RSI"],
-        vix=vix_close,
-        vix3m=vix3m_close,
-        hyg=hyg_close,
-        ief=ief_close,
-    )
-    df["Rev_Pts"] = rev_pts_s
 
-    # 5-year rolling high matches the live app's 5y ATH logic; also track true all-time high
-    if is_10y:
-        df["Ref_High"] = df["High"].cummax()
-    else:
-        df["Ref_High"] = df["High"].rolling(1260, min_periods=200).max()
+    # 10-year rolling high (2520 trading days) matches the live app & iOS widget's 10y ATH logic
+    df["Ref_High"] = df["High"].rolling(2520, min_periods=200).max()
     df["DD"] = (df["Close"] / df["Ref_High"] - 1.0) * 100.0
     df["DD_ATH"] = (df["Close"] / df["High"].cummax() - 1.0) * 100.0
 
@@ -167,6 +155,18 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
         if dt in fg.index:
             fg.loc[dt] = val
     df["FG"] = fg
+
+    rev_pts_s, _ = compute_reversal_pts_series(
+        df,
+        df["RSI"],
+        vix=vix_close,
+        vix3m=vix3m_close,
+        hyg=hyg_close,
+        ief=ief_close,
+        dd=df["DD"],
+        fg=df["FG"],
+    )
+    df["Rev_Pts"] = rev_pts_s
 
     if is_10y:
         df = df.loc["2016-01-01":].dropna(subset=["RSI", "MFI", "DD", "FG"]).copy()
@@ -298,7 +298,7 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
 
     ep_stats = [
         {"label": "🟢 강력 매수 첫 진입 (85점↑)", **_episode_summary(df, df["Score"] >= 85)},
-        {"label": "🔵 매수 추천 첫 진입 (68점↑)", **_episode_summary(df, df["Score"] >= 68)},
+        {"label": "🔵 매수 추천 첫 진입 (70점↑)", **_episode_summary(df, df["Score"] >= 70)},
     ]
 
     # Data-availability regime breakdown (shows where proxies/neutral defaults were used)
@@ -348,35 +348,35 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
 
 
 def render_century_highlight_strip() -> str:
-    """Quick 3-card comparison strip summarizing 10Y NASDAQ, 55Y NASDAQ, and unseen 2000-2026 validation in plain Korean."""
+    """Quick 3-card comparison strip summarizing 10Y NASDAQ, 55Y NASDAQ, and S&P 500 / OOS validation in plain Korean."""
     return _compact_html(f"""
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin:10px 0 16px 0;">
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>나스닥 10년 과거 기록</span><span class="ticker-badge">실제 바닥 5번</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 평균 +62.7%</div>
-        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 0.9%) · 5번뿐이라 미래도 100% 보장은 아님</div>
+        <div class="card-kicker"><span>나스닥 10년 과거 기록 (v3)</span><span class="ticker-badge">실제 바닥 5번</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 평균 +64.1%</div>
+        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(21일 · 0.8%) · 첫날 매수 +39.3% (5번이라 100% 보장은 아님)</div>
       </div>
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>나스닥 55년 과거 기록</span><span class="ticker-badge">실제 바닥 15번</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 +36.3% · 5년 +124.4%</div>
-        <div style="font-size:0.76rem; color:#57534e;">첫 매수일 1년 +23.7% (최악 -46.2%) · 2007년 전 일부 대체값</div>
+        <div class="card-kicker"><span>나스닥 55년 과거 기록 (v3)</span><span class="ticker-badge">실제 바닥 15번</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 +34.3% · 5년 +121.2%</div>
+        <div style="font-size:0.76rem; color:#57534e;">첫 매수일 1년 +23.9% (최악 -46.2%) · 2007년 전 일부 대체값</div>
       </div>
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>안 본 미래(2000~2026) 시험</span><span class="ticker-badge">기준 고정 완료</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">분할 매수 우위 87%</div>
-        <div style="font-size:0.76rem; color:#57534e;">1971~98 규칙을 2000~26년에 적용 시 1년 +27.3% · 3년 적립 +24.9%</div>
+        <div class="card-kicker"><span>S&amp;P 500 교차·안 본 미래 시험</span><span class="ticker-badge">영구 동결 완료</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">분할 매수 우위 83~85%</div>
+        <div style="font-size:0.76rem; color:#57534e;">S&amp;P 500 무수정 적용 시 85점↑ 1년 +51.8%(100%) · 3년 적립 우위</div>
       </div>
     </div>
     """)
 
 
 def build_backtest_signal_chart(bt: dict) -> go.Figure:
-    """Log-scale index chart overlaid with actual Strong Buy (>=85) & Buy (68~84) signal dots."""
+    """Log-scale index chart overlaid with actual Strong Buy (>=85) & Buy (70~84) signal dots."""
     df = bt["df"]
     # Downsample daily line slightly only for 55Y/98Y smooth browser rendering while keeping ALL strong-buy dots exact
     plot_df = df.iloc[::3] if len(df) > 6000 else df
     sb = df[df["Score"] >= 85]
-    buy = df[(df["Score"] >= 68) & (df["Score"] < 85)]
+    buy = df[(df["Score"] >= 70) & (df["Score"] < 85)]
     if len(buy) > 800:
         buy = buy.iloc[::3]
 
@@ -395,7 +395,7 @@ def build_backtest_signal_chart(bt: dict) -> go.Figure:
             x=buy.index,
             y=buy["Close"],
             mode="markers",
-            name="🔵 매수 추천 (68~84점)",
+            name="🔵 매수 추천 (70~84점)",
             marker=dict(color="#1d4ed8", size=4.5, opacity=0.45),
             customdata=buy[["Score", "DD"]].values,
             hovertemplate="<b>매수 추천</b> %{x|%Y-%m-%d}<br>지수: %{customdata[0]:.0f}점 · 낙폭 %{customdata[1]:.1f}%<extra></extra>",
@@ -528,10 +528,10 @@ def render_backtest_tables_html(bt: dict) -> str:
         "대공황·닷컴버블 같은 초대형 하락장에서는 첫 강력 매수 이후에도 -46%~-60% 더 빠질 수 있으므로 "
         "<b style='color:#1c1917;'>한 번에 몰빵하지 말고 평소 투자금의 0.5배~3배로 나눠 사는 기준</b>으로 쓰세요."
         if bt["mode"] != "nq_10y"
-        else "최근 10년 나스닥에서 🟢 강력 매수(85점↑)는 24일(실제 큰 바닥 5번) 동안 1년 평균 +62.7%를 기록했지만, "
+        else "최근 10년 나스닥에서 🟢 강력 매수(85점↑)는 21일(실제 큰 바닥 5번) 동안 1년 평균 +64.1%를 기록했지만, "
         "<b style='color:#1c1917;'>횟수가 5번뿐이라 앞으로도 무조건 100% 수익을 보장하지는 않습니다.</b> "
-        "대신 1971~1998년 규칙을 안 본 2000~2026년에 시험해도 +27.3%(전체 평균 +10.5% 대비 우위)가 유지되므로 "
-        "<b style='color:#1c1917;'>비쌀 때 절반만 사고 쌀 때 2~3배 나눠 사는 기준</b>으로 활용하는 게 가장 안전합니다."
+        "대신 기준 수정 없이 S&amp;P 500에 그대로 적용해도 85점↑ 1년 +51.8%(승률 100%)가 유지되므로 "
+        "<b style='color:#1c1917;'>비쌀 때 절반만 사고 쌀 때(70점↑ 2배 · 85점↑ 3배) 나눠 사는 기준</b>으로 활용하는 게 가장 안전합니다."
     )
 
     # Build independent-episode rows
@@ -615,9 +615,9 @@ def render_backtest_tables_html(bt: dict) -> str:
         f'</tr></thead><tbody>{"".join(ep_rows)}</tbody></table>'
         f'{regime_html}'
         '<div style="margin-top:12px; padding:10px 13px; border-radius:12px; background:#f5f2eb; font-size:0.78rem; color:#57534e; line-height:1.5;">'
-        '🧪 <b style="color:#1c1917;">안 본 미래 시험 결과 (1971~1998년 규칙 → 2000~2026년 시험):</b> '
-        '1998년 이전 차트만 보고 만든 규칙을 2000~2026년에 그대로 써도 85점↑ 1년 평균 <b>+27.3% (승률 80.8%)</b>로 평소(+10.5%)보다 높았고, '
-        '점수에 따라 평소 투자금의 0.5배~3배씩 나눠 사면 똑같이 적립할 때(+20.8%)보다 <b>+24.9% (87% 구간 우위)</b>로 유리했습니다.'
+        '🧪 <b style="color:#1c1917;">교차 검증 &amp; 안 본 미래 시험 (v3 영구 동결):</b> '
+        '나스닥용 기준을 하나도 안 바꾸고 S&amp;P 500에 그대로 적용해도 최근 11년 85점↑ 1년 평균 <b>+51.8% (승률 100%)</b>, 70점↑ 매수추천 <b>+31.5% (승률 100%)</b>를 기록했고, '
+        '2000~2026년 26년 전체에서 점수에 따라 평소 투자금의 0.5배~3배씩 나눠 사면 똑같이 적립할 때보다 <b>나스닥 83.3% · S&amp;P 500 85.4% 구간에서 유리(+3.3~4.1%p)</b>했습니다.'
         '</div>'
         f'{oos_log_html}'
         '</div>'

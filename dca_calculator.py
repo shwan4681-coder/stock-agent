@@ -8,7 +8,7 @@ from plotly.subplots import make_subplots
 
 from ui_components import _compact_html
 
-DCA_REV = "m2_mult_v2"
+DCA_REV = "m3_slim_dca_v1"
 
 
 STRATEGIES: dict[str, dict] = {
@@ -363,8 +363,8 @@ def render_m2_multiplier_card(buy_idx: dict, monthly_base: float, currency: str)
     tiers = [
         ("0~24점 (과열)", "🔴 매수 금지", 0.5, "절반 이하", "매수 멈추거나 절반만 · 현금 모으기", score < 25),
         ("25~44점 (고점)", "🟠 매수 주의", 0.5, "절반 (0.5배)", "평소 절반만 매수 · 나머지 현금 보관", 25 <= score < 45),
-        ("45~67점 (보통)", "🟡 중립 · 관망", 1.0, "평소대로 (1배)", "매달 넣던 금액 그대로 매수", 45 <= score < 68),
-        ("68~84점 (저가)", "🔵 매수 추천", 2.0, "2배 매수", "아껴둔 현금 보태 2~3주 간격 분할", 68 <= score < 85),
+        ("45~69점 (보통)", "🟡 중립 · 관망", 1.0, "평소대로 (1배)", "매달 넣던 금액 그대로 매수", 45 <= score < 70),
+        ("70~84점 (저가)", "🔵 매수 추천", 2.0, "2배 매수", "아껴둔 현금 보태 2~3주 간격 분할", 70 <= score < 85),
         ("85~100점 (공포)", "🟢 강력 매수", 3.0, "3배 집중", "바닥 공포 구간에 현금 집중 분할", score >= 85),
     ]
     cells = []
@@ -396,7 +396,7 @@ def render_m2_multiplier_card(buy_idx: dict, monthly_base: float, currency: str)
             <span style="font-size:1.55rem; font-weight:800; color:#1c1917; font-variant-numeric:tabular-nums;">이번 권장 매수금: {format_money(rec_amt, currency)}</span>
             <span style="padding:4px 11px; border-radius:999px; font-size:0.82rem; font-weight:700; background:{color}16; color:{color};">현재 {score}점 · 평소 투자금의 {mult_short}</span>
           </div>
-          <div style="font-size:0.79rem; color:#57534e; margin-top:4px;">평소 매달 투자하는 금액({format_money(monthly_base, currency)})을 기준으로, 비쌀 땐 절반만 사서 현금을 모아두고 하락장에 2~3배 나눠 사면 평단가가 낮아집니다. (2000~2026년 3년 적립 시 균등 적립보다 87% 유리)</div>
+          <div style="font-size:0.79rem; color:#57534e; margin-top:4px;">평소 매달 투자하는 금액({format_money(monthly_base, currency)})을 기준으로, 비쌀 땐 절반만 사서 현금을 모아두고 하락장(70점↑ 2배 · 85점↑ 3배)에 나눠 사면 평단가가 낮아집니다. (2000~2026년 3년 적립 시 균등 적립보다 83~85% 유리)</div>
         </div>
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:8px;">

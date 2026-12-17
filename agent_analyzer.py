@@ -198,11 +198,11 @@ def generate_agent_briefing(data: dict) -> dict:
     }
 
 
-AGENT_REV = "m2_ortho_v3"
+AGENT_REV = "m3_slim_v1"
 
 
 def compute_market_buy_index(data: dict) -> dict:
-    """Compute M2 anti-overfitting orthogonal 5-Pillar (20×5 = 100 pts) Market Buy Recommendation Index."""
+    """Compute v3-slim anti-overfitting orthogonal 5-Pillar (20×5 = 100 pts) Market Buy Recommendation Index."""
     fg_val = float(data["fear_greed"]["score"])
     nq = data["nasdaq"]
     rsi_val = nq.get("rsi")
@@ -227,21 +227,17 @@ def compute_market_buy_index(data: dict) -> dict:
 
     ftd8_active = bool(nq.get("ftd8_active", False))
     rsi_turn_active = bool(nq.get("rsi_turn_active", False))
-    vix_unwind_105 = bool(rev_ctx.get("vix_unwind_105", False))
-    vix_unwind_103 = bool(rev_ctx.get("vix_unwind_103", False))
-    vix_panic = bool(rev_ctx.get("vix_panic", False))
-    hyg_ok = bool(rev_ctx.get("hyg_ok", False))
+    vix_unwind = bool(rev_ctx.get("vix_unwind", False) or rev_ctx.get("vix_unwind_103", False))
+    hyg_raw_ok = bool(rev_ctx.get("hyg_ok", False))
+    hyg_regime_ok = (dd_val <= -8.0) or (fg_val <= 40.0)
+    hyg_ok = hyg_raw_ok and hyg_regime_ok
 
-    if vix_unwind_105:
-        rev_pts, rev_lbl = 20, "VIX 1.05 해소"
-    elif vix_unwind_103:
-        rev_pts, rev_lbl = 18, "VIX 1.03 해소"
+    if vix_unwind:
+        rev_pts, rev_lbl = 20, "VIX 1.03 해소"
     elif ftd8_active:
         rev_pts, rev_lbl = 17, "오닐 FTD 확인"
     elif rsi_turn_active:
         rev_pts, rev_lbl = 13, "RSI 반등확인"
-    elif vix_panic:
-        rev_pts, rev_lbl = 8, "VIX 패닉진입"
     elif hyg_ok:
         rev_pts, rev_lbl = 5, "신용안정(HYG)"
     else:
@@ -270,8 +266,8 @@ def compute_market_buy_index(data: dict) -> dict:
     total = sc["total"]
 
     fg_met = fg_val <= 15.0
-    rm_met = (rsi_val is not None and rsi_val <= 30.0) and (mfi_val is not None and mfi_val <= 22.0)
-    vix_met = (vix_val is not None and float(vix_val) >= 32.0) and (vix_ratio is not None and float(vix_ratio) >= 1.05)
+    rm_met = (rsi_val is not None and rsi_val <= 30.0) and (mfi_val is not None and mfi_val <= 20.0)
+    vix_met = (vix_val is not None and float(vix_val) >= 30.0) and (vix_ratio is not None and float(vix_ratio) >= 1.05)
     val_met = (dd_val <= -20.0) and (disp200 <= -12.0)
     rev_met = rev_pts >= 13
 
@@ -302,21 +298,14 @@ def compute_market_buy_index(data: dict) -> dict:
     else:
         hyg_txt = "데이터 대기"
 
+    hyg_gate_note = "조정·공포 충족" if hyg_regime_ok else "평온장 미적용(낙폭-8%↓·공탐40↓ 필요)"
     rev_checks = [
         {
-            "label": "VIX 1.05 해소",
-            "pts": 20,
-            "active": vix_unwind_105,
-            "applied": rev_pts == 20,
-            "desc": "단기 공포(VIX/3M) ≥1.05 급등 후 1.00 미만 진정",
-            "val": f"현재 {vr_txt}",
-        },
-        {
             "label": "VIX 1.03 해소",
-            "pts": 18,
-            "active": vix_unwind_103,
-            "applied": rev_pts == 18,
-            "desc": "단기 공포(VIX/3M) ≥1.03 역전 후 1.00 미만 진정",
+            "pts": 20,
+            "active": vix_unwind,
+            "applied": rev_pts == 20,
+            "desc": "단기 공포(VIX/3M) ≥1.03 역전 후 1.00 미만 진정 (패닉 중복채점 제거)",
             "val": f"현재 {vr_txt}",
         },
         {
@@ -336,20 +325,12 @@ def compute_market_buy_index(data: dict) -> dict:
             "val": f"12일최저 {r12_txt} → 현재 {rsi_cur_txt}",
         },
         {
-            "label": "VIX 패닉진입",
-            "pts": 8,
-            "active": vix_panic,
-            "applied": rev_pts == 8,
-            "desc": "단기 VIX가 3개월물(VIX3M)보다 3%↑ 높은 공포 정점(≥1.03)",
-            "val": f"현재 VIX/3M {f'{vix_ratio:.2f}' if vix_ratio is not None else 'N/A'}",
-        },
-        {
             "label": "신용안정 (HYG/IEF)",
             "pts": 5,
             "active": hyg_ok,
             "applied": rev_pts == 5,
-            "desc": "회사채(HYG)/국채(IEF) 비율 20일선↑ 또는 5일 +0.25%↑",
-            "val": f"현재 {hyg_txt}",
+            "desc": "낙폭-8%↓ 또는 공탐40↓ 구간에서 HYG/IEF 20일선↑ 또는 5일 +0.25%↑",
+            "val": f"현재 {hyg_txt} · {hyg_gate_note}",
         },
     ]
 
@@ -360,7 +341,7 @@ def compute_market_buy_index(data: dict) -> dict:
         en_grade = "STRONG BUY"
         color = "#15803d"
         comment = "공포·과매도·변동성(VIX)·낙폭·반전 신호 5가지가 동시에 몰린 바닥 구간입니다."
-    elif total >= 68:
+    elif total >= 70:
         grade = "🔵 매수 추천"
         en_grade = "BUY"
         color = "#1d4ed8"
@@ -414,7 +395,7 @@ def compute_market_buy_index(data: dict) -> dict:
         },
         {
             "label": "2. 나스닥 RSI·MFI",
-            "rule": "RSI 30↓·MFI 22↓",
+            "rule": "RSI 30↓·MFI 20↓",
             "value": rm_val_txt,
             "pts": rm_pts,
             "max_pts": 20,
@@ -423,7 +404,7 @@ def compute_market_buy_index(data: dict) -> dict:
         },
         {
             "label": "3. VIX 변동성·기간구조",
-            "rule": "VIX 32↑·비율 1.05↑",
+            "rule": "VIX 30↑·비율 1.05↑",
             "value": vix_val_txt,
             "pts": vix_pts,
             "max_pts": 20,
@@ -452,7 +433,7 @@ def compute_market_buy_index(data: dict) -> dict:
 
     mult_info = compute_buy_multiplier(total)
     return {
-        "model": "v2 (중복제거 5대 지표 · 20×5)",
+        "model": "v3 (중복제거·군살정리 5대 지표 · 20×5)",
         "model_id": MODEL_FREEZE_ID,
         "score": total,
         "grade": grade,

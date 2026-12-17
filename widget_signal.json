@@ -1,14 +1,14 @@
 {
-  "updated_kst": "12/17 22:32 KST",
-  "updated_iso": "2026-12-17T22:32:20+09:00",
+  "updated_kst": "12/17 23:25 KST",
+  "updated_iso": "2026-12-17T23:25:43+09:00",
   "m1": {
-    "model_id": "M2-ortho-2026-12-17",
-    "score": 50,
+    "model_id": "M3-slim-2026-12-17",
+    "score": 51,
     "grade": "🟡 중립 · 관망",
     "en_grade": "NEUTRAL",
     "color": "#b45309",
     "multiplier": 1.0,
-    "multiplier_short": "1.0x",
+    "multiplier_short": "1배",
     "met_count": 0,
     "total_pillars": 5,
     "market_strong": false,
@@ -17,7 +17,7 @@
     "items": [
       {
         "label": "공탐",
-        "val": "25.6",
+        "val": "25.0",
         "pts": 16,
         "max": 20,
         "met": false
@@ -32,7 +32,7 @@
       {
         "label": "VIX·3M",
         "val": "22.0 / 0.90",
-        "pts": 6,
+        "pts": 7,
         "max": 20,
         "met": false
       },
@@ -53,9 +53,9 @@
     ]
   },
   "market": {
-    "fear_greed": 25.6,
-    "fear_greed_label": "공포",
-    "extreme_fear": false,
+    "fear_greed": 25.0,
+    "fear_greed_label": "극단적 공포",
+    "extreme_fear": true,
     "nasdaq_price": 23448.5,
     "nasdaq_chg_pct": 1.48,
     "nasdaq_dd_pct": -15.4,
@@ -118,7 +118,7 @@
       "price": 333.4,
       "chg_pct": 5.04,
       "dd_pct": -31.6,
-      "upside_pct": -37.7,
+      "upside_pct": -37.8,
       "moat": 92
     },
     {

@@ -533,7 +533,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m2_ortho_ui_v3"
+UI_REV = "m3_slim_ui_v1"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
@@ -595,10 +595,10 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
             '<div style="margin-top:12px; padding:12px 14px; background:#f5f2eb; border:1px solid rgba(28,25,23,0.08); border-radius:14px;">'
             '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">'
             '<span style="font-size:0.76rem; font-weight:700; color:#1c1917;">📐 점수 계산 근거 · 5번 월가 반전 확인(FTD·VIX해소·RSI턴) 상세 설명</span>'
-            f'<span style="font-size:0.72rem; font-weight:600; color:#57534e; font-variant-numeric:tabular-nums;">합계: {pts_sum_expr} = {score}점 (6가지 조건 중 최고 1개만 반영 · 모두 미충족 시 0점)</span>'
+            f'<span style="font-size:0.72rem; font-weight:600; color:#57534e; font-variant-numeric:tabular-nums;">합계: {pts_sum_expr} = {score}점 (4가지 반전 조건 중 최고 1개만 반영 · 모두 미충족 시 0점)</span>'
             '</div>'
             f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:7px;">{"".join(rev_rows)}</div>'
-            '<div style="margin-top:8px; font-size:0.71rem; color:#57534e; line-height:1.45;">💡 <b style="color:#1c1917;">이 지수 읽는 법:</b> 비슷한 신호(RSI·MFI) 중복을 빼고 서로 다른 5가지 관점(심리 · 과매도 · 공포변동성 · 낙폭 · 반전확인)을 각 20점씩 합산합니다. 비쌀 때(44점↓)는 평소 절반만 사서 현금을 모아두고, 68점↑엔 2배 · 85점↑엔 3배씩 나눠 사서 평균 매수가를 낮추는 용도입니다.</div>'
+            '<div style="margin-top:8px; font-size:0.71rem; color:#57534e; line-height:1.45;">💡 <b style="color:#1c1917;">이 지수 읽는 법:</b> 비슷한 신호(RSI·MFI, VIX 패닉) 중복을 빼고 서로 다른 5가지 관점(심리 · 과매도 · 공포변동성 · 10년고점 낙폭 · 반전확인)을 각 20점씩 합산합니다. 비쌀 때(44점↓)는 평소 절반만 사서 현금을 모아두고, 70점↑엔 2배 · 85점↑엔 3배씩 나눠 사서 평균 매수가를 낮추는 용도입니다.</div>'
             '</div>'
         )
 
@@ -609,8 +609,8 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
         <div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:0.74rem; font-weight:700; letter-spacing:0.04em; color:#78716c;">현 시황 매수 추천 지수 · 5대 핵심 지표 종합 (중복제거 v2)</span>
-            <span style="font-size:0.68rem; font-weight:600; color:#57534e; background:#ece8e0; padding:2px 8px; border-radius:999px;">📌 2026.12.17 기준 고정</span>
+            <span style="font-size:0.74rem; font-weight:700; letter-spacing:0.04em; color:#78716c;">현 시황 매수 추천 지수 · 5대 핵심 지표 종합 (v3 최종 고정)</span>
+            <span style="font-size:0.68rem; font-weight:600; color:#57534e; background:#ece8e0; padding:2px 8px; border-radius:999px;">📌 2026.12.17 영구 동결</span>
           </div>
           <div style="display:flex; align-items:center; gap:10px; margin-top:6px; flex-wrap:wrap;">
             <span style="font-size:2.35rem; font-weight:800; letter-spacing:-0.04em; color:#1c1917; font-variant-numeric:tabular-nums; line-height:1;">{score}<span style="font-size:1.05rem; font-weight:600; color:#78716c;"> / 100</span></span>
@@ -625,8 +625,8 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
           <div style="position:relative; height:12px; display:flex; gap:2px; padding:1px; background:rgba(28,25,23,0.06); border-radius:999px; margin-top:6px;">
             <div style="flex:25; background:#dc2626; border-radius:999px 2px 2px 999px; opacity:0.88;"></div>
             <div style="flex:20; background:#ea580c; border-radius:2px; opacity:0.88;"></div>
-            <div style="flex:23; background:#d97706; border-radius:2px; opacity:0.88;"></div>
-            <div style="flex:17; background:#2563eb; border-radius:2px; opacity:0.92;"></div>
+            <div style="flex:25; background:#d97706; border-radius:2px; opacity:0.88;"></div>
+            <div style="flex:15; background:#2563eb; border-radius:2px; opacity:0.92;"></div>
             <div style="flex:15; background:#16a34a; border-radius:2px 999px 999px 2px; opacity:0.95;"></div>
             <div style="position:absolute; left:{score}%; top:-4px; width:20px; height:20px; border-radius:50%; background:#faf9f6; border:3.5px solid #18181b; box-shadow:0 2px 8px rgba(0,0,0,0.32); transform:translateX(-50%);"></div>
           </div>
@@ -639,13 +639,13 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
               <div style="font-size:0.68rem; font-weight:700; color:#c2410c; white-space:nowrap;">주의</div>
               <div style="font-size:0.63rem; color:#78716c; font-variant-numeric:tabular-nums;">25~44</div>
             </div>
-            <div style="flex:23;">
+            <div style="flex:25;">
               <div style="font-size:0.68rem; font-weight:700; color:#b45309; white-space:nowrap;">관망</div>
-              <div style="font-size:0.63rem; color:#78716c; font-variant-numeric:tabular-nums;">45~67</div>
+              <div style="font-size:0.63rem; color:#78716c; font-variant-numeric:tabular-nums;">45~69</div>
             </div>
-            <div style="flex:17;">
+            <div style="flex:15;">
               <div style="font-size:0.68rem; font-weight:700; color:#1d4ed8; white-space:nowrap;">매수추천</div>
-              <div style="font-size:0.63rem; color:#78716c; font-variant-numeric:tabular-nums;">68~84</div>
+              <div style="font-size:0.63rem; color:#78716c; font-variant-numeric:tabular-nums;">70~84</div>
             </div>
             <div style="flex:15;">
               <div style="font-size:0.68rem; font-weight:700; color:#15803d; white-space:nowrap;">강력매수</div>
