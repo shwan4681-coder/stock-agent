@@ -21,9 +21,17 @@ const UA =
 
 function lerpScore(val, bestVal, worstVal, maxPts) {
   if (val == null || Number.isNaN(val)) return Math.floor(maxPts / 2);
-  if (val <= bestVal) return maxPts;
-  if (val >= worstVal) return 0;
-  const ratio = (worstVal - val) / (worstVal - bestVal);
+  if (worstVal === bestVal) return 0;
+  let ratio;
+  if (bestVal < worstVal) {
+    if (val <= bestVal) return maxPts;
+    if (val >= worstVal) return 0;
+    ratio = (worstVal - val) / (worstVal - bestVal);
+  } else {
+    if (val >= bestVal) return maxPts;
+    if (val <= worstVal) return 0;
+    ratio = (val - worstVal) / (bestVal - worstVal);
+  }
   return Math.max(0, Math.min(maxPts - 1, Math.floor(ratio * maxPts)));
 }
 
@@ -268,10 +276,16 @@ function computeLiveFromFeeds(nqJson, spJson, vixJson, vix3mJson, hygJson, iefJs
   const fgPts = lerpScore(fgVal, 15.0, 80.0, 20);
   const rsiPts = lerpScore(rsiNow, 30.0, 72.0, 20);
   const mfiPts = mfiNow != null ? lerpScore(mfiNow, 22.0, 80.0, 20) : rsiPts;
+  const rmPts = bankersRound((rsiPts + mfiPts) / 2.0);
+  const vixNow = vixBars.length > 0 ? vixBars[vixBars.length - 1].close : null;
+  const vrNow = vr.length > 0 ? vr[vr.length - 1] : null;
+  const volPts = vixNow != null ? lerpScore(vixNow, 32.0, 14.0, 10) : 5;
+  const vrPts = vrNow != null ? lerpScore(vrNow, 1.05, 0.85, 10) : 5;
+  const vixPts = volPts + vrPts;
   const dd20 = lerpScore(ddPct, -20.0, -1.0, 20);
   const disp20 = lerpScore(disp200, -12.0, 8.0, 20);
   const valPts = bankersRound((dd20 + disp20) / 2.0);
-  const total = Math.max(0, Math.min(100, fgPts + rsiPts + mfiPts + valPts + revPts));
+  const total = Math.max(0, Math.min(100, fgPts + rmPts + vixPts + valPts + revPts));
 
   let grade = "🔴 매수 금지", enGrade = "DO NOT BUY", color = "#b91c1c";
   if (total >= 85) { grade = "🟢 강력 매수"; enGrade = "STRONG BUY"; color = "#15803d"; }
@@ -279,10 +293,12 @@ function computeLiveFromFeeds(nqJson, spJson, vixJson, vix3mJson, hygJson, iefJs
   else if (total >= 45) { grade = "🟡 중립 · 관망"; enGrade = "NEUTRAL"; color = "#b45309"; }
   else if (total >= 25) { grade = "🟠 매수 주의"; enGrade = "CAUTION"; color = "#c2410c"; }
 
+  const rmVal = (rsiNow != null && mfiNow != null) ? `${rsiNow.toFixed(1)}/${mfiNow.toFixed(1)}` : (rsiNow != null ? rsiNow.toFixed(1) : "N/A");
+  const vixValTxt = (vixNow != null && vrNow != null) ? `${vixNow.toFixed(1)}/${vrNow.toFixed(2)}` : (vixNow != null ? vixNow.toFixed(1) : "N/A");
   const items = [
     { label: "공탐", val: fgVal.toFixed(1), pts: fgPts, max: 20, met: fgVal <= 15.0 },
-    { label: "RSI", val: rsiNow != null ? rsiNow.toFixed(1) : "N/A", pts: rsiPts, max: 20, met: rsiNow != null && rsiNow <= 30.0 },
-    { label: "MFI", val: mfiNow != null ? mfiNow.toFixed(1) : "N/A", pts: mfiPts, max: 20, met: mfiNow != null && mfiNow <= 22.0 },
+    { label: "RSI·MFI", val: rmVal, pts: rmPts, max: 20, met: rsiNow != null && rsiNow <= 30.0 && mfiNow != null && mfiNow <= 22.0 },
+    { label: "VIX·3M", val: vixValTxt, pts: vixPts, max: 20, met: vixNow != null && vixNow >= 32.0 && vrNow != null && vrNow >= 1.05 },
     { label: "낙폭·200", val: `${ddPct.toFixed(1)}% / ${disp200 >= 0 ? "+" : ""}${disp200.toFixed(1)}%`, pts: valPts, max: 20, met: ddPct <= -20.0 && disp200 <= -12.0 },
     { label: "반전확인", val: revLbl, pts: revPts, max: 20, met: revPts >= 13 },
   ];
@@ -436,12 +452,12 @@ function buildLockScreenWidget(data, family) {
     const s = w.addText(`${score}`);
     s.font = Font.boldRoundedSystemFont(20);
     s.centerAlignText();
-    const g = w.addText("M1");
+    const g = w.addText("M2");
     g.font = Font.mediumSystemFont(10);
     g.centerAlignText();
     return w;
   }
-  const t1 = w.addText(`M1 ${score}점 · ${pal.tag}`);
+  const t1 = w.addText(`M2 ${score}점 · ${pal.tag}`);
   t1.font = Font.boldSystemFont(13);
   const m = data.market;
   const t2 = w.addText(`공탐 ${m.fear_greed} · 나스닥 ${m.nasdaq_dd_pct}%`);
@@ -474,7 +490,7 @@ function buildWidget(data, statusTag) {
     const hdr = w.addStack();
     hdr.layoutHorizontally();
     hdr.centerAlignContent();
-    const k = hdr.addText("M1 매수지수");
+    const k = hdr.addText("M2 매수지수");
     k.font = Font.semiboldSystemFont(11);
     k.textColor = new Color("#78716c");
     hdr.addSpacer();
@@ -527,7 +543,7 @@ function buildWidget(data, statusTag) {
   left.layoutVertically();
   left.size = new Size(146, 0);
 
-  const lHdr = left.addText("US M1 매수지수");
+  const lHdr = left.addText("US M2 매수지수");
   lHdr.font = Font.boldSystemFont(10.5);
   lHdr.textColor = new Color("#78716c");
 
@@ -610,7 +626,7 @@ function buildWidget(data, statusTag) {
 
   if (family === "large" && data.m1.items) {
     right.addSpacer(8);
-    const pTitle = right.addText("📊 M1 5대 지표 세부 점수");
+    const pTitle = right.addText("📊 M2 직교 5대 지표 점수");
     pTitle.font = Font.boldSystemFont(11);
     pTitle.textColor = new Color("#1c1917");
     right.addSpacer(4);

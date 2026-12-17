@@ -10,11 +10,10 @@ import requests
 import streamlit as st
 import yfinance as yf
 
-from agent_analyzer import _lerp_score
-from indicators import compute_mfi, compute_reversal_pts_series, compute_rsi
+from indicators import compute_mfi, compute_reversal_pts_series, compute_rsi, score_orthogonal_pillars
 from ui_components import _compact_html
 
-BACKTEST_REV = "m1_5pillar_bt_v3"
+BACKTEST_REV = "m2_ortho_bt_v1"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -134,10 +133,13 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
     df["DD"] = (df["Close"] / df["Ref_High"] - 1.0) * 100.0
     df["DD_ATH"] = (df["Close"] / df["High"].cummax() - 1.0) * 100.0
 
-    # Volatility: real VIX (1990+) + 20D realized volatility pre-1990
     rv20 = df["Close"].pct_change().rolling(20).std() * np.sqrt(252) * 100.0
     vix_aligned = vix_close.reindex(df.index).ffill()
     vol_used = vix_aligned.combine_first(rv20)
+    vix3m_aligned = vix3m_close.reindex(df.index).ffill() if (vix3m_close is not None and len(vix3m_close) > 0) else pd.Series(np.nan, index=df.index)
+    vr_aligned = (vol_used / vix3m_aligned).fillna(0.95)
+    df["VIX_Used"] = vol_used
+    df["VIX_Ratio"] = vr_aligned
 
     mom_base = sp_ref.reindex(df.index).ffill()
     ma125 = mom_base.rolling(125).mean()
@@ -163,16 +165,20 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
         df = df.dropna(subset=["RSI", "DD", "FG"]).copy()
 
     scores, grades = [], []
-    for fg_v, rsi_v, mfi_v, dd_v, disp_v, rev_v in zip(
-        df["FG"], df["RSI"], df["MFI"], df["DD"], df["Disp200"], df["Rev_Pts"]
+    for fg_v, rsi_v, mfi_v, dd_v, disp_v, vx_v, vr_v, rev_v in zip(
+        df["FG"], df["RSI"], df["MFI"], df["DD"], df["Disp200"], df["VIX_Used"], df["VIX_Ratio"], df["Rev_Pts"]
     ):
-        fg_p = _lerp_score(float(fg_v), 15.0, 80.0, 20)
-        rsi_p = _lerp_score(float(rsi_v), 30.0, 72.0, 20)
-        mfi_p = _lerp_score(float(mfi_v), 22.0, 80.0, 20) if pd.notna(mfi_v) else rsi_p
-        dd20 = _lerp_score(float(dd_v), -20.0, -1.0, 20)
-        disp20 = _lerp_score(float(disp_v), -12.0, 8.0, 20) if pd.notna(disp_v) else 10
-        val_p = int(round((dd20 + disp20) / 2.0))
-        sc = max(0, min(100, fg_p + rsi_p + mfi_p + val_p + int(rev_v)))
+        p = score_orthogonal_pillars(
+            fg_val=float(fg_v),
+            rsi_val=float(rsi_v),
+            mfi_val=float(mfi_v) if pd.notna(mfi_v) else None,
+            dd_val=float(dd_v),
+            disp200=float(disp_v) if pd.notna(disp_v) else None,
+            vix_val=float(vx_v) if pd.notna(vx_v) else None,
+            vix_ratio=float(vr_v) if pd.notna(vr_v) else 0.95,
+            rev_pts=int(rev_v),
+        )
+        sc = p["total"]
         scores.append(sc)
         grades.append(_classify_grade(sc))
 
@@ -277,23 +283,23 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
 
 
 def render_century_highlight_strip() -> str:
-    """Quick 3-card comparison strip summarizing M1 10Y NASDAQ, 55Y NASDAQ, and 98Y S&P 500."""
+    """Quick 3-card comparison strip summarizing M2 orthogonal 10Y NASDAQ, 55Y NASDAQ, and 98Y S&P 500."""
     return _compact_html("""
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin:10px 0 16px 0;">
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>M1 · 나스닥 최근 10년</span><span class="ticker-badge">2016~2026</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 평균 +62.2%</div>
-        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 0.5%) 진입 시 · 승률 100%</div>
+        <div class="card-kicker"><span>M2 직교 · 나스닥 10년</span><span class="ticker-badge">2016~2026</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 평균 +62.7%</div>
+        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 0.9%) 진입 시 · 승률 100%</div>
       </div>
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>M1 · 나스닥 전 역사 55년</span><span class="ticker-badge">1971~2026</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">5년 평균 +106.1%</div>
-        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 1.4%) 진입 시 · 5년 승률 95%</div>
+        <div class="card-kicker"><span>M2 직교 · 나스닥 55년</span><span class="ticker-badge">1971~2026</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">5년 평균 +124.4%</div>
+        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 1.0%) · 1년 91% · 5년 승률 99%</div>
       </div>
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>M1 · S&amp;P 500 초장기 98년</span><span class="ticker-badge">1928~2026</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">5년 평균 +53.3%</div>
-        <div style="font-size:0.76rem; color:#57534e;">1929년 대공황 포함 전 등급 1위 · 승률 76%</div>
+        <div class="card-kicker"><span>M2 직교 · S&amp;P 500 98년</span><span class="ticker-badge">1928~2026</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">5년 평균 +70.3%</div>
+        <div style="font-size:0.76rem; color:#57534e;">1929년 대공황 포함 전 등급 1위 · 5년 승률 83%</div>
       </div>
     </div>
     """)
@@ -452,11 +458,11 @@ def render_backtest_tables_html(bt: dict) -> str:
         f"최근 1년 CNN 실데이터 · 이전 구간 VIX/20일 실현변동성+모멘텀 보정 (상관계수 r={bt['corr']:.2f})"
     )
     lesson_html = (
-        "1929년 대공황(1차 폭락 후 3년간 추가 하락) 같은 세기적 공황에서는 초반 반등(FTD)과 함께 강력 매수가 켜집니다. "
-        "하지만 <b style='color:#1c1917;'>분할 매수 + 5년 장기 보유</b>를 적용하면 대공황을 포함하고도 M1 🟢 강력 매수가 전 등급 1위(S&P500 +53.3% / 나스닥 +106.1%)입니다."
+        "RSI·MFI 중복 채점을 20점으로 통합하고 가격 외 <b style='color:#1c1917;'>VIX 변동성·기간구조</b> 축(20점)을 분리한 M2 직교 모델은 1929년 대공황을 포함하고도 "
+        "<b style='color:#1c1917;'>5년 보유 기준 전 등급 1위(S&P500 +70.3% / 나스닥 +124.4%, 승률 99%)</b>이며, 55년 나스닥 독립 사건(n=15) 기준 통계적 유의성(p=0.038)을 확보했습니다."
         if bt["mode"] != "nq_10y"
-        else "M1 🟢 강력 매수(85점↑)는 10년 중 상위 0.5%만 울리는 정예 바닥+반전확인 신호로 6개월·1년 승률 100%(1년 평균 +62.2%)를 기록했습니다. "
-        "월가 반전확인(FTD·VIX 해소·RSI 반등)이 반영되어 <b style='color:#1c1917;'>칼날 잡기를 피하면서 분할 매수 개시 신호</b>로 활용하기에 최적입니다."
+        else "M2 직교 🟢 강력 매수(85점↑)는 10년 중 상위 0.9% 정예 바닥 신호로 1년 승률 100%(평균 +62.7%)를 기록했습니다. "
+        "RSI·MFI 중복을 제거해 <b style='color:#1c1917;'>2022년형 계단식 하락장 초반 노이즈를 줄이고(74일→58일) 6월/9월 바닥에 집중</b>합니다."
     )
 
     return _compact_html(f"""

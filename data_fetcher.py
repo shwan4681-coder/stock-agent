@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 import pandas as pd
 import requests
 import streamlit as st
@@ -15,7 +16,7 @@ from indicators import (
     summarize_reversal_context,
 )
 
-FETCHER_REV = "m1_rev_v2"
+FETCHER_REV = "m2_ortho_v1"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -47,19 +48,41 @@ def fetch_index_data(symbol: str, name: str, period: str = "5y") -> dict:
     if hist.empty:
         raise RuntimeError(f"{symbol} 데이터를 불러오지 못했습니다.")
 
-    # Overlay latest intraday quote if available for freshest real-time price
+    # Overlay latest intraday/close quote; append new US trading-date row instead of overwriting yesterday's bar
     try:
         fast = ticker.fast_info
         live_price = getattr(fast, "last_price", None)
         if live_price is None and isinstance(fast, dict):
             live_price = fast.get("lastPrice") or fast.get("last_price")
         if live_price and live_price > 0:
+            live_f = float(live_price)
             last_idx = hist.index[-1]
-            hist.loc[last_idx, "Close"] = float(live_price)
-            if float(live_price) > float(hist.loc[last_idx, "High"]):
-                hist.loc[last_idx, "High"] = float(live_price)
-            if float(live_price) < float(hist.loc[last_idx, "Low"]):
-                hist.loc[last_idx, "Low"] = float(live_price)
+            now_et = datetime.now(ZoneInfo("America/New_York"))
+            if last_idx.date() == now_et.date():
+                hist.loc[last_idx, "Close"] = live_f
+                if live_f > float(hist.loc[last_idx, "High"]):
+                    hist.loc[last_idx, "High"] = live_f
+                if live_f < float(hist.loc[last_idx, "Low"]):
+                    hist.loc[last_idx, "Low"] = live_f
+            elif last_idx.date() < now_et.date() and now_et.weekday() < 5:
+                prev_close_fi = getattr(fast, "regular_market_previous_close", None)
+                if prev_close_fi is None and isinstance(fast, dict):
+                    prev_close_fi = fast.get("regularMarketPreviousClose")
+                last_close = float(hist.loc[last_idx, "Close"])
+                if prev_close_fi and last_close > 0 and abs(float(prev_close_fi) - last_close) / last_close < 0.005:
+                    if abs(live_f - float(prev_close_fi)) / float(prev_close_fi) > 1e-6:
+                        day_open = fast.get("open") if isinstance(fast, dict) else getattr(fast, "open", None)
+                        day_high = fast.get("dayHigh") if isinstance(fast, dict) else getattr(fast, "day_high", None)
+                        day_low = fast.get("dayLow") if isinstance(fast, dict) else getattr(fast, "day_low", None)
+                        last_vol = fast.get("lastVolume") if isinstance(fast, dict) else getattr(fast, "last_volume", None)
+                        new_ts = pd.Timestamp(now_et.date())
+                        hist.loc[new_ts] = {
+                            "Open": float(day_open) if day_open else live_f,
+                            "High": max(float(day_high) if day_high else live_f, live_f),
+                            "Low": min(float(day_low) if day_low else live_f, live_f),
+                            "Close": live_f,
+                            "Volume": float(last_vol) if last_vol else float(hist.loc[last_idx, "Volume"]),
+                        }
     except Exception:
         pass
 

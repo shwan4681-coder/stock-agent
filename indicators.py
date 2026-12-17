@@ -143,7 +143,7 @@ def summarize_index(df: pd.DataFrame, symbol: str, name: str) -> dict:
     }
 
 
-IND_REV = "m1_5pillar_ind_v3"
+IND_REV = "m2_ortho_ind_v1"
 
 
 def compute_ftd_series(df: pd.DataFrame, min_dd: float = -8.0, min_gain: float = 1.5) -> pd.Series:
@@ -278,7 +278,9 @@ def summarize_reversal_context(
             hyg_ief_5d = float((hi.iloc[-1] / hi.iloc[-6] - 1.0) * 100.0) if len(hi) >= 6 else 0.0
             hyg_ok = hyg_above_ma20 or hyg_ief_5d >= 0.25
 
+    vix_price = float(vix_s.iloc[-1]) if (vix_s is not None and len(vix_s) > 0) else None
     return {
+        "vix_price": vix_price,
         "vix_ratio": vix_ratio,
         "vix_12d_max": vix_12d_max,
         "vix_unwind_105": vix_unwind_105,
@@ -290,13 +292,68 @@ def summarize_reversal_context(
     }
 
 
-def lerp_score(val: float, best_val: float, worst_val: float, max_pts: int) -> int:
-    """Linearly map val between worst_val (0 pts) and best_val (max_pts)."""
+def lerp_score(val: float, best_val: float, worst_val: float, max_pts: int = 20) -> int:
+    """Linearly map val from worst_val (0) to best_val (max_pts); max_pts only at/beyond best_val."""
     if worst_val == best_val:
         return 0
-    ratio = (val - worst_val) / (best_val - worst_val)
-    clamped = max(0.0, min(1.0, ratio))
-    return int(round(clamped * max_pts))
+    if best_val < worst_val:
+        if val <= best_val:
+            return max_pts
+        if val >= worst_val:
+            return 0
+        ratio = (worst_val - val) / (worst_val - best_val)
+    else:
+        if val >= best_val:
+            return max_pts
+        if val <= worst_val:
+            return 0
+        ratio = (val - worst_val) / (best_val - worst_val)
+    return max(0, min(max_pts - 1, int(ratio * max_pts)))
+
+
+def score_orthogonal_pillars(
+    fg_val: float,
+    rsi_val: float | None,
+    mfi_val: float | None,
+    dd_val: float,
+    disp200: float | None,
+    vix_val: float | None,
+    vix_ratio: float | None,
+    rev_pts: int,
+) -> dict:
+    """Compute M2 anti-overfitting orthogonal 5-pillar score (20x5 = 100 pts).
+
+    Eliminates RSI+MFI multicollinearity by combining them into one 20-pt momentum pillar
+    and adding a dedicated 20-pt VIX Volatility & Term-Structure stress pillar.
+    """
+    fg_p = lerp_score(float(fg_val), 15.0, 80.0, 20)
+    rsi_p = lerp_score(float(rsi_val), 30.0, 72.0, 20) if rsi_val is not None else 10
+    mfi_p = lerp_score(float(mfi_val), 22.0, 80.0, 20) if mfi_val is not None else rsi_p
+    rm_p = int(round((rsi_p + mfi_p) / 2.0))
+
+    vol_p = lerp_score(float(vix_val), 32.0, 14.0, 10) if (vix_val is not None and pd.notna(vix_val)) else 5
+    vr_p = lerp_score(float(vix_ratio), 1.05, 0.85, 10) if (vix_ratio is not None and pd.notna(vix_ratio)) else 5
+    vix_p = vol_p + vr_p
+
+    dd20 = lerp_score(float(dd_val), -20.0, -1.0, 20)
+    disp20 = lerp_score(float(disp200), -12.0, 8.0, 20) if (disp200 is not None and pd.notna(disp200)) else 10
+    val_p = int(round((dd20 + disp20) / 2.0))
+
+    total = max(0, min(100, fg_p + rm_p + vix_p + val_p + int(rev_pts)))
+    return {
+        "fg_pts": fg_p,
+        "rsi_pts": rsi_p,
+        "mfi_pts": mfi_p,
+        "rm_pts": rm_p,
+        "vol_pts": vol_p,
+        "vr_pts": vr_p,
+        "vix_pts": vix_p,
+        "dd20": dd20,
+        "disp20": disp20,
+        "val_pts": val_p,
+        "rev_pts": int(rev_pts),
+        "total": total,
+    }
 
 
 def build_fg_proxy_series(
@@ -339,7 +396,7 @@ def compute_m1_score_series(
     hyg_close: pd.Series | None = None,
     ief_close: pd.Series | None = None,
 ) -> pd.DataFrame:
-    """Compute daily M1 (5-Pillar 20x5) Buy Score, DD, Disp200, and Reversal tag."""
+    """Compute daily M2 orthogonal (5-Pillar 20x5) Buy Score, DD, Disp200, and Reversal tag."""
     rsi = df_idx["RSI_14"]
     mfi = df_idx["MFI_14"]
     dd = df_idx["Drawdown_Pct"]
@@ -348,6 +405,16 @@ def compute_m1_score_series(
         df_idx, rsi, vix=vix_close, vix3m=vix3m_close, hyg=hyg_close, ief=ief_close
     )
 
+    rv20 = df_idx["Close"].pct_change().rolling(20).std() * (252 ** 0.5) * 100.0
+    if vix_close is not None and len(vix_close) > 0:
+        vx_s = vix_close.reindex(df_idx.index).ffill().combine_first(rv20)
+    else:
+        vx_s = rv20
+    if vix3m_close is not None and len(vix3m_close) > 0:
+        vr_s = (vx_s / vix3m_close.reindex(df_idx.index).ffill()).fillna(0.95)
+    else:
+        vr_s = pd.Series(0.95, index=df_idx.index)
+
     scores = []
     for dt in df_idx.index:
         fg_v = fg_series.loc[dt]
@@ -355,17 +422,23 @@ def compute_m1_score_series(
         mfi_v = mfi.loc[dt]
         dd_v = dd.loc[dt]
         disp_v = disp.loc[dt]
+        vx_v = vx_s.loc[dt]
+        vr_v = vr_s.loc[dt]
         rev_v = rev_pts.loc[dt]
         if pd.isna(fg_v) or pd.isna(rsi_v) or pd.isna(dd_v):
             scores.append(float("nan"))
             continue
-        fg_p = lerp_score(float(fg_v), 15.0, 80.0, 20)
-        rsi_p = lerp_score(float(rsi_v), 30.0, 72.0, 20)
-        mfi_p = lerp_score(float(mfi_v), 22.0, 80.0, 20) if pd.notna(mfi_v) else rsi_p
-        dd20 = lerp_score(float(dd_v), -20.0, -1.0, 20)
-        disp20 = lerp_score(float(disp_v), -12.0, 8.0, 20) if pd.notna(disp_v) else 10
-        val_p = int(round((dd20 + disp20) / 2.0))
-        scores.append(float(max(0, min(100, fg_p + rsi_p + mfi_p + val_p + int(rev_v)))))
+        p = score_orthogonal_pillars(
+            fg_val=float(fg_v),
+            rsi_val=float(rsi_v),
+            mfi_val=float(mfi_v) if pd.notna(mfi_v) else None,
+            dd_val=float(dd_v),
+            disp200=float(disp_v) if pd.notna(disp_v) else None,
+            vix_val=float(vx_v) if pd.notna(vx_v) else None,
+            vix_ratio=float(vr_v) if pd.notna(vr_v) else 0.95,
+            rev_pts=int(rev_v),
+        )
+        scores.append(float(p["total"]))
 
     return pd.DataFrame(
         {

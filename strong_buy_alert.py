@@ -91,7 +91,7 @@ def build_widget_payload(
 
     items = buy_idx.get("items") or []
     rev_item = items[-1] if items else {"value": "N/A", "pts": 0}
-    short_names = ["공탐", "RSI", "MFI", "낙폭·200", "반전확인"]
+    short_names = ["공탐", "RSI·MFI", "VIX·3M", "낙폭·200", "반전확인"]
     compact_items = [
         {
             "label": short_names[i] if i < len(short_names) else it["label"],
@@ -225,7 +225,7 @@ def build_alert_payload(
     disp200 = nq.get("disp_ma200_pct", 0.0)
     lines = [
         f"⏱ {now_s}",
-        f"📊 M1 매수지수: {score}/100점 ({buy_idx['grade']})",
+        f"📊 M2 직교 매수지수: {score}/100점 ({buy_idx['grade']})",
         f"• 공탐지수: {fg_val:.1f} ({fg_badge}) · 전일 {fg.get('previous_close', fg_val):.1f}",
         f"• 나스닥 RSI {nq['rsi']:.1f} · MFI {nq['mfi']:.1f} · 낙폭 {nq['dd_ath_pct']:.1f}% · 200선 {disp200:+.1f}%",
         f"• 월가 반전확인: {rev_item['value']} ({rev_item['pts']}/20점)",

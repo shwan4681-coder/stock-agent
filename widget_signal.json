@@ -1,8 +1,8 @@
 {
-  "updated_kst": "12/17 11:43 KST",
-  "updated_iso": "2026-12-17T11:43:23+09:00",
+  "updated_kst": "12/17 22:19 KST",
+  "updated_iso": "2026-12-17T22:19:16+09:00",
   "m1": {
-    "score": 58,
+    "score": 50,
     "grade": "🟡 중립 · 관망",
     "en_grade": "NEUTRAL",
     "color": "#b45309",
@@ -14,22 +14,22 @@
     "items": [
       {
         "label": "공탐",
-        "val": "22.6",
-        "pts": 17,
+        "val": "25.5",
+        "pts": 16,
         "max": 20,
         "met": false
       },
       {
-        "label": "RSI",
-        "val": "41.7",
-        "pts": 14,
+        "label": "RSI·MFI",
+        "val": "41.7 / 43.9",
+        "pts": 13,
         "max": 20,
         "met": false
       },
       {
-        "label": "MFI",
-        "val": "43.4",
-        "pts": 12,
+        "label": "VIX·3M",
+        "val": "21.9 / 0.89",
+        "pts": 6,
         "max": 20,
         "met": false
       },
@@ -50,14 +50,14 @@
     ]
   },
   "market": {
-    "fear_greed": 22.6,
-    "fear_greed_label": "극단적 공포",
-    "extreme_fear": true,
+    "fear_greed": 25.5,
+    "fear_greed_label": "공포",
+    "extreme_fear": false,
     "nasdaq_price": 23448.5,
     "nasdaq_chg_pct": 1.48,
     "nasdaq_dd_pct": -15.4,
     "nasdaq_rsi": 41.7,
-    "nasdaq_mfi": 43.4,
+    "nasdaq_mfi": 43.9,
     "nasdaq_disp200_pct": -7.1,
     "sp500_price": 6974.08,
     "sp500_dd_pct": -11.1
@@ -97,7 +97,7 @@
       "price": 1329.46,
       "chg_pct": 4.52,
       "dd_pct": -33.5,
-      "upside_pct": -40.7,
+      "upside_pct": -40.5,
       "moat": 93
     },
     {
