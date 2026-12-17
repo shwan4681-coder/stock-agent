@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import csv
 from datetime import datetime, timedelta, timezone
 import json
 import os
@@ -23,12 +24,14 @@ import requests
 
 from agent_analyzer import compute_market_buy_index
 from daily_report import collect_market_snapshot
+from indicators import MODEL_FREEZE_ID
 from monopoly_screener import MONOPOLY_UNIVERSE, analyze_single_stock
 
 MARKET_STRONG_BUY_THRESHOLD = 85
 EXTREME_FEAR_THRESHOLD = 25.0
 STATE_FILE = Path(".alert_state/last_alert.json")
 WIDGET_FILE = Path(__file__).resolve().parent / "widget_signal.json"
+SIGNAL_LOG_FILE = Path(__file__).resolve().parent / "signal_history.csv"
 DEFAULT_DASHBOARD_URL = "https://stock-agent-seokhwan.streamlit.app/"
 
 
@@ -120,10 +123,13 @@ def build_widget_payload(
         "updated_kst": now_kst.strftime("%m/%d %H:%M KST"),
         "updated_iso": now_kst.isoformat(timespec="seconds"),
         "m1": {
+            "model_id": buy_idx.get("model_id", MODEL_FREEZE_ID),
             "score": int(buy_idx["score"]),
             "grade": buy_idx["grade"],
             "en_grade": buy_idx["en_grade"],
             "color": buy_idx["color"],
+            "multiplier": buy_idx.get("multiplier", 1.0),
+            "multiplier_short": buy_idx.get("multiplier_short", "1.0x"),
             "met_count": int(buy_idx["met_count"]),
             "total_pillars": len(items),
             "market_strong": bool(buy_idx["score"] >= MARKET_STRONG_BUY_THRESHOLD),
@@ -155,6 +161,84 @@ def build_widget_payload(
 
 def save_widget_payload(payload: dict) -> None:
     WIDGET_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+SIGNAL_LOG_COLS = [
+    "us_date",
+    "logged_kst",
+    "model_id",
+    "score",
+    "grade",
+    "multiplier",
+    "fg",
+    "rsi",
+    "mfi",
+    "vix",
+    "vix_ratio",
+    "dd_pct",
+    "disp200_pct",
+    "rev_pts",
+    "rev_label",
+    "nq_close",
+    "sp_close",
+]
+
+
+def append_signal_history(snapshot: dict, buy_idx: dict) -> int:
+    """Append or update today's US trading-date row in signal_history.csv for prospective OOS tracking."""
+    nq = snapshot["nasdaq"]
+    sp = snapshot["sp500"]
+    fg = snapshot["fear_greed"]
+    rev = snapshot.get("reversal") or {}
+    vix_val = rev.get("vix_price") if rev.get("vix_price") is not None else (snapshot.get("vix") or {}).get("price")
+    vix_ratio = rev.get("vix_ratio")
+    last_dt = nq.get("last_date")
+    us_date = last_dt.strftime("%Y-%m-%d") if hasattr(last_dt, "strftime") else _today_kst()
+    rev_item = buy_idx["items"][-1] if buy_idx.get("items") else {"value": "반전 대기", "pts": 0}
+
+    new_row = {
+        "us_date": us_date,
+        "logged_kst": datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds"),
+        "model_id": buy_idx.get("model_id", MODEL_FREEZE_ID),
+        "score": int(buy_idx["score"]),
+        "grade": buy_idx["en_grade"],
+        "multiplier": buy_idx.get("multiplier_short", "1.0x"),
+        "fg": f"{float(fg['score']):.2f}",
+        "rsi": f"{float(nq['rsi']):.2f}" if nq.get("rsi") is not None else "",
+        "mfi": f"{float(nq['mfi']):.2f}" if nq.get("mfi") is not None else "",
+        "vix": f"{float(vix_val):.2f}" if vix_val is not None else "",
+        "vix_ratio": f"{float(vix_ratio):.4f}" if vix_ratio is not None else "",
+        "dd_pct": f"{float(nq['dd_ath_pct']):.2f}",
+        "disp200_pct": f"{float(nq.get('disp_ma200_pct', 0.0)):.2f}",
+        "rev_pts": int(rev_item["pts"]),
+        "rev_label": str(rev_item["value"]),
+        "nq_close": f"{float(nq['price']):.2f}",
+        "sp_close": f"{float(sp['price']):.2f}",
+    }
+
+    rows: list[dict] = []
+    if SIGNAL_LOG_FILE.exists():
+        try:
+            with SIGNAL_LOG_FILE.open("r", encoding="utf-8", newline="") as f:
+                rows = list(csv.DictReader(f))
+        except Exception:
+            rows = []
+
+    updated = False
+    for i, r in enumerate(rows):
+        if r.get("us_date") == us_date:
+            rows[i] = new_row
+            updated = True
+            break
+    if not updated:
+        rows.append(new_row)
+    rows.sort(key=lambda r: r.get("us_date", ""))
+
+    with SIGNAL_LOG_FILE.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=SIGNAL_LOG_COLS)
+        writer.writeheader()
+        writer.writerows(rows)
+    return len(rows)
 
 
 def send_ntfy_push(
@@ -225,7 +309,7 @@ def build_alert_payload(
     disp200 = nq.get("disp_ma200_pct", 0.0)
     lines = [
         f"⏱ {now_s}",
-        f"📊 M2 직교 매수지수: {score}/100점 ({buy_idx['grade']})",
+        f"📊 M2 직교 매수지수: {score}/100점 ({buy_idx['grade']} · 권장 {buy_idx.get('multiplier_short', '1.0x')})",
         f"• 공탐지수: {fg_val:.1f} ({fg_badge}) · 전일 {fg.get('previous_close', fg_val):.1f}",
         f"• 나스닥 RSI {nq['rsi']:.1f} · MFI {nq['mfi']:.1f} · 낙폭 {nq['dd_ath_pct']:.1f}% · 200선 {disp200:+.1f}%",
         f"• 월가 반전확인: {rev_item['value']} ({rev_item['pts']}/20점)",
@@ -281,7 +365,8 @@ def main() -> int:
     dashboard_url = os.environ.get("DASHBOARD_URL", "").strip() or DEFAULT_DASHBOARD_URL
     widget_payload = build_widget_payload(snapshot, buy_idx, strong_stocks, dashboard_url=dashboard_url)
     save_widget_payload(widget_payload)
-    print(f"     Updated {WIDGET_FILE} (M1={buy_idx['score']}, StrongBuy={len(strong_stocks)})")
+    n_logged = append_signal_history(snapshot, buy_idx)
+    print(f"     Updated {WIDGET_FILE} & {SIGNAL_LOG_FILE} ({n_logged} days logged, M2={buy_idx['score']}, StrongBuy={len(strong_stocks)})")
 
     if args.widget_only:
         print("[WIDGET ONLY] Push skipped.")

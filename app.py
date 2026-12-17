@@ -11,10 +11,10 @@ import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 
 import indicators
-if getattr(indicators, "IND_REV", "") != "m2_ortho_ind_v1":
+if getattr(indicators, "IND_REV", "") != "m2_ortho_ind_v2":
     importlib.reload(indicators)
 import agent_analyzer
-if getattr(agent_analyzer, "AGENT_REV", "") != "m2_ortho_v1":
+if getattr(agent_analyzer, "AGENT_REV", "") != "m2_ortho_v2":
     importlib.reload(agent_analyzer)
 from agent_analyzer import (
     ask_gemini_agent,
@@ -22,7 +22,7 @@ from agent_analyzer import (
     generate_agent_briefing,
 )
 import backtest_view
-if getattr(backtest_view, "BACKTEST_REV", "") != "m2_ortho_bt_v1":
+if getattr(backtest_view, "BACKTEST_REV", "") != "m2_ortho_bt_v2":
     importlib.reload(backtest_view)
 from backtest_view import (
     BACKTEST_MODES,
@@ -45,6 +45,9 @@ import data_fetcher
 if getattr(data_fetcher, "FETCHER_REV", "") != "m2_ortho_v1":
     importlib.reload(data_fetcher)
 from data_fetcher import load_all_market_data
+import dca_calculator
+if getattr(dca_calculator, "DCA_REV", "") != "m2_mult_v1":
+    importlib.reload(dca_calculator)
 from dca_calculator import (
     STRATEGIES,
     build_dca_chart,
@@ -52,6 +55,7 @@ from dca_calculator import (
     compute_weights,
     render_dca_summary_cards,
     render_dca_table_html,
+    render_m2_multiplier_card,
 )
 from macro_dashboard import (
     MACRO_CATALOG,
@@ -100,7 +104,7 @@ from policy_rates import (
     render_policy_rates_summary_html,
 )
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m2_ortho_ui_v1":
+if getattr(ui_components, "UI_REV", "") != "m2_ortho_ui_v2":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
@@ -471,12 +475,39 @@ elif active_page == "🧮 분할매수":
         unsafe_allow_html=True,
     )
     st.caption(
-        "보유 시드머니를 입력하면 실시간 지수 고점 대비 -5% 구간마다(최대 -30%) 매수 금액과 "
-        "현재 도달 상태, 예상 평단가를 자동으로 계산합니다."
+        "현재 M2 점수 비례 권장 적립 배수(0.5x~3.0x)와 고점 대비 -5% 구간별(최대 -30%) 분할 매수 금액·예상 평단가를 함께 계산합니다."
     )
 
-    # Control Row 1: Benchmark, Currency, Seed Money, Strategy
-    c_asset, c_curr, c_seed = st.columns([1.3, 0.8, 1.4], gap="medium")
+    # Control Row 0: M2 Score-Proportional Monthly DCA Multiplier
+    m_c1, m_c2 = st.columns([0.8, 1.4], gap="medium")
+    with m_c1:
+        currency_label = st.radio("통화", options=["원화 (₩)", "달러 ($)"], horizontal=True)
+        currency = "KRW" if "원화" in currency_label else "USD"
+    with m_c2:
+        if currency == "KRW":
+            monthly_man = st.number_input(
+                "월 기본 정액 적립액 (만원 단위 · 1.0x 기준)",
+                min_value=5,
+                max_value=500_000,
+                value=100,
+                step=10,
+                help="예: 100 입력 시 평상시 100만원, 68점↑ 200만원(2.0x), 85점↑ 300만원(3.0x)",
+            )
+            monthly_base = float(monthly_man) * 10_000.0
+        else:
+            monthly_base = float(
+                st.number_input(
+                    "월 기본 정액 적립액 (USD $ · 1.0x 기준)",
+                    min_value=50,
+                    max_value=1_000_000,
+                    value=1_000,
+                    step=100,
+                )
+            )
+    st.markdown(render_m2_multiplier_card(market_buy_idx, monthly_base, currency), unsafe_allow_html=True)
+
+    # Control Row 1: Benchmark, Seed Money
+    c_asset, c_seed = st.columns([1.3, 1.4], gap="medium")
     with c_asset:
         dca_target = st.selectbox(
             "기준 지수 / 종목",
@@ -488,9 +519,6 @@ elif active_page == "🧮 분할매수":
             ],
             index=0,
         )
-    with c_curr:
-        currency_label = st.radio("통화", options=["원화 (₩)", "달러 ($)"], horizontal=True)
-        currency = "KRW" if "원화" in currency_label else "USD"
 
     with c_seed:
         if currency == "KRW":

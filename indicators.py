@@ -143,7 +143,52 @@ def summarize_index(df: pd.DataFrame, symbol: str, name: str) -> dict:
     }
 
 
-IND_REV = "m2_ortho_ind_v1"
+IND_REV = "m2_ortho_ind_v2"
+MODEL_FREEZE_ID = "M2-ortho-2026-12-17"
+MODEL_FREEZE_DATE = "2026-12-17"
+
+
+def compute_buy_multiplier(score: int) -> dict:
+    """Return a priori score-proportional DCA buy multiplier (fixed at model freeze, never curve-fit)."""
+    if score >= 85:
+        return {
+            "multiplier": 3.0,
+            "short": "3.0x",
+            "label": "3.0x · 핵심 집중 분할",
+            "action": "기준 적립액의 3배 집중 분할 투입 (2~3주 간격 분산)",
+            "color": "#15803d",
+        }
+    if score >= 68:
+        return {
+            "multiplier": 2.0,
+            "short": "2.0x",
+            "label": "2.0x · 확대 분할 매수",
+            "action": "기준 적립액의 2배 분할 투입 (추가 하락 여력 유보)",
+            "color": "#1d4ed8",
+        }
+    if score >= 45:
+        return {
+            "multiplier": 1.0,
+            "short": "1.0x",
+            "label": "1.0x · 기본 정액 적립",
+            "action": "평소 정액 적립 1배 유지 · 추세 확인",
+            "color": "#b45309",
+        }
+    if score >= 25:
+        return {
+            "multiplier": 0.5,
+            "short": "0.5x",
+            "label": "0.5x · 축소 적립 · 현금 비축",
+            "action": "적립액 절반 축소 · 나머지 50%는 하락장 대기 현금으로 유보",
+            "color": "#c2410c",
+        }
+    return {
+        "multiplier": 0.5,
+        "short": "0.5x↓",
+        "label": "0.5x 이하 · 추격 자제 · 현금 비축",
+        "action": "신규 추격 매수 보류 또는 0.5배 이하 최소 유지 · 현금 확보",
+        "color": "#b91c1c",
+    }
 
 
 def compute_ftd_series(df: pd.DataFrame, min_dd: float = -8.0, min_gain: float = 1.5) -> pd.Series:

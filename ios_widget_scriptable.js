@@ -392,6 +392,14 @@ async function loadSignal() {
   return { data: null, statusTag: "오프라인" };
 }
 
+function buyMultiplierShort(score) {
+  if (score >= 85) return "3.0x";
+  if (score >= 68) return "2.0x";
+  if (score >= 45) return "1.0x";
+  if (score >= 25) return "0.5x";
+  return "0.5x↓";
+}
+
 function gradePalette(score) {
   if (score >= 85) return { accent: "#16a34a", bgTint: "#dcfce7", pillText: "#14532d", tag: "강력 매수" };
   if (score >= 68) return { accent: "#2563eb", bgTint: "#dbeafe", pillText: "#1e3a8a", tag: "매수 추천" };
@@ -509,11 +517,11 @@ function buildWidget(data, statusTag) {
     unit.font = Font.mediumSystemFont(13);
     unit.textColor = new Color("#78716c");
 
-    const badge = w.addStack();
-    badge.backgroundColor = new Color(pal.bgTint);
-    badge.cornerRadius = 6;
-    badge.setPadding(2, 7, 2, 7);
-    const bTxt = badge.addText(`${data.m1.grade}`);
+  const badge = w.addStack();
+  badge.backgroundColor = new Color(pal.bgTint);
+  badge.cornerRadius = 6;
+  badge.setPadding(2, 7, 2, 7);
+  const bTxt = badge.addText(`${data.m1.grade} · ${buyMultiplierShort(score)}`);
     bTxt.font = Font.boldSystemFont(11);
     bTxt.textColor = new Color(pal.pillText);
 
@@ -561,7 +569,7 @@ function buildWidget(data, statusTag) {
   gBadge.backgroundColor = new Color(pal.bgTint);
   gBadge.cornerRadius = 6;
   gBadge.setPadding(2, 7, 2, 7);
-  const gTxt = gBadge.addText(data.m1.grade);
+  const gTxt = gBadge.addText(`${data.m1.grade} · ${buyMultiplierShort(score)}`);
   gTxt.font = Font.boldSystemFont(11);
   gTxt.textColor = new Color(pal.pillText);
 

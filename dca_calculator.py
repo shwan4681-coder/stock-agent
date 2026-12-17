@@ -8,6 +8,8 @@ from plotly.subplots import make_subplots
 
 from ui_components import _compact_html
 
+DCA_REV = "m2_mult_v1"
+
 
 STRATEGIES: dict[str, dict] = {
     "균등 분할형 (전 구간 동일 금액)": {
@@ -348,3 +350,57 @@ def build_dca_chart(plan: dict, currency: str) -> go.Figure:
         hoverlabel=dict(bgcolor="#ffffff", bordercolor="#d2d2d7", font=dict(color="#1d1d1f", size=12)),
     )
     return fig
+
+
+def render_m2_multiplier_card(buy_idx: dict, monthly_base: float, currency: str) -> str:
+    """Render live M2 score-proportional DCA buy multiplier card (0.5x ~ 3.0x)."""
+    score = int(buy_idx["score"])
+    mult = float(buy_idx.get("multiplier", 1.0))
+    mult_short = str(buy_idx.get("multiplier_short", f"{mult:.1f}x"))
+    rec_amt = monthly_base * mult
+    color = buy_idx.get("color", "#1d4ed8")
+
+    tiers = [
+        ("0~24점", "🔴 매수 금지", 0.5, "0.5x 이하", "추격 보류 · 현금 비축", score < 25),
+        ("25~44점", "🟠 매수 주의", 0.5, "0.5x", "절반 축소 · 현금 유보", 25 <= score < 45),
+        ("45~67점", "🟡 중립 · 관망", 1.0, "1.0x", "기본 정액 적립 유지", 45 <= score < 68),
+        ("68~84점", "🔵 매수 추천", 2.0, "2.0x", "2~3주 간격 확대 분할", 68 <= score < 85),
+        ("85~100점", "🟢 강력 매수", 3.0, "3.0x", "핵심 구간 집중 분할", score >= 85),
+    ]
+    cells = []
+    for rng_s, gr_s, m_val, m_lbl, note_s, active in tiers:
+        amt_s = format_money(monthly_base * m_val, currency)
+        bg = "#18181b" if active else "#f2efe9"
+        fg = "#faf9f6" if active else "#1c1917"
+        sub_fg = "#d6d3d1" if active else "#78716c"
+        bd = "1.5px solid #18181b" if active else "1px solid rgba(28,25,23,0.08)"
+        tag = " · 현재 구간" if active else ""
+        cells.append(
+            f'<div style="background:{bg}; border:{bd}; border-radius:12px; padding:10px 12px;">'
+            f'<div style="font-size:0.71rem; color:{sub_fg}; font-weight:600;">{rng_s}{tag}</div>'
+            f'<div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:3px;">'
+            f'<span style="font-size:0.84rem; font-weight:700; color:{fg};">{gr_s}</span>'
+            f'<span style="font-size:0.95rem; font-weight:800; color:{fg}; font-variant-numeric:tabular-nums;">{m_lbl}</span>'
+            f'</div>'
+            f'<div style="font-size:0.78rem; font-weight:700; color:{fg}; margin-top:4px; font-variant-numeric:tabular-nums;">{amt_s}</div>'
+            f'<div style="font-size:0.69rem; color:{sub_fg}; margin-top:2px;">{note_s}</div>'
+            f'</div>'
+        )
+
+    return _compact_html(f"""
+    <div class="glass-card" style="padding:20px 24px; margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+        <div>
+          <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.05em; color:#78716c;">⚖️ M2 점수 비례 분할매수 가중치 (사전 고정 배수 · 2000~2026 3년 적립 우위 87.1%)</div>
+          <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-top:5px;">
+            <span style="font-size:1.55rem; font-weight:800; color:#1c1917; font-variant-numeric:tabular-nums;">이번 회차 권장 투입: {format_money(rec_amt, currency)}</span>
+            <span style="padding:4px 11px; border-radius:999px; font-size:0.82rem; font-weight:700; background:{color}16; color:{color};">현재 M2 {score}점 · {mult_short}</span>
+          </div>
+          <div style="font-size:0.78rem; color:#57534e; margin-top:4px;">{buy_idx.get("multiplier_action", "")} (기준 적립액 {format_money(monthly_base, currency)} × {mult_short})</div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:8px;">
+        {"".join(cells)}
+      </div>
+    </div>
+    """)

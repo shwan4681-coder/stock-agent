@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import requests
 
-from indicators import lerp_score as _lerp_score, score_orthogonal_pillars
+from indicators import (
+    MODEL_FREEZE_ID,
+    compute_buy_multiplier,
+    lerp_score as _lerp_score,
+    score_orthogonal_pillars,
+)
 
 
 def classify_rsi(rsi: float | None) -> tuple[str, str, str]:
@@ -193,7 +198,7 @@ def generate_agent_briefing(data: dict) -> dict:
     }
 
 
-AGENT_REV = "m2_ortho_v1"
+AGENT_REV = "m2_ortho_v2"
 
 
 def compute_market_buy_index(data: dict) -> dict:
@@ -445,13 +450,19 @@ def compute_market_buy_index(data: dict) -> dict:
         },
     ]
 
+    mult_info = compute_buy_multiplier(total)
     return {
         "model": "M2 (직교 5-Pillar 20×5)",
+        "model_id": MODEL_FREEZE_ID,
         "score": total,
         "grade": grade,
         "en_grade": en_grade,
         "color": color,
         "comment": comment,
+        "multiplier": mult_info["multiplier"],
+        "multiplier_short": mult_info["short"],
+        "multiplier_label": mult_info["label"],
+        "multiplier_action": mult_info["action"],
         "met_count": sum(1 for it in items if it["met"]),
         "items": items,
         "rev_checks": rev_checks,

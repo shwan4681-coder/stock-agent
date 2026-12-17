@@ -52,17 +52,16 @@ jobs:
             python strong_buy_alert.py
           fi
 
-      - name: Commit updated widget_signal.json for iPhone iOS Widget
+      - name: Commit updated widget_signal.json & signal_history.csv (prospective OOS log)
         if: always()
         run: |
-          if [ -f widget_signal.json ]; then
-            git config user.name "stock-agent-bot"
-            git config user.email "actions@users.noreply.github.com"
-            git add widget_signal.json
-            if ! git diff --cached --quiet; then
-              git commit -m "chore: update iOS widget_signal.json [skip ci]"
-              git push
-            fi
+          git config user.name "stock-agent-bot"
+          git config user.email "actions@users.noreply.github.com"
+          [ -f widget_signal.json ] && git add widget_signal.json
+          [ -f signal_history.csv ] && git add signal_history.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update widget_signal.json & OOS signal_history.csv [skip ci]"
+            git push
           fi
 
       - name: Save alert state (anti-duplicate)

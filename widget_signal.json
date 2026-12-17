@@ -1,11 +1,14 @@
 {
-  "updated_kst": "12/17 22:19 KST",
-  "updated_iso": "2026-12-17T22:19:16+09:00",
+  "updated_kst": "12/17 22:32 KST",
+  "updated_iso": "2026-12-17T22:32:20+09:00",
   "m1": {
+    "model_id": "M2-ortho-2026-12-17",
     "score": 50,
     "grade": "🟡 중립 · 관망",
     "en_grade": "NEUTRAL",
     "color": "#b45309",
+    "multiplier": 1.0,
+    "multiplier_short": "1.0x",
     "met_count": 0,
     "total_pillars": 5,
     "market_strong": false,
@@ -14,7 +17,7 @@
     "items": [
       {
         "label": "공탐",
-        "val": "25.5",
+        "val": "25.6",
         "pts": 16,
         "max": 20,
         "met": false
@@ -28,7 +31,7 @@
       },
       {
         "label": "VIX·3M",
-        "val": "21.9 / 0.89",
+        "val": "22.0 / 0.90",
         "pts": 6,
         "max": 20,
         "met": false
@@ -50,7 +53,7 @@
     ]
   },
   "market": {
-    "fear_greed": 25.5,
+    "fear_greed": 25.6,
     "fear_greed_label": "공포",
     "extreme_fear": false,
     "nasdaq_price": 23448.5,
@@ -97,7 +100,7 @@
       "price": 1329.46,
       "chg_pct": 4.52,
       "dd_pct": -33.5,
-      "upside_pct": -40.5,
+      "upside_pct": -40.6,
       "moat": 93
     },
     {

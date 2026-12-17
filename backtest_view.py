@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -10,10 +11,18 @@ import requests
 import streamlit as st
 import yfinance as yf
 
-from indicators import compute_mfi, compute_reversal_pts_series, compute_rsi, score_orthogonal_pillars
+from indicators import (
+    MODEL_FREEZE_DATE,
+    MODEL_FREEZE_ID,
+    compute_mfi,
+    compute_reversal_pts_series,
+    compute_rsi,
+    score_orthogonal_pillars,
+)
 from ui_components import _compact_html
 
-BACKTEST_REV = "m2_ortho_bt_v1"
+BACKTEST_REV = "m2_ortho_bt_v2"
+SIGNAL_LOG_FILE = Path(__file__).resolve().parent / "signal_history.csv"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -266,6 +275,60 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
             }
         )
 
+    # Independent-episode (40 trading-day gap) first-entry statistics to avoid overlapping-day inflation
+    def _episode_summary(sub_df: pd.DataFrame, mask: pd.Series, gap: int = 40) -> dict:
+        hits = sub_df.index[mask.values]
+        pos_map = {dt: i for i, dt in enumerate(sub_df.index)}
+        eps = []
+        last_p = -10**9
+        for dt in hits:
+            p = pos_map[dt]
+            if p - last_p >= gap:
+                eps.append(dt)
+            last_p = p
+        s1 = sub_df.loc[eps, "Fwd_1Y"].dropna() if eps else pd.Series(dtype=float)
+        return {
+            "days": int(mask.sum()),
+            "episodes": len(eps),
+            "eval_episodes": int(len(s1)),
+            "avg_1Y": float(s1.mean()) if len(s1) else None,
+            "win_1Y": float((s1 > 0).mean() * 100.0) if len(s1) else None,
+            "min_1Y": float(s1.min()) if len(s1) else None,
+        }
+
+    ep_stats = [
+        {"label": "🟢 강력 매수 첫 진입 (85점↑)", **_episode_summary(df, df["Score"] >= 85)},
+        {"label": "🔵 매수 추천 첫 진입 (68점↑)", **_episode_summary(df, df["Score"] >= 68)},
+    ]
+
+    # Data-availability regime breakdown (shows where proxies/neutral defaults were used)
+    regime_stats = []
+    if not is_10y:
+        era_specs = [
+            ("1989년 이전", None, "1989-12-31", "VIX 없음(20일 변동성 대체) · VIX3M/HYG 없음(기간구조 5점 고정)"),
+            ("1990~2006년", "1990-01-01", "2006-12-31", "실 VIX 반영 · VIX3M/HYG 없음(기간구조 5점 고정)"),
+            ("2007~현재", "2007-01-01", None, "실 VIX·VIX3M·HYG 반영 (단, CNN 공탐은 최근 1년만 실데이터)"),
+        ]
+        for era_lbl, s_dt, e_dt, note in era_specs:
+            sub = df.loc[s_dt:e_dt]
+            if sub.empty:
+                continue
+            m85 = sub["Score"] >= 85
+            s1_all = sub.loc[m85, "Fwd_1Y"].dropna()
+            ep_info = _episode_summary(sub, m85)
+            regime_stats.append(
+                {
+                    "era": era_lbl,
+                    "note": note,
+                    "days": int(m85.sum()),
+                    "episodes": ep_info["episodes"],
+                    "avg_1Y": float(s1_all.mean()) if len(s1_all) else None,
+                    "win_1Y": float((s1_all > 0).mean() * 100.0) if len(s1_all) else None,
+                    "ep_avg_1Y": ep_info["avg_1Y"],
+                    "ep_min_1Y": ep_info["min_1Y"],
+                }
+            )
+
     years_span = (df.index[-1] - df.index[0]).days / 365.25
     return {
         "mode": mode,
@@ -278,28 +341,30 @@ def run_buy_index_backtest(mode: str = "nq_10y") -> dict:
         "corr": corr,
         "horizons": [lb for lb, _ in horizons],
         "grade_stats": grade_stats,
+        "ep_stats": ep_stats,
+        "regime_stats": regime_stats,
         "bottom_checks": bottom_checks,
     }
 
 
 def render_century_highlight_strip() -> str:
-    """Quick 3-card comparison strip summarizing M2 orthogonal 10Y NASDAQ, 55Y NASDAQ, and 98Y S&P 500."""
-    return _compact_html("""
+    """Quick 3-card comparison strip summarizing M2 orthogonal 10Y NASDAQ, 55Y NASDAQ, and 98Y S&P 500 (in-sample)."""
+    return _compact_html(f"""
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin:10px 0 16px 0;">
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>M2 직교 · 나스닥 10년</span><span class="ticker-badge">2016~2026</span></div>
+        <div class="card-kicker"><span>M2 · 나스닥 10년 (표본 내)</span><span class="ticker-badge">독립 5사건</span></div>
         <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 평균 +62.7%</div>
-        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 0.9%) 진입 시 · 승률 100%</div>
+        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 0.9%) · 소표본이므로 미래 재현 보장 X</div>
       </div>
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>M2 직교 · 나스닥 55년</span><span class="ticker-badge">1971~2026</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">5년 평균 +124.4%</div>
-        <div style="font-size:0.76rem; color:#57534e;">🟢 강력 매수(상위 1.0%) · 1년 91% · 5년 승률 99%</div>
+        <div class="card-kicker"><span>M2 · 나스닥 55년 (표본 내)</span><span class="ticker-badge">독립 15사건</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#15803d; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">1년 +36.3% · 5년 +124.4%</div>
+        <div style="font-size:0.76rem; color:#57534e;">첫 진입 1년 +23.7% (최악 -46.2%) · 2007년 전 일부 프록시</div>
       </div>
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>M2 직교 · S&amp;P 500 98년</span><span class="ticker-badge">1928~2026</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">5년 평균 +70.3%</div>
-        <div style="font-size:0.76rem; color:#57534e;">1929년 대공황 포함 전 등급 1위 · 5년 승률 83%</div>
+        <div class="card-kicker"><span>미공개 2000~2026 검증</span><span class="ticker-badge">{MODEL_FREEZE_ID}</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">적립 우위 87.1%</div>
+        <div style="font-size:0.76rem; color:#57534e;">1971~98 학습→2000~26 1년 +27.3% · 3년 가중적립 +24.9%</div>
       </div>
     </div>
     """)
@@ -455,14 +520,108 @@ def render_backtest_tables_html(bt: dict) -> str:
 
     th_3y = '<th style="padding:9px 10px; text-align:right;">저점 후 3년</th>' if show_3y else ""
     method_note = (
-        f"최근 1년 CNN 실데이터 · 이전 구간 VIX/20일 실현변동성+모멘텀 보정 (상관계수 r={bt['corr']:.2f})"
+        f"표본 내 참고 결과 · CNN 최근 1년 실데이터 / 이전 프록시(r={bt['corr']:.2f}) · VIX 1990~ / VIX3M·HYG 2007~"
     )
     lesson_html = (
-        "RSI·MFI 중복 채점을 20점으로 통합하고 가격 외 <b style='color:#1c1917;'>VIX 변동성·기간구조</b> 축(20점)을 분리한 M2 직교 모델은 1929년 대공황을 포함하고도 "
-        "<b style='color:#1c1917;'>5년 보유 기준 전 등급 1위(S&P500 +70.3% / 나스닥 +124.4%, 승률 99%)</b>이며, 55년 나스닥 독립 사건(n=15) 기준 통계적 유의성(p=0.038)을 확보했습니다."
+        "이 표는 과거 데이터를 보며 설계·선택한 <b style='color:#1c1917;'>표본 내(In-sample) 검증</b>이며, "
+        "2007년 이전에는 VIX3M·HYG가 없어 기간구조가 중립(5점)으로 고정되고 1990년 이전은 20일 변동성으로 대체됩니다. "
+        "1929년 대공황·2000년 닷컴버블에서는 첫 강력 매수 이후에도 -46%~-60% 추가 하락이 발생하므로 "
+        "<b style='color:#1c1917;'>단발 몰빵용이 아니라 점수 비례 분할매수 비중 조절기(0.5x~3.0x)</b>로 활용하는 것이 정석입니다."
         if bt["mode"] != "nq_10y"
-        else "M2 직교 🟢 강력 매수(85점↑)는 10년 중 상위 0.9% 정예 바닥 신호로 1년 승률 100%(평균 +62.7%)를 기록했습니다. "
-        "RSI·MFI 중복을 제거해 <b style='color:#1c1917;'>2022년형 계단식 하락장 초반 노이즈를 줄이고(74일→58일) 6월/9월 바닥에 집중</b>합니다."
+        else "최근 10년 나스닥에서 M2 🟢 강력 매수(85점↑)는 24거래일(독립 5개 사건) 기준 1년 평균 +62.7%를 기록했지만, "
+        "<b style='color:#1c1917;'>독립 표본 수가 적어 100% 승률이 미래에도 반복된다고 가정하면 과적합 위험</b>이 큽니다. "
+        "1971~1998년으로만 고른 기준을 미공개 2000~2026년에 적용해도 +27.3%(승률 81%, 전체 평균 +10.5% 대비 우위)가 유지되므로 "
+        "<b style='color:#1c1917;'>점수 비례 분할매수(0.5x~3.0x) 가중치</b>로 쓰시는 것이 안전합니다."
+    )
+
+    # Build independent-episode rows
+    ep_rows = []
+    for ep in bt.get("ep_stats") or []:
+        avg_s = f"{ep['avg_1Y']:+.1f}%" if ep["avg_1Y"] is not None else "-"
+        win_s = f"{ep['win_1Y']:.1f}%" if ep["win_1Y"] is not None else "-"
+        min_s = f"{ep['min_1Y']:+.1f}%" if ep["min_1Y"] is not None else "-"
+        min_col = "#b91c1c" if (ep["min_1Y"] is not None and ep["min_1Y"] < 0) else "#15803d"
+        ep_rows.append(
+            f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);">'
+            f'<td style="padding:10px 10px; font-weight:600; color:#1c1917;">{ep["label"]}</td>'
+            f'<td style="padding:10px 8px; text-align:right; font-variant-numeric:tabular-nums;"><b>{ep["episodes"]}건</b> <span style="font-size:0.73rem; color:#78716c;">(1년 평가 {ep["eval_episodes"]}건 · 전체 {ep["days"]}일)</span></td>'
+            f'<td style="padding:10px 8px; text-align:right; font-weight:700; color:#1d4ed8; font-variant-numeric:tabular-nums;">{avg_s}</td>'
+            f'<td style="padding:10px 8px; text-align:right; font-weight:600; color:#1c1917; font-variant-numeric:tabular-nums;">{win_s}</td>'
+            f'<td style="padding:10px 8px; text-align:right; font-weight:700; color:{min_col}; font-variant-numeric:tabular-nums;">{min_s}</td>'
+            f'</tr>'
+        )
+
+    regime_html = ""
+    if bt.get("regime_stats"):
+        reg_rows = []
+        for rg in bt["regime_stats"]:
+            a1 = f"{rg['avg_1Y']:+.1f}%" if rg["avg_1Y"] is not None else "-"
+            w1 = f"{rg['win_1Y']:.0f}%" if rg["win_1Y"] is not None else "-"
+            ea = f"{rg['ep_avg_1Y']:+.1f}%" if rg["ep_avg_1Y"] is not None else "-"
+            em = f"{rg['ep_min_1Y']:+.1f}%" if rg["ep_min_1Y"] is not None else "-"
+            reg_rows.append(
+                f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);">'
+                f'<td style="padding:9px 10px; font-weight:600; color:#1c1917; white-space:nowrap;">{rg["era"]}</td>'
+                f'<td style="padding:9px 8px; font-size:0.76rem; color:#57534e;">{rg["note"]}</td>'
+                f'<td style="padding:9px 8px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;">{rg["days"]}일 / {rg["episodes"]}건</td>'
+                f'<td style="padding:9px 8px; text-align:right; font-weight:700; color:#15803d; white-space:nowrap; font-variant-numeric:tabular-nums;">{a1} ({w1})</td>'
+                f'<td style="padding:9px 8px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;">{ea} <span style="font-size:0.72rem; color:#78716c;">(최악 {em})</span></td>'
+                f'</tr>'
+            )
+        regime_html = (
+            '<div style="font-weight:700; font-size:0.86rem; color:#1c1917; margin:14px 0 6px 0;">🧱 데이터 수집 기간별 분리 검증 (프록시 · 공백 투명 공개, 85점↑)</div>'
+            '<table style="width:100%; border-collapse:collapse; font-size:0.81rem;">'
+            '<thead><tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.73rem;">'
+            '<th style="padding:7px 10px; text-align:left;">기간</th>'
+            '<th style="padding:7px 8px; text-align:left;">실제 데이터 / 프록시 상태</th>'
+            '<th style="padding:7px 8px; text-align:right;">발생일 / 사건</th>'
+            '<th style="padding:7px 8px; text-align:right;">전체일 1년 (승률)</th>'
+            '<th style="padding:7px 8px; text-align:right;">첫 진입 1년 (최악)</th>'
+            f'</tr></thead><tbody>{"".join(reg_rows)}</tbody></table>'
+        )
+
+    # Real-time prospective OOS log summary (signal_history.csv)
+    oos_log_html = ""
+    if SIGNAL_LOG_FILE.exists():
+        try:
+            log_df = pd.read_csv(SIGNAL_LOG_FILE)
+            if not log_df.empty:
+                first_d = str(log_df["us_date"].iloc[0])
+                last_d = str(log_df["us_date"].iloc[-1])
+                last_sc = int(log_df["score"].iloc[-1])
+                last_mult = str(log_df["multiplier"].iloc[-1])
+                oos_log_html = (
+                    f'<div style="margin-top:12px; padding:11px 14px; border-radius:12px; background:#eff6ff; border:1px solid rgba(29,78,216,0.18); font-size:0.78rem; color:#1e3a8a; line-height:1.5;">'
+                    f'🔒 <b>실시간 표본 외(Out-of-Sample) 자동 기록 중</b> · 고정 모델 <code style="background:rgba(29,78,216,0.1); padding:1px 5px; border-radius:4px;">{MODEL_FREEZE_ID}</code> ({MODEL_FREEZE_DATE} 고정) · '
+                    f'누적 <b>{len(log_df)}거래일</b> 기록 ({first_d} ~ {last_d}, 최신 {last_sc}점 / 비중 {last_mult}) — '
+                    f'앞으로 매 거래일 자동 저장되어 기준값 수정 없는 진짜 미래 성과를 검증합니다.'
+                    f'</div>'
+                )
+        except Exception:
+            oos_log_html = ""
+
+    honesty_card = (
+        '<div class="glass-card" style="padding:20px 22px; overflow-x:auto; margin-bottom:16px;">'
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">'
+        '<span style="font-weight:700; font-size:0.96rem; color:#1c1917;">🔍 과적합 점검 · 날짜 중복 제거(독립 사건) &amp; 데이터 공백 안내</span>'
+        '<span style="font-size:0.73rem; color:#78716c;">40거래일 이상 간격 첫 진입일 기준 (겹치는 날짜 착시 제거)</span>'
+        '</div>'
+        '<table style="width:100%; border-collapse:collapse; font-size:0.82rem;">'
+        '<thead><tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.73rem;">'
+        '<th style="padding:8px 10px; text-align:left;">진입 기준</th>'
+        '<th style="padding:8px 8px; text-align:right;">독립 사건 수</th>'
+        '<th style="padding:8px 8px; text-align:right;">첫 진입 1년 평균</th>'
+        '<th style="padding:8px 8px; text-align:right;">첫 진입 승률</th>'
+        '<th style="padding:8px 8px; text-align:right;">최악 1년 수익률</th>'
+        f'</tr></thead><tbody>{"".join(ep_rows)}</tbody></table>'
+        f'{regime_html}'
+        '<div style="margin-top:12px; padding:10px 13px; border-radius:12px; background:#f5f2eb; font-size:0.78rem; color:#57534e; line-height:1.5;">'
+        '🧪 <b style="color:#1c1917;">워크포워드 미공개 검증 (나스닥 1971~1998 학습 → 2000~2026 미공개 적용):</b> '
+        '학습 구간 최적 기준을 미공개 26년에 그대로 적용 시 85점↑ 1년 평균 <b>+27.3% (승률 80.8%)</b>로 전체 평균(+10.5%)을 상회했으며, '
+        '사전 고정 배수(0.5x~3.0x) 3년 월적립식은 균등 적립(+20.8%) 대비 <b>+24.9% (우위율 87.1%)</b>를 기록했습니다.'
+        '</div>'
+        f'{oos_log_html}'
+        '</div>'
     )
 
     return _compact_html(f"""
@@ -482,9 +641,10 @@ def render_backtest_tables_html(bt: dict) -> str:
         <tbody>{"".join(grade_rows)}</tbody>
       </table>
       <div style="margin-top:14px; padding:12px 15px; border-radius:14px; background:#f2efe9; font-size:0.81rem; color:#57534e; line-height:1.55;">
-        <b style="color:#1c1917;">💡 백테스트 핵심 결론:</b> {lesson_html}
+        <b style="color:#1c1917;">💡 백테스트 핵심 해석:</b> {lesson_html}
       </div>
     </div>
+    {honesty_card}
     <div class="glass-card" style="padding:20px 22px; overflow-x:auto;">
       <div style="font-weight:700; font-size:0.96rem; color:#1c1917; margin-bottom:10px;">🎯 {bt['index_name']} 역대 주요 저점일 × 당시 매수 지수 매칭 검증</div>
       <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">

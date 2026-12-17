@@ -533,7 +533,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m2_ortho_ui_v1"
+UI_REV = "m2_ortho_ui_v2"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
@@ -602,17 +602,24 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
             '</div>'
         )
 
+    model_id = buy_idx.get("model_id", "M2-ortho-2026-12-17")
+    mult_short = buy_idx.get("multiplier_short", "1.0x")
+    mult_action = buy_idx.get("multiplier_action", "")
     return _compact_html(f"""
     <div class="glass-card" style="margin-bottom:18px; padding:22px 26px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
         <div>
-          <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#78716c;">현 시황 매수 추천 지수 · M2 직교 5대 핵심 지표 (과적합 방지)</div>
-          <div style="display:flex; align-items:center; gap:12px; margin-top:6px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.74rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#78716c;">현 시황 매수 추천 지수 · M2 직교 5대 핵심 지표</span>
+            <span style="font-size:0.68rem; font-weight:600; color:#57534e; background:#ece8e0; padding:2px 8px; border-radius:999px;">🔒 고정 {model_id}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:6px; flex-wrap:wrap;">
             <span style="font-size:2.35rem; font-weight:800; letter-spacing:-0.04em; color:#1c1917; font-variant-numeric:tabular-nums; line-height:1;">{score}<span style="font-size:1.05rem; font-weight:600; color:#78716c;"> / 100</span></span>
             <span style="display:inline-flex; align-items:center; padding:6px 15px; border-radius:999px; font-size:0.94rem; font-weight:700; background:{color}16; color:{color}; border:1px solid {color}38;">{buy_idx['grade']}</span>
+            <span style="display:inline-flex; align-items:center; padding:5px 12px; border-radius:999px; font-size:0.82rem; font-weight:700; background:#18181b; color:#faf9f6;">권장 적립 배수 {mult_short}</span>
             <span style="font-size:0.78rem; font-weight:600; color:#57534e; background:#ece8e0; padding:4px 10px; border-radius:999px;">핵심 조건 {buy_idx['met_count']}/{len(buy_idx['items'])} 완전 충족</span>
           </div>
-          <div style="font-size:0.86rem; color:#57534e; margin-top:7px;">{buy_idx['comment']}</div>
+          <div style="font-size:0.86rem; color:#57534e; margin-top:7px;">{buy_idx['comment']} <span style="color:#1c1917; font-weight:600;">({mult_action})</span></div>
         </div>
         <div style="min-width:280px; flex:1.15; max-width:460px;">
           <div style="position:relative; height:12px; display:flex; gap:2px; padding:1px; background:rgba(28,25,23,0.06); border-radius:999px; margin-top:6px;">
