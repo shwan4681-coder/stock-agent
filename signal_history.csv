@@ -1,2 +1,3 @@
 us_date,logged_kst,model_id,score,grade,multiplier,fg,rsi,mfi,vix,vix_ratio,dd_pct,disp200_pct,rev_pts,rev_label,nq_close,sp_close
 2026-12-16,2026-12-17T23:25:43+09:00,M3-slim-2026-12-17,51,NEUTRAL,1배,24.97,41.68,43.92,22.05,0.8996,-15.42,-7.15,0,반전 대기,23448.50,6974.08
+2026-12-17,2026-12-18T04:29:47+09:00,M3-slim-2026-12-17,47,NEUTRAL,1배,31.86,50.96,43.93,20.48,0.9172,-12.23,-3.68,5,신용안정(HYG),24332.71,7171.42
