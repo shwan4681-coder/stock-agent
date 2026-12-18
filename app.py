@@ -104,6 +104,10 @@ from policy_rates import (
     load_policy_rates_and_dotplot,
     render_policy_rates_summary_html,
 )
+import leverage_strategy
+if getattr(leverage_strategy, "STRATEGY_REV", "") != "s1_qqq_qld_usd":
+    importlib.reload(leverage_strategy)
+from leverage_strategy import render_leverage_strategy_page
 import ui_components
 if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v3":
     importlib.reload(ui_components)
@@ -285,7 +289,7 @@ briefing = generate_agent_briefing(data, buy_idx=market_buy_idx)
 kst_now = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M:%S KST")
 
 # ---------------- Lazy Navigation ----------------
-nav_options = ["📊 시장현황", "👑 주식발굴", "🌍 거시지표", "📜 폭락사건", "🧮 분할매수"]
+nav_options = ["📊 시장현황", "👑 주식발굴", "🌍 거시지표", "📜 폭락사건", "🧮 분할매수", "⚖️ 내 전략"]
 active_page = st.segmented_control(
     "메뉴",
     options=nav_options,
@@ -1076,6 +1080,9 @@ elif active_page == "📜 폭락사건":
         bt_res = run_buy_index_backtest(BACKTEST_MODES[bt_mode_label])
     st.plotly_chart(build_backtest_signal_chart(bt_res), width="stretch", theme=None)
     st.markdown(render_backtest_tables_html(bt_res), unsafe_allow_html=True)
+
+elif active_page == "⚖️ 내 전략":
+    render_leverage_strategy_page()
 
 st.caption(
     f"데이터 소스: Yahoo Finance ({sp500['symbol']}, {nasdaq['symbol']}) · {fg['source']} | "
