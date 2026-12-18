@@ -22,9 +22,10 @@ from agent_analyzer import (
     classify_drawdown,
     classify_mfi,
     classify_rsi,
+    compute_market_buy_index,
     generate_agent_briefing,
 )
-from indicators import summarize_index
+from indicators import build_fg_proxy_series, summarize_index
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -77,7 +78,7 @@ def rating_to_korean(rating: str) -> tuple[str, str]:
     return "중립", "#eab308"
 
 
-def fetch_fear_greed_standalone(vix_price: float | None) -> dict:
+def fetch_fear_greed_standalone(vix_price: float | None, sp_df: pd.DataFrame | None = None) -> dict:
     try:
         resp = requests.get(CNN_FG_URL, headers=CNN_HEADERS, timeout=15)
         resp.raise_for_status()
@@ -86,6 +87,7 @@ def fetch_fear_greed_standalone(vix_price: float | None) -> dict:
         rating = fg.get("rating", "neutral")
         kr_label, color = rating_to_korean(rating)
         return {
+            "is_fallback": False,
             "score": score,
             "rating": rating,
             "kr_label": kr_label,
@@ -96,14 +98,20 @@ def fetch_fear_greed_standalone(vix_price: float | None) -> dict:
             "previous_1_year": float(fg.get("previous_1_year", score)),
         }
     except Exception:
-        v = vix_price or 20.0
-        est = float(max(5.0, min(95.0, 100.0 - (v - 10.0) * 3.0)))
+        v = float(vix_price or 20.0)
+        if sp_df is not None and not sp_df.empty:
+            vix_s = pd.Series(v, index=sp_df.index)
+            proxy_s = build_fg_proxy_series(sp_df, sp_df["Close"], vix_s)
+            est = float(proxy_s.dropna().iloc[-1])
+        else:
+            est = float(max(0.0, min(100.0, 100.0 - (v - 11.0) * 3.2)))
         rating = "extreme fear" if est < 25 else "fear" if est < 45 else "neutral" if est <= 55 else "greed"
         kr_label, color = rating_to_korean(rating)
         return {
+            "is_fallback": True,
             "score": est,
             "rating": rating,
-            "kr_label": f"{kr_label} (VIX 추정)",
+            "kr_label": f"{kr_label} (추정)",
             "color": color,
             "previous_close": est,
             "previous_1_week": est,
@@ -115,26 +123,19 @@ def fetch_fear_greed_standalone(vix_price: float | None) -> dict:
 def fetch_reversal_context_standalone() -> dict:
     from indicators import summarize_reversal_context
 
-    try:
-        raw = yf.download(
-            ["^VIX", "^VIX3M", "HYG", "IEF"],
-            period="2mo",
-            interval="1d",
-            auto_adjust=True,
-            progress=False,
-            threads=False,
-        )
-        closes = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else pd.DataFrame()
-        if getattr(closes.index, "tz", None) is not None:
-            closes.index = closes.index.tz_localize(None)
-        return summarize_reversal_context(
-            closes["^VIX"].dropna() if "^VIX" in closes.columns else None,
-            closes["^VIX3M"].dropna() if "^VIX3M" in closes.columns else None,
-            closes["HYG"].dropna() if "HYG" in closes.columns else None,
-            closes["IEF"].dropna() if "IEF" in closes.columns else None,
-        )
-    except Exception:
-        return summarize_reversal_context(None, None, None, None)
+    def _safe_close(sym: str) -> pd.Series | None:
+        try:
+            h = _clean_hist(yf.Ticker(sym).history(period="3mo", interval="1d", auto_adjust=True))
+            return h["Close"].dropna() if not h.empty else None
+        except Exception:
+            return None
+
+    return summarize_reversal_context(
+        _safe_close("^VIX"),
+        _safe_close("^VIX3M"),
+        _safe_close("HYG"),
+        _safe_close("IEF"),
+    )
 
 
 def collect_market_snapshot() -> tuple[dict, dict]:
@@ -142,7 +143,7 @@ def collect_market_snapshot() -> tuple[dict, dict]:
     nasdaq = fetch_index_standalone("^IXIC", "NASDAQ 종합")
     nasdaq_100 = fetch_index_standalone("^NDX", "NASDAQ 100")
     vix = fetch_vix_standalone()
-    fg = fetch_fear_greed_standalone(vix.get("price"))
+    fg = fetch_fear_greed_standalone(vix.get("price"), sp_df=sp500.get("df"))
     reversal = fetch_reversal_context_standalone()
     data = {
         "sp500": sp500,
@@ -153,7 +154,8 @@ def collect_market_snapshot() -> tuple[dict, dict]:
         "fear_greed": fg,
         "reversal": reversal,
     }
-    briefing = generate_agent_briefing(data)
+    buy_idx = compute_market_buy_index(data)
+    briefing = generate_agent_briefing(data, buy_idx=buy_idx)
     return data, briefing
 
 

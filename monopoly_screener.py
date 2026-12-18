@@ -325,8 +325,8 @@ def _safe_float(val) -> float | None:
 _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
-SCREENER_SCHEMA_V = "v6_fwd_3y_table"
-MODULE_REV = "r14_fwd_3y_table"
+SCREENER_SCHEMA_V = "v7_dcf_gated_strong_buy"
+MODULE_REV = "r15_dcf_gated_strong_buy"
 
 US_TOP_MCAP_CATALOG: dict[str, tuple[str, str]] = {
     "AAPL": ("애플", "빅테크·플랫폼"),
@@ -1529,7 +1529,8 @@ def analyze_single_stock(
         buy_reasons.append("리버스DCF 저평가")
     buy_points += min(25, val_pts)
 
-    if moat_score >= 80 and buy_points >= 55:
+    val_ok_for_strong = bool(reverse_dcf_pass) or (dcf_upside_pct is not None and dcf_upside_pct >= 0.0)
+    if moat_score >= 80 and buy_points >= 55 and val_ok_for_strong:
         signal = "🟢 강력 매수 관심"
         signal_code = "strong_buy"
         signal_color = "#10b981"
@@ -1537,6 +1538,8 @@ def analyze_single_stock(
         signal = "🔵 분할 매수 관심"
         signal_code = "accumulate"
         signal_color = "#38bdf8"
+        if moat_score >= 80 and buy_points >= 55 and not val_ok_for_strong:
+            buy_reasons.insert(0, "기술적 과매도 · DCF 적정가 상회(분할접근)")
     elif moat_score >= 70:
         signal = "🟡 초우량 · 눌림 대기"
         signal_code = "watch"

@@ -348,7 +348,8 @@ def main() -> int:
     buy_idx = compute_market_buy_index(snapshot)
     fg = snapshot["fear_greed"]
     market_strong = buy_idx["score"] >= MARKET_STRONG_BUY_THRESHOLD
-    extreme_fear = (
+    fg_is_fallback = bool(fg.get("is_fallback", False))
+    extreme_fear = (not fg_is_fallback) and (
         float(fg["score"]) <= EXTREME_FEAR_THRESHOLD
         or "extreme fear" in str(fg.get("rating", "")).lower()
     )
@@ -374,19 +375,42 @@ def main() -> int:
 
     today = _today_kst()
     prev = load_alert_state()
-    same_day = prev.get("date_kst") == today
-    prev_market_alerted = bool(prev.get("market_alerted")) if same_day else False
-    prev_ef_alerted = bool(prev.get("extreme_fear_alerted")) if same_day else False
-    prev_syms = set(prev.get("alerted_tickers", [])) if same_day else set()
 
-    new_market_trigger = market_strong and not prev_market_alerted
-    new_ef_trigger = extreme_fear and not prev_ef_alerted
-    new_tickers = [sym for sym in strong_syms if sym not in prev_syms]
+    def _days_since(date_str: str | None) -> int:
+        if not date_str:
+            return 999
+        try:
+            d0 = datetime.strptime(date_str, "%Y-%m-%d").date()
+            d1 = datetime.strptime(today, "%Y-%m-%d").date()
+            return (d1 - d0).days
+        except Exception:
+            return 999
+
+    prev_market_active = bool(prev.get("market_active", False))
+    prev_ef_active = bool(prev.get("ef_active", False))
+    prev_active_syms = set(prev.get("active_tickers", prev.get("alerted_tickers", [])))
+
+    # Fire on fresh regime entry (False -> True) OR once per 7 days while regime persists (prevents daily spam)
+    new_market_trigger = market_strong and ((not prev_market_active) or _days_since(prev.get("last_market_alert_date")) >= 7)
+    new_ef_trigger = extreme_fear and ((not prev_ef_active) or _days_since(prev.get("last_ef_alert_date")) >= 7)
+    new_tickers = [sym for sym in strong_syms if sym not in prev_active_syms]
 
     should_notify = args.force or new_market_trigger or new_ef_trigger or bool(new_tickers)
 
     if not should_notify:
-        print("No new Strong-Buy or Extreme Fear signals to alert today. Exiting quietly (zero spam).")
+        # Still persist current active regime so future transitions are tracked accurately
+        save_alert_state(
+            {
+                "date_kst": today,
+                "market_active": market_strong,
+                "ef_active": extreme_fear,
+                "active_tickers": sorted(strong_syms),
+                "last_market_alert_date": prev.get("last_market_alert_date") if market_strong else None,
+                "last_ef_alert_date": prev.get("last_ef_alert_date") if extreme_fear else None,
+                "last_sent_kst": prev.get("last_sent_kst", ""),
+            }
+        )
+        print("No new Strong-Buy or Extreme Fear transitions today. Exiting quietly (zero daily spam).")
         return 0
 
     if not market_strong and not extreme_fear and not strong_stocks:
@@ -437,9 +461,11 @@ def main() -> int:
     save_alert_state(
         {
             "date_kst": today,
-            "market_alerted": prev_market_alerted or market_strong,
-            "extreme_fear_alerted": prev_ef_alerted or extreme_fear,
-            "alerted_tickers": sorted(prev_syms.union(strong_syms)),
+            "market_active": market_strong,
+            "ef_active": extreme_fear,
+            "active_tickers": sorted(strong_syms),
+            "last_market_alert_date": today if new_market_trigger else prev.get("last_market_alert_date"),
+            "last_ef_alert_date": today if new_ef_trigger else prev.get("last_ef_alert_date"),
             "last_sent_kst": _now_kst_str(),
         }
     )

@@ -8,7 +8,7 @@ from plotly.subplots import make_subplots
 
 from ui_components import _compact_html
 
-DCA_REV = "m3_slim_dca_v2"
+DCA_REV = "m3_slim_dca_v3"
 
 
 STRATEGIES: dict[str, dict] = {
@@ -391,16 +391,105 @@ def render_m2_multiplier_card(buy_idx: dict, monthly_base: float, currency: str)
     <div class="glass-card" style="padding:20px 24px; margin-bottom:16px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
         <div>
-          <div style="font-size:0.75rem; font-weight:700; color:#78716c;">⚖️ 오늘 점수에 맞춘 실전 매수 가이드 (평소 정기 적립 1배 유지 + 70·85점↑ 여윳돈 스나이퍼 투입)</div>
+          <div style="font-size:0.75rem; font-weight:700; color:#78716c;">⚖️ 트랙 1 (매달 월급 적립) · 평소 정기 적립 1배 유지 + 70·85점↑ 소액 예비비 추가 투입</div>
           <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-top:5px;">
             <span style="font-size:1.55rem; font-weight:800; color:#1c1917; font-variant-numeric:tabular-nums;">이번 권장 매수금: {format_money(rec_amt, currency)}</span>
             <span style="padding:4px 11px; border-radius:999px; font-size:0.82rem; font-weight:700; background:{color}16; color:{color};">현재 {score}점 · {mult_short}</span>
           </div>
-          <div style="font-size:0.79rem; color:#57534e; margin-top:4px;">미국 증시는 상승 기간이 길어 평소에 적립금을 절반으로 줄이면 놀고 있는 현금 때문에 총자산이 줄어듭니다. 평소 월 정기 적립금({format_money(monthly_base, currency)})은 100% 그대로 유지하고, 따로 모아둔 보너스·예비 현금만 70점↑·85점↑ 경보 때 추가 투입하세요. (예비 현금 단순 보유 대비 총자산 73.5% 우위)</div>
+          <div style="font-size:0.79rem; color:#57534e; margin-top:4px;">새로 들어오는 월급 적립금({format_money(monthly_base, currency)})은 현금으로 놀리지 말고 매달 1배 그대로 넣는 것이 가장 유리합니다. 매달 조금씩 따로 떼어 모은 소액 예비비만 70점↑·85점↑ 공포 경보 때 보태세요. (목돈을 통째로 묵혀두고 신호를 기다리면 상승장을 놓쳐 손해입니다 — 이미 모인 목돈은 아래 <b>70/30 사다리</b>로 운용하세요.)</div>
         </div>
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:8px;">
         {"".join(cells)}
+      </div>
+    </div>
+    """)
+
+
+def render_ladder_70_30_card(
+    portfolio_amount: float,
+    ath_price: float,
+    current_price: float,
+    cycle_min_low: float | None,
+    asset_badge: str,
+    currency: str,
+) -> str:
+    """Render live 70/30 Drawdown Rebalancing Ladder guide for lump-sum portfolio management."""
+    cur_dd_pct = ((current_price / ath_price) - 1.0) * 100.0 if ath_price > 0 else 0.0
+    low_ref = min(current_price, float(cycle_min_low)) if (cycle_min_low and cycle_min_low > 0) else current_price
+    cycle_max_dd_pct = ((low_ref / ath_price) - 1.0) * 100.0 if ath_price > 0 else cur_dd_pct
+
+    # Reset cycle to 0/6 (70/30) once price recovers within -1.0% of peak; otherwise hold highest reached rung
+    if cur_dd_pct >= -1.0:
+        reached_step = 0
+    else:
+        reached_step = min(6, max(0, int(abs(min(0.0, cycle_max_dd_pct)) // 5.0)))
+
+    target_eq_pct = 70 + reached_step * 5
+    target_cash_pct = 100 - target_eq_pct
+    eq_amt = portfolio_amount * (target_eq_pct / 100.0)
+    cash_amt = portfolio_amount * (target_cash_pct / 100.0)
+    reload_price = ath_price * 0.99
+    reload_gap_pct = ((reload_price / current_price) - 1.0) * 100.0 if current_price > 0 else 0.0
+
+    if reached_step < 6:
+        next_lvl = (reached_step + 1) * 5
+        next_price = ath_price * (1.0 - next_lvl / 100.0)
+        next_gap_pct = ((next_price / current_price) - 1.0) * 100.0 if current_price > 0 else 0.0
+        next_txt = f"다음 {reached_step + 1}단계(-{next_lvl}%): {next_price:,.0f} ({next_gap_pct:+.1f}%)"
+    else:
+        next_txt = "6단계(-30%) 전원 투입 완료 · 전고점 회복 대기"
+
+    rungs = [
+        (0, "평소 (0~-4.9%)", 70, 30, ath_price),
+        (1, "1단계 (-5%)", 75, 25, ath_price * 0.95),
+        (2, "2단계 (-10%)", 80, 20, ath_price * 0.90),
+        (3, "3단계 (-15%)", 85, 15, ath_price * 0.85),
+        (4, "4단계 (-20%)", 90, 10, ath_price * 0.80),
+        (5, "5단계 (-25%)", 95, 5, ath_price * 0.75),
+        (6, "6단계 (-30%)", 100, 0, ath_price * 0.70),
+    ]
+    rung_cells = []
+    for step_i, lbl, eq_p, ca_p, trig_px in rungs:
+        is_now = step_i == reached_step
+        is_passed = step_i < reached_step
+        bg = "#18181b" if is_now else ("#dcfce7" if is_passed else "#f2efe9")
+        fg = "#faf9f6" if is_now else ("#14532d" if is_passed else "#1c1917")
+        sub = "#d6d3d1" if is_now else ("#15803d" if is_passed else "#78716c")
+        bd = "1.5px solid #18181b" if is_now else ("1px solid rgba(21,128,61,0.28)" if is_passed else "1px solid rgba(28,25,23,0.08)")
+        badge = " · 현재 유지" if is_now else (" · 체결됨" if is_passed else "")
+        px_str = f"고점 {trig_px:,.0f}" if step_i == 0 else f"≤ {trig_px:,.0f}"
+        rung_cells.append(
+            f'<div style="background:{bg}; border:{bd}; border-radius:11px; padding:9px 10px;">'
+            f'<div style="font-size:0.69rem; font-weight:700; color:{sub}; white-space:nowrap;">{lbl}{badge}</div>'
+            f'<div style="font-size:0.86rem; font-weight:800; color:{fg}; margin-top:3px;">주식 {eq_p}% : 현금 {ca_p}%</div>'
+            f'<div style="font-size:0.72rem; color:{sub}; margin-top:2px; font-variant-numeric:tabular-nums;">{px_str}</div>'
+            f'</div>'
+        )
+
+    cycle_note = (
+        f"이번 조정 최저점 {cycle_max_dd_pct:.1f}% 기준 {reached_step}/6단계 진입 유지 중 (현재 {cur_dd_pct:.1f}%)"
+        if (reached_step > 0 and cycle_max_dd_pct < cur_dd_pct - 0.3)
+        else f"현재 고점 대비 {cur_dd_pct:.1f}% ({reached_step}/6단계)"
+    )
+
+    return _compact_html(f"""
+    <div class="glass-card" style="padding:20px 24px; margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.75rem; font-weight:700; color:#78716c;">🪜 트랙 2 (이미 모인 목돈 운용) · 70/30 낙폭 사다리 리밸런싱</span>
+            <span class="ticker-badge">{asset_badge}</span>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-top:5px;">
+            <span style="font-size:1.45rem; font-weight:800; color:#1c1917; font-variant-numeric:tabular-nums;">현재 {reached_step}/6단계 · 주식 {target_eq_pct}% ({format_money(eq_amt, currency)}) / 달러현금 {target_cash_pct}% ({format_money(cash_amt, currency)})</span>
+          </div>
+          <div style="font-size:0.78rem; color:#1d4ed8; font-weight:600; margin-top:4px; font-variant-numeric:tabular-nums;">📍 {cycle_note} · {next_txt} · 🔄 전고점 회복({reload_price:,.0f}, {reload_gap_pct:+.1f}%) 시 다시 70:30 복귀</div>
+          <div style="font-size:0.77rem; color:#57534e; margin-top:5px; line-height:1.45;">평소 <b>주식 70% : 달러 단기채·MMF(SGOV 등) 30%</b>를 유지하다가, 고점 대비 -5% 빠질 때마다 현금에서 +5%p씩 주식을 사고(-30%에 100%), <b>전고점(-1% 이내)을 회복하면 일부 되팔아 다시 현금 30% 총알을 채우는 규칙</b>입니다. (98년 S&amp;P·55년 나스닥 전 시대에서 고정 70/30 대비 78~89% 승률 · 순수 타이밍 +3.5~5.5% 검증 · 양도세 절감을 위해 ISA·연금 계좌 우선 권장)</div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(128px, 1fr)); gap:7px;">
+        {"".join(rung_cells)}
       </div>
     </div>
     """)

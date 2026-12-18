@@ -533,7 +533,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m3_slim_ui_v2"
+UI_REV = "m3_slim_ui_v3"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
@@ -727,11 +727,18 @@ def render_fear_greed_card(fg: dict) -> str:
         x2, y2 = cx + r * math.cos(a2), cy - r * math.sin(a2)
         return f"M {x1:.1f} {y1:.1f} A {r:.0f} {r:.0f} 0 0 1 {x2:.1f} {y2:.1f}"
 
+    is_fb = bool(fg.get("is_fallback", False))
+    src_badge = (
+        '<span class="ticker-badge" style="background:#fef3c7; color:#b45309;">⚠️ 추정치 (CNN 지연)</span>'
+        if is_fb
+        else '<span class="ticker-badge">CNN</span>'
+    )
+
     return _compact_html(f"""
     <div class="glass-card">
       <div class="card-kicker">
         <span>공포 · 탐욕 지수</span>
-        <span class="ticker-badge">CNN</span>
+        {src_badge}
       </div>
       <div style="display:flex; flex-direction:column; align-items:center; margin-top:4px;">
         <svg viewBox="0 0 260 116" width="100%" style="max-width:246px; overflow:visible;">

@@ -14,7 +14,7 @@ import indicators
 if getattr(indicators, "IND_REV", "") != "m3_slim_ind_v2":
     importlib.reload(indicators)
 import agent_analyzer
-if getattr(agent_analyzer, "AGENT_REV", "") != "m3_slim_v1":
+if getattr(agent_analyzer, "AGENT_REV", "") != "m3_slim_v2":
     importlib.reload(agent_analyzer)
 from agent_analyzer import (
     ask_gemini_agent,
@@ -42,11 +42,11 @@ from crash_history import (
     render_history_summary_cards,
 )
 import data_fetcher
-if getattr(data_fetcher, "FETCHER_REV", "") != "m3_slim_v1":
+if getattr(data_fetcher, "FETCHER_REV", "") != "m3_slim_v2":
     importlib.reload(data_fetcher)
 from data_fetcher import load_all_market_data
 import dca_calculator
-if getattr(dca_calculator, "DCA_REV", "") != "m3_slim_dca_v2":
+if getattr(dca_calculator, "DCA_REV", "") != "m3_slim_dca_v3":
     importlib.reload(dca_calculator)
 from dca_calculator import (
     STRATEGIES,
@@ -55,6 +55,7 @@ from dca_calculator import (
     compute_weights,
     render_dca_summary_cards,
     render_dca_table_html,
+    render_ladder_70_30_card,
     render_m2_multiplier_card,
 )
 from macro_dashboard import (
@@ -72,7 +73,7 @@ from market_leaders import (
     scan_wall_street_leaders,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r14_fwd_3y_table":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r15_dcf_gated_strong_buy":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
@@ -104,7 +105,7 @@ from policy_rates import (
     render_policy_rates_summary_html,
 )
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v2":
+if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v3":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
@@ -278,8 +279,8 @@ sp500 = data["sp500"]
 nasdaq = data["nasdaq"]
 fg = data["fear_greed"]
 vix = data["vix"]
-briefing = generate_agent_briefing(data)
 market_buy_idx = compute_market_buy_index(data)
+briefing = generate_agent_briefing(data, buy_idx=market_buy_idx)
 
 kst_now = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M:%S KST")
 
@@ -543,21 +544,28 @@ elif active_page == "🧮 분할매수":
             )
 
     # Resolve ATH & Current price from live data or manual input
+    cycle_min_low = None
     if "^IXIC" in dca_target:
         ref_idx = data["nasdaq_comp"]
         ath_price = ref_idx["ath_price"]
         cur_price = ref_idx["price"]
         asset_badge = "NASDAQ ^IXIC"
+        if ref_idx.get("df") is not None and ref_idx.get("ath_date") is not None:
+            cycle_min_low = float(ref_idx["df"].loc[ref_idx["ath_date"] :, "Low"].min())
     elif "^NDX" in dca_target:
         ref_idx = data["nasdaq_100"]
         ath_price = ref_idx["ath_price"]
         cur_price = ref_idx["price"]
         asset_badge = "NASDAQ 100 ^NDX"
+        if ref_idx.get("df") is not None and ref_idx.get("ath_date") is not None:
+            cycle_min_low = float(ref_idx["df"].loc[ref_idx["ath_date"] :, "Low"].min())
     elif "^GSPC" in dca_target:
         ref_idx = data["sp500"]
         ath_price = ref_idx["ath_price"]
         cur_price = ref_idx["price"]
         asset_badge = "S&P 500 ^GSPC"
+        if ref_idx.get("df") is not None and ref_idx.get("ath_date") is not None:
+            cycle_min_low = float(ref_idx["df"].loc[ref_idx["ath_date"] :, "Low"].min())
     else:
         m1, m2 = st.columns(2, gap="medium")
         with m1:
@@ -565,6 +573,12 @@ elif active_page == "🧮 분할매수":
         with m2:
             cur_price = float(st.number_input("현재 가격 입력", min_value=0.01, value=420.0, step=10.0))
         asset_badge = "직접 입력"
+        cycle_min_low = cur_price
+
+    st.markdown(
+        render_ladder_70_30_card(seed_amount, ath_price, cur_price, cycle_min_low, asset_badge, currency),
+        unsafe_allow_html=True,
+    )
 
     # Control Row 2: Strategy + Drawdown settings
     s_col1, s_col2, s_col3 = st.columns([2.0, 1.0, 1.0], gap="medium")

@@ -195,34 +195,35 @@ def render_seoul_realestate_app() -> None:
         st.divider()
         st.markdown("### 🔑 무료 공공 API 키 연동 (선택)")
         st.caption("무료 키 입력 시 국토부 최신 실거래가 · 한은 ECOS 20년 금리 · R-ONE 지수를 실시간 결합합니다.")
-        molit_key = st.text_input(
+        molit_key_in = st.text_input(
             "공공데이터포털 API Key (국토부 실거래가)",
-            value=os.getenv("DATA_GO_KR_API_KEY", ""),
             type="password",
-            placeholder="data.go.kr Decoding Key",
+            placeholder="data.go.kr Decoding Key (미입력 시 서버 설정값 사용)",
             key="re_molit_key",
         )
-        ecos_key = st.text_input(
+        ecos_key_in = st.text_input(
             "한국은행 ECOS API Key (20년 금리·CSI)",
-            value=os.getenv("ECOS_API_KEY", ""),
             type="password",
-            placeholder="ecos.bok.or.kr Key",
+            placeholder="ecos.bok.or.kr Key (미입력 시 서버 설정값 사용)",
             key="re_ecos_key",
         )
-        reb_key = st.text_input(
+        reb_key_in = st.text_input(
             "한국부동산원 R-ONE API Key (월간 지수)",
-            value=os.getenv("REB_API_KEY", ""),
             type="password",
-            placeholder="reb.or.kr/r-one Key",
+            placeholder="reb.or.kr/r-one Key (미입력 시 서버 설정값 사용)",
             key="re_reb_key",
         )
-        gemini_key = st.text_input(
+        gemini_key_in = st.text_input(
             "Gemini API Key (AI Q&A, 선택)",
-            value=os.getenv("GEMINI_API_KEY", ""),
             type="password",
-            placeholder="AIza...",
+            placeholder="AIza... (미입력 시 서버 설정값 사용)",
             key="re_gemini_key",
         )
+        # Resolve server-side secrets without ever sending env vars to visitor browsers
+        molit_key = molit_key_in.strip() or os.getenv("DATA_GO_KR_API_KEY", "").strip()
+        ecos_key = ecos_key_in.strip() or os.getenv("ECOS_API_KEY", "").strip()
+        reb_key = reb_key_in.strip() or os.getenv("REB_API_KEY", "").strip()
+        gemini_key = gemini_key_in.strip() or os.getenv("GEMINI_API_KEY", "").strip()
 
         if st.button("🔄 캐시 비우고 새로고침", width="stretch", key="re_refresh_btn"):
             st.cache_data.clear()

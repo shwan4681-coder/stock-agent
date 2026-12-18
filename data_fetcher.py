@@ -16,7 +16,7 @@ from indicators import (
     summarize_reversal_context,
 )
 
-FETCHER_REV = "m3_slim_v1"
+FETCHER_REV = "m3_slim_v2"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -168,18 +168,24 @@ def fetch_fear_and_greed() -> dict:
             "history": hist_df,
         }
     except Exception as exc:
-        # Resilient fallback derived from VIX if CNN temporarily rate-limits
+        # Calibrated fallback using VIX + S&P 500 125d momentum + RSI (r=0.77 with CNN)
         vix = fetch_vix()
-        vix_val = vix.get("price") or 20.0
-        est_score = float(max(5.0, min(95.0, 100.0 - (vix_val - 10.0) * 3.0)))
+        vix_val = float(vix.get("price") or 20.0)
+        try:
+            sp_hist = _clean_yf_history(yf.Ticker("^GSPC").history(period="1y", interval="1d", auto_adjust=False))
+            vix_s = pd.Series(vix_val, index=sp_hist.index)
+            proxy_s = build_fg_proxy_series(sp_hist, sp_hist["Close"], vix_s)
+            est_score = float(proxy_s.dropna().iloc[-1])
+        except Exception:
+            est_score = float(max(0.0, min(100.0, 100.0 - (vix_val - 11.0) * 3.2)))
         rating = score_to_rating(est_score)
         kr_label, color = rating_to_korean(rating)
         return {
-            "source": f"VIX 추정치 (CNN 일시 오류: {exc})",
+            "source": f"VIX·모멘텀 추정치 (CNN 일시 지연: {exc})",
             "is_fallback": True,
             "score": est_score,
             "rating": rating,
-            "kr_label": kr_label,
+            "kr_label": f"{kr_label} (추정)",
             "color": color,
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "previous_close": est_score,

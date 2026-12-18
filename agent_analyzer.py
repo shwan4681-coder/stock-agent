@@ -50,38 +50,34 @@ def classify_drawdown(dd_pct: float) -> tuple[str, str]:
     return "약세장 (Bear Market)", "#ef4444"
 
 
-def generate_agent_briefing(data: dict) -> dict:
-    """Synthesize S&P 500, NASDAQ (RSI/MFI), Drawdown, and Fear & Greed into an actionable agent report."""
+def generate_agent_briefing(data: dict, buy_idx: dict | None = None) -> dict:
+    """Synthesize S&P 500, NASDAQ (RSI/MFI), Drawdown, and Fear & Greed into a unified briefing aligned with v3 Buy Index."""
     sp = data["sp500"]
     nq = data["nasdaq"]
     fg = data["fear_greed"]
     vix = data["vix"]
 
-    score = 50  # 0 (극단적 과열/주의) ~ 100 (역발상 매수 기회)
     signals: list[dict] = []
 
     # 1. Fear & Greed signal
     fg_score = fg["score"]
     if fg_score <= 25:
-        score += 18
         signals.append({
             "tag": "공포·탐욕",
             "tone": "opportunity",
-            "text": f"CNN 공포·탐욕 지수가 {fg_score:.1f}점({fg['kr_label']})으로 극심한 투심 위축 구간입니다. 역사적으로 중장기 분할 매수 승률이 높았던 영역입니다.",
+            "text": f"CNN 공포·탐욕 지수가 {fg_score:.1f}점({fg['kr_label']})으로 극심한 투심 위축 구간입니다. 겁먹고 정기 적립을 멈추지 말아야 할 영역입니다.",
         })
     elif fg_score <= 45:
-        score += 8
         signals.append({
             "tag": "공포·탐욕",
             "tone": "info",
             "text": f"공포·탐욕 지수 {fg_score:.1f}점({fg['kr_label']})으로 투자 심리가 보수적입니다.",
         })
     elif fg_score >= 75:
-        score -= 18
         signals.append({
             "tag": "공포·탐욕",
             "tone": "warning",
-            "text": f"공포·탐욕 지수 {fg_score:.1f}점({fg['kr_label']})으로 시장 과열 신호입니다. 신규 추격 매수보다 현금 비중 관리가 유리합니다.",
+            "text": f"공포·탐욕 지수 {fg_score:.1f}점({fg['kr_label']})으로 시장 과열 신호입니다. 정기 적립 외 여윳돈 추격 매수는 자제하세요.",
         })
     else:
         signals.append({
@@ -95,14 +91,12 @@ def generate_agent_briefing(data: dict) -> dict:
     nq_mfi = nq.get("mfi")
     if nq_rsi is not None and nq_mfi is not None:
         if nq_rsi <= 35 and nq_mfi <= 30:
-            score += 17
             signals.append({
                 "tag": "나스닥 RSI/MFI",
                 "tone": "opportunity",
-                "text": f"{nq['name']} RSI({nq_rsi:.1f})와 MFI({nq_mfi:.1f})가 동반 과매도권에 진입했습니다. 가격과 거래량 자금 흐름 모두 단기 바닥 신호를 가리킵니다.",
+                "text": f"{nq['name']} RSI({nq_rsi:.1f})와 MFI({nq_mfi:.1f})가 동반 과매도권에 진입했습니다. 가격과 거래량 자금 흐름 모두 단기 바닥권에 가깝습니다.",
             })
         elif nq_rsi >= 70 or nq_mfi >= 80:
-            score -= 15
             signals.append({
                 "tag": "나스닥 RSI/MFI",
                 "tone": "warning",
@@ -133,21 +127,18 @@ def generate_agent_briefing(data: dict) -> dict:
     sp_dd = sp["dd_ath_pct"]
     nq_dd = nq["dd_ath_pct"]
     if nq_dd <= -20.0:
-        score += 15
         signals.append({
             "tag": "고점 대비 낙폭",
             "tone": "opportunity",
-            "text": f"{nq['name']} 고점 대비 {nq_dd:.2f}%(약세장 진입), S&P 500 {sp_dd:.2f}% 하락 상태입니다. 고점 회복 시 +{nq['recovery_ath_pct']:.1f}% 상승 여력이 존재합니다.",
+            "text": f"{nq['name']} 10년 고점 대비 {nq_dd:.2f}%(약세장 진입), S&P 500 {sp_dd:.2f}% 하락 상태입니다. 고점 회복 시 +{nq['recovery_ath_pct']:.1f}% 상승 여력이 존재합니다.",
         })
     elif nq_dd <= -10.0 or sp_dd <= -10.0:
-        score += 8
         signals.append({
             "tag": "고점 대비 낙폭",
             "tone": "info",
             "text": f"S&P 500 고점 대비 {sp_dd:.2f}%, {nq['name']} {nq_dd:.2f}%로 조정장(Correction) 구간입니다. 급락 시 단계적 분할 접근 전략이 유효합니다.",
         })
     else:
-        score -= 5
         signals.append({
             "tag": "고점 대비 낙폭",
             "tone": "neutral",
@@ -170,24 +161,11 @@ def generate_agent_briefing(data: dict) -> dict:
                 "text": f"VIX {vix_price:.2f}로 시장 변동성이 안정적인 구간입니다.",
             })
 
-    score = max(0, min(100, score))
-
-    if score >= 75:
-        stance = "역발상 분할 매수 관심 구간"
-        stance_color = "#10b981"
-        summary = "극단적 공포와 고점 대비 큰 낙폭이 겹친 구간입니다. 변동성을 감안해 3~5회 이상 시간 분산 매수를 고려해볼 만한 자리입니다."
-    elif score >= 60:
-        stance = "점진적 매집 · 저점 탐색"
-        stance_color = "#38bdf8"
-        summary = "조정 구간에서 기술적 과매도 또는 심리 위축 신호가 감지됩니다. 핵심 지수 ETF 중심으로 분할 접근을 검토할 수 있습니다."
-    elif score >= 42:
-        stance = "중립 · 추세 확인 관망"
-        stance_color = "#eab308"
-        summary = "뚜렷한 과매도나 과열 신호가 섞여 있는 균형 구간입니다. 기존 보유 비중을 유지하며 추세 방향을 확인하세요."
-    else:
-        stance = "단기 과열 경계 · 리스크 관리"
-        stance_color = "#ef4444"
-        summary = "고점 부근 과열 및 탐욕 신호가 우세합니다. 추격 매수를 자제하고 일부 수익 실현 또는 현금 비중 확보를 권장합니다."
+    resolved_idx = buy_idx if buy_idx is not None else compute_market_buy_index(data)
+    score = int(resolved_idx["score"])
+    stance = resolved_idx["grade"]
+    stance_color = resolved_idx["color"]
+    summary = f"{resolved_idx['comment']} — {resolved_idx['multiplier_action']}"
 
     return {
         "score": score,
@@ -198,7 +176,7 @@ def generate_agent_briefing(data: dict) -> dict:
     }
 
 
-AGENT_REV = "m3_slim_v1"
+AGENT_REV = "m3_slim_v2"
 
 
 def compute_market_buy_index(data: dict) -> dict:
