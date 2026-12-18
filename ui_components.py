@@ -533,7 +533,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m3_slim_ui_v1"
+UI_REV = "m3_slim_ui_v2"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
@@ -598,11 +598,11 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
             f'<span style="font-size:0.72rem; font-weight:600; color:#57534e; font-variant-numeric:tabular-nums;">합계: {pts_sum_expr} = {score}점 (4가지 반전 조건 중 최고 1개만 반영 · 모두 미충족 시 0점)</span>'
             '</div>'
             f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:7px;">{"".join(rev_rows)}</div>'
-            '<div style="margin-top:8px; font-size:0.71rem; color:#57534e; line-height:1.45;">💡 <b style="color:#1c1917;">이 지수 읽는 법:</b> 비슷한 신호(RSI·MFI, VIX 패닉) 중복을 빼고 서로 다른 5가지 관점(심리 · 과매도 · 공포변동성 · 10년고점 낙폭 · 반전확인)을 각 20점씩 합산합니다. 비쌀 때(44점↓)는 평소 절반만 사서 현금을 모아두고, 70점↑엔 2배 · 85점↑엔 3배씩 나눠 사서 평균 매수가를 낮추는 용도입니다.</div>'
+            '<div style="margin-top:8px; font-size:0.71rem; color:#57534e; line-height:1.45;">💡 <b style="color:#1c1917;">이 지수 읽는 법:</b> 비슷한 신호(RSI·MFI, VIX 패닉) 중복을 빼고 서로 다른 5가지 관점(심리 · 과매도 · 공포변동성 · 10년고점 낙폭 · 반전확인)을 각 20점씩 합산한 바닥 경보기입니다. 평소(0~69점)엔 월 정기 적립금(1배)을 깎지 말고 그대로 유지해 상승장 소외를 막고, 따로 모아둔 보너스·여윳돈만 70점↑에 1차 추가 투입 · 85점↑에 집중 분할 투입하세요.</div>'
             '</div>'
         )
 
-    mult_short = buy_idx.get("multiplier_short", "1배")
+    mult_short = buy_idx.get("multiplier_short", "정기 1배 유지")
     mult_action = buy_idx.get("multiplier_action", "")
     return _compact_html(f"""
     <div class="glass-card" style="margin-bottom:18px; padding:22px 26px;">
@@ -615,7 +615,7 @@ def render_market_buy_index_card(buy_idx: dict) -> str:
           <div style="display:flex; align-items:center; gap:10px; margin-top:6px; flex-wrap:wrap;">
             <span style="font-size:2.35rem; font-weight:800; letter-spacing:-0.04em; color:#1c1917; font-variant-numeric:tabular-nums; line-height:1;">{score}<span style="font-size:1.05rem; font-weight:600; color:#78716c;"> / 100</span></span>
             <span style="display:inline-flex; align-items:center; padding:6px 15px; border-radius:999px; font-size:0.94rem; font-weight:700; background:{color}16; color:{color}; border:1px solid {color}38;">{buy_idx['grade']}</span>
-            <span style="display:inline-flex; align-items:center; padding:5px 12px; border-radius:999px; font-size:0.82rem; font-weight:700; background:#18181b; color:#faf9f6;">평소 투자금의 {mult_short} 매수</span>
+            <span style="display:inline-flex; align-items:center; padding:5px 12px; border-radius:999px; font-size:0.82rem; font-weight:700; background:#18181b; color:#faf9f6;">{mult_short}</span>
             <span style="font-size:0.78rem; font-weight:600; color:#57534e; background:#ece8e0; padding:4px 10px; border-radius:999px;">핵심 조건 {buy_idx['met_count']}/{len(buy_idx['items'])} 완전 충족</span>
           </div>
           <div style="font-size:0.85rem; color:#57534e; margin-top:7px;">{buy_idx['comment']}</div>

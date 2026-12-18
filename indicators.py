@@ -143,50 +143,50 @@ def summarize_index(df: pd.DataFrame, symbol: str, name: str) -> dict:
     }
 
 
-IND_REV = "m3_slim_ind_v1"
+IND_REV = "m3_slim_ind_v2"
 MODEL_FREEZE_ID = "M3-slim-2026-12-17"
 MODEL_FREEZE_DATE = "2026-12-17"
 
 
 def compute_buy_multiplier(score: int) -> dict:
-    """Return score-based split-buy guide relative to usual monthly investment (permanently frozen v3-slim)."""
+    """Return action guide: always keep 1x regular monthly DCA (zero cash drag) + deploy extra reserve only at >=70 / >=85."""
     if score >= 85:
         return {
             "multiplier": 3.0,
-            "short": "3배",
-            "label": "평소 투자금의 3배 (집중 분할)",
-            "action": "예: 매달 100만원 투자 시 → 300만원 집중 분할 (2~3주 간격)",
+            "short": "1배+스나이퍼",
+            "label": "정기 1배 유지 + 여윳돈 스나이퍼 집중 투입",
+            "action": "예: 월 정기 적립(100만원) 유지 + 따로 모아둔 여윳돈(예: +200만원) 집중 분할 투입",
             "color": "#15803d",
         }
     if score >= 70:
         return {
             "multiplier": 2.0,
-            "short": "2배",
-            "label": "평소 투자금의 2배 (분할 확대)",
-            "action": "예: 매달 100만원 투자 시 → 200만원 분할 매수 (추가 하락 여력 유보)",
+            "short": "1배+여윳돈",
+            "label": "정기 1배 유지 + 모아둔 여윳돈 1차 분할 투입",
+            "action": "예: 월 정기 적립(100만원) 유지 + 모아둔 여윳돈(예: +100만원) 2~3주 간격 추가 매수",
             "color": "#1d4ed8",
         }
     if score >= 45:
         return {
             "multiplier": 1.0,
-            "short": "1배",
-            "label": "평소 투자금 그대로 (1배 유지)",
-            "action": "예: 매달 100만원 투자 시 → 평소대로 100만원 그대로 매수",
+            "short": "정기 1배 유지",
+            "label": "평소 정기 적립금 그대로 유지 (1배)",
+            "action": "예: 매달 100만원 적립 시 → 깎지 말고 평소대로 100만원 그대로 적립 (여윳돈은 70점↑ 대기)",
             "color": "#b45309",
         }
     if score >= 25:
         return {
-            "multiplier": 0.5,
-            "short": "절반(0.5배)",
-            "label": "평소 투자금의 절반 (0.5배 · 현금 비축)",
-            "action": "예: 매달 100만원 투자 시 → 50만원만 사고 50만원은 하락장 대비 현금 보관",
+            "multiplier": 1.0,
+            "short": "정기 1배(여윳돈비축)",
+            "label": "정기 적립 1배 유지 · 여윳돈은 현금 비축",
+            "action": "월 정기 적립금(1배)은 줄이지 말고 그대로 사되, 보너스·여윳돈은 파킹통장에 모아두세요",
             "color": "#c2410c",
         }
     return {
-        "multiplier": 0.5,
-        "short": "절반 이하",
-        "label": "신규 추격 자제 · 절반 이하만 매수",
-        "action": "과열 구간: 신규 매수를 멈추거나 평소 절반(50만원) 이하만 사고 현금 확보",
+        "multiplier": 1.0,
+        "short": "정기 1배(추격금지)",
+        "label": "정기 적립 1배 유지 · 추가 추격매수 금지",
+        "action": "과열 구간: 월 정기 적립(1배)만 기계적으로 유지하고, 여윳돈 추가·추격 매수는 멈추세요",
         "color": "#b91c1c",
     }
 

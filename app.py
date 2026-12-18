@@ -11,7 +11,7 @@ import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 
 import indicators
-if getattr(indicators, "IND_REV", "") != "m3_slim_ind_v1":
+if getattr(indicators, "IND_REV", "") != "m3_slim_ind_v2":
     importlib.reload(indicators)
 import agent_analyzer
 if getattr(agent_analyzer, "AGENT_REV", "") != "m3_slim_v1":
@@ -22,7 +22,7 @@ from agent_analyzer import (
     generate_agent_briefing,
 )
 import backtest_view
-if getattr(backtest_view, "BACKTEST_REV", "") != "m3_slim_bt_v1":
+if getattr(backtest_view, "BACKTEST_REV", "") != "m3_slim_bt_v2":
     importlib.reload(backtest_view)
 from backtest_view import (
     BACKTEST_MODES,
@@ -46,7 +46,7 @@ if getattr(data_fetcher, "FETCHER_REV", "") != "m3_slim_v1":
     importlib.reload(data_fetcher)
 from data_fetcher import load_all_market_data
 import dca_calculator
-if getattr(dca_calculator, "DCA_REV", "") != "m3_slim_dca_v1":
+if getattr(dca_calculator, "DCA_REV", "") != "m3_slim_dca_v2":
     importlib.reload(dca_calculator)
 from dca_calculator import (
     STRATEGIES,
@@ -104,7 +104,7 @@ from policy_rates import (
     render_policy_rates_summary_html,
 )
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v1":
+if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v2":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
@@ -475,7 +475,7 @@ elif active_page == "🧮 분할매수":
         unsafe_allow_html=True,
     )
     st.caption(
-        "오늘 매수지수 점수에 맞춰 평소 매달 투자하는 금액의 몇 배(절반~3배)를 넣을지 알려드리고, 고점 대비 -5% 하락 구간별 분할 매수 금액과 예상 평단가도 함께 계산합니다."
+        "평소 월 정기 적립금(1배)은 깎지 않고 그대로 유지하면서 70점↑·85점↑ 바닥 경보 때 여윳돈을 얼마나 추가 투입할지 안내하고, 고점 대비 -5% 하락 구간별 분할 매수 금액과 예상 평단가도 함께 계산합니다."
     )
 
     # Control Row 0: Score-Based Monthly Buy Amount Guide
@@ -491,7 +491,7 @@ elif active_page == "🧮 분할매수":
                 max_value=500_000,
                 value=100,
                 step=10,
-                help="예: 100만원 입력 → 비쌀 땐 50만원(절반), 보통 땐 100만원(1배), 70점↑ 200만원(2배), 85점↑ 300만원(3배)",
+                help="예: 100만원 입력 → 평소(0~69점)엔 깎지 않고 100만원 그대로 적립, 70점↑ 여윳돈 보태 200만원, 85점↑ 여윳돈 집중 300만원",
             )
             monthly_base = float(monthly_man) * 10_000.0
         else:

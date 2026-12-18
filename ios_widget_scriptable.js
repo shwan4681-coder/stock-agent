@@ -388,11 +388,10 @@ async function loadSignal() {
 }
 
 function buyMultiplierShort(score) {
-  if (score >= 85) return "3배";
-  if (score >= 70) return "2배";
-  if (score >= 45) return "1배";
-  if (score >= 25) return "0.5배";
-  return "절반↓";
+  if (score >= 85) return "스나이퍼";
+  if (score >= 70) return "+여윳돈";
+  if (score >= 25) return "정기1배";
+  return "추격금지";
 }
 
 function gradePalette(score) {

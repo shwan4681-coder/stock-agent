@@ -21,7 +21,7 @@ from indicators import (
 )
 from ui_components import _compact_html
 
-BACKTEST_REV = "m3_slim_bt_v1"
+BACKTEST_REV = "m3_slim_bt_v2"
 SIGNAL_LOG_FILE = Path(__file__).resolve().parent / "signal_history.csv"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
@@ -362,9 +362,9 @@ def render_century_highlight_strip() -> str:
         <div style="font-size:0.76rem; color:#57534e;">첫 매수일 1년 +23.9% (최악 -46.2%) · 2007년 전 일부 대체값</div>
       </div>
       <div class="glass-card" style="padding:15px 18px;">
-        <div class="card-kicker"><span>S&amp;P 500 교차·안 본 미래 시험</span><span class="ticker-badge">영구 동결 완료</span></div>
-        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">분할 매수 우위 83~85%</div>
-        <div style="font-size:0.76rem; color:#57534e;">S&amp;P 500 무수정 적용 시 85점↑ 1년 +51.8%(100%) · 3년 적립 우위</div>
+        <div class="card-kicker"><span>S&amp;P 500 교차·스나이퍼 검증</span><span class="ticker-badge">영구 동결 완료</span></div>
+        <div style="font-size:1.45rem; font-weight:700; color:#1d4ed8; margin:6px 0 2px 0; font-variant-numeric:tabular-nums;">S&amp;P 1년 +51.8%</div>
+        <div style="font-size:0.76rem; color:#57534e;">무수정 적용 시 85점↑ 승률 100% · 평소 1배 유지+경보 때 여윳돈 투입</div>
       </div>
     </div>
     """)
@@ -526,12 +526,12 @@ def render_backtest_tables_html(bt: dict) -> str:
         "이 표는 과거 차트를 참고해 만든 공식의 <b style='color:#1c1917;'>과거 성적표</b>입니다. "
         "2007년 이전에는 VIX3M·HYG 데이터가 없어 해당 항목이 중간값(5점)으로 계산되고, 1990년 이전엔 주가 변동성으로 대체했습니다. "
         "대공황·닷컴버블 같은 초대형 하락장에서는 첫 강력 매수 이후에도 -46%~-60% 더 빠질 수 있으므로 "
-        "<b style='color:#1c1917;'>한 번에 몰빵하지 말고 평소 투자금의 0.5배~3배로 나눠 사는 기준</b>으로 쓰세요."
+        "<b style='color:#1c1917;'>평소 월 정기 적립금(1배)은 그대로 유지하고, 따로 모아둔 여윳돈만 70점↑·85점↑ 경보 때 나눠 투입하는 기준</b>으로 쓰세요."
         if bt["mode"] != "nq_10y"
         else "최근 10년 나스닥에서 🟢 강력 매수(85점↑)는 21일(실제 큰 바닥 5번) 동안 1년 평균 +64.1%를 기록했지만, "
         "<b style='color:#1c1917;'>횟수가 5번뿐이라 앞으로도 무조건 100% 수익을 보장하지는 않습니다.</b> "
-        "대신 기준 수정 없이 S&amp;P 500에 그대로 적용해도 85점↑ 1년 +51.8%(승률 100%)가 유지되므로 "
-        "<b style='color:#1c1917;'>비쌀 때 절반만 사고 쌀 때(70점↑ 2배 · 85점↑ 3배) 나눠 사는 기준</b>으로 활용하는 게 가장 안전합니다."
+        "또한 평소에 적립금을 절반으로 줄이면 상승장 기회비용이 커지므로, "
+        "<b style='color:#1c1917;'>월 정기 적립금(1배)은 깎지 말고 유지하되 보너스·여윳돈만 70점↑·85점↑ 경보 때 스나이퍼처럼 나눠 넣는 방식</b>이 가장 유리합니다."
     )
 
     # Build independent-episode rows
@@ -592,7 +592,7 @@ def render_backtest_tables_html(bt: dict) -> str:
                 last_mult = str(log_df["multiplier"].iloc[-1])
                 oos_log_html = (
                     f'<div style="margin-top:12px; padding:11px 14px; border-radius:12px; background:#eff6ff; border:1px solid rgba(29,78,216,0.18); font-size:0.78rem; color:#1e3a8a; line-height:1.5;">'
-                    f'📌 <b>2026.12.17부터 실시간 성적표 자동 기록 중</b> (기준 공식 고정 · 누적 <b>{len(log_df)}거래일</b>: {first_d} ~ {last_d}, 최신 {last_sc}점 / 평소 투자금의 {last_mult}) — '
+                    f'📌 <b>2026.12.17부터 실시간 성적표 자동 기록 중</b> (기준 공식 고정 · 누적 <b>{len(log_df)}거래일</b>: {first_d} ~ {last_d}, 최신 {last_sc}점 / {last_mult}) — '
                     f'앞으로 공식을 바꾸지 않고 매일 자동 저장해 진짜 미래 적중률을 기록합니다.'
                     f'</div>'
                 )
@@ -615,9 +615,9 @@ def render_backtest_tables_html(bt: dict) -> str:
         f'</tr></thead><tbody>{"".join(ep_rows)}</tbody></table>'
         f'{regime_html}'
         '<div style="margin-top:12px; padding:10px 13px; border-radius:12px; background:#f5f2eb; font-size:0.78rem; color:#57534e; line-height:1.5;">'
-        '🧪 <b style="color:#1c1917;">교차 검증 &amp; 안 본 미래 시험 (v3 영구 동결):</b> '
-        '나스닥용 기준을 하나도 안 바꾸고 S&amp;P 500에 그대로 적용해도 최근 11년 85점↑ 1년 평균 <b>+51.8% (승률 100%)</b>, 70점↑ 매수추천 <b>+31.5% (승률 100%)</b>를 기록했고, '
-        '2000~2026년 26년 전체에서 점수에 따라 평소 투자금의 0.5배~3배씩 나눠 사면 똑같이 적립할 때보다 <b>나스닥 83.3% · S&amp;P 500 85.4% 구간에서 유리(+3.3~4.1%p)</b>했습니다.'
+        '🧪 <b style="color:#1c1917;">교차 검증 &amp; 실전 총자산 검증 (v3 영구 동결):</b> '
+        '나스닥용 기준을 하나도 안 바꾸고 S&amp;P 500에 그대로 적용해도 최근 11년 85점↑ 1년 평균 <b>+51.8% (승률 100%)</b>, 70점↑ 매수추천 <b>+31.5% (승률 100%)</b>를 기록했습니다. '
+        '단, 평소에 적립금을 0.5배로 줄여 현금을 놀리면 상승장 총자산에서 손해를 보므로, <b>평소 정기 적립(1배)은 그대로 유지하고 예비 현금만 70점↑·85점↑ 경보 때 추가 투입</b>하세요(예비 현금 단순 보유 대비 총자산 73.5% 우위).'
         '</div>'
         f'{oos_log_html}'
         '</div>'
