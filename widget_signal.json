@@ -1,19 +1,19 @@
 {
-  "updated_kst": "12/18 09:06 KST",
-  "updated_iso": "2026-12-18T09:06:10+09:00",
+  "updated_kst": "12/18 10:40 KST",
+  "updated_iso": "2026-12-18T10:40:38+09:00",
   "m1": {
     "model_id": "M3-slim-2026-12-17",
-    "score": 46,
-    "grade": "🟡 중립 · 관망",
-    "en_grade": "NEUTRAL",
-    "color": "#b45309",
-    "multiplier": 1.0,
-    "multiplier_short": "1배",
+    "score": 41,
+    "grade": "🟠 매수 주의",
+    "en_grade": "CAUTION",
+    "color": "#c2410c",
+    "multiplier": 0.5,
+    "multiplier_short": "절반(0.5배)",
     "met_count": 0,
     "total_pillars": 5,
     "market_strong": false,
-    "reversal_label": "신용안정(HYG)",
-    "reversal_pts": 5,
+    "reversal_label": "반전 대기",
+    "reversal_pts": 0,
     "items": [
       {
         "label": "공탐",
@@ -45,8 +45,8 @@
       },
       {
         "label": "반전확인",
-        "val": "신용안정(HYG)",
-        "pts": 5,
+        "val": "반전 대기",
+        "pts": 0,
         "max": 20,
         "met": false
       }
@@ -70,72 +70,72 @@
     {
       "sym": "NVDA",
       "name": "엔비디아",
-      "price": 137.77,
-      "chg_pct": 11.75,
-      "dd_pct": -43.4,
+      "price": 123.28,
+      "chg_pct": 3.41,
+      "dd_pct": -49.3,
       "upside_pct": -16.7,
       "moat": 100
     },
     {
       "sym": "INTU",
       "name": "인튜이트",
-      "price": 274.02,
-      "chg_pct": 1.53,
-      "dd_pct": -66.3,
+      "price": 269.89,
+      "chg_pct": -1.14,
+      "dd_pct": -66.8,
       "upside_pct": 133.6,
       "moat": 95
     },
     {
       "sym": "FICO",
       "name": "페어 아이작 (FICO)",
-      "price": 633.13,
-      "chg_pct": -3.78,
-      "dd_pct": -71.4,
+      "price": 658.01,
+      "chg_pct": 7.88,
+      "dd_pct": -70.3,
       "upside_pct": 56.2,
       "moat": 93
     },
     {
       "sym": "BKNG",
       "name": "부킹 홀딩스",
-      "price": 148.21,
-      "chg_pct": 1.45,
-      "dd_pct": -36.5,
+      "price": 146.09,
+      "chg_pct": -0.29,
+      "dd_pct": -37.5,
       "upside_pct": 85.1,
       "moat": 92
     },
     {
       "sym": "TSM",
       "name": "TSMC",
-      "price": 357.07,
-      "chg_pct": 7.1,
-      "dd_pct": -26.8,
-      "upside_pct": -41.9,
+      "price": 333.4,
+      "chg_pct": 5.04,
+      "dd_pct": -31.6,
+      "upside_pct": -41.8,
       "moat": 92
     },
     {
       "sym": "MSFT",
       "name": "마이크로소프트",
-      "price": 439.2,
-      "chg_pct": 4.0,
-      "dd_pct": -21.5,
+      "price": 422.29,
+      "chg_pct": 0.0,
+      "dd_pct": -24.5,
       "upside_pct": -12.4,
       "moat": 88
     },
     {
       "sym": "GOOGL",
       "name": "알파벳 (구글)",
-      "price": 279.92,
-      "chg_pct": 5.23,
-      "dd_pct": -31.5,
+      "price": 266.0,
+      "chg_pct": 1.31,
+      "dd_pct": -34.9,
       "upside_pct": -48.6,
       "moat": 85
     },
     {
       "sym": "NFLX",
       "name": "넷플릭스",
-      "price": 60.48,
-      "chg_pct": 1.48,
-      "dd_pct": -54.9,
+      "price": 59.6,
+      "chg_pct": 1.76,
+      "dd_pct": -55.6,
       "upside_pct": 129.2,
       "moat": 84
     }
