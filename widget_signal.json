@@ -1,6 +1,6 @@
 {
-  "updated_kst": "12/19 09:01 KST",
-  "updated_iso": "2026-12-19T09:01:26+09:00",
+  "updated_kst": "12/19 10:32 KST",
+  "updated_iso": "2026-12-19T10:32:49+09:00",
   "m1": {
     "model_id": "M3-slim-2026-12-17",
     "score": 37,
@@ -65,31 +65,31 @@
     "sp500_price": 7301.33,
     "sp500_dd_pct": -6.9
   },
-  "strong_buy_count": 6,
+  "strong_buy_count": 7,
   "strong_buy_top": [
     {
       "sym": "NVDA",
       "name": "엔비디아",
-      "price": 141.22,
-      "chg_pct": 2.5,
-      "dd_pct": -42.0,
+      "price": 137.77,
+      "chg_pct": 11.75,
+      "dd_pct": -43.4,
       "upside_pct": -18.7,
       "moat": 100
     },
     {
       "sym": "INTU",
       "name": "인튜이트",
-      "price": 277.76,
-      "chg_pct": 1.36,
-      "dd_pct": -65.9,
+      "price": 274.02,
+      "chg_pct": 1.53,
+      "dd_pct": -66.3,
       "upside_pct": 130.4,
       "moat": 95
     },
     {
       "sym": "FICO",
       "name": "페어 아이작 (FICO)",
-      "price": 633.16,
-      "chg_pct": 0.0,
+      "price": 633.13,
+      "chg_pct": -3.78,
       "dd_pct": -71.4,
       "upside_pct": 56.2,
       "moat": 93
@@ -97,27 +97,36 @@
     {
       "sym": "BKNG",
       "name": "부킹 홀딩스",
-      "price": 153.22,
-      "chg_pct": 3.38,
-      "dd_pct": -34.4,
+      "price": 148.21,
+      "chg_pct": 1.45,
+      "dd_pct": -36.5,
       "upside_pct": 79.1,
       "moat": 92
     },
     {
+      "sym": "MSFT",
+      "name": "마이크로소프트",
+      "price": 439.2,
+      "chg_pct": 4.0,
+      "dd_pct": -21.5,
+      "upside_pct": -14.9,
+      "moat": 88
+    },
+    {
       "sym": "SNPS",
       "name": "시높시스",
-      "price": 480.88,
-      "chg_pct": 1.38,
-      "dd_pct": -26.2,
+      "price": 474.32,
+      "chg_pct": 5.14,
+      "dd_pct": -27.2,
       "upside_pct": 25.2,
       "moat": 86
     },
     {
       "sym": "NFLX",
       "name": "넷플릭스",
-      "price": 61.53,
-      "chg_pct": 1.74,
-      "dd_pct": -54.1,
+      "price": 60.48,
+      "chg_pct": 1.48,
+      "dd_pct": -54.9,
       "upside_pct": 125.3,
       "moat": 84
     }
