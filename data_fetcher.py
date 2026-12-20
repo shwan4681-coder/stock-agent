@@ -255,7 +255,7 @@ def _compute_idx_m1_history(
 
 def _run_parallel(calls: dict) -> dict:
     """Run independent (individually cached) fetchers concurrently, keeping Streamlit's script context."""
-    ctx = get_script_run_ctx()
+    ctx = get_script_run_ctx(suppress_warning=True)  # None when refreshed by a background thread
 
     def bind(fn, args):
         def run():

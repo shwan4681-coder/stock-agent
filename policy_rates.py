@@ -15,8 +15,9 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-POLICY_REV = "r7_thin_steps"
+POLICY_REV = "r8_nyfed_quarterly"
 
+NYFED_EFFR_URL = "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json"
 FRED_UPPER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2008-12-16"
 FRED_LOWER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL&cosd=2008-12-16"
 BOK_BASE_RATE_URL = "https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSe=At&menuNo=200643"
@@ -29,8 +30,32 @@ HTTP_HEADERS = {
 }
 
 
+def _fetch_fed_target_range() -> tuple[pd.Series, pd.Series]:
+    """Daily FOMC target range (upper, lower) since 2008-12-16.
+
+    NY Fed EFFR API first (official, includes targetRateFrom/To); FRED now answers bot/cloud traffic with
+    'Access Denied', so it is only a fallback.
+    """
+    try:
+        resp = requests.get(
+            NYFED_EFFR_URL,
+            params={"startDate": "2008-12-16", "endDate": pd.Timestamp.today().strftime("%Y-%m-%d")},
+            timeout=15,
+        )
+        resp.raise_for_status()
+        df = pd.DataFrame(resp.json().get("refRates", []))
+        df["effectiveDate"] = pd.to_datetime(df["effectiveDate"], errors="coerce")
+        df = df.dropna(subset=["effectiveDate", "targetRateFrom", "targetRateTo"]).set_index("effectiveDate").sort_index()
+        df = df[~df.index.duplicated(keep="last")]
+        if df.empty:
+            raise ValueError("NY Fed target range empty")
+        return df["targetRateTo"].astype(float), df["targetRateFrom"].astype(float)
+    except Exception:
+        return _fetch_fred_series(FRED_UPPER_URL), _fetch_fred_series(FRED_LOWER_URL)
+
+
 def _fetch_fred_series(url: str) -> pd.Series:
-    resp = requests.get(url, timeout=25)
+    resp = requests.get(url, timeout=10)
     resp.raise_for_status()
     df = pd.read_csv(io.StringIO(resp.text))
     df.columns = ["date", "val"]
@@ -162,8 +187,21 @@ def _fetch_quarterly_futures() -> list[dict]:
             yr += 1
 
     syms = [x["zq_sym"] for x in quarters if x["zq_sym"]] + [x["sr_sym"] for x in quarters]
-    raw = yf.download(syms, period="5d", interval="1d", progress=False, threads=False)
+    # 1-month window: thin far-dated contracts may not trade every day; retry any symbol that came back empty once
+    raw = yf.download(syms, period="1mo", interval="1d", progress=False, threads=True)
     closes = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else pd.DataFrame()
+    missing = [s for s in syms if s not in closes.columns or closes[s].dropna().empty]
+    if missing:
+        try:
+            retry = yf.download(missing, period="1mo", interval="1d", progress=False, threads=True)
+            r_close = retry["Close"] if isinstance(retry.columns, pd.MultiIndex) else (
+                retry[["Close"]].rename(columns={"Close": missing[0]}) if len(missing) == 1 and "Close" in retry else pd.DataFrame()
+            )
+            for s in r_close.columns:
+                if not r_close[s].dropna().empty:
+                    closes[s] = r_close[s]
+        except Exception:
+            pass
     if closes.empty:
         return []
 
@@ -218,16 +256,14 @@ def load_policy_rates_and_dotplot(policy_v: str = POLICY_REV) -> dict:
     futures_curve: list[dict] = []
     errors = []
 
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        f_us_up = pool.submit(_fetch_fred_series, FRED_UPPER_URL)
-        f_us_lo = pool.submit(_fetch_fred_series, FRED_LOWER_URL)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        f_us = pool.submit(_fetch_fed_target_range)
         f_kr = pool.submit(_fetch_kr_changes)
         f_dot = pool.submit(_fetch_latest_fomc_sep)
         f_fut = pool.submit(_fetch_quarterly_futures)
 
         try:
-            us_upper = f_us_up.result()
-            us_lower = f_us_lo.result()
+            us_upper, us_lower = f_us.result()
         except Exception as exc:
             errors.append(f"미국 금리: {exc}")
 
@@ -475,52 +511,34 @@ def build_us_kr_rate_trend_chart(pr: dict, span_label: str = "최근 8년 (2018~
     return fig
 
 
+def _quarter_slots(n_q: int) -> list[dict]:
+    """Consecutive calendar quarters from the current one: always 3-month spacing, whatever data arrived."""
+    now = pd.Timestamp.today()
+    yr, q = now.year, (now.month - 1) // 3 + 1
+    slots: list[dict] = []
+    seen_yr: set[int] = set()
+    for _ in range(n_q):
+        year_tag = "" if yr in seen_yr else f"<br><span style='color:#78716c; font-size:10px;'>{yr}</span>"
+        seen_yr.add(yr)
+        slots.append({"key": f"{yr} Q{q}", "label": f"<b>Q{q}</b>{year_tag}", "hover_label": f"{yr} Q{q}",
+                      "year_h": str(yr) if q == 4 else None})
+        q += 1
+        if q > 4:
+            q, yr = 1, yr + 1
+    return slots
+
+
 def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
-    """Build quarterly (Q1~Q4) CME Futures Curve overlaid with official FOMC Q4 Dot Plot & Medians."""
+    """Quarterly (every 3 months) CME futures curve + official FOMC year-end dots/medians + quarterly median path."""
     dp = pr.get("dotplot")
     fut_all = pr.get("futures_curve") or []
     if (not dp or not dp.get("dots")) and not fut_all:
         return None
 
-    # Build quarterly timeline slots: Quarter on top (Q1~Q4), Year underneath on year-start ticks
-    if fut_all:
-        n_q = {1: 5, 2: 9, 3: 13}.get(max_years, len(fut_all))
-        vis_fut = fut_all[:n_q]
-        slots = []
-        seen_yr: set[int] = set()
-        for f in vis_fut:
-            yr_i, q_i = int(f["year"]), int(f["q"])
-            q_lbl = f"Q{q_i}"
-            if yr_i not in seen_yr:
-                seen_yr.add(yr_i)
-                tick_lbl = f"<b>{q_lbl}</b><br><span style='color:#78716c; font-size:10px;'>{yr_i}</span>"
-            else:
-                tick_lbl = f"<b>{q_lbl}</b>"
-            slots.append(
-                {
-                    "key": f["q_key"],
-                    "label": tick_lbl,
-                    "hover_label": f"{yr_i} Q{q_i}",
-                    "year_h": str(yr_i) if q_i == 4 else None,
-                }
-            )
-    else:
-        all_h = dp["horizons"]
-        yr_h = [h for h in all_h if "longer" not in h.lower()]
-        sel_h = all_h if max_years >= 4 else yr_h[: max_years + 1]
-        slots = [
-            {
-                "key": h,
-                "label": ("<b>장기</b><br><span style='color:#78716c; font-size:10px;'>중립</span>" if "longer" in h.lower() else f"<b>Q4</b><br><span style='color:#78716c; font-size:10px;'>{h}</span>"),
-                "hover_label": ("장기 중립" if "longer" in h.lower() else f"{h}말"),
-                "year_h": h,
-            }
-            for h in sel_h
-        ]
-        vis_fut = []
-
-    has_longer = dp and any("longer" in h.lower() for h in dp["horizons"])
-    if max_years >= 4 and has_longer and not any(s["key"] == "Longer run" for s in slots):
+    slots = _quarter_slots({1: 5, 2: 9, 3: 13}.get(max_years, 17))
+    n_dated = len(slots)
+    has_longer = bool(dp) and any("longer" in h.lower() for h in dp["horizons"])
+    if max_years >= 4 and has_longer:
         longer_h = next(h for h in dp["horizons"] if "longer" in h.lower())
         slots.append(
             {
@@ -530,6 +548,7 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
                 "year_h": longer_h,
             }
         )
+    vis_fut = [f for f in fut_all if f["q_key"] in {s["key"] for s in slots[:n_dated]}]
 
     x_by_key = {s["key"]: idx for idx, s in enumerate(slots)}
     x_by_year_h = {s["year_h"]: idx for idx, s in enumerate(slots) if s["year_h"]}
@@ -558,7 +577,7 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
                 x=xs,
                 y=ys,
                 mode="markers",
-                name="연준 위원 점 (Q4)",
+                name="연준 위원 점 (연말)",
                 marker=dict(color="#1d4ed8", size=7.5, line=dict(color="#ffffff", width=1.0), opacity=0.72),
                 text=hover_texts,
                 hovertemplate="%{text}<extra></extra>",
@@ -598,9 +617,42 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
             )
         )
 
-    # Official FOMC Median path (Q4 dots connected)
+    # Current Fed target midpoint: start of the quarterly median path + red reference line
+    cur_mid = None
+    if pr.get("latest_us_upper") is not None and pr.get("latest_us_lower") is not None:
+        cur_mid = (pr["latest_us_upper"] + pr["latest_us_lower"]) / 2.0
+
+    # FOMC median path every 3 months. The Fed publishes only year-end (Q4) medians, so the quarters in between are a
+    # straight-line interpolation from today's rate to each year-end median (the hover says which points are official).
     med_ys = []
+    path_ys: list[float] = []
     if vis_h:
+        dated = sorted((x_by_year_h[h], dp["medians"][h]) for h in vis_h if x_by_year_h[h] < n_dated)
+        anchors = list(dated)
+        if cur_mid is not None and (not anchors or anchors[0][0] > 0):
+            anchors.insert(0, (0, cur_mid))
+        if len(anchors) >= 2:
+            official_x = {x for x, _ in dated}
+            px_vals = list(range(anchors[0][0], anchors[-1][0] + 1))
+            path_ys = [float(v) for v in np.interp(px_vals, [a[0] for a in anchors], [a[1] for a in anchors])]
+            path_txt = [
+                f"<b>{slots[x]['hover_label']}</b> · {y:.3f}%<br>"
+                + ("연준 점도표 연말 중앙값 (공식)" if x in official_x
+                   else ("현재 연준 금리 (중간값)" if x == 0 else "분기 보간값 (현재 금리 → 연말 중앙값 직선)"))
+                for x, y in zip(px_vals, path_ys)
+            ]
+            fig.add_trace(
+                go.Scatter(
+                    x=px_vals,
+                    y=path_ys,
+                    mode="lines+markers",
+                    name="연준 중앙값 경로 (3개월 간격 · 분기는 보간)",
+                    line=dict(color="#d97706", width=2.0, dash="dash"),
+                    marker=dict(color="#fbbf24", size=6, line=dict(color="#92400e", width=0.8)),
+                    text=path_txt,
+                    hovertemplate="%{text}<extra></extra>",
+                )
+            )
         med_x = [x_by_year_h[h] for h in vis_h]
         med_ys = [dp["medians"][h] for h in vis_h]
         med_labels = [f"{dp['reported_medians'].get(h, dp['medians'][h]):.1f}%" for h in vis_h]
@@ -612,9 +664,8 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
             go.Scatter(
                 x=med_x,
                 y=med_ys,
-                mode="lines+markers+text",
-                name="연준 점도표 중앙값",
-                line=dict(color="#d97706", width=2.0, dash="dash"),
+                mode="markers+text",
+                name="연준 점도표 중앙값 (연말 공식)",
                 marker=dict(color="#f59e0b", size=10, symbol="diamond", line=dict(color="#1c1917", width=1.3)),
                 text=med_labels,
                 textposition=med_pos,
@@ -623,10 +674,7 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
             )
         )
 
-    # Current Fed target midpoint reference line
-    cur_mid = None
-    if pr.get("latest_us_upper") is not None and pr.get("latest_us_lower") is not None:
-        cur_mid = (pr["latest_us_upper"] + pr["latest_us_lower"]) / 2.0
+    if cur_mid is not None:
         fig.add_hline(
             y=cur_mid,
             line_dash="dot",
@@ -638,7 +686,7 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
             annotation_bgcolor="#dc2626",
         )
 
-    all_ys = ys + fut_ys + med_ys + ([cur_mid] if cur_mid is not None else [])
+    all_ys = ys + fut_ys + med_ys + path_ys + ([cur_mid] if cur_mid is not None else [])
     if not all_ys:
         return None
     y_min = min(all_ys) - 0.35
@@ -665,7 +713,7 @@ def build_fomc_dotplot_chart(pr: dict, max_years: int = 2) -> go.Figure | None:
     span_tag = "4년+장기" if max_years >= 4 else f"{max_years}년 분기별"
     fig.update_layout(
         title=dict(
-            text=f"🎯 분기별 금리 전망 · {span_tag}",
+            text=f"🎯 3개월 간격 금리 전망 · {span_tag}",
             font=dict(size=14, color="#1c1917"),
             x=0.0,
             xanchor="left",
