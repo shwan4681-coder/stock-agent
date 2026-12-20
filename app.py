@@ -105,7 +105,7 @@ from policy_rates import (
     render_policy_rates_summary_html,
 )
 import leverage_strategy
-if getattr(leverage_strategy, "STRATEGY_REV", "") != "s1_qqq_qld_usd":
+if getattr(leverage_strategy, "STRATEGY_REV", "") != "s3_simple_rule":
     importlib.reload(leverage_strategy)
 from leverage_strategy import render_leverage_strategy_page
 import ui_components
@@ -1082,7 +1082,7 @@ elif active_page == "📜 폭락사건":
     st.markdown(render_backtest_tables_html(bt_res), unsafe_allow_html=True)
 
 elif active_page == "⚖️ 내 전략":
-    render_leverage_strategy_page()
+    render_leverage_strategy_page(market_buy_idx)
 
 st.caption(
     f"데이터 소스: Yahoo Finance ({sp500['symbol']}, {nasdaq['symbol']}) · {fg['source']} | "

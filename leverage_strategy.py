@@ -1,4 +1,11 @@
-"""QQQ · QLD · USD monthly-DCA strategy backtest tab (actual ETFs 2007~ / index reconstruction 1994~)."""
+"""⚖️ 내 전략 tab: buy-index–driven QQQM · QLD · USD monthly buying plan + backtests.
+
+Rule (buy only, never sell, no weight tracking):
+  - buy-index score < 70  -> this month's contribution 100% QQQM
+  - buy-index score >= 70 -> QQQM / QLD / USD one third each
+The former 50% leverage cap was dropped in s3: it needed holdings input and changed no backtest result.
+Backtests use QQQ prices for the 1x leg (QQQM tracks the same index, launched 2020-10).
+"""
 
 from __future__ import annotations
 
@@ -10,10 +17,11 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-STRATEGY_REV = "s1_qqq_qld_usd"
+STRATEGY_REV = "s3_simple_rule"
 
 ASSETS = ("QQQ", "QLD", "USD")
-ASSET_NAMES = {"QQQ": "QQQ · 나스닥100 1배", "QLD": "QLD · 나스닥100 2배", "USD": "USD · 반도체 2배"}
+LABEL = {"QQQ": "QQQM", "QLD": "QLD", "USD": "USD"}
+ASSET_NAMES = {"QQQ": "QQQM · 나스닥100 1배", "QLD": "QLD · 나스닥100 2배", "USD": "USD · 반도체 2배"}
 ASSET_COLORS = {"QQQ": "#1d4ed8", "QLD": "#7c3aed", "USD": "#c2410c"}
 DATA_MODES = {"실제 ETF (2007~)": "actual", "지수로 재현 (1994~, 닷컴 붕괴 포함)": "synthetic"}
 REBAL_MODES = {
@@ -23,13 +31,17 @@ REBAL_MODES = {
 }
 CAP_EXTRA = 0.15
 
+FEAR_THRESHOLD = 70
+FEAR_SPLIT = (1 / 3, 1 / 3, 1 / 3)
+MY_NAME = "내 매수지수 전략"
+
 # Reconstruction cost model: L x (index + dividend) - (L-1) x T-bill - fund fee.
 # Checked against actual funds: 2x NDX vs QLD +0.5%p/yr, 3x NDX vs TQQQ +0.8%p/yr,
 # 2x SOX vs USD -2.4%p/yr (USD tracks a different semiconductor index).
 DIV_NDX, DIV_SOX = 0.007, 0.010
 FEE_1X, FEE_LEV = 0.0020, 0.0095
 
-STRAT_COLORS = ["#1d4ed8", "#7c3aed", "#15803d", "#a855f7", "#c2410c"]
+STRAT_COLORS = {MY_NAME: "#15803d", "QQQM 100%": "#1d4ed8", "고정 비중": "#7c3aed", "QLD 100%": "#a855f7", "USD 100%": "#c2410c"}
 
 CHART_LAYOUT = dict(
     paper_bgcolor="#faf9f6",
@@ -81,13 +93,40 @@ def load_strategy_prices(mode: str = "actual", rev: str = STRATEGY_REV) -> pd.Da
     return df.loc["1994-06-01":].dropna()
 
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def load_score_history(rev: str = STRATEGY_REV) -> pd.Series:
+    """Daily v3 buy-index score history (NASDAQ Composite based, same model as the live index)."""
+    from backtest_view import run_buy_index_backtest
+
+    return run_buy_index_backtest("nq_55y")["df"]["Score"].astype(float)
+
+
+def _prev_scores(idx: pd.DatetimeIndex, score: pd.Series) -> np.ndarray:
+    """Score known before each trading day's purchase (previous trading day's value)."""
+    s = score.reindex(score.index.union(idx)).ffill().reindex(idx)
+    return s.shift(1).bfill().to_numpy(dtype=float)
+
+
+# ---------------------------------------------------------------- rules
+def index_rule_weights(score: float) -> tuple[np.ndarray, str]:
+    """Return this month's purchase split and which rule applied."""
+    if score >= FEAR_THRESHOLD:
+        return np.asarray(FEAR_SPLIT, dtype=float), "fear"
+    return np.array([1.0, 0.0, 0.0]), "normal"
+
+
+def plan_index_buy(score: float, monthly: float) -> dict:
+    w, rule = index_rule_weights(score)
+    return {"rule": rule, "buy": w * monthly}
+
+
 # ---------------------------------------------------------------- simulation
 def _month_starts(idx: pd.DatetimeIndex) -> np.ndarray:
     per = idx.to_period("M")
     return np.r_[True, per[1:] != per[:-1]]
 
 
-def simulate_dca(prices: pd.DataFrame, weights: tuple[float, float, float], rebalance: str, monthly: float) -> dict:
+def simulate_fixed(prices: pd.DataFrame, weights: tuple[float, float, float], rebalance: str, monthly: float) -> dict:
     """Buy `monthly` on the first trading day of each month split by target weights; rebalance per rule."""
     w = np.asarray(weights, dtype=float)
     w = w / w.sum()
@@ -98,9 +137,7 @@ def simulate_dca(prices: pd.DataFrame, weights: tuple[float, float, float], reba
     lev = np.array([False, True, True])
     units = np.zeros(3)
     invested = 0.0
-    values = np.empty(len(idx))
-    inv = np.empty(len(idx))
-    wts = np.empty((len(idx), 3))
+    values, inv, wts = np.empty(len(idx)), np.empty(len(idx)), np.empty((len(idx), 3))
     n_rebal = 0
     started = False
     for i in range(len(idx)):
@@ -119,15 +156,33 @@ def simulate_dca(prices: pd.DataFrame, weights: tuple[float, float, float], reba
             started = True
         hold = units * p
         tot = hold.sum()
-        values[i] = tot
-        inv[i] = invested
-        wts[i] = hold / tot
-    return {
-        "value": pd.Series(values, index=idx),
-        "invested": pd.Series(inv, index=idx),
-        "weights": pd.DataFrame(wts, index=idx, columns=list(ASSETS)),
-        "n_rebal": n_rebal,
-    }
+        values[i], inv[i], wts[i] = tot, invested, hold / tot
+    return {"value": pd.Series(values, index=idx), "invested": pd.Series(inv, index=idx),
+            "weights": pd.DataFrame(wts, index=idx, columns=list(ASSETS)), "note": f"리밸런싱 {n_rebal}회"}
+
+
+def simulate_index(prices: pd.DataFrame, score_prev: np.ndarray, monthly: float) -> dict:
+    """Buy-only: QQQM normally, one-third each into QQQM/QLD/USD in months scoring >= 70."""
+    px = prices[list(ASSETS)].to_numpy(dtype=float)
+    idx = prices.index
+    ms = _month_starts(idx)
+    units = np.zeros(3)
+    invested = 0.0
+    values, inv, wts = np.empty(len(idx)), np.empty(len(idx)), np.empty((len(idx), 3))
+    fear = 0
+    for i in range(len(idx)):
+        p = px[i]
+        if ms[i]:
+            w, rule = index_rule_weights(score_prev[i])
+            fear += rule == "fear"
+            units += monthly * w / p
+            invested += monthly
+        hold = units * p
+        tot = hold.sum()
+        values[i], inv[i], wts[i] = tot, invested, hold / tot
+    note = f"공포 매수 {fear}달 · 매도 0회"
+    return {"value": pd.Series(values, index=idx), "invested": pd.Series(inv, index=idx),
+            "weights": pd.DataFrame(wts, index=idx, columns=list(ASSETS)), "note": note}
 
 
 def _irr(month_dates: pd.DatetimeIndex, monthly: float, final: float, end) -> float:
@@ -143,6 +198,17 @@ def _irr(month_dates: pd.DatetimeIndex, monthly: float, final: float, end) -> fl
     return (lo + hi) / 2.0
 
 
+def _monthly_irr(n_months: int, final: np.ndarray) -> np.ndarray:
+    """Annualized IRR per window: 1 unit bought at each of `n_months` month starts, valued one month after the last buy."""
+    pw = np.arange(n_months, 0, -1, dtype=float)
+    lo, hi = np.full(final.shape, -0.5), np.full(final.shape, 0.5)
+    for _ in range(60):
+        mid = (lo + hi) / 2.0
+        high = ((1.0 + mid[:, None]) ** pw).sum(axis=1) > final
+        hi, lo = np.where(high, mid, hi), np.where(high, lo, mid)
+    return (1.0 + (lo + hi) / 2.0) ** 12 - 1.0
+
+
 def summarize(sim: dict, monthly: float) -> dict:
     v, inv = sim["value"], sim["invested"]
     final, invested = float(v.iloc[-1]), float(inv.iloc[-1])
@@ -154,76 +220,73 @@ def summarize(sim: dict, monthly: float) -> dict:
         "mdd": float((v / v.cummax() - 1.0).min()),
         "worst_vs_invested": float((v / inv - 1.0).min()),
         "from_peak": float(v.iloc[-1] / v.max() - 1.0),
-        "n_rebal": int(sim["n_rebal"]),
+        "lev_now": float(sim["weights"].iloc[-1][["QLD", "USD"]].sum()),
+        "note": sim["note"],
     }
 
 
 @st.cache_data(ttl=21600, show_spinner=False)
-def run_strategies(mode: str, start_year: int, specs: tuple, rebalance: str, monthly: float, rev: str = STRATEGY_REV) -> dict:
+def run_strategies(mode: str, start_year: int, specs: tuple, monthly: float, rev: str = STRATEGY_REV) -> dict:
+    """specs: ((name, "index", None) | (name, "fixed", (weights, rebalance)), ...)."""
     prices = load_strategy_prices(mode).loc[f"{start_year}-01-01":]
     out = {}
-    for name, weights in specs:
-        sim = simulate_dca(prices, weights, rebalance, monthly)
-        out[name] = {"sim": sim, "stats": summarize(sim, monthly), "weights": weights}
+    for name, kind, params in specs:
+        if kind == "index":
+            sim = simulate_index(prices, _prev_scores(prices.index, load_score_history()), monthly)
+        else:
+            sim = simulate_fixed(prices, params[0], params[1], monthly)
+        out[name] = {"sim": sim, "stats": summarize(sim, monthly)}
     return out
 
 
 @st.cache_data(ttl=21600, show_spinner=False)
-def rolling_window_stats(mode: str, specs: tuple, rebalance: str, years: int, rev: str = STRATEGY_REV) -> dict:
-    """Monthly-DCA over every `years`-long window (start each month): final wealth vs QQQ 100%."""
+def rolling_window_stats(mode: str, specs: tuple, years: int, rev: str = STRATEGY_REV) -> dict:
+    """Monthly DCA over every `years`-long window (start each month): final wealth vs QQQM 100%."""
     prices = load_strategy_prices(mode)
-    mp = prices.loc[_month_starts(prices.index), list(ASSETS)]
+    ms = _month_starts(prices.index)
+    mp = prices.loc[ms, list(ASSETS)]
     M = mp.to_numpy(dtype=float)
     G = M[1:] / M[:-1]
     jan = np.asarray(mp.index.month == 1)[:-1]
+    need_score = any(kind == "index" for _, kind, _ in specs)
+    sc = _prev_scores(prices.index, load_score_history())[ms] if need_score else None
     n_m = years * 12
     n_win = len(G) - n_m + 1
     if n_win <= 0:
         return {}
     lev = np.array([False, True, True])
 
-    def dca(w: np.ndarray, i: int) -> float:
+    def run(kind: str, params, i: int) -> float:
         hold = np.zeros(3)
+        if kind == "fixed":
+            w = np.asarray(params[0], dtype=float)
+            w = w / w.sum()
         for k in range(n_m):
-            hold = hold + w
-            tot = hold.sum()
-            if (rebalance == "annual" and jan[i + k] and k > 0) or (
-                rebalance == "cap" and np.any((hold / tot - w)[lev] > CAP_EXTRA)
-            ):
-                hold = w * tot
+            if kind == "index":
+                wk, _ = index_rule_weights(sc[i + k])
+                hold = hold + wk
+            else:
+                hold = hold + w
+                tot = hold.sum()
+                if (params[1] == "annual" and jan[i + k] and k > 0) or (
+                    params[1] == "cap" and np.any((hold / tot - w)[lev] > CAP_EXTRA)
+                ):
+                    hold = w * tot
             hold = hold * G[i + k]
         return float(hold.sum())
 
-    base = np.array([dca(np.array([1.0, 0.0, 0.0]), i) for i in range(n_win)])
-    out = {"n": n_win, "first": mp.index[0], "last_start": mp.index[n_win - 1]}
-    for name, weights in specs:
-        w = np.asarray(weights, dtype=float)
-        w = w / w.sum()
-        ratio = np.array([dca(w, i) for i in range(n_win)]) / base
-        out[name] = {
-            "win": float(np.mean(ratio > 1.0005)),
-            "median": float(np.median(ratio)),
-            "worst": float(ratio.min()),
-            "best": float(ratio.max()),
-        }
+    base = np.array([run("fixed", ((1.0, 0.0, 0.0), "none"), i) for i in range(n_win)])
+    base_irr = _monthly_irr(n_m, base)
+    out = {"n": n_win}
+    for name, kind, params in specs:
+        if name == "QQQM 100%":
+            continue
+        vals = np.array([run(kind, params, i) for i in range(n_win)])
+        ratio = vals / base
+        out[name] = {"win": float(np.mean(ratio > 1.0005)), "median": float(np.median(ratio)),
+                     "worst": float(ratio.min()), "best": float(ratio.max()),
+                     "irr_diff": float(np.median(_monthly_irr(n_m, vals) - base_irr))}
     return out
-
-
-def plan_monthly_buy(holdings: tuple[float, float, float], weights: tuple[float, float, float], monthly: float) -> dict:
-    """Split this month's contribution toward target weights without selling; flag cap breaches."""
-    cur = np.asarray(holdings, dtype=float)
-    w = np.asarray(weights, dtype=float)
-    w = w / w.sum()
-    gap = np.clip(w * (cur.sum() + monthly) - cur, 0.0, None)
-    if gap.sum() >= monthly and gap.sum() > 0:
-        buy = gap / gap.sum() * monthly
-    else:
-        buy = gap + (monthly - gap.sum()) * w
-    after = cur + buy
-    cur_w = cur / cur.sum() if cur.sum() > 0 else w
-    breach = [(ASSETS[k], cur_w[k], w[k]) for k in (1, 2) if cur_w[k] - w[k] > CAP_EXTRA]
-    trim = {ASSETS[k]: (cur_w[k] - w[k]) * cur.sum() for k in (1, 2) if cur_w[k] - w[k] > CAP_EXTRA}
-    return {"buy": buy, "after_w": after / after.sum(), "cur_w": cur_w, "breach": breach, "trim": trim}
 
 
 # ---------------------------------------------------------------- rendering helpers
@@ -233,15 +296,62 @@ def _won(x: float) -> str:
     return f"{x / 1e4:,.0f}만"
 
 
+def render_rule_card() -> str:
+    rows = [
+        ("70점 미만 (평소)", "QQQM 100%", "#1d4ed8"),
+        ("70점 이상 (공포 · 매수 추천)", "QQQM ⅓ · QLD ⅓ · USD ⅓", "#15803d"),
+    ]
+    body = "".join(
+        f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);"><td style="padding:9px 8px; font-weight:600; color:#1c1917;">{a}</td>'
+        f'<td style="padding:9px 8px; font-weight:700; color:{c};">{b}</td></tr>'
+        for a, b, c in rows
+    )
+    return _compact_html(
+        '<div class="glass-card" style="padding:18px 20px; margin-bottom:14px;">'
+        '<div style="font-weight:800; font-size:0.98rem; color:#1c1917; margin-bottom:4px;">🎯 내 매수지수 전략 (매수만 · 매도 없음)</div>'
+        '<div style="font-size:0.8rem; color:#57534e; margin-bottom:10px;">매달 같은 날 매수지수만 확인하고, 아래 표대로 그 달 적립금을 삽니다. 산 것은 팔지 않고, 비중 확인 · 리밸런싱도 하지 않습니다.</div>'
+        '<table style="width:100%; border-collapse:collapse; font-size:0.86rem;">'
+        '<thead><tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.75rem;">'
+        '<th style="padding:7px 8px; text-align:left;">매수지수</th><th style="padding:7px 8px; text-align:left;">이번 달 적립금으로 살 것</th></tr></thead>'
+        f'<tbody>{body}</tbody></table></div>'
+    )
+
+
+def render_status_card(score: float, grade: str, color: str, plan: dict, monthly_man: int, live: bool) -> str:
+    rule = plan["rule"]
+    headline = {
+        "normal": "이번 달은 <b>QQQM만</b> 삽니다",
+        "fear": "공포 구간 · 이번 달은 <b>QQQM · QLD · USD 3등분</b>",
+    }[rule]
+    buys = " · ".join(f"<b>{LABEL[a]}</b> {plan['buy'][k] / 1e4:,.0f}만원" for k, a in enumerate(ASSETS) if plan["buy"][k] > 0.5)
+    gap = FEAR_THRESHOLD - score
+    sub = (
+        f"70점까지 {gap:.0f}점 남음 — 70점 이상이 되는 달에 QLD·USD를 함께 삽니다."
+        if rule == "normal"
+        else "70점 이상인 동안 매달 3등분으로 삽니다. 팔지 않습니다."
+    )
+    src = "실시간 매수지수" if live else "직접 입력한 점수"
+    return _compact_html(
+        f'<div class="glass-card" style="padding:18px 22px; margin:6px 0 14px 0; border-left:5px solid {color};">'
+        f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">'
+        f'<div><div style="font-size:0.75rem; font-weight:700; color:#78716c;">📍 지금 상태 ({src})</div>'
+        f'<div style="font-size:1.6rem; font-weight:800; color:{color}; font-variant-numeric:tabular-nums;">{score:.0f}점 <span style="font-size:0.95rem;">{grade}</span></div></div>'
+        f'<div style="text-align:right;"><div style="font-size:0.75rem; font-weight:700; color:#78716c;">이번 달 {monthly_man:,}만원 매수</div>'
+        f'<div style="font-size:1.0rem; color:#1c1917;">{buys}</div></div></div>'
+        f'<div style="font-size:0.95rem; color:#1c1917; margin-top:10px;">{headline}</div>'
+        f'<div style="font-size:0.8rem; color:#57534e; margin-top:3px;">{sub}</div></div>'
+    )
+
+
 def render_kpi_cards(my: dict, base: dict) -> str:
     s, b = my["stats"], base["stats"]
     vs = s["final"] / b["final"]
     vs_col = "#15803d" if vs >= 1 else "#b91c1c"
     cards = [
         ("최종 평가금액", _won(s["final"]), f"넣은 돈 {_won(s['invested'])} · {s['multiple']:.1f}배", "#1c1917"),
-        ("연환산 수익률 (IRR)", f"{s['irr'] * 100:.1f}%", f"QQQ 100% {b['irr'] * 100:.1f}%", "#1d4ed8"),
+        ("연환산 수익률 (IRR)", f"{s['irr'] * 100:.1f}%", f"QQQM 100% {b['irr'] * 100:.1f}%", "#1d4ed8"),
         ("계좌 최대 하락", f"{s['mdd'] * 100:.0f}%", f"원금 대비 최악 {s['worst_vs_invested'] * 100:+.0f}%", "#b91c1c"),
-        ("QQQ 100% 대비", f"{vs:.2f}배", f"지금 고점 대비 {s['from_peak'] * 100:.0f}%", vs_col),
+        ("QQQM 100% 대비", f"{vs:.2f}배", f"지금 레버리지 비중 {s['lev_now'] * 100:.0f}%", vs_col),
     ]
     items = "".join(
         f'<div class="glass-card" style="padding:15px 18px;">'
@@ -258,20 +368,20 @@ def render_kpi_cards(my: dict, base: dict) -> str:
 def render_stats_table(results: dict) -> str:
     head = "".join(
         f'<th style="padding:9px 8px; text-align:{"left" if i == 0 else "right"};">{h}</th>'
-        for i, h in enumerate(["전략", "최종 / 넣은 돈", "연환산", "계좌 최대 하락", "원금 대비 최악", "지금 고점 대비", "리밸런싱"])
+        for i, h in enumerate(["전략", "최종 / 넣은 돈", "연환산", "계좌 최대 하락", "원금 대비 최악", "지금 고점 대비", "비고"])
     )
     rows = []
     for name, res in results.items():
         s = res["stats"]
         rows.append(
             '<tr style="border-bottom:1px solid rgba(28,25,23,0.07); font-variant-numeric:tabular-nums;">'
-            f'<td style="padding:10px 8px; font-weight:600; color:#1c1917;">{name}</td>'
+            f'<td style="padding:10px 8px; font-weight:{800 if name == MY_NAME else 600}; color:#1c1917;">{name}</td>'
             f'<td style="padding:10px 8px; text-align:right;"><b>{_won(s["final"])}</b> / {_won(s["invested"])} <span style="color:#78716c;">({s["multiple"]:.1f}배)</span></td>'
             f'<td style="padding:10px 8px; text-align:right; font-weight:700; color:#1d4ed8;">{s["irr"] * 100:.1f}%</td>'
             f'<td style="padding:10px 8px; text-align:right; color:#b91c1c;">{s["mdd"] * 100:.0f}%</td>'
             f'<td style="padding:10px 8px; text-align:right; color:#b91c1c;">{s["worst_vs_invested"] * 100:+.0f}%</td>'
             f'<td style="padding:10px 8px; text-align:right;">{s["from_peak"] * 100:.0f}%</td>'
-            f'<td style="padding:10px 8px; text-align:right; color:#78716c;">{s["n_rebal"]}회</td>'
+            f'<td style="padding:10px 8px; text-align:right; color:#78716c; font-size:0.76rem;">{s["note"]}</td>'
             "</tr>"
         )
     return _compact_html(
@@ -289,25 +399,28 @@ def render_rolling_table(r10: dict, r5: dict, names: list[str]) -> str:
         x = r[name]
         return (
             f'<td style="padding:10px 8px; text-align:right; font-weight:700; color:{"#15803d" if x["win"] >= 0.5 else "#b91c1c"};">{x["win"] * 100:.0f}%</td>'
-            f'<td style="padding:10px 8px; text-align:right;">{x["median"]:.2f}배 <span style="color:#78716c; font-size:0.74rem;">({x["worst"]:.2f}~{x["best"]:.2f})</span></td>'
+            f'<td style="padding:10px 8px; text-align:right;">{x["median"]:.2f}배 <span style="color:#78716c; font-size:0.74rem;">({x["worst"]:.2f}~{x["best"]:.2f})</span>'
+            f'<br><span style="font-size:0.74rem; font-weight:700; color:{"#15803d" if x.get("irr_diff", 0.0) >= 0 else "#b91c1c"};">연 {x.get("irr_diff", 0.0) * 100:+.1f}%p</span></td>'
         )
 
     rows = "".join(
         f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07); font-variant-numeric:tabular-nums;">'
-        f'<td style="padding:10px 8px; font-weight:600; color:#1c1917;">{n}</td>{cell(r10, n)}{cell(r5, n)}</tr>'
+        f'<td style="padding:10px 8px; font-weight:{800 if n == MY_NAME else 600}; color:#1c1917;">{n}</td>{cell(r10, n)}{cell(r5, n)}</tr>'
         for n in names
     )
     n10 = r10.get("n", 0) if r10 else 0
     n5 = r5.get("n", 0) if r5 else 0
     return _compact_html(
         '<div class="glass-card" style="padding:18px 20px; overflow-x:auto; margin-bottom:14px;">'
-        '<div style="font-weight:700; font-size:0.92rem; color:#1c1917; margin-bottom:8px;">🎲 시작 시점을 바꿔 가며 적립했을 때 QQQ 100%를 이긴 비율</div>'
+        '<div style="font-weight:700; font-size:0.92rem; color:#1c1917; margin-bottom:8px;">🎲 시작 시점을 바꿔 가며 적립했을 때 QQQM 100%를 이긴 비율</div>'
         '<table style="width:100%; border-collapse:collapse; font-size:0.83rem;">'
         '<thead><tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.74rem;">'
         '<th style="padding:8px; text-align:left;">전략</th>'
-        f'<th style="padding:8px; text-align:right;">10년 구간 승률 ({n10}개)</th><th style="padding:8px; text-align:right;">QQQ 대비 (중앙값, 최악~최고)</th>'
-        f'<th style="padding:8px; text-align:right;">5년 구간 승률 ({n5}개)</th><th style="padding:8px; text-align:right;">QQQ 대비 (중앙값, 최악~최고)</th>'
-        f'</tr></thead><tbody>{rows}</tbody></table></div>'
+        f'<th style="padding:8px; text-align:right;">10년 구간 승률 ({n10}개)</th><th style="padding:8px; text-align:right;">QQQM 대비 (중앙값, 최악~최고)<br>연환산 차이 (중앙값)</th>'
+        f'<th style="padding:8px; text-align:right;">5년 구간 승률 ({n5}개)</th><th style="padding:8px; text-align:right;">QQQM 대비 (중앙값, 최악~최고)<br>연환산 차이 (중앙값)</th>'
+        f'</tr></thead><tbody>{rows}</tbody></table>'
+        '<div style="font-size:0.76rem; color:#57534e; margin-top:8px;">전체 기간 수익률은 시작 시점 운에 크게 좌우됩니다 (예: 2008년 금융위기 바닥에서 시작). '
+        '기대치는 이 표의 구간 중앙값으로 잡는 편이 현실적입니다.</div></div>'
     )
 
 
@@ -315,22 +428,13 @@ def build_value_chart(results: dict, log_scale: bool = True) -> go.Figure:
     fig = go.Figure()
     first = next(iter(results.values()))
     inv = first["sim"]["invested"] / 1e4
-    fig.add_trace(
-        go.Scatter(
-            x=inv.index, y=inv.values, name="넣은 돈", line=dict(color="#a8a29e", width=1.6, dash="dot"),
-            hovertemplate="넣은 돈 %{y:,.0f}만원<extra></extra>",
-        )
-    )
-    for k, (name, res) in enumerate(results.items()):
+    fig.add_trace(go.Scatter(x=inv.index, y=inv.values, name="넣은 돈", line=dict(color="#a8a29e", width=1.6, dash="dot"),
+                             hovertemplate="넣은 돈 %{y:,.0f}만원<extra></extra>"))
+    for name, res in results.items():
         v = res["sim"]["value"] / 1e4
-        is_my = name.startswith("내 전략")
-        fig.add_trace(
-            go.Scatter(
-                x=v.index, y=v.values, name=name,
-                line=dict(color=STRAT_COLORS[k % len(STRAT_COLORS)], width=3.0 if is_my else 1.8),
-                hovertemplate=f"{name}: %{{y:,.0f}}만원<extra></extra>",
-            )
-        )
+        fig.add_trace(go.Scatter(x=v.index, y=v.values, name=name,
+                                 line=dict(color=STRAT_COLORS.get(name, "#57534e"), width=3.0 if name == MY_NAME else 1.8),
+                                 hovertemplate=f"{name}: %{{y:,.0f}}만원<extra></extra>"))
     fig.update_layout(title=dict(text="계좌 평가금액 추이 (매달 적립)", font=dict(size=14)), height=430, **CHART_LAYOUT)
     fig.update_yaxes(type="log" if log_scale else "linear", title="만원", tickformat=",.0f", gridcolor="rgba(0,0,0,0.06)", side="right")
     fig.update_xaxes(gridcolor="rgba(0,0,0,0.04)")
@@ -339,19 +443,14 @@ def build_value_chart(results: dict, log_scale: bool = True) -> go.Figure:
 
 def build_drawdown_chart(results: dict) -> go.Figure:
     fig = go.Figure()
-    for k, (name, res) in enumerate(results.items()):
+    for name, res in results.items():
         v = res["sim"]["value"]
         dd = (v / v.cummax() - 1.0) * 100.0
-        is_my = name.startswith("내 전략")
-        fig.add_trace(
-            go.Scatter(
-                x=dd.index, y=dd.values, name=name,
-                line=dict(color=STRAT_COLORS[k % len(STRAT_COLORS)], width=2.4 if is_my else 1.4),
-                fill="tozeroy" if is_my else None,
-                fillcolor="rgba(21,128,61,0.10)" if is_my else None,
-                hovertemplate=f"{name}: %{{y:.1f}}%<extra></extra>",
-            )
-        )
+        is_my = name == MY_NAME
+        fig.add_trace(go.Scatter(x=dd.index, y=dd.values, name=name,
+                                 line=dict(color=STRAT_COLORS.get(name, "#57534e"), width=2.4 if is_my else 1.4),
+                                 fill="tozeroy" if is_my else None, fillcolor="rgba(21,128,61,0.10)" if is_my else None,
+                                 hovertemplate=f"{name}: %{{y:.1f}}%<extra></extra>"))
     fig.update_layout(title=dict(text="계좌 고점 대비 하락 (%)", font=dict(size=14)), height=320, **CHART_LAYOUT)
     fig.update_yaxes(ticksuffix="%", gridcolor="rgba(0,0,0,0.06)", side="right")
     fig.update_xaxes(gridcolor="rgba(0,0,0,0.04)")
@@ -364,56 +463,50 @@ def build_weights_chart(my: dict) -> go.Figure:
     for a in ASSETS:
         if wts[a].max() <= 0:
             continue
-        fig.add_trace(
-            go.Scatter(
-                x=wts.index, y=wts[a], name=ASSET_NAMES[a], stackgroup="w", mode="lines",
-                line=dict(width=0.6, color=ASSET_COLORS[a]), hovertemplate=f"{a}: %{{y:.1f}}%<extra></extra>",
-            )
-        )
-    fig.update_layout(title=dict(text="내 전략 비중 변화 (리밸런싱 규칙 적용)", font=dict(size=14)), height=300, **CHART_LAYOUT)
+        fig.add_trace(go.Scatter(x=wts.index, y=wts[a], name=ASSET_NAMES[a], stackgroup="w", mode="lines",
+                                 line=dict(width=0.6, color=ASSET_COLORS[a]), hovertemplate=f"{LABEL[a]}: %{{y:.1f}}%<extra></extra>"))
+    fig.update_layout(title=dict(text="내 매수지수 전략 비중 변화 (매도 없음)", font=dict(size=14)), height=300, **CHART_LAYOUT)
     fig.update_yaxes(range=[0, 100], ticksuffix="%", gridcolor="rgba(0,0,0,0.06)", side="right")
     return fig
 
 
 # ---------------------------------------------------------------- page
-def render_leverage_strategy_page() -> None:
-    st.markdown('<div class="section-title" style="margin-top:8px;">⚖️ QQQ · QLD · USD 적립식 전략 백테스트</div>', unsafe_allow_html=True)
-    st.caption(
-        "매달 같은 금액을 QQQ(나스닥100 1배) · QLD(나스닥100 2배) · USD(반도체 2배)에 나눠 적립했을 때의 결과입니다. "
-        "배당 재투자 포함 · 세금 · 환율 · 매매수수료 미반영."
-    )
+def render_leverage_strategy_page(buy_idx: dict | None = None) -> None:
+    st.markdown('<div class="section-title" style="margin-top:8px;">⚖️ 내 전략 · 매수지수로 QQQM · QLD · USD 모으기</div>', unsafe_allow_html=True)
+    st.markdown(render_rule_card(), unsafe_allow_html=True)
 
-    c1, c2, c3 = st.columns([1.5, 0.9, 1.6], gap="medium")
-    with c1:
-        data_label = st.radio("데이터 기간", list(DATA_MODES.keys()), horizontal=True, key="ls_data_mode")
-    with c2:
+    # ---------- 1. live status & this month's purchase
+    st.markdown('<div class="section-title" style="font-size:1.05rem;">📍 지금 상태 · 이번 달 매수 안내</div>', unsafe_allow_html=True)
+    live = bool(buy_idx) and buy_idx.get("score") is not None
+    m1, _ = st.columns([1.0, 3.0], gap="medium")
+    with m1:
         monthly_man = st.number_input("월 적립금 (만원)", min_value=10, max_value=100_000, value=100, step=10, key="ls_monthly")
-    with c3:
-        rebal_label = st.selectbox("리밸런싱 규칙", list(REBAL_MODES.keys()), index=0, key="ls_rebal")
-    mode, rebalance = DATA_MODES[data_label], REBAL_MODES[rebal_label]
+    if live:
+        score, grade, color = float(buy_idx["score"]), str(buy_idx.get("grade", "")), str(buy_idx.get("color", "#1c1917"))
+    else:
+        st.info("실시간 매수지수를 불러오지 못해 점수를 직접 입력받습니다.")
+        score = float(st.number_input("매수지수 점수 직접 입력", min_value=0, max_value=100, value=50, step=1, key="ls_manual_score"))
+        grade, color = "", "#1c1917"
     monthly = float(monthly_man) * 10_000.0
+    plan = plan_index_buy(score, monthly)
+    st.markdown(render_status_card(score, grade, color, plan, int(monthly_man), live), unsafe_allow_html=True)
+    st.caption("점수는 매수하는 날 기준으로 확인하세요. 평소엔 증권사 자동 매수(주식 모으기)로 QQQM만 사고, 70점 이상인 달에만 그 달 금액을 3등분해 직접 사면 됩니다.")
 
-    w1, w2, w3 = st.columns([1.2, 1.2, 1.0], gap="medium")
-    with w1:
-        qld_pct = st.slider("QLD 비중 (%)", min_value=0, max_value=60, value=10, step=5, key="ls_qld")
-    with w2:
-        usd_pct = st.slider("USD 비중 (%)", min_value=0, max_value=60, value=10, step=5, key="ls_usd")
-    qqq_pct = 100 - qld_pct - usd_pct
-    with w3:
-        st.markdown(
-            f'<div class="glass-card" style="padding:12px 16px; margin-top:4px;"><div style="font-size:0.74rem; color:#78716c; font-weight:700;">QQQ 비중 (자동)</div>'
-            f'<div style="font-size:1.35rem; font-weight:700; color:{"#1d4ed8" if qqq_pct >= 0 else "#b91c1c"};">{qqq_pct}%</div></div>',
-            unsafe_allow_html=True,
-        )
-    if qqq_pct < 0:
-        st.error("QLD와 USD 비중의 합이 100%를 넘었습니다. 비중을 줄여 주세요.")
-        return
+    # ---------- 2. backtest
+    st.markdown('<div class="section-title" style="font-size:1.05rem;">🧪 이 전략을 과거에 했다면 (백테스트)</div>', unsafe_allow_html=True)
+    b1, b2 = st.columns([1.6, 2.4], gap="medium")
+    with b1:
+        data_label = st.radio("데이터 기간", list(DATA_MODES.keys()), horizontal=True, key="ls_data_mode")
+    mode = DATA_MODES[data_label]
+    with b2:
+        extra = st.multiselect("추가 비교", ["고정 비중", "QLD 100%", "USD 100%"], default=["고정 비중"], key="ls_extra")
 
     try:
-        with st.spinner("QQQ · QLD · USD 가격 데이터를 불러오는 중..."):
+        with st.spinner("가격 · 매수지수 기록을 불러오는 중..."):
             prices = load_strategy_prices(mode)
+            load_score_history()
     except Exception as exc:
-        st.warning(f"가격 데이터를 불러오지 못했습니다: {exc}")
+        st.warning(f"백테스트 데이터를 불러오지 못했습니다: {exc}")
         return
     if prices.empty:
         st.warning("가격 데이터가 비어 있습니다. 잠시 후 다시 시도해 주세요.")
@@ -421,32 +514,40 @@ def render_leverage_strategy_page() -> None:
 
     years = sorted(set(prices.index.year))
     start_opts = years[: max(1, len(years) - 1)]
-    sc1, sc2 = st.columns([3.0, 1.0], gap="medium")
-    with sc1:
-        start_year = st.select_slider("적립 시작 연도", options=start_opts, value=start_opts[0], key=f"ls_start_{mode}")
-    with sc2:
-        extra = st.multiselect("추가 비교", ["QLD 100%", "USD 100%"], default=[], key="ls_extra")
+    start_year = st.select_slider("적립 시작 연도", options=start_opts, value=start_opts[0], key=f"ls_start_{mode}")
 
-    my_w = (qqq_pct / 100.0, qld_pct / 100.0, usd_pct / 100.0)
-    my_name = f"내 전략 (QQQ {qqq_pct} : QLD {qld_pct} : USD {usd_pct})"
-    specs = [(my_name, my_w)]
-    for name, w in (("QQQ 100%", (1.0, 0.0, 0.0)), ("QQQ 90 : QLD 10", (0.9, 0.1, 0.0)), ("QLD 100%", (0.0, 1.0, 0.0)), ("USD 100%", (0.0, 0.0, 1.0))):
-        if name in ("QLD 100%", "USD 100%") and name not in extra:
-            continue
-        if not np.allclose(w, my_w):
-            specs.append((name, w))
-    order = ["QQQ 100%", "QQQ 90 : QLD 10", my_name, "QLD 100%", "USD 100%"]
-    specs = sorted(specs, key=lambda x: order.index(x[0]))
-    base_name = "QQQ 100%" if any(n == "QQQ 100%" for n, _ in specs) else my_name
+    fixed_w, fixed_rb, fixed_lbl = (0.8, 0.1, 0.1), "cap", "고정 비중"
+    if "고정 비중" in extra:
+        with st.expander("⚙️ 고정 비중 비교 설정 (기본: QQQM 80 · QLD 10 · USD 10, 25% 상한)", expanded=False):
+            f1, f2, f3 = st.columns([1.0, 1.0, 1.6], gap="medium")
+            with f1:
+                fq = st.slider("QLD 비중 (%)", 0, 60, 10, 5, key="ls_fix_qld")
+            with f2:
+                fu = st.slider("USD 비중 (%)", 0, 60, 10, 5, key="ls_fix_usd")
+            with f3:
+                rb_label = st.selectbox("리밸런싱 규칙", list(REBAL_MODES.keys()), index=0, key="ls_fix_rebal")
+        if fq + fu > 100:
+            st.error("고정 비중: QLD와 USD 비중의 합이 100%를 넘었습니다.")
+            extra = [x for x in extra if x != "고정 비중"]
+        else:
+            fixed_w, fixed_rb = ((100 - fq - fu) / 100.0, fq / 100.0, fu / 100.0), REBAL_MODES[rb_label]
+            fixed_lbl = f"고정 비중 (QQQM {100 - fq - fu} : QLD {fq} : USD {fu})"
+
+    specs = [(MY_NAME, "index", None), ("QQQM 100%", "fixed", ((1.0, 0.0, 0.0), "none"))]
+    if "고정 비중" in extra:
+        specs.append(("고정 비중", "fixed", (fixed_w, fixed_rb)))
+    if "QLD 100%" in extra:
+        specs.append(("QLD 100%", "fixed", ((0.0, 1.0, 0.0), "none")))
+    if "USD 100%" in extra:
+        specs.append(("USD 100%", "fixed", ((0.0, 0.0, 1.0), "none")))
 
     with st.spinner("적립식 백테스트 계산 중..."):
-        results = run_strategies(mode, int(start_year), tuple(specs), rebalance, monthly)
-    my = results[my_name]
-    base = results[base_name]
-
+        results = run_strategies(mode, int(start_year), tuple(specs), monthly)
+    my, base = results[MY_NAME], results["QQQM 100%"]
     first_day, last_day = my["sim"]["value"].index[0], my["sim"]["value"].index[-1]
     st.markdown(
-        f'<div style="font-size:0.8rem; color:#57534e; margin:2px 0 4px 0;">기간 {first_day:%Y.%m} ~ {last_day:%Y.%m} · 매달 {monthly_man:,}만원 · {rebal_label}</div>',
+        f'<div style="font-size:0.8rem; color:#57534e; margin:2px 0 4px 0;">기간 {first_day:%Y.%m} ~ {last_day:%Y.%m} · 매달 {monthly_man:,}만원 · '
+        f'{"고정 비중 = " + fixed_lbl if "고정 비중" in extra else "매수지수는 매수 전날 점수 기준"}</div>',
         unsafe_allow_html=True,
     )
     st.markdown(render_kpi_cards(my, base), unsafe_allow_html=True)
@@ -455,38 +556,15 @@ def render_leverage_strategy_page() -> None:
     log_scale = st.toggle("로그 스케일", value=True, key="ls_log")
     st.plotly_chart(build_value_chart(results, log_scale=log_scale), width="stretch", theme=None)
     st.plotly_chart(build_drawdown_chart(results), width="stretch", theme=None)
-    if qld_pct + usd_pct > 0:
-        st.plotly_chart(build_weights_chart(my), width="stretch", theme=None)
+    st.plotly_chart(build_weights_chart(my), width="stretch", theme=None)
 
     with st.spinner("시작 시점별 승률 계산 중..."):
-        r10 = rolling_window_stats(mode, tuple(specs), rebalance, 10)
-        r5 = rolling_window_stats(mode, tuple(specs), rebalance, 5)
-    st.markdown(render_rolling_table(r10, r5, [n for n, _ in specs if n != "QQQ 100%"]), unsafe_allow_html=True)
-
-    with st.expander("🧾 이번 달 매수 안내 (팔지 않고 적립금으로 비율 맞추기)", expanded=False):
-        h1, h2, h3 = st.columns(3, gap="medium")
-        with h1:
-            hq = st.number_input("보유 QQQ 평가액 (만원)", min_value=0, value=0, step=10, key="ls_hold_qqq")
-        with h2:
-            hl = st.number_input("보유 QLD 평가액 (만원)", min_value=0, value=0, step=10, key="ls_hold_qld")
-        with h3:
-            hu = st.number_input("보유 USD 평가액 (만원)", min_value=0, value=0, step=10, key="ls_hold_usd")
-        plan = plan_monthly_buy((hq * 1e4, hl * 1e4, hu * 1e4), my_w, monthly)
-        buy_txt = " · ".join(f"<b>{a}</b> {plan['buy'][k] / 1e4:,.0f}만원" for k, a in enumerate(ASSETS) if plan["buy"][k] > 0.5)
-        after_txt = " : ".join(f"{a} {plan['after_w'][k] * 100:.0f}" for k, a in enumerate(ASSETS))
-        st.markdown(
-            f'<div class="glass-card" style="padding:14px 18px;">이번 달 {monthly_man:,}만원 매수: {buy_txt}<br>'
-            f'<span style="font-size:0.8rem; color:#57534e;">매수 후 비중 {after_txt} (목표 {qqq_pct} : {qld_pct} : {usd_pct})</span></div>',
-            unsafe_allow_html=True,
-        )
-        for a, cw, tw in plan["breach"]:
-            st.warning(
-                f"{a} 비중 {cw * 100:.0f}%가 목표 {tw * 100:.0f}% + 15%p를 넘었습니다. "
-                f"상한선 규칙: {a} 약 {plan['trim'][a] / 1e4:,.0f}만원을 팔아 목표 비율로 되돌리세요 (매도 차익 연 250만원 초과분은 양도세 22%)."
-            )
+        r10 = rolling_window_stats(mode, tuple(specs), 10)
+        r5 = rolling_window_stats(mode, tuple(specs), 5)
+    st.markdown(render_rolling_table(r10, r5, [n for n, _, _ in specs if n != "QQQM 100%"]), unsafe_allow_html=True)
 
     st.caption(
-        "· 재현 데이터는 나스닥100 · 필라델피아 반도체 지수를 비용 모델(레버리지 × 지수 − 차입이자 − 보수 0.95%)로 만든 값입니다. "
-        "실제 대비 오차: QLD 연 +0.5%p, USD 연 −2.4%p (USD는 다른 반도체 지수를 추종). "
-        "· 과거 성과는 미래 수익을 보장하지 않으며, 레버리지 ETF는 장기 하락장에서 원금 대부분을 잃을 수 있습니다."
+        "· 백테스트의 1배 자산은 QQQ 가격입니다 (QQQM은 같은 지수를 추종하며 2020년 출시, 보수 0.15%). 배당 재투자 포함 · 세금 · 환율 · 수수료 미반영. "
+        "· 재현 데이터는 나스닥100 · 필라델피아 반도체 지수를 비용 모델로 만든 값입니다 (실제 대비 오차: QLD 연 +0.5%p, USD 연 −2.4%p). "
+        "· 매수지수는 최근 10년 데이터를 보고 만든 공식이라 2007~ 결과는 다소 유리하게 나올 수 있습니다. 과거 성과는 미래를 보장하지 않습니다."
     )
