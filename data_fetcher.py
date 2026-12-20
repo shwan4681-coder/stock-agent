@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import threading
 from zoneinfo import ZoneInfo
 import pandas as pd
 import requests
 import streamlit as st
+from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
 import yfinance as yf
 
 from indicators import (
@@ -16,7 +19,7 @@ from indicators import (
     summarize_reversal_context,
 )
 
-FETCHER_REV = "m3_slim_v2"
+FETCHER_REV = "m3_slim_v3_light"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -40,13 +43,20 @@ def _clean_yf_history(hist: pd.DataFrame) -> pd.DataFrame:
     return df[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
 
 
+@st.cache_data(ttl=900, show_spinner=False)
+def _fetch_index_history(symbol: str, period: str) -> pd.DataFrame:
+    """Daily bars (10y download): refreshed every 15 min; the live quote is overlaid every minute in fetch_index_data."""
+    hist = _clean_yf_history(yf.Ticker(symbol).history(period=period, interval="1d", auto_adjust=False))
+    if hist.empty:  # raise so an empty download is never cached
+        raise RuntimeError(f"{symbol} 데이터를 불러오지 못했습니다.")
+    return hist
+
+
 @st.cache_data(ttl=60, show_spinner=False)
 def fetch_index_data(symbol: str, name: str, period: str = "10y") -> dict:
     """Fetch historical + latest market data from Yahoo Finance (no API key required)."""
+    hist = _fetch_index_history(symbol, period).copy()
     ticker = yf.Ticker(symbol)
-    hist = _clean_yf_history(ticker.history(period=period, interval="1d", auto_adjust=False))
-    if hist.empty:
-        raise RuntimeError(f"{symbol} 데이터를 불러오지 못했습니다.")
 
     # Overlay latest intraday/close quote; append new US trading-date row instead of overwriting yesterday's bar
     try:
@@ -196,7 +206,7 @@ def fetch_fear_and_greed() -> dict:
         }
 
 
-@st.cache_data(ttl=180, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def fetch_reversal_context() -> dict:
     """Fetch 10-year VIX, VIX3M, HYG, and IEF closes and summarize v3-slim reversal context + series."""
     try:
@@ -206,7 +216,7 @@ def fetch_reversal_context() -> dict:
             interval="1d",
             auto_adjust=True,
             progress=False,
-            threads=False,
+            threads=True,
         )
         closes = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else pd.DataFrame()
         if getattr(closes.index, "tz", None) is not None:
@@ -243,14 +253,38 @@ def _compute_idx_m1_history(
     )
 
 
+def _run_parallel(calls: dict) -> dict:
+    """Run independent (individually cached) fetchers concurrently, keeping Streamlit's script context."""
+    ctx = get_script_run_ctx()
+
+    def bind(fn, args):
+        def run():
+            if ctx is not None:
+                add_script_run_ctx(threading.current_thread(), ctx)
+            return fn(*args)
+        return run
+
+    with ThreadPoolExecutor(max_workers=len(calls)) as pool:
+        futures = {key: pool.submit(bind(fn, args)) for key, (fn, args) in calls.items()}
+        return {key: fut.result() for key, fut in futures.items()}
+
+
+@st.cache_data(ttl=60, show_spinner=False)
 def load_all_market_data(nasdaq_symbol: str = "^IXIC") -> dict:
-    """Load S&P 500, NASDAQ (Composite + 100), VIX, CNN Fear & Greed Index, and 10Y buy-index chart history."""
-    sp500 = fetch_index_data("^GSPC", "S&P 500", period="10y")
-    nasdaq_comp = fetch_index_data("^IXIC", "NASDAQ 종합", period="10y")
-    nasdaq_100 = fetch_index_data("^NDX", "NASDAQ 100", period="10y")
-    vix = fetch_vix()
-    fg = fetch_fear_and_greed()
-    reversal = fetch_reversal_context()
+    """Load S&P 500, NASDAQ (Composite + 100), VIX, CNN Fear & Greed Index, and 10Y buy-index chart history.
+
+    Cached for 60s so reruns (clicks, auto-refresh) reuse the 10-year buy-index histories instead of recomputing them.
+    """
+    got = _run_parallel({
+        "sp500": (fetch_index_data, ("^GSPC", "S&P 500", "10y")),
+        "nasdaq_comp": (fetch_index_data, ("^IXIC", "NASDAQ 종합", "10y")),
+        "nasdaq_100": (fetch_index_data, ("^NDX", "NASDAQ 100", "10y")),
+        "vix": (fetch_vix, ()),
+        "fg": (fetch_fear_and_greed, ()),
+        "reversal": (fetch_reversal_context, ()),
+    })
+    sp500, nasdaq_comp, nasdaq_100 = got["sp500"], got["nasdaq_comp"], got["nasdaq_100"]
+    vix, fg, reversal = got["vix"], got["fg"], got["reversal"]
 
     rev_series = reversal.get("series") or {}
     sp_close = sp500["df"]["Close"]

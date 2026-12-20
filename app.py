@@ -22,7 +22,7 @@ from agent_analyzer import (
     generate_agent_briefing,
 )
 import backtest_view
-if getattr(backtest_view, "BACKTEST_REV", "") != "m3_slim_bt_v2":
+if getattr(backtest_view, "BACKTEST_REV", "") != "m3_slim_bt_v3_light":
     importlib.reload(backtest_view)
 from backtest_view import (
     BACKTEST_MODES,
@@ -42,7 +42,7 @@ from crash_history import (
     render_history_summary_cards,
 )
 import data_fetcher
-if getattr(data_fetcher, "FETCHER_REV", "") != "m3_slim_v2":
+if getattr(data_fetcher, "FETCHER_REV", "") != "m3_slim_v3_light":
     importlib.reload(data_fetcher)
 from data_fetcher import load_all_market_data
 import dca_calculator
@@ -97,7 +97,7 @@ from reversal_radar import (
     render_reversal_radar_html,
 )
 import policy_rates
-if getattr(policy_rates, "POLICY_REV", "") != "r6_q_above_year":
+if getattr(policy_rates, "POLICY_REV", "") != "r7_thin_steps":
     importlib.reload(policy_rates)
 from policy_rates import (
     build_fomc_dotplot_chart,
@@ -106,7 +106,7 @@ from policy_rates import (
     render_policy_rates_summary_html,
 )
 import leverage_strategy
-if getattr(leverage_strategy, "STRATEGY_REV", "") != "s3_simple_rule":
+if getattr(leverage_strategy, "STRATEGY_REV", "") != "s4_light":
     importlib.reload(leverage_strategy)
 from leverage_strategy import render_leverage_strategy_page
 import ui_components
@@ -140,14 +140,19 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 # ---------------- Persistent Visitor Counter (Abacus API + Session Dedup + Memory Fallback) ----------------
 @st.cache_resource
 def _get_fallback_visitor_store() -> dict:
-    return {"total": 0, "days": {}}
+    return {"total": 0, "days": {}, "api_total": None, "api_days": {}}
+
+
+@st.cache_resource
+def _visitor_pool() -> ThreadPoolExecutor:
+    return ThreadPoolExecutor(max_workers=2, thread_name_prefix="visitor-hit")
 
 
 def _abacus_call(action: str, key: str) -> int | None:
     try:
         r = requests.get(
             f"https://abacus.jasoncameron.dev/{action}/seokhwan-stock-agent/{key}",
-            timeout=2.5,
+            timeout=8,
             headers={"User-Agent": "StockAgent/1.0"},
         )
         if r.status_code == 200:
@@ -159,6 +164,16 @@ def _abacus_call(action: str, key: str) -> int | None:
     return None
 
 
+def _hit_visitor_api(store: dict, today_key: str) -> None:
+    """Background: record the visit on the shared counter (the API often takes 2~5s) without blocking the page."""
+    day_val = _abacus_call("hit", f"day-{today_key}")
+    total_val = _abacus_call("hit", "total")
+    if day_val is not None:
+        store.setdefault("api_days", {})[today_key] = day_val
+    if total_val is not None:
+        store["api_total"] = total_val
+
+
 def _track_and_get_visitors() -> tuple[int, int]:
     """Count unique browser session once per KST day and return (today_visitors, total_visitors)."""
     today_key = datetime.now(timezone(timedelta(hours=9))).strftime("%Y%m%d")
@@ -167,20 +182,14 @@ def _track_and_get_visitors() -> tuple[int, int]:
     if st.session_state.get("visitor_counted_day") != today_key:
         store["total"] += 1
         store["days"][today_key] = store["days"].get(today_key, 0) + 1
-
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            f_today = pool.submit(_abacus_call, "hit", f"day-{today_key}")
-            f_total = pool.submit(_abacus_call, "hit", "total")
-            api_today = f_today.result()
-            api_total = f_total.result()
-
-        today_cnt = api_today if api_today is not None else store["days"][today_key]
-        total_cnt = api_total if api_total is not None else store["total"]
+        _visitor_pool().submit(_hit_visitor_api, store, today_key)
         st.session_state["visitor_counted_day"] = today_key
-        st.session_state["visitor_counts"] = (today_cnt, total_cnt)
-        return today_cnt, total_cnt
 
-    return st.session_state.get("visitor_counts", (store["days"].get(today_key, 1), max(store["total"], 1)))
+    api_today = store.get("api_days", {}).get(today_key)
+    api_total = store.get("api_total")
+    today_cnt = api_today if api_today is not None else store["days"].get(today_key, 1)
+    total_cnt = api_total if api_total is not None else max(store["total"], 1)
+    return today_cnt, total_cnt
 
 
 today_visitors, total_visitors = _track_and_get_visitors()
@@ -248,9 +257,9 @@ with st.sidebar:
         "5분마다 자동 갱신": 300_000,
     }
     refresh_choice = st.selectbox(
-        "자동 새로고침",
+        "자동 새로고침 (시장현황 화면에서만)",
         options=list(refresh_map.keys()),
-        index=1,
+        index=2,
     )
     refresh_ms = refresh_map[refresh_choice]
 
@@ -268,9 +277,6 @@ with st.sidebar:
 
     st.divider()
     st.caption("데이터 출처: Yahoo Finance · CNN Fear & Greed")
-
-if refresh_ms > 0:
-    st_autorefresh(interval=refresh_ms, key="market_autorefresh")
 
 # ---------------- Load Real-Time Data ----------------
 with st.spinner("실시간 미국 증시 데이터를 불러오는 중..."):
@@ -301,6 +307,10 @@ active_page = st.segmented_control(
 )
 if not active_page:
     active_page = "📊 시장현황"
+
+# Auto-refresh only where live prices matter; other pages are static analyses and rerendering them every minute is pure load.
+if refresh_ms > 0 and active_page == "📊 시장현황":
+    st_autorefresh(interval=refresh_ms, key="market_autorefresh")
 
 if active_page == "📊 시장현황":
     # ---------------- 1. Hero Header + Market Buy Recommendation Index ----------------

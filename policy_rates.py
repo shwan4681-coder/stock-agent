@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import io
 import re
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import requests
@@ -14,7 +15,7 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-POLICY_REV = "r6_q_above_year"
+POLICY_REV = "r7_thin_steps"
 
 FRED_UPPER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2008-12-16"
 FRED_LOWER_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL&cosd=2008-12-16"
@@ -347,6 +348,19 @@ def render_policy_rates_summary_html(pr: dict) -> str:
     """)
 
 
+def _thin_step_rows(df: pd.DataFrame) -> pd.DataFrame:
+    """A step ("hv") line only needs rate-change days; month starts are kept so hover stays within ~2 weeks."""
+    cols = [c for c in ("US_Upper", "US_Lower", "KR_Rate", "Spread_KR_US") if c in df.columns]
+    if len(df) < 3 or not cols:
+        return df
+    vals = df[cols].round(4).fillna(-999.0)
+    changed = vals.ne(vals.shift()).any(axis=1).to_numpy()
+    per = df.index.to_period("M")
+    keep = changed | np.r_[True, per[1:] != per[:-1]]
+    keep[-1] = True
+    return df[keep]
+
+
 def build_us_kr_rate_trend_chart(pr: dict, span_label: str = "최근 8년 (2018~)") -> go.Figure:
     """Build step-line comparison chart for US Fed Upper/Lower Target vs BOK Base Rate."""
     df = pr["daily_df"]
@@ -357,6 +371,7 @@ def build_us_kr_rate_trend_chart(pr: dict, span_label: str = "최근 8년 (2018~
         sub = df
     else:
         sub = df.loc["2018-01-01":]
+    sub = _thin_step_rows(sub)
 
     fig = go.Figure()
     if sub["US_Lower"].notna().any() and sub["US_Upper"].notna().any():

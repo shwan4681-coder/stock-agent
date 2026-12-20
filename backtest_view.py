@@ -21,7 +21,7 @@ from indicators import (
 )
 from ui_components import _compact_html
 
-BACKTEST_REV = "m3_slim_bt_v2"
+BACKTEST_REV = "m3_slim_bt_v3_light"
 SIGNAL_LOG_FILE = Path(__file__).resolve().parent / "signal_history.csv"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
@@ -380,11 +380,14 @@ def build_backtest_signal_chart(bt: dict) -> go.Figure:
     if len(buy) > 800:
         buy = buy.iloc[::3]
 
+    def _d(frame: pd.DataFrame) -> list[str]:  # short date strings + rounded values keep the 55Y payload light
+        return list(pd.DatetimeIndex(frame.index).strftime("%Y-%m-%d"))
+
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(
-            x=plot_df.index,
-            y=plot_df["Close"],
+            x=_d(plot_df),
+            y=plot_df["Close"].round(2).to_numpy(),
             name=bt["index_name"],
             line=dict(color="#18181b", width=1.8),
             hovertemplate="%{x|%Y-%m-%d}<br>지수: %{y:,.1f}<extra></extra>",
@@ -392,19 +395,19 @@ def build_backtest_signal_chart(bt: dict) -> go.Figure:
     )
     fig.add_trace(
         go.Scatter(
-            x=buy.index,
-            y=buy["Close"],
+            x=_d(buy),
+            y=buy["Close"].round(2).to_numpy(),
             mode="markers",
             name="🔵 매수 추천 (70~84점)",
             marker=dict(color="#1d4ed8", size=4.5, opacity=0.45),
-            customdata=buy[["Score", "DD"]].values,
+            customdata=buy[["Score", "DD"]].round(2).values,
             hovertemplate="<b>매수 추천</b> %{x|%Y-%m-%d}<br>지수: %{customdata[0]:.0f}점 · 낙폭 %{customdata[1]:.1f}%<extra></extra>",
         )
     )
     fig.add_trace(
         go.Scatter(
-            x=sb.index,
-            y=sb["Close"],
+            x=_d(sb),
+            y=sb["Close"].round(2).to_numpy(),
             mode="markers",
             showlegend=False,
             hoverinfo="skip",
@@ -418,8 +421,8 @@ def build_backtest_signal_chart(bt: dict) -> go.Figure:
     )
     fig.add_trace(
         go.Scatter(
-            x=sb.index,
-            y=sb["Close"],
+            x=_d(sb),
+            y=sb["Close"].round(2).to_numpy(),
             mode="markers",
             name="🟢 강력 매수 (85~100점)",
             marker=dict(
@@ -427,7 +430,7 @@ def build_backtest_signal_chart(bt: dict) -> go.Figure:
                 size=11 if len(sb) > 150 else 14.5,
                 line=dict(color="#ffffff", width=2.2),
             ),
-            customdata=sb[["Score", "DD"]].values,
+            customdata=sb[["Score", "DD"]].round(2).values,
             hovertemplate="<b>강력 매수</b> %{x|%Y-%m-%d}<br>지수: %{customdata[0]:.0f}점 · 낙폭 %{customdata[1]:.1f}%<extra></extra>",
         )
     )

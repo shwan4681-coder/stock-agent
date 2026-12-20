@@ -17,7 +17,7 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-STRATEGY_REV = "s3_simple_rule"
+STRATEGY_REV = "s4_light"
 
 ASSETS = ("QQQ", "QLD", "USD")
 LABEL = {"QQQ": "QQQM", "QLD": "QLD", "USD": "USD"}
@@ -120,10 +120,27 @@ def plan_index_buy(score: float, monthly: float) -> dict:
     return {"rule": rule, "buy": w * monthly}
 
 
+def _index_buy_weights(scores: np.ndarray) -> np.ndarray:
+    """Vectorized index_rule_weights: one row of this month's split per score."""
+    fear = np.asarray(scores, dtype=float) >= FEAR_THRESHOLD
+    w = np.zeros((len(fear), 3))
+    w[~fear, 0] = 1.0
+    w[fear] = FEAR_SPLIT
+    return w
+
+
 # ---------------------------------------------------------------- simulation
 def _month_starts(idx: pd.DatetimeIndex) -> np.ndarray:
     per = idx.to_period("M")
     return np.r_[True, per[1:] != per[:-1]]
+
+
+def _buy_only_result(idx: pd.DatetimeIndex, px: np.ndarray, buy: np.ndarray, ms: np.ndarray, monthly: float, note: str) -> dict:
+    """Buy-only path in closed form: units = running sum of (amount / price); nothing is ever sold."""
+    hold = np.cumsum(buy / px, axis=0) * px
+    tot = hold.sum(axis=1)
+    return {"value": pd.Series(tot, index=idx), "invested": pd.Series(np.cumsum(ms) * monthly, index=idx),
+            "weights": pd.DataFrame(hold / tot[:, None], index=idx, columns=list(ASSETS)), "note": note}
 
 
 def simulate_fixed(prices: pd.DataFrame, weights: tuple[float, float, float], rebalance: str, monthly: float) -> dict:
@@ -133,6 +150,8 @@ def simulate_fixed(prices: pd.DataFrame, weights: tuple[float, float, float], re
     px = prices[list(ASSETS)].to_numpy(dtype=float)
     idx = prices.index
     ms = _month_starts(idx)
+    if rebalance == "none":
+        return _buy_only_result(idx, px, np.where(ms[:, None], monthly * w, 0.0), ms, monthly, "리밸런싱 0회")
     jan = ms & (idx.month == 1)
     lev = np.array([False, True, True])
     units = np.zeros(3)
@@ -166,23 +185,9 @@ def simulate_index(prices: pd.DataFrame, score_prev: np.ndarray, monthly: float)
     px = prices[list(ASSETS)].to_numpy(dtype=float)
     idx = prices.index
     ms = _month_starts(idx)
-    units = np.zeros(3)
-    invested = 0.0
-    values, inv, wts = np.empty(len(idx)), np.empty(len(idx)), np.empty((len(idx), 3))
-    fear = 0
-    for i in range(len(idx)):
-        p = px[i]
-        if ms[i]:
-            w, rule = index_rule_weights(score_prev[i])
-            fear += rule == "fear"
-            units += monthly * w / p
-            invested += monthly
-        hold = units * p
-        tot = hold.sum()
-        values[i], inv[i], wts[i] = tot, invested, hold / tot
-    note = f"공포 매수 {fear}달 · 매도 0회"
-    return {"value": pd.Series(values, index=idx), "invested": pd.Series(inv, index=idx),
-            "weights": pd.DataFrame(wts, index=idx, columns=list(ASSETS)), "note": note}
+    buy = np.where(ms[:, None], monthly * _index_buy_weights(score_prev), 0.0)
+    fear = int((ms & (np.asarray(score_prev, dtype=float) >= FEAR_THRESHOLD)).sum())
+    return _buy_only_result(idx, px, buy, ms, monthly, f"공포 매수 {fear}달 · 매도 0회")
 
 
 def _irr(month_dates: pd.DatetimeIndex, monthly: float, final: float, end) -> float:
@@ -255,33 +260,39 @@ def rolling_window_stats(mode: str, specs: tuple, years: int, rev: str = STRATEG
     if n_win <= 0:
         return {}
     lev = np.array([False, True, True])
+    starts = np.arange(n_win)
 
-    def run(kind: str, params, i: int) -> float:
+    def buy_only_finals(wm: np.ndarray) -> np.ndarray:
+        # final_i = sum_a M[i+n, a] * sum_{k<n} wm[i+k, a] / M[i+k, a]  (closed form via prefix sums; nothing is sold)
+        s = np.vstack([np.zeros((1, 3)), np.cumsum(wm / M, axis=0)])
+        return (M[starts + n_m] * (s[starts + n_m] - s[starts])).sum(axis=1)
+
+    def run_rebalanced(w: np.ndarray, rule: str, i: int) -> float:
         hold = np.zeros(3)
-        if kind == "fixed":
-            w = np.asarray(params[0], dtype=float)
-            w = w / w.sum()
         for k in range(n_m):
-            if kind == "index":
-                wk, _ = index_rule_weights(sc[i + k])
-                hold = hold + wk
-            else:
-                hold = hold + w
-                tot = hold.sum()
-                if (params[1] == "annual" and jan[i + k] and k > 0) or (
-                    params[1] == "cap" and np.any((hold / tot - w)[lev] > CAP_EXTRA)
-                ):
-                    hold = w * tot
+            hold = hold + w
+            tot = hold.sum()
+            if (rule == "annual" and jan[i + k] and k > 0) or (rule == "cap" and np.any((hold / tot - w)[lev] > CAP_EXTRA)):
+                hold = w * tot
             hold = hold * G[i + k]
         return float(hold.sum())
 
-    base = np.array([run("fixed", ((1.0, 0.0, 0.0), "none"), i) for i in range(n_win)])
+    def finals(kind: str, params) -> np.ndarray:
+        if kind == "index":
+            return buy_only_finals(_index_buy_weights(sc))
+        w = np.asarray(params[0], dtype=float)
+        w = w / w.sum()
+        if params[1] == "none":
+            return buy_only_finals(np.broadcast_to(w, M.shape))
+        return np.array([run_rebalanced(w, params[1], i) for i in range(n_win)])
+
+    base = finals("fixed", ((1.0, 0.0, 0.0), "none"))
     base_irr = _monthly_irr(n_m, base)
     out = {"n": n_win}
     for name, kind, params in specs:
         if name == "QQQM 100%":
             continue
-        vals = np.array([run(kind, params, i) for i in range(n_win)])
+        vals = finals(kind, params)
         ratio = vals / base
         out[name] = {"win": float(np.mean(ratio > 1.0005)), "median": float(np.median(ratio)),
                      "worst": float(ratio.min()), "best": float(ratio.max()),
@@ -424,15 +435,30 @@ def render_rolling_table(r10: dict, r5: dict, names: list[str]) -> str:
     )
 
 
+def _chart_sample(obj: pd.Series | pd.DataFrame, how: str = "last"):
+    """Thin daily series for charts only (weekly up to ~12 years, monthly beyond); stats always use daily data."""
+    per = obj.index.to_period("W-FRI" if len(obj) <= 3000 else "M")
+    edge = np.r_[per[1:] != per[:-1], True]
+    if how == "min":  # keep each period's trough so drawdown bottoms are not cut off
+        out = obj.groupby(per).min()
+        out.index = obj.index[edge]
+        return out
+    return obj[edge]
+
+
+def _xs(index: pd.DatetimeIndex) -> list[str]:
+    return list(index.strftime("%Y-%m-%d"))
+
+
 def build_value_chart(results: dict, log_scale: bool = True) -> go.Figure:
     fig = go.Figure()
     first = next(iter(results.values()))
-    inv = first["sim"]["invested"] / 1e4
-    fig.add_trace(go.Scatter(x=inv.index, y=inv.values, name="넣은 돈", line=dict(color="#a8a29e", width=1.6, dash="dot"),
+    inv = _chart_sample(first["sim"]["invested"] / 1e4)
+    fig.add_trace(go.Scatter(x=_xs(inv.index), y=inv.round(1).to_numpy(), name="넣은 돈", line=dict(color="#a8a29e", width=1.6, dash="dot"),
                              hovertemplate="넣은 돈 %{y:,.0f}만원<extra></extra>"))
     for name, res in results.items():
-        v = res["sim"]["value"] / 1e4
-        fig.add_trace(go.Scatter(x=v.index, y=v.values, name=name,
+        v = _chart_sample(res["sim"]["value"] / 1e4)
+        fig.add_trace(go.Scatter(x=_xs(v.index), y=v.round(1).to_numpy(), name=name,
                                  line=dict(color=STRAT_COLORS.get(name, "#57534e"), width=3.0 if name == MY_NAME else 1.8),
                                  hovertemplate=f"{name}: %{{y:,.0f}}만원<extra></extra>"))
     fig.update_layout(title=dict(text="계좌 평가금액 추이 (매달 적립)", font=dict(size=14)), height=430, **CHART_LAYOUT)
@@ -445,9 +471,9 @@ def build_drawdown_chart(results: dict) -> go.Figure:
     fig = go.Figure()
     for name, res in results.items():
         v = res["sim"]["value"]
-        dd = (v / v.cummax() - 1.0) * 100.0
+        dd = _chart_sample((v / v.cummax() - 1.0) * 100.0, how="min")
         is_my = name == MY_NAME
-        fig.add_trace(go.Scatter(x=dd.index, y=dd.values, name=name,
+        fig.add_trace(go.Scatter(x=_xs(dd.index), y=dd.round(2).to_numpy(), name=name,
                                  line=dict(color=STRAT_COLORS.get(name, "#57534e"), width=2.4 if is_my else 1.4),
                                  fill="tozeroy" if is_my else None, fillcolor="rgba(21,128,61,0.10)" if is_my else None,
                                  hovertemplate=f"{name}: %{{y:.1f}}%<extra></extra>"))
@@ -458,12 +484,12 @@ def build_drawdown_chart(results: dict) -> go.Figure:
 
 
 def build_weights_chart(my: dict) -> go.Figure:
-    wts = my["sim"]["weights"].resample("W").last().dropna() * 100.0
+    wts = _chart_sample(my["sim"]["weights"]) * 100.0
     fig = go.Figure()
     for a in ASSETS:
         if wts[a].max() <= 0:
             continue
-        fig.add_trace(go.Scatter(x=wts.index, y=wts[a], name=ASSET_NAMES[a], stackgroup="w", mode="lines",
+        fig.add_trace(go.Scatter(x=_xs(wts.index), y=wts[a].round(1).to_numpy(), name=ASSET_NAMES[a], stackgroup="w", mode="lines",
                                  line=dict(width=0.6, color=ASSET_COLORS[a]), hovertemplate=f"{LABEL[a]}: %{{y:.1f}}%<extra></extra>"))
     fig.update_layout(title=dict(text="내 매수지수 전략 비중 변화 (매도 없음)", font=dict(size=14)), height=300, **CHART_LAYOUT)
     fig.update_yaxes(range=[0, 100], ticksuffix="%", gridcolor="rgba(0,0,0,0.06)", side="right")
