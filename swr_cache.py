@@ -18,7 +18,7 @@ import time
 from concurrent.futures import Future
 from typing import Any, Callable
 
-SWR_REV = "swr_v1"
+SWR_REV = "swr_v2"
 
 _LOCK = threading.Lock()
 _VALUES: dict[tuple, tuple[bytes, float]] = {}
@@ -90,16 +90,31 @@ def _ensure_keeper(key: tuple, fn: Callable, args: tuple, kwargs: dict, ttl: flo
     threading.Thread(target=loop, daemon=True, name=f"swr-keep-{key[1]}").start()
 
 
-def get(fn: Callable, *args: Any, ttl: float, keep_warm: float = 0.0, wait_refresh: bool = False, **kwargs: Any) -> Any:
+def get(
+    fn: Callable,
+    *args: Any,
+    ttl: float,
+    keep_warm: float = 0.0,
+    max_stale: float | None = None,
+    wait_refresh: bool = False,
+    **kwargs: Any,
+) -> Any:
+    """max_stale: never show a value older than this without waiting for a fresh one (e.g., after a long idle)."""
     key = _key(fn, args, kwargs)
     now = time.time()
     with _LOCK:
         hit = _VALUES.get(key)
         _LAST_USE[key] = now
-    if hit is None or (wait_refresh and now - hit[1] > ttl):
-        _submit(key, fn, args, kwargs).result()  # nothing to show yet: wait (joins an in-flight prewarm)
+    too_old = hit is not None and max_stale is not None and now - hit[1] > max_stale
+    if hit is None or too_old or (wait_refresh and now - hit[1] > ttl):
+        try:
+            _submit(key, fn, args, kwargs).result()  # wait (joins an in-flight prewarm/refresh)
+        except Exception:
+            if hit is None:
+                raise
+            # refresh failed: an old value beats an error page
         with _LOCK:
-            hit = _VALUES[key]
+            hit = _VALUES.get(key, hit)
     elif now - hit[1] > ttl:
         _submit(key, fn, args, kwargs)  # serve the stale value now, refetch in the background
     if keep_warm > 0:

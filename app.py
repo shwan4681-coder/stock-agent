@@ -110,7 +110,7 @@ if getattr(leverage_strategy, "STRATEGY_REV", "") != "s4_light":
     importlib.reload(leverage_strategy)
 from leverage_strategy import render_leverage_strategy_page
 import swr_cache
-if getattr(swr_cache, "SWR_REV", "") != "swr_v1":
+if getattr(swr_cache, "SWR_REV", "") != "swr_v2":
     importlib.reload(swr_cache)
 import ui_components
 if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v3":
@@ -286,7 +286,7 @@ with st.sidebar:
 with st.spinner("실시간 미국 증시 데이터를 불러오는 중..."):
     try:
         # Instant after the first load: a background loop keeps it ~1 minute fresh while anyone is using the app.
-        data = swr_cache.get(load_all_market_data, ttl=60, keep_warm=660, nasdaq_symbol=nasdaq_symbol)
+        data = swr_cache.get(load_all_market_data, ttl=60, keep_warm=660, max_stale=600, nasdaq_symbol=nasdaq_symbol)
     except Exception as exc:
         st.error(f"실시간 데이터를 불러오는 중 오류가 발생했습니다: {exc}")
         st.stop()
@@ -303,7 +303,9 @@ def _show_freshness(fn, **kw) -> None:
     """When an older scan is shown instantly while a fresh one loads in the background, say so (no spinner wait)."""
     age_s, busy = swr_cache.age(fn, **kw)
     if age_s is not None and (busy or age_s > 600):
-        msg = f"🕒 {max(1, round(age_s / 60))}분 전 결과를 바로 보여드려요"
+        mins = age_s / 60.0
+        when = f"{max(1, round(mins))}분" if mins < 90 else f"{round(mins / 60)}시간"
+        msg = f"🕒 {when} 전 결과를 바로 보여드려요"
         st.caption(msg + (" · 최신 데이터로 백그라운드 갱신 중 (다음 클릭 때 반영)" if busy else ""))
 
 
@@ -414,7 +416,7 @@ if active_page == "📊 시장현황":
         "단기 공포 · 채권 큰손 · 업종 건강도 · 1년 최저가 종목 · 하락 베팅 · 달러/금리"
     )
     try:
-        radar_data = swr_cache.get(load_reversal_radar_data, ttl=900, radar_v="r4_dxy_ma20")
+        radar_data = swr_cache.get(load_reversal_radar_data, ttl=900, max_stale=3600, radar_v="r4_dxy_ma20")
         st.markdown(render_reversal_radar_html(radar_data), unsafe_allow_html=True)
         with st.expander("📖 초보자용 쉬운 해설 보기 (각 지표가 무슨 뜻인가요?)", expanded=False):
             st.markdown(
@@ -438,7 +440,7 @@ if active_page == "📊 시장현황":
         "분기 사이는 현재 금리 → 연말 중앙값을 직선으로 이은 보간값(주황 점선)으로, 시장 예상은 CME 연방기금·SOFR 선물(청록 실선)로 보여드립니다."
     )
     try:
-        policy_data = swr_cache.get(load_policy_rates_and_dotplot, ttl=3600, policy_v="r8_nyfed_quarterly")
+        policy_data = swr_cache.get(load_policy_rates_and_dotplot, ttl=3600, max_stale=43200, policy_v="r8_nyfed_quarterly")
         st.markdown(render_policy_rates_summary_html(policy_data), unsafe_allow_html=True)
         pr_c1, pr_c2 = st.columns([1.22, 1.0], gap="medium")
         with pr_c1:
@@ -767,11 +769,11 @@ elif active_page == "👑 주식발굴":
 
     if discovery_mode == "👑 독점주 30 스크리너":
         with st.spinner("글로벌 독점·해자 우량주 30종목의 실시간 재무제표와 밸류에이션을 스캔하는 중..."):
-            monopoly_stocks = swr_cache.get(scan_monopoly_universe, ttl=1800, schema_v="v6_fwd_3y_table")
+            monopoly_stocks = swr_cache.get(scan_monopoly_universe, ttl=1800, max_stale=21600, schema_v="v6_fwd_3y_table")
             if monopoly_stocks and (len(monopoly_stocks[0].get("checklist", [])) < 12 or "fwd_rev_3y_avg_pct" not in monopoly_stocks[0]):
                 swr_cache.clear(scan_monopoly_universe)
                 scan_monopoly_universe.clear()
-                monopoly_stocks = swr_cache.get(scan_monopoly_universe, ttl=1800, schema_v="v6_fwd_3y_table")
+                monopoly_stocks = swr_cache.get(scan_monopoly_universe, ttl=1800, max_stale=21600, schema_v="v6_fwd_3y_table")
         _show_freshness(scan_monopoly_universe, schema_v="v6_fwd_3y_table")
 
         st.markdown(render_monopoly_summary_cards(monopoly_stocks), unsafe_allow_html=True)
@@ -832,7 +834,7 @@ elif active_page == "👑 주식발굴":
 
     elif discovery_mode == "🔥 월가 주도주 랭킹":
         with st.spinner("30개 세부 테마 ETF 바로미터와 110여 개 미국 대표 종목의 주도력을 실시간 계산하는 중..."):
-            leader_data = swr_cache.get(scan_wall_street_leaders, ttl=1800, rev="r3_theme_barometer_v1")
+            leader_data = swr_cache.get(scan_wall_street_leaders, ttl=1800, max_stale=21600, rev="r3_theme_barometer_v1")
         _show_freshness(scan_wall_street_leaders, rev="r3_theme_barometer_v1")
 
         baro_c1, baro_c2 = st.columns([2.6, 1.4], vertical_alignment="center")
@@ -958,7 +960,7 @@ elif active_page == "👑 주식발굴":
     else:
         # 🏆 미국 시가총액 TOP 50 (클릭해서 바로 분석)
         with st.spinner("Yahoo Finance 실시간 스크리너에서 미국 시가총액 TOP 50을 불러오는 중..."):
-            top50_rows = swr_cache.get(fetch_us_marketcap_top50, ttl=1800, mcap_v="v2_dynamic")
+            top50_rows = swr_cache.get(fetch_us_marketcap_top50, ttl=1800, max_stale=21600, mcap_v="v2_dynamic")
         _show_freshness(fetch_us_marketcap_top50, mcap_v="v2_dynamic")
 
         mc_f1, mc_f2, mc_f3 = st.columns([2.2, 1.2, 0.8], gap="small")
@@ -1052,7 +1054,7 @@ elif active_page == "🌍 거시지표":
     )
 
     with st.spinner("글로벌 거시 지표 15종을 불러오는 중..."):
-        macro_data = swr_cache.get(load_macro_dashboard_data, ttl=180)
+        macro_data = swr_cache.get(load_macro_dashboard_data, ttl=180, max_stale=1800)
 
     st.markdown(render_macro_regime_banner(macro_data), unsafe_allow_html=True)
 
@@ -1164,7 +1166,7 @@ elif active_page == "📜 폭락사건":
         label_visibility="collapsed",
     )
     with st.spinner(f"{bt_mode_label} 백테스트 데이터를 계산하는 중..."):
-        bt_res = swr_cache.get(run_buy_index_backtest, BACKTEST_MODES[bt_mode_label], ttl=3600)
+        bt_res = swr_cache.get(run_buy_index_backtest, BACKTEST_MODES[bt_mode_label], ttl=3600, max_stale=86400)
     st.plotly_chart(build_backtest_signal_chart(bt_res), width="stretch", theme=None)
     st.markdown(render_backtest_tables_html(bt_res), unsafe_allow_html=True)
 
