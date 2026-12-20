@@ -66,10 +66,11 @@ from macro_dashboard import (
     render_macro_regime_banner,
 )
 import market_leaders
-if getattr(market_leaders, "LEADERS_REV", "") != "r2_top5_sector_leaders":
+if getattr(market_leaders, "LEADERS_REV", "") != "r3_theme_barometer_v1":
     importlib.reload(market_leaders)
 from market_leaders import (
     render_sector_leaders_html,
+    render_theme_barometer_html,
     scan_wall_street_leaders,
 )
 import monopoly_screener
@@ -780,20 +781,44 @@ elif active_page == "👑 주식발굴":
             _render_stock_full_analysis(sel_stock, key_prefix=f"curated_{sel_stock['symbol']}")
 
     elif discovery_mode == "🔥 월가 주도주 랭킹":
-        with st.spinner("미국 대형주·독점주와 11개 업종의 최근 1년 상대강도·정배열·하락방어력을 계산하는 중..."):
-            leader_data = scan_wall_street_leaders(rev="r2_top5_sector_leaders")
+        with st.spinner("30개 세부 테마 ETF 바로미터와 110여 개 미국 대표 종목의 주도력을 실시간 계산하는 중..."):
+            leader_data = scan_wall_street_leaders(rev="r3_theme_barometer_v1")
 
+        baro_c1, baro_c2 = st.columns([2.6, 1.4], vertical_alignment="center")
+        with baro_c1:
+            baro_mode_lbl = st.segmented_control(
+                "테마 바로미터 기준",
+                options=[
+                    "🔥 3개월 주도 수익률 (초록=주도)",
+                    "📉 52주 고점 대비 낙폭 (캡쳐 방식)",
+                    "⚡ 1개월 단기 반등력",
+                ],
+                default="🔥 3개월 주도 수익률 (초록=주도)",
+                key="theme_barometer_metric_mode",
+                label_visibility="collapsed",
+            ) or "🔥 3개월 주도 수익률 (초록=주도)"
+        with baro_c2:
+            st.caption("💡 각 박스 안에서도 가장 강한 테마가 자동으로 맨 위에 올라옵니다.")
+
+        baro_metric_key = (
+            "dd_52w"
+            if "52주" in baro_mode_lbl
+            else "ret_1m"
+            if "1개월" in baro_mode_lbl
+            else "ret_3m"
+        )
+        st.markdown(render_theme_barometer_html(leader_data, metric_mode=baro_metric_key), unsafe_allow_html=True)
         st.markdown(render_sector_leaders_html(leader_data), unsafe_allow_html=True)
 
         with st.expander("📖 월가 주도주 점수는 어떻게 매기나요? (쉬운 설명)", expanded=False):
             st.markdown(
-                "- **① 지수 대비 상대강도 RS (40점)**: 최근 1개월 단기 급등이 아니라 **3개월(40%) · 6개월(25%) · 9개월(20%) · 12개월(15%)** 동안 S&P 500보다 얼마나 더 강했는지 1~99점으로 순위를 매깁니다.\n"
+                "- **① 지수 대비 상대강도 RS (40점)**: 최근 1개월 반짝 급등이 아니라 **3개월(40%) · 6개월(25%) · 9개월(20%) · 12개월(15%)** 동안 S&P 500보다 얼마나 더 강했는지 1~99점으로 순위를 매깁니다.\n"
                 "- **② 52주 신고가 근접 (25점)**: 1년 최고가 대비 **`-15%` 이내**에서 버티는 종목에 높은 점수를 줍니다. (반토막 난 종목은 주도주가 아닌 반등 후보)\n"
                 "- **③ 정배열 추세 (20점)**: **`현재가 > 50일선 > 200일선`** 정배열이면 만점.\n"
                 "- **④ 하락장 방어력 & 거래량 (15점)**: S&P 500이 크게 빠진 날 덜 빠졌는지(10점) + 오르는 날 거래량이 더 터졌는지(5점)."
             )
 
-        ld_f1, ld_f2, ld_f3 = st.columns([2.2, 1.2, 0.8], gap="small")
+        ld_f1, ld_f2, ld_f3 = st.columns([2.1, 1.3, 0.7], gap="small")
         with ld_f1:
             ld_filter = st.radio(
                 "주도주 필터",
@@ -803,22 +828,30 @@ elif active_page == "👑 주식발굴":
                 key="leader_grade_filter",
             )
         with ld_f2:
-            ld_sectors = ["전체 업종"] + sorted({r["sector"] for r in leader_data["leaders"]})
-            sel_ld_sector = st.selectbox("주도주 업종 필터", options=ld_sectors, index=0, label_visibility="collapsed")
+            # Sort sub-themes by average leader_score descending so leading themes appear first in dropdown!
+            theme_Buckets: dict[str, list[int]] = {}
+            for r in leader_data["leaders"]:
+                theme_Buckets.setdefault(r["sector"], []).append(r["leader_score"])
+            sorted_themes = sorted(
+                theme_Buckets.keys(),
+                key=lambda k: -(sum(theme_Buckets[k]) / max(1, len(theme_Buckets[k]))),
+            )
+            ld_sectors = ["전체 세부 테마"] + sorted_themes
+            sel_ld_sector = st.selectbox("주도주 세부 테마 필터", options=ld_sectors, index=0, label_visibility="collapsed")
         with ld_f3:
             if st.button("🔄 주도주 갱신", width="stretch"):
                 scan_wall_street_leaders.clear()
                 st.rerun()
 
         view_leaders = list(leader_data["leaders"])
-        if sel_ld_sector != "전체 업종":
+        if sel_ld_sector != "전체 세부 테마":
             view_leaders = [r for r in view_leaders if r["sector"] == sel_ld_sector]
         if "핵심 주도주" in ld_filter:
             view_leaders = [r for r in view_leaders if r["grade_code"] == "leader"]
         elif "선도주 이상" in ld_filter:
             view_leaders = [r for r in view_leaders if r["grade_code"] in ("leader", "strong")]
 
-        st.caption("👇 표에서 **원하는 주도주 행**을 클릭하면 아래에 12대 기준 · 리버스 DCF · 10년 매출 · 캔들/RSI/MFI/PER 분석이 바로 열립니다.")
+        st.caption("👇 표에서 **원하는 주도주 행**을 클릭하면 아래에 12대 기준 · 리버스 DCF · 10년 매출 · 캔들/RSI/MFI/PER 분석이 바로 열립니다. (세부 테마 드롭다운도 현재 강한 테마 순으로 정렬되어 있습니다)")
         if view_leaders:
             df_leaders = pd.DataFrame(
                 [
@@ -826,7 +859,7 @@ elif active_page == "👑 주식발굴":
                         "순위": f"{r['rank']}위",
                         "티커": r["symbol"],
                         "기업명": r["name_kr"],
-                        "섹터": r["sector"],
+                        "세부 테마": r["sector"],
                         "주도 등급": r["grade"],
                         "주도점수": f"{r['leader_score']}점",
                         "RS 강도": f"{r['rs_rating']}/99",
