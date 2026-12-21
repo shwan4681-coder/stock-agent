@@ -106,7 +106,7 @@ from policy_rates import (
     render_policy_rates_summary_html,
 )
 import leverage_strategy
-if getattr(leverage_strategy, "STRATEGY_REV", "") != "s4_light":
+if getattr(leverage_strategy, "STRATEGY_REV", "") != "s5_accounts":
     importlib.reload(leverage_strategy)
 from leverage_strategy import render_leverage_strategy_page
 import swr_cache

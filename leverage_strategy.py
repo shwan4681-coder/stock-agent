@@ -17,7 +17,7 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-STRATEGY_REV = "s4_light"
+STRATEGY_REV = "s5_accounts"
 
 ASSETS = ("QQQ", "QLD", "USD")
 LABEL = {"QQQ": "QQQM", "QLD": "QLD", "USD": "USD"}
@@ -309,8 +309,8 @@ def _won(x: float) -> str:
 
 def render_rule_card() -> str:
     rows = [
-        ("70점 미만 (평소)", "QQQM 100%", "#1d4ed8"),
-        ("70점 이상 (공포 · 매수 추천)", "QQQM ⅓ · QLD ⅓ · USD ⅓", "#15803d"),
+        ("70점 미만 (평소)", "나스닥100 1배 100%", "#1d4ed8"),
+        ("70점 이상 (공포 · 매수 추천)", "1배 ⅓ · QLD ⅓ · USD ⅓", "#15803d"),
     ]
     body = "".join(
         f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);"><td style="padding:9px 8px; font-weight:600; color:#1c1917;">{a}</td>'
@@ -324,17 +324,20 @@ def render_rule_card() -> str:
         '<table style="width:100%; border-collapse:collapse; font-size:0.86rem;">'
         '<thead><tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.75rem;">'
         '<th style="padding:7px 8px; text-align:left;">매수지수</th><th style="padding:7px 8px; text-align:left;">이번 달 적립금으로 살 것</th></tr></thead>'
-        f'<tbody>{body}</tbody></table></div>'
+        f'<tbody>{body}</tbody></table>'
+        '<div style="font-size:0.78rem; color:#57534e; margin-top:10px;">💡 <b>1배</b>는 세금 혜택 계좌부터 채웁니다 '
+        '(연금저축 → IRP → ISA는 TIGER 미국나스닥100, 나머지는 직투 QQQM). <b>QLD · USD</b>는 직투에서만 살 수 있어요.</div></div>'
     )
 
 
 def render_status_card(score: float, grade: str, color: str, plan: dict, monthly_man: int, live: bool) -> str:
     rule = plan["rule"]
     headline = {
-        "normal": "이번 달은 <b>QQQM만</b> 삽니다",
-        "fear": "공포 구간 · 이번 달은 <b>QQQM · QLD · USD 3등분</b>",
+        "normal": "이번 달은 <b>나스닥100 1배만</b> 삽니다",
+        "fear": "공포 구간 · 이번 달은 <b>1배 · QLD · USD 3등분</b>",
     }[rule]
-    buys = " · ".join(f"<b>{LABEL[a]}</b> {plan['buy'][k] / 1e4:,.0f}만원" for k, a in enumerate(ASSETS) if plan["buy"][k] > 0.5)
+    short = {"QQQ": "1배", "QLD": "QLD", "USD": "USD"}
+    buys = " · ".join(f"<b>{short[a]}</b> {plan['buy'][k] / 1e4:,.0f}만원" for k, a in enumerate(ASSETS) if plan["buy"][k] > 0.5)
     gap = FEAR_THRESHOLD - score
     sub = (
         f"70점까지 {gap:.0f}점 남음 — 70점 이상이 되는 달에 QLD·USD를 함께 삽니다."
@@ -351,6 +354,203 @@ def render_status_card(score: float, grade: str, color: str, plan: dict, monthly
         f'<div style="font-size:1.0rem; color:#1c1917;">{buys}</div></div></div>'
         f'<div style="font-size:0.95rem; color:#1c1917; margin-top:10px;">{headline}</div>'
         f'<div style="font-size:0.8rem; color:#57534e; margin-top:3px;">{sub}</div></div>'
+    )
+
+
+# ---------------------------------------------------------------- accounts (where to buy: tax-advantaged first)
+# Korean tax rules as of 2026-12; re-check when the tax law changes.
+TAX_RULES_ASOF = "2026년 12월"
+DOMESTIC_NDX = "TIGER 미국나스닥100"
+IRP_RISKY_MAX = 0.70
+ACCOUNT_CAPS = (  # priority order for the 1x leg; monthly cap = annual limit / 12 (원)
+    ("pension", "연금저축", 600 * 10_000 / 12),
+    ("irp", "IRP", 300 * 10_000 / 12),
+    ("isa", "ISA", 2_000 * 10_000 / 12),
+)
+ACCT_COLORS = {
+    "pension": ("#15803d", "rgba(21,128,61,0.09)"),
+    "irp": ("#0f766e", "rgba(15,118,110,0.09)"),
+    "isa": ("#1d4ed8", "rgba(29,78,216,0.09)"),
+    "direct": ("#c2410c", "rgba(194,65,12,0.09)"),
+}
+
+
+def _man(x: float) -> str:
+    v = x / 1e4
+    return f"{v:,.0f}" if abs(v - round(v)) < 0.05 else f"{v:,.1f}"
+
+
+def plan_account_buys(score: float, monthly: float, isa_full: bool = False) -> dict:
+    """Split this month's buy across accounts without changing the strategy's asset mix.
+
+    The 1x Nasdaq-100 leg fills 연금저축 → IRP → ISA first (each up to its annual limit / 12); leveraged QLD/USD
+    can only be held in a direct overseas account (직투), so they always go there.
+    """
+    w, rule = index_rule_weights(score)
+    left = monthly * w[0]
+    rows = []
+    for key, name, cap in ACCOUNT_CAPS:
+        if key == "isa" and isa_full:
+            continue
+        amt = min(left, cap)
+        left -= amt
+        if amt <= 0.5:
+            continue
+        items = ([(DOMESTIC_NDX, amt * IRP_RISKY_MAX), ("채권혼합형 ETF", amt * (1 - IRP_RISKY_MAX))]
+                 if key == "irp" else [(DOMESTIC_NDX, amt)])
+        rows.append({"key": key, "name": name, "amount": amt, "items": items})
+    direct = [(LABEL[a], amt) for a, amt in (("QQQ", left), ("QLD", monthly * w[1]), ("USD", monthly * w[2])) if amt > 0.5]
+    if direct:
+        rows.append({"key": "direct", "name": "직투", "amount": sum(a for _, a in direct), "items": direct})
+    return {"rule": rule, "rows": rows}
+
+
+def render_account_plan_card(ap: dict, monthly_man: int) -> str:
+    fear = ap["rule"] == "fear"
+    rows = []
+    for r in ap["rows"]:
+        fg, bg = ACCT_COLORS[r["key"]]
+        items = " · ".join(f"{nm} <b>{_man(a)}만</b>" for nm, a in r["items"])
+        rows.append(
+            '<div style="display:flex; align-items:center; gap:12px; padding:10px 2px; border-top:1px solid rgba(28,25,23,0.07); flex-wrap:wrap;">'
+            f'<span style="min-width:76px; text-align:center; font-size:0.78rem; font-weight:800; color:{fg}; background:{bg}; padding:4px 10px; border-radius:999px;">{r["name"]}</span>'
+            f'<span style="flex:1 1 220px; font-size:0.86rem; color:#1c1917;">{items}</span>'
+            f'<span style="font-size:0.95rem; font-weight:800; color:#1c1917; font-variant-numeric:tabular-nums;">{_man(r["amount"])}만원</span></div>'
+        )
+    note = (
+        "공포 달이라 그 달 금액의 ⅔(QLD·USD)는 직투에서 삽니다. 이번 달 덜 넣은 연금 · ISA 몫은 연말까지 남은 달에 채우면 "
+        "세액공제와 한도는 그대로예요."
+        if fear else
+        "매달 같은 금액이라 계좌별 자동이체 · 자동매수로 걸어두면 끝입니다. 연금저축 · IRP 세액공제는 1년 납입 합계 기준이에요."
+    )
+    tag_fg, tag_bg = ("#15803d", "rgba(21,128,61,0.10)") if fear else ("#57534e", "rgba(28,25,23,0.06)")
+    return _compact_html(
+        '<div class="glass-card" style="height:auto; padding:16px 20px 12px 20px; margin:4px 0 12px 0;">'
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">'
+        f'<div style="font-weight:800; font-size:0.96rem; color:#1c1917;">🧾 이번 달 {monthly_man:,}만원 · 계좌별로 이렇게 사세요</div>'
+        f'<span style="font-size:0.74rem; font-weight:700; color:{tag_fg}; background:{tag_bg}; padding:3px 10px; border-radius:999px;">'
+        f'{"공포 달 (70점 이상)" if fear else "평소 달"}</span></div>'
+        f'{"".join(rows)}'
+        f'<div style="font-size:0.76rem; color:#57534e; margin-top:6px;">{note}</div></div>'
+    )
+
+
+def render_account_guide() -> str:
+    tiles = [
+        ("pension", "① 연금저축", "연 600만원 · 월 50", f"{DOMESTIC_NDX} 100%", "연 79~99만원 환급",
+         "세액공제 13.2% (총급여 5,500만원 이하 16.5%)",
+         ["레버리지 · 해외 상장 ETF는 못 삼", "55세 이후 연금으로 나눠 받으면 3.3~5.5%", "55세 전에 빼면 16.5%"]),
+        ("irp", "② IRP", "연 300만원 · 월 25", "나스닥100 70% + 채권혼합형 30%", "연 40~50만원 환급",
+         "연금저축과 합쳐 900만원까지 세액공제",
+         ["위험자산은 70%까지 (채권혼합형은 안전자산)", "중도인출은 법정 사유만", "2027년~ 만 15~34세는 소득 무관 16.5%"]),
+        ("isa", "③ ISA", "연 2,000만원 · 총 1억", f"{DOMESTIC_NDX} · 계속 연장", "이익 200만원 비과세",
+         "넘는 이익은 9.9% 분리과세 (서민형 400만원)",
+         ["3년 이상 유지해야 혜택", "해지 말고 만기마다 연장 (아래 비교)", "1억을 다 채운 뒤 새 돈은 직투로"]),
+        ("direct", "④ 직투", "나머지 전부", "QQQM + 70점 이상 달 QLD · USD", "양도세 22%",
+         "연 250만원 공제 · 다른 소득과 합산 안 함",
+         ["레버리지는 여기서만", "매년 12월 이익 250만원만큼 팔고 바로 재매수", "→ 최대 연 55만원 절세"]),
+    ]
+    cards = []
+    for key, title, badge, buy, big, sub, bullets in tiles:
+        fg, bg = ACCT_COLORS[key]
+        lis = "".join(f'<li style="margin:2px 0;">{b}</li>' for b in bullets)
+        cards.append(
+            f'<div class="glass-card" style="height:auto; padding:15px 16px 12px 16px; border-top:4px solid {fg};">'
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">'
+            f'<span style="font-weight:800; font-size:0.97rem; color:#1c1917;">{title}</span>'
+            f'<span style="font-size:0.72rem; font-weight:700; color:{fg}; background:{bg}; padding:2px 9px; border-radius:999px;">{badge}</span></div>'
+            f'<div style="font-size:0.84rem; font-weight:700; color:#1c1917; margin-top:9px;">{buy}</div>'
+            f'<div style="font-size:1.28rem; font-weight:800; color:{fg}; margin-top:7px; letter-spacing:-0.01em;">{big}</div>'
+            f'<div style="font-size:0.75rem; color:#57534e; margin-top:1px;">{sub}</div>'
+            f'<ul style="font-size:0.76rem; color:#57534e; margin:9px 0 0 0; padding-left:17px; line-height:1.5;">{lis}</ul></div>'
+        )
+    return _compact_html(
+        '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(225px, 1fr)); gap:12px; margin:2px 0 12px 0;">'
+        f'{"".join(cards)}</div>'
+    )
+
+
+def _isa_extend_vs_cycle(r: float, years: int = 20, contrib_years: int = 5) -> tuple[float, float, float]:
+    """After-tax wealth (만원) of 2,000/yr for `contrib_years` years: one extended ISA vs 3-year cycles into 연금저축.
+
+    ISA 일반형: 200 tax-free then 9.9% on the account's whole-period gain. Transfer within 60 days adds 10% (max 300) to
+    the credit base (13.2% refund, reinvested). Pension: uncredited principal tax-free, the rest at 5.5% or 16.5%.
+    """
+    free, isa_tax, credit = 200.0, 0.099, 0.132
+    isa = isa_c = 0.0
+    for y in range(years):
+        if y < contrib_years:
+            isa += 2000.0
+            isa_c += 2000.0
+        isa *= 1.0 + r
+    extend = isa - isa_tax * max(0.0, isa - isa_c - free)
+
+    def cycle(pen_tax: float) -> float:
+        isa = isa_c = pen = pen_free = 0.0
+        for y in range(years):
+            if y < contrib_years:
+                isa += 2000.0
+                isa_c += 2000.0
+            isa *= 1.0 + r
+            pen *= 1.0 + r
+            if ((y + 1) % 3 == 0 or y == years - 1) and isa > 0:
+                proceeds = isa - isa_tax * max(0.0, isa - isa_c - free)
+                base = min(0.1 * proceeds, 300.0)
+                pen += proceeds + base * credit
+                pen_free += proceeds - base + base * credit
+                isa = isa_c = 0.0
+        return pen - pen_tax * (pen - pen_free)
+
+    return extend, cycle(0.055), cycle(0.165)
+
+
+def render_isa_compare_html() -> str:
+    rows = []
+    for r in (0.07, 0.10, 0.13):
+        ext, lo, hi = _isa_extend_vs_cycle(r)
+        rows.append(
+            '<tr style="border-bottom:1px solid rgba(28,25,23,0.07); font-variant-numeric:tabular-nums;">'
+            f'<td style="padding:8px 6px; color:#57534e;">연 {r * 100:.0f}%</td>'
+            f'<td style="padding:8px 6px; text-align:right; white-space:nowrap; font-weight:800; color:#1d4ed8;">{ext / 1e4:.2f}억</td>'
+            f'<td style="padding:8px 6px; text-align:right; white-space:nowrap;">{lo / 1e4:.2f}억 <span style="color:#15803d; font-size:0.74rem;">({(lo / ext - 1) * 100:+.1f}%)</span></td>'
+            f'<td style="padding:8px 6px; text-align:right; white-space:nowrap;">{hi / 1e4:.2f}억 <span style="color:#b91c1c; font-size:0.74rem;">({(hi / ext - 1) * 100:+.1f}%)</span></td></tr>'
+        )
+    head = "".join(
+        f'<th style="padding:7px 6px; text-align:{"left" if i == 0 else "right"};">{h}</th>'
+        for i, h in enumerate(["나스닥 수익률", "계속 연장", "3년 해지 · 연금세 5.5%", "3년 해지 · 연금세 16.5%"])
+    )
+    return _compact_html(
+        '<div style="font-size:0.8rem; color:#57534e; margin-bottom:6px;">1억(연 2,000만원 × 5년)을 20년 굴린 뒤 세후 금액 · '
+        '3년 해지는 만기마다 연금저축으로 옮기는 경우</div>'
+        '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:0.83rem;">'
+        f'<thead><tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.74rem;">{head}</tr></thead>'
+        f'<tbody>{"".join(rows)}</tbody></table></div>'
+        '<div style="font-size:0.8rem; color:#1c1917; margin-top:10px; line-height:1.55;">'
+        '• 중간에 해지하며 9.9%를 먼저 내는 손해는 −1% 안팎으로 작아요.<br>'
+        '• 승부는 연금으로 옮긴 돈을 나중에 꺼낼 때 세율이에요. 연금 900을 꾸준히 넣으면 연 1,500만원 저율 구간을 넘기 쉬워 '
+        '<b>16.5% 쪽이 현실적</b> → <b>ISA는 계속 연장</b>이 유리해요.</div>'
+    )
+
+
+def render_tax_rules_html() -> str:
+    rules = [
+        ("세액공제", "연금저축 600 + IRP 합쳐 연 900만원까지 · 13.2% (총급여 5,500만원 이하 16.5%) · 납입은 연 1,800만원까지"),
+        ("살 수 있는 것", "연금 · ISA는 국내 상장 ETF만 (QQQM 같은 해외 상장 ✕) · 연금은 레버리지 · 인버스 ✕"),
+        ("IRP 70%", "나스닥 ETF 같은 위험자산은 70%까지 · 나스닥이 올라 70%를 넘으면 새 돈은 채권혼합형으로 (팔 필요는 없음)"),
+        ("연금 꺼낼 때", "55세 이후 연금으로 나눠 받으면 3.3~5.5% · 과세분이 연 1,500만원을 넘으면 16.5% 분리과세(또는 종합과세) · 55세 전은 16.5%"),
+        ("ISA", "3년 이상 유지 · 연 2,000만원 · 총 1억 (안 쓴 한도는 이월) · 이익 200만원(서민형 400만원) 비과세, 넘는 이익 9.9%"),
+        ("ISA → 연금", "만기 60일 안에 옮기면 세액공제 한도 +300만원 (2027년부터 직전 2년 사용분 차감) · 옮긴 원금은 언제든 비과세 인출"),
+        ("직투", "양도세 22% (연 250만원 공제) · 국내 상장 해외 ETF를 일반 계좌에서 팔면 15.4%에 금융소득 종합과세 대상"),
+        ("2027년 예정", "만 15~34세 IRP 공제율 소득 무관 16.5% · '생산적 금융 ISA' 신설 (국내 투자 대상, 나스닥 ETF는 해당 없음)"),
+    ]
+    items = "".join(
+        '<div style="display:flex; gap:10px; padding:7px 0; border-bottom:1px solid rgba(28,25,23,0.06);">'
+        f'<span style="flex:0 0 84px; font-size:0.76rem; font-weight:800; color:#1c1917;">{k}</span>'
+        f'<span style="font-size:0.79rem; color:#44403c; line-height:1.5;">{v}</span></div>'
+        for k, v in rules
+    )
+    return _compact_html(
+        f'<div>{items}<div style="font-size:0.72rem; color:#78716c; margin-top:8px;">{TAX_RULES_ASOF} 세법 기준 · 세법이 바뀌면 다시 확인하세요.</div></div>'
     )
 
 
@@ -516,7 +716,20 @@ def render_leverage_strategy_page(buy_idx: dict | None = None) -> None:
     monthly = float(monthly_man) * 10_000.0
     plan = plan_index_buy(score, monthly)
     st.markdown(render_status_card(score, grade, color, plan, int(monthly_man), live), unsafe_allow_html=True)
-    st.caption("점수는 매수하는 날 기준으로 확인하세요. 평소엔 증권사 자동 매수(주식 모으기)로 QQQM만 사고, 70점 이상인 달에만 그 달 금액을 3등분해 직접 사면 됩니다.")
+    st.caption("점수는 매수하는 날 기준으로 확인하세요. 평소엔 계좌별 자동이체 · 자동매수로 아래 금액대로 사고, 70점 이상인 달에만 직투에서 QLD · USD를 직접 사면 됩니다.")
+
+    # ---------- 1b. where to buy: tax-advantaged accounts first
+    st.markdown('<div class="section-title" style="font-size:1.05rem;">🏦 계좌별로 나눠 사기 · 세금 혜택 순서</div>', unsafe_allow_html=True)
+    isa_full = st.checkbox("ISA 1억을 이미 다 채웠어요 (ISA 몫은 직투로)", value=False, key="ls_isa_full")
+    st.markdown(render_account_plan_card(plan_account_buys(score, monthly, isa_full), int(monthly_man)), unsafe_allow_html=True)
+    st.markdown(render_account_guide(), unsafe_allow_html=True)
+    ex1, ex2 = st.columns(2, gap="medium")
+    with ex1:
+        with st.expander("📊 ISA: 계속 연장 vs 3년마다 해지 (20년 세후)", expanded=False):
+            st.markdown(render_isa_compare_html(), unsafe_allow_html=True)
+    with ex2:
+        with st.expander(f"📌 꼭 알아둘 세금 규칙 ({TAX_RULES_ASOF} 기준)", expanded=False):
+            st.markdown(render_tax_rules_html(), unsafe_allow_html=True)
 
     # ---------- 2. backtest
     st.markdown('<div class="section-title" style="font-size:1.05rem;">🧪 이 전략을 과거에 했다면 (백테스트)</div>', unsafe_allow_html=True)
