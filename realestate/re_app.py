@@ -59,6 +59,7 @@ from realestate.moatown_view import (
     fetch_google_news_rss,
     fetch_life_apt_live_trades,
     render_conservative_stress_panel,
+    render_daewoo_proposal_panel,
     render_embedded_image_card,
     render_moatown_hero,
     render_news_card_list,
@@ -459,24 +460,28 @@ def render_seoul_realestate_app() -> None:
             unsafe_allow_html=True,
         )
 
-        st.markdown('<div class="section-title" style="margin-top:8px;">🏗️ 둔촌2동 모아타운 통합 추진 현황 (1·2·3구역 통합 · 라이프 편입 대의원 논의)</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title" style="margin-top:8px;">🏗️ 둔촌2동 모아타운 통합 추진 현황 (1·2·3구역 1,620세대 · 12/15 구청 접수 완료)</div>', unsafe_allow_html=True)
         st.markdown(render_unified_moatown_panel(), unsafe_allow_html=True)
 
-        st.markdown('<div class="section-title">📊 제6차 대의원회 공식 사업성 분석 (2026.12.09 · 라이프 편입 논의 단계)</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">🏆 제8차 이사회 공개 · ㈜대우건설 공식 입찰제안서 &amp; 35종 하이엔드 특화 (2026.12.21)</div>', unsafe_allow_html=True)
+        st.markdown(render_daewoo_proposal_panel(), unsafe_allow_html=True)
+
+        st.markdown('<div class="section-title">📊 조합 사업성 지표 &amp; 대우건설 제안 반영 종합 비교</div>', unsafe_allow_html=True)
         st.markdown(render_official_feasibility_panel(), unsafe_allow_html=True)
 
-        st.markdown('<div class="section-title">🧮 내 라이프 101동 401호 감정평가액 · 59/74/84㎡ 분양가 · 분담금 계산기</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">🧮 내 라이프 101동 401호 감정평가액 · 59/74/84㎡ 분양가 · 분담금 계산기 (입주시 100%)</div>', unsafe_allow_html=True)
         st.caption(
-            "둔촌동 544·544-1 라이프 101동 401호 공부 기준(전용 84.65㎡ · 대지지분 약 13.3평/44㎡ · 2026 개별공시지가 838.4만/㎡ · 공동주택 공시가 5.50억 · 매수가 12.5억)과 "
-            "제6차 대의원회 변경안 공급면적(59㎡ 24.9평 · 74㎡ 30.8평 · 84㎡ 35.1평)으로 공식안(141.85%) vs 보수적 실전안(115%)을 비교합니다."
+            "둔촌동 544·544-1 라이프 101동 401호 공부 기준(전용 84.65㎡ · 대지지분 약 13.3평/44㎡ · 매수가 12.5억)과 "
+            "대우건설 공식 제안(평당 880만 · 2구역 621세대 중 84㎡ 208세대 · 35종 풀옵션 포함 · 분담금 입주시 100% 납부)을 반영해 시뮬레이션합니다."
         )
 
         preset_opt = st.radio(
-            "사업성 시나리오 프리셋 (공사비 · 비례율 가정)",
+            "사업성 시나리오 프리셋 (대우 제안 880만/평 및 ESC 물가상승 반영)",
             options=[
-                "실전 보수 기준 (공사비 950만 · 비례율 115% · 84㎡ 분담 ~2.5억 · 권장)",
-                "공사비 급등 스트레스 (공사비 1,000만+ · 비례율 110% · 84㎡ 분담 ~3.0억)",
-                "조합 공식 대의원회 기준 (공사비 840만 · 비례율 141.85% · 30%↓)",
+                "실전 보수 기준 (ESC 물가반영 ~950만/평 · 비례율 115% · 84㎡ 분담 ~2.5억 · 권장)",
+                "대우건설 정식제안 기준 (26.12 입찰 880만/평 · 비례율 128% · 84㎡ 분담 ~1.05억)",
+                "착공지연 고물가 스트레스 (실착공 1,000만+/평 · 비례율 110% · 84㎡ 분담 ~3.0억)",
+                "6차 대의원회 개략안 (공사비 840만/평 · 비례율 141.85% · 30%↓)",
             ],
             index=0,
             horizontal=True,
@@ -484,6 +489,8 @@ def render_seoul_realestate_app() -> None:
         )
         if "141.85" in preset_opt:
             p_sfx, def_prop, def_gen_py, def_disc = "off", 141.85, 5700, 30
+        elif "128%" in preset_opt:
+            p_sfx, def_prop, def_gen_py, def_disc = "daewoo", 128.00, 5700, 28
         elif "110%" in preset_opt:
             p_sfx, def_prop, def_gen_py, def_disc = "stress", 110.00, 5500, 25
         else:
@@ -550,7 +557,7 @@ def render_seoul_realestate_app() -> None:
                 )
             )
         with s4:
-            post_84_eok = float(st.number_input("완공 후 84㎡ 예상시세 (억)", min_value=15.0, max_value=35.0, value=24.0, step=0.5, key="re_moa_p84"))
+            post_84_eok = float(st.number_input("완공 후 84㎡ 예상시세 (억)", min_value=15.0, max_value=40.0, value=25.0, step=0.5, key="re_moa_p84"))
 
         val_res = compute_life_101_401_valuation(
             buy_price_eok=my_buy_eok,
@@ -568,7 +575,7 @@ def render_seoul_realestate_app() -> None:
         st.markdown(render_valuation_summary_cards(val_res), unsafe_allow_html=True)
         st.markdown(render_presale_comparison_table(val_res), unsafe_allow_html=True)
 
-        st.markdown('<div class="section-title">🛡️ 공사비 상승 · 비례율 하락 3단계 스트레스 비교 (공식안 vs 2.5억 보수안 vs 3.0억 스트레스)</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">🛡️ 대우 제안(880만/평) vs ESC 물가상승 반영 3단계 분담금 스트레스 비교</div>', unsafe_allow_html=True)
         st.markdown(
             render_conservative_stress_panel(
                 buy_price_eok=my_buy_eok,
@@ -592,26 +599,47 @@ def render_seoul_realestate_app() -> None:
             with st.expander("📋 국토교통부 라이프아파트 최근 12개월 LIVE 실거래 내역", expanded=False):
                 st.dataframe(life_live["trades"], width="stretch", hide_index=True)
 
-        st.markdown('<div class="section-title">🏢 84㎡ 로얄동 · 로얄층 · 뷰 도면 포인팅 (변경안 배치도 · PDF p.16)</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">🏢 대우건설·정림건축 공식 제안 621세대 배치도 (84㎡ 208세대 · 라이프 통합 · 29층 스카이커뮤니티)</div>', unsafe_allow_html=True)
         assets_dir = Path(__file__).resolve().parent / "assets"
-        siteplan_img = assets_dir / "royal_84_siteplan_annotated.jpg"
+        daewoo_cg_img = assets_dir / "daewoo_84_siteplan_annotated.jpg"
+        daewoo_bird_img = assets_dir / "daewoo_birdseye_p10.jpg"
+        prev_siteplan_img = assets_dir / "royal_84_siteplan_annotated.jpg"
         plan_p11_img = assets_dir / "moatown_plan_change_p11.jpg"
-        siteplan_html = render_embedded_image_card(
-            siteplan_img,
-            caption="둔촌2동 모아주택 2구역 제6차 대의원회 변경안 배치도(35층 · 559세대 · 84㎡ 96세대) 기준 로얄동·204동 29F 간섭·조망 포인팅",
-            alt="둔촌2동 2구역 84㎡ 로얄동 변경안 배치도 포인팅",
+
+        daewoo_cg_html = render_embedded_image_card(
+            daewoo_cg_img,
+            caption="제8차 이사회(2026.12.21) 공개 · ㈜대우건설×정림건축 2구역 621세대 종합배치도(CG): 84㎡ 208세대(파란색) · 201동 29F 스카이커뮤니티 · 라이프아파트 부지 통합 반영",
+            alt="대우건설 정림건축 621세대 공식 제안 배치도 포인팅",
         )
-        if siteplan_html:
-            st.markdown(siteplan_html, unsafe_allow_html=True)
+        if daewoo_cg_html:
+            st.markdown(daewoo_cg_html, unsafe_allow_html=True)
         st.markdown(render_royal_84_summary_panel(), unsafe_allow_html=True)
+
+        daewoo_bird_html = render_embedded_image_card(
+            daewoo_bird_img,
+            caption="제8차 이사회(p.10) · ㈜대우건설 공식 조감도: 일자산·올림픽공원 외부 열린 조망 + 단지 중앙 대정원 내부 열린 조망 더블 프리미엄 단지",
+            alt="대우건설 공식 조감도 및 더블 프리미엄 조망 특화",
+        )
+        if daewoo_bird_html:
+            with st.expander("🌆 ㈜대우건설 공식 조감도 & 더블 프리미엄 조망 특화 보기 (제8차 이사회 p.10)", expanded=False):
+                st.markdown(daewoo_bird_html, unsafe_allow_html=True)
+
+        prev_html = render_embedded_image_card(
+            prev_siteplan_img,
+            caption="참고: 제6차 대의원회 기존 조합 변경안 배치도 (559세대 · 84㎡ 96세대 · 라이프 통합 전 1차 구역계 기준)",
+            alt="기존 조합 변경안 559세대 배치도",
+        )
         plan_p11_html = render_embedded_image_card(
             plan_p11_img,
-            caption="제1호 안건 소규모주택정비 관리계획 변경(안): 라이프아파트(+5,741.75㎡) 포함 시 2구역 23,300㎡ 확장 구역계",
-            alt="제1호 안건 관리계획 변경안 구역도",
+            caption="제1호 안건 소규모주택정비 관리계획 변경(안) 구역도 (2026.12.15 강동구청 정식 접수 완료 · 2구역 23,300㎡)",
+            alt="관리계획 변경안 구역도",
         )
-        if plan_p11_html:
-            with st.expander("🗺️ 제1호 안건 · 라이프아파트 포함 관리계획 변경(안) 구역도 보기 (PDF p.11 · 2구역 23,300㎡)", expanded=False):
-                st.markdown(plan_p11_html, unsafe_allow_html=True)
+        if prev_html or plan_p11_html:
+            with st.expander("🗺️ 강동구청 접수 관리계획 변경 구역도(23,300㎡) & 이전 조합 변경안(559세대) 비교 보기", expanded=False):
+                if plan_p11_html:
+                    st.markdown(plan_p11_html, unsafe_allow_html=True)
+                if prev_html:
+                    st.markdown(prev_html, unsafe_allow_html=True)
 
         st.markdown('<div class="section-title">🚨 강동구·둔촌동 토지거래허가구역(토허제) &amp; 권리산정기준일</div>', unsafe_allow_html=True)
         st.markdown(render_toheoje_panel(), unsafe_allow_html=True)
