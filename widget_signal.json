@@ -1,6 +1,6 @@
 {
-  "updated_kst": "12/24 10:02 KST",
-  "updated_iso": "2026-12-24T10:02:53+09:00",
+  "updated_kst": "12/24 11:53 KST",
+  "updated_iso": "2026-12-24T11:53:49+09:00",
   "m1": {
     "model_id": "M3-slim-2026-12-17",
     "score": 32,
@@ -70,44 +70,44 @@
     {
       "sym": "NVDA",
       "name": "엔비디아",
-      "price": 134.93,
-      "chg_pct": -4.6,
-      "dd_pct": -44.6,
+      "price": 140.81,
+      "chg_pct": 4.36,
+      "dd_pct": -42.1,
       "upside_pct": -18.5,
       "moat": 100
     },
     {
       "sym": "INTU",
       "name": "인튜이트",
-      "price": 278.02,
-      "chg_pct": 0.56,
-      "dd_pct": -65.8,
+      "price": 279.0,
+      "chg_pct": 0.35,
+      "dd_pct": -65.7,
       "upside_pct": 129.4,
       "moat": 95
     },
     {
       "sym": "FICO",
       "name": "페어 아이작 (FICO)",
-      "price": 626.79,
-      "chg_pct": 2.08,
-      "dd_pct": -71.7,
+      "price": 625.23,
+      "chg_pct": -0.25,
+      "dd_pct": -71.8,
       "upside_pct": 58.1,
       "moat": 93
     },
     {
       "sym": "BKNG",
       "name": "부킹 홀딩스",
-      "price": 152.83,
-      "chg_pct": 1.04,
-      "dd_pct": -34.6,
+      "price": 151.22,
+      "chg_pct": -1.05,
+      "dd_pct": -35.3,
       "upside_pct": 81.4,
       "moat": 92
     },
     {
       "sym": "SNPS",
       "name": "시높시스",
-      "price": 422.1,
-      "chg_pct": -10.68,
+      "price": 422.41,
+      "chg_pct": 0.07,
       "dd_pct": -35.2,
       "upside_pct": 42.7,
       "moat": 86
@@ -115,9 +115,9 @@
     {
       "sym": "NFLX",
       "name": "넷플릭스",
-      "price": 63.2,
-      "chg_pct": 0.21,
-      "dd_pct": -52.9,
+      "price": 64.75,
+      "chg_pct": 2.45,
+      "dd_pct": -51.7,
       "upside_pct": 114.1,
       "moat": 84
     }
