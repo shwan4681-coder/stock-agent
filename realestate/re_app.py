@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
+import importlib
 import os
 from pathlib import Path
 import streamlit as st
@@ -70,6 +71,10 @@ from realestate.moatown_view import (
     render_unified_moatown_panel,
     render_valuation_summary_cards,
 )
+import realestate.moatown_cafe as moatown_cafe
+if getattr(moatown_cafe, "MOATOWN_CAFE_REV", "") != "m_cafe_v1":
+    importlib.reload(moatown_cafe)
+from realestate.moatown_cafe import render_moatown_cafe_section
 from realestate.real_data_loader import build_sample_csv_template
 from realestate.ui_components import (
     CUSTOM_CSS as RE_CUSTOM_CSS,
@@ -224,7 +229,14 @@ def render_seoul_realestate_app() -> None:
         molit_key = molit_key_in.strip() or os.getenv("DATA_GO_KR_API_KEY", "").strip()
         ecos_key = ecos_key_in.strip() or os.getenv("ECOS_API_KEY", "").strip()
         reb_key = reb_key_in.strip() or os.getenv("REB_API_KEY", "").strip()
-        gemini_key = gemini_key_in.strip() or os.getenv("GEMINI_API_KEY", "").strip()
+        gemini_key = gemini_key_in.strip()
+        if not gemini_key:
+            try:
+                gemini_key = str(st.secrets.get("GEMINI_API_KEY", "") or "").strip()
+            except Exception:
+                gemini_key = ""
+        if not gemini_key:
+            gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
 
         if st.button("🔄 캐시 비우고 새로고침", width="stretch", key="re_refresh_btn"):
             st.cache_data.clear()
@@ -459,6 +471,8 @@ def render_seoul_realestate_app() -> None:
             ),
             unsafe_allow_html=True,
         )
+
+        render_moatown_cafe_section(gemini_key)
 
         st.markdown('<div class="section-title" style="margin-top:8px;">🏗️ 둔촌2동 모아타운 통합 추진 현황 (1·2·3구역 1,620세대 · 12/15 구청 접수 완료)</div>', unsafe_allow_html=True)
         st.markdown(render_unified_moatown_panel(), unsafe_allow_html=True)

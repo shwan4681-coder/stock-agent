@@ -1,0 +1,57 @@
+name: Dunchon Moatown Cafe Monitor & ntfy Alert
+
+on:
+  schedule:
+    # 매일 09:10, 14:10, 19:10 KST (= 00:10, 05:10, 10:10 UTC)
+    - cron: '10 0,5,10 * * *'
+  workflow_dispatch:
+    inputs:
+      force_notify:
+        description: '새 글이 없어도 테스트 ntfy 알림 발송'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  monitor-moatown-cafe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pypdf
+
+      - name: Check cafe posts, summarize with Gemini, and send ntfy alerts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ "${{ github.event.inputs.force_notify }}" = "true" ]; then
+            python -m realestate.moatown_cafe --max-articles 15 --max-ai-calls 8 --force-notify
+          else
+            python -m realestate.moatown_cafe --max-articles 15 --max-ai-calls 8
+          fi
+
+      - name: Commit updated moatown_cafe_news.json
+        run: |
+          git config user.name "stock-agent-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if [ -f realestate/moatown_cafe_news.json ]; then
+            git add realestate/moatown_cafe_news.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: update moatown_cafe_news.json [skip ci]"
+              git pull --rebase origin main
+              git push
+            fi
+          fi
