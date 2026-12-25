@@ -12,6 +12,11 @@ on:
         required: false
         default: true
         type: boolean
+      sample_70:
+        description: '70점 돌파 QLD·USD ON 샘플 알림 발송 (기록/상태 미변경)'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -46,7 +51,9 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
         run: |
-          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+          if [ "${{ github.event.inputs.sample_70 }}" = "true" ]; then
+            python strong_buy_alert.py --sample-70
+          elif [ "${{ github.event.inputs.force }}" = "true" ]; then
             python strong_buy_alert.py --force
           else
             python strong_buy_alert.py

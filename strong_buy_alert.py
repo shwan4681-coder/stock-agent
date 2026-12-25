@@ -366,7 +366,58 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="Print alert message without sending push")
     parser.add_argument("--force", action="store_true", help="Force send notification even if already alerted today")
     parser.add_argument("--widget-only", action="store_true", help="Update widget_signal.json without sending push")
+    parser.add_argument("--sample-70", action="store_true", help="Send a sample 74pt QLD/USD ON notification without touching state or logs")
     args = parser.parse_args()
+
+    dashboard_url = os.environ.get("DASHBOARD_URL", "").strip() or DEFAULT_DASHBOARD_URL
+
+    if args.sample_70:
+        sample_snap = {
+            "nasdaq": {"rsi": 31.8, "mfi": 24.5, "dd_ath_pct": -15.4, "disp_ma200_pct": -6.2},
+            "fear_greed": {"score": 26.4, "kr_label": "공포", "previous_close": 31.2},
+        }
+        sample_idx = {
+            "score": 74,
+            "grade": "적극 분할매수",
+            "multiplier_short": "2배 구간",
+            "items": [{"value": "VIX 피크아웃", "pts": 15}],
+        }
+        title, message, priority, tags = build_alert_payload(
+            snapshot=sample_snap,
+            buy_idx=sample_idx,
+            strong_stocks=[],
+            new_tickers=[],
+            market_triggered=False,
+            extreme_fear_triggered=False,
+            leverage_active=True,
+            leverage_off=False,
+        )
+        title = f"[샘플] {title}"
+        message += (
+            "\n\n※ 실제 매수지수가 아닌 미리보기 샘플입니다. (상태/기록 미변경)"
+            "\n※ 70점↓ 복귀 시 예시: ⚪ [내 전략 OFF] 매수지수 66점 (70↓ 복귀) — QLD·USD 자동매수 끄세요!"
+        )
+        print("\n--- SAMPLE 70+ ALERT PREVIEW ---")
+        print(title)
+        print(message)
+        print("--------------------------------\n")
+        if args.dry_run:
+            print("[DRY RUN] Sample push skipped.")
+            return 0
+        topic = os.environ.get("NTFY_TOPIC", "").strip()
+        if not topic:
+            print("ERROR: NTFY_TOPIC environment variable is not set.", file=sys.stderr)
+            return 1
+        send_ntfy_push(
+            topic=topic,
+            title=title,
+            message=message,
+            priority=priority,
+            tags=tags,
+            click_url=dashboard_url,
+        )
+        print(f"Push notification sent successfully to ntfy topic '{topic[:6]}***'! (sample-70)")
+        return 0
 
     print("1/2) Collecting live US market indicators...")
     snapshot, _ = collect_market_snapshot()
@@ -389,7 +440,6 @@ def main() -> int:
     strong_syms = [s["symbol"] for s in strong_stocks]
     print(f"     Strong Buy stocks ({len(strong_syms)}): {strong_syms}")
 
-    dashboard_url = os.environ.get("DASHBOARD_URL", "").strip() or DEFAULT_DASHBOARD_URL
     widget_payload = build_widget_payload(snapshot, buy_idx, strong_stocks, dashboard_url=dashboard_url)
     save_widget_payload(widget_payload)
     n_logged = append_signal_history(snapshot, buy_idx)
