@@ -617,7 +617,7 @@ def render_seoul_realestate_app() -> None:
         st.markdown('<div class="section-title">🏢 대우건설·정림건축 공식 제안 621세대 배치도 (84㎡ 208세대 · 라이프 통합 · 29층 스카이커뮤니티)</div>', unsafe_allow_html=True)
         assets_dir = Path(__file__).resolve().parent / "assets"
         daewoo_cg_img = assets_dir / "daewoo_84_siteplan_annotated.jpg"
-        daewoo_207_img = assets_dir / "daewoo_207_lines_annotated.png"
+        daewoo_royal_img = assets_dir / "daewoo_84_royal_guide.png"
         daewoo_bird_img = assets_dir / "daewoo_birdseye_p10.jpg"
         prev_siteplan_img = assets_dir / "royal_84_siteplan_annotated.jpg"
         plan_p11_img = assets_dir / "moatown_plan_change_p11.jpg"
@@ -630,13 +630,13 @@ def render_seoul_realestate_app() -> None:
             dialog_title="대우건설·정림건축 84㎡ 스포트라이트 배치도",
         )
 
-        st.markdown('<div class="section-title" style="font-size:1.05rem;">🎯 207동 5개 라인별(84A·84B·74B) 방향·층수 정밀 테두리 분석도</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title" style="font-size:1.05rem;">🏆 84㎡(208세대) 로얄동 · 로얄라인 추천 순위 &amp; 예상 조망(뷰) 정밀 분석도</div>', unsafe_allow_html=True)
         render_zoomable_image_card(
-            daewoo_207_img,
-            caption="207동(총 120세대) 정밀 확대: ★BEST 정남향 84B(남좌 ②·남우 ③, 27F, 앞 206동 13F 저층→16~27F 영구 개방) vs 알짜 남향 84A(동측 ④, 22F) vs 동·서향 84A(북측 ⑤, 27F 주의) vs 74B(서측 ①, 24F) · 공식 호수는 사업시행인가 시 확정",
-            alt="207동 5개 라인별 타입 방향 정밀 테두리 분석도",
-            key="daewoo_207",
-            dialog_title="207동 5개 라인별 타입·방향 정밀 분석도",
+            daewoo_royal_img,
+            caption="201동·207동 84㎡ 전체(208세대) 로얄 순위 & 시야각 조망도: 1순위 201동 남우(84B·29F) · 공동1순위 207동 남측(84B·27F) · 2순위 201동 남좌 · 3순위 207동 동측(유일 남향 84A) · 4순위 201동 북동(84C) · 주의(동·서향 84A) · 공식 호수는 사업시행인가 시 확정",
+            alt="84㎡ 로얄동 로얄라인 추천 순위 및 예상 조망 분석도",
+            key="daewoo_royal",
+            dialog_title="84㎡ 로얄동·라인 추천 순위 & 예상 조망 분석도",
         )
         st.markdown(render_royal_84_summary_panel(), unsafe_allow_html=True)
 
