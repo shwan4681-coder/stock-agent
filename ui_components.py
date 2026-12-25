@@ -79,6 +79,7 @@ div[data-testid="stButtonGroup"] button {
   box-shadow: none !important;
   font-weight: 600 !important;
   font-size: 0.9rem !important;
+  white-space: nowrap !important;
   background: transparent !important;
   color: #57534e !important;
   transition: all 0.2s ease !important;
@@ -435,33 +436,71 @@ button:focus, button:focus-visible {
   outline: none !important;
 }
 
+/* Mobile & tablet horizontal scrollable pill tab bar (industry-standard pattern) */
+@media (max-width: 768px) {
+  div[data-testid="stButtonGroup"] {
+    padding: 4px !important;
+    border-radius: 16px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  div[data-testid="stButtonGroup"]::-webkit-scrollbar {
+    display: none !important;
+  }
+  div[data-testid="stButtonGroup"] > div {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: max-content !important;
+    min-width: 100% !important;
+    gap: 4px !important;
+  }
+  div[data-testid="stButtonGroup"] button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: max-content !important;
+    height: 38px !important;
+    padding: 0 13px !important;
+    font-size: 0.84rem !important;
+    white-space: nowrap !important;
+  }
+  div[data-testid="stButtonGroup"] button p,
+  div[data-testid="stButtonGroup"] button span {
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  .stTabs [data-baseweb="tab-list"] {
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+  .stTabs [data-baseweb="tab-list"]::-webkit-scrollbar {
+    display: none !important;
+  }
+  .stTabs [data-baseweb="tab"] {
+    flex: 0 0 auto !important;
+    height: 36px;
+    padding: 0 12px !important;
+    font-size: 0.82rem !important;
+    white-space: nowrap !important;
+  }
+}
+
 /* Mobile responsiveness */
 @media (max-width: 640px) {
   .block-container {
     padding-top: 3.3rem !important;
     padding-left: 0.75rem !important;
     padding-right: 0.75rem !important;
-  }
-  div[data-testid="stButtonGroup"] {
-    padding: 3px;
-  }
-  div[data-testid="stButtonGroup"] > div {
-    gap: 3px !important;
-  }
-  div[data-testid="stButtonGroup"] button {
-    height: 36px !important;
-    padding: 0 2px !important;
-    font-size: 0.68rem !important;
-  }
-  .stTabs [data-baseweb="tab-list"] {
-    padding: 4px;
-    gap: 4px;
-    margin-bottom: 12px;
-  }
-  .stTabs [data-baseweb="tab"] {
-    height: 36px;
-    padding: 0 6px !important;
-    font-size: 0.8rem !important;
   }
   .hero-wrap {
     padding: 18px 18px;
@@ -533,7 +572,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m3_slim_ui_v3"
+UI_REV = "m3_slim_ui_v4"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
