@@ -22,6 +22,7 @@ from __future__ import annotations
 import base64
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+import html as _html
 from pathlib import Path
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
@@ -30,6 +31,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
 
 from realestate.data_fetcher import fetch_molit_apt_rents, fetch_molit_apt_trades
 
@@ -626,6 +628,200 @@ def render_embedded_image_card(img_path: Path, caption: str, alt: str = "도면"
       <div style="font-size:0.75rem; color:#57534e; margin-top:8px; text-align:center; font-weight:600;">{caption}</div>
     </div>
     """)
+
+
+@st.dialog("🔍 도면 고해상도 확대 보기", width="large")
+def _open_image_zoom_dialog(img_path_str: str, title: str, caption: str) -> None:
+    """Interactive pan-and-zoom dialog (mouse wheel, drag, mobile pinch-zoom, 100~400%)."""
+    p = Path(img_path_str)
+    uri = _load_image_data_uri(img_path_str)
+    if not uri or not p.exists():
+        st.error("도면 이미지를 불러올 수 없습니다.")
+        return
+
+    safe_title = _html.escape(title)
+    safe_caption = _html.escape(caption)
+    viewer_html = f"""
+    <!doctype html>
+    <html lang="ko">
+    <head>
+      <meta charset="utf-8" />
+      <style>
+        * {{ box-sizing: border-box; }}
+        html, body {{
+          margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+          font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+          background: #18181b; color: #faf9f6;
+        }}
+        .toolbar {{
+          display: flex; align-items: center; justify-content: space-between; gap: 8px;
+          padding: 8px 12px; background: #27272a; border-bottom: 1px solid rgba(255,255,255,0.1);
+          flex-wrap: wrap;
+        }}
+        .tb-left {{ display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }}
+        .tb-title {{ font-size: 13px; font-weight: 700; color: #faf9f6; margin-right: 6px; }}
+        .btn {{
+          background: rgba(255,255,255,0.1); color: #faf9f6; border: 1px solid rgba(255,255,255,0.16);
+          border-radius: 7px; padding: 4px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+          transition: background 0.15s;
+        }}
+        .btn:hover {{ background: rgba(255,255,255,0.22); }}
+        .btn.active {{ background: #b08338; border-color: #d4a853; color: #fff; }}
+        .zoom-readout {{
+          font-size: 12px; font-weight: 800; color: #fde68a; min-width: 44px; text-align: center;
+          font-variant-numeric: tabular-nums;
+        }}
+        .hint {{ font-size: 11px; color: #a8a29e; }}
+        .stage {{
+          position: relative; width: 100%; height: calc(100% - 46px);
+          overflow: hidden; background: #0f0f11; cursor: grab; touch-action: none;
+          display: flex; align-items: center; justify-content: center;
+        }}
+        .stage.dragging {{ cursor: grabbing; }}
+        #zoomImg {{
+          max-width: 100%; max-height: 100%; user-select: none; -webkit-user-drag: none;
+          transform-origin: center center; will-change: transform;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+        }}
+      </style>
+    </head>
+    <body>
+      <div class="toolbar">
+        <div class="tb-left">
+          <span class="tb-title">{safe_title}</span>
+          <button class="btn" onclick="stepZoom(-0.5)">−</button>
+          <span class="zoom-readout" id="zPct">100%</span>
+          <button class="btn" onclick="stepZoom(0.5)">＋</button>
+          <button class="btn" onclick="setZoom(1)">100%</button>
+          <button class="btn" onclick="setZoom(1.5)">150%</button>
+          <button class="btn" onclick="setZoom(2)">200%</button>
+          <button class="btn" onclick="setZoom(3)">300%</button>
+          <button class="btn" onclick="setZoom(4)">400%</button>
+          <button class="btn" onclick="resetView()">↺ 초기화</button>
+        </div>
+        <span class="hint">휠/핀치 확대 · 드래그 이동 · 더블클릭 확대</span>
+      </div>
+      <div class="stage" id="stage">
+        <img id="zoomImg" src="{uri}" alt="{safe_title}" draggable="false" />
+      </div>
+      <script>
+        const stage = document.getElementById('stage');
+        const img = document.getElementById('zoomImg');
+        const zPct = document.getElementById('zPct');
+        let scale = 1, tx = 0, ty = 0;
+        let dragging = false, startX = 0, startY = 0, startTx = 0, startTy = 0;
+        let pinchDist0 = 0, pinchScale0 = 1;
+
+        function clampScale(s) {{ return Math.min(4.5, Math.max(0.8, s)); }}
+        function apply() {{
+          img.style.transform = `translate(${{tx}}px, ${{ty}}px) scale(${{scale}})`;
+          zPct.textContent = Math.round(scale * 100) + '%';
+        }}
+        function setZoom(s) {{
+          scale = clampScale(s);
+          if (scale <= 1.01) {{ tx = 0; ty = 0; }}
+          apply();
+        }}
+        function stepZoom(d) {{ setZoom(scale + d); }}
+        function resetView() {{ scale = 1; tx = 0; ty = 0; apply(); }}
+
+        stage.addEventListener('wheel', (e) => {{
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+          setZoom(scale * factor);
+        }}, {{ passive: false }});
+
+        stage.addEventListener('dblclick', () => {{
+          if (scale > 1.2) resetView(); else setZoom(2.2);
+        }});
+
+        stage.addEventListener('mousedown', (e) => {{
+          if (e.button !== 0) return;
+          dragging = true;
+          stage.classList.add('dragging');
+          startX = e.clientX; startY = e.clientY;
+          startTx = tx; startTy = ty;
+        }});
+        window.addEventListener('mousemove', (e) => {{
+          if (!dragging) return;
+          tx = startTx + (e.clientX - startX);
+          ty = startTy + (e.clientY - startY);
+          apply();
+        }});
+        window.addEventListener('mouseup', () => {{
+          dragging = false;
+          stage.classList.remove('dragging');
+        }});
+
+        stage.addEventListener('touchstart', (e) => {{
+          if (e.touches.length === 2) {{
+            dragging = false;
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            pinchDist0 = Math.hypot(dx, dy);
+            pinchScale0 = scale;
+          }} else if (e.touches.length === 1) {{
+            dragging = true;
+            startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+            startTx = tx; startTy = ty;
+          }}
+        }}, {{ passive: false }});
+        stage.addEventListener('touchmove', (e) => {{
+          if (e.touches.length === 2 && pinchDist0 > 0) {{
+            e.preventDefault();
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            scale = clampScale(pinchScale0 * (Math.hypot(dx, dy) / pinchDist0));
+            apply();
+          }} else if (e.touches.length === 1 && dragging) {{
+            e.preventDefault();
+            tx = startTx + (e.touches[0].clientX - startX);
+            ty = startTy + (e.touches[0].clientY - startY);
+            apply();
+          }}
+        }}, {{ passive: false }});
+        stage.addEventListener('touchend', () => {{ dragging = false; pinchDist0 = 0; }});
+      </script>
+    </body>
+    </html>
+    """
+    components.html(viewer_html, height=620, scrolling=False)
+    st.caption(safe_caption)
+    mime = "image/png" if p.suffix.lower() == ".png" else "image/jpeg"
+    st.download_button(
+        "⬇️ 원본 고해상도 이미지 저장",
+        data=p.read_bytes(),
+        file_name=p.name,
+        mime=mime,
+        width="stretch",
+        key=f"dl_{p.stem}",
+    )
+
+
+def render_zoomable_image_card(
+    img_path: Path,
+    caption: str,
+    alt: str = "도면",
+    key: str = "img",
+    dialog_title: str = "도면 고해상도 확대 보기",
+) -> None:
+    """Render an architectural image card with native crisp view + 400% pan/zoom modal button."""
+    if not img_path.exists():
+        return
+    with st.container(border=True):
+        st.image(str(img_path), width="stretch")
+        st.markdown(
+            f'<div style="font-size:0.76rem; color:#57534e; margin:2px 0 8px 0; text-align:center; font-weight:600;">{_html.escape(caption)}</div>',
+            unsafe_allow_html=True,
+        )
+        btn_type = "primary" if key in ("daewoo_cg", "daewoo_207") else "secondary"
+        if st.button(
+            "🔍 고해상도 확대 · 드래그 보기 (최대 400%)",
+            key=f"zoom_btn_{key}",
+            type=btn_type,
+            width="stretch",
+        ):
+            _open_image_zoom_dialog(str(img_path), dialog_title, caption)
 
 
 def render_royal_84_summary_panel() -> str:

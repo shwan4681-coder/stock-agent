@@ -70,6 +70,7 @@ from realestate.moatown_view import (
     render_toheoje_panel,
     render_unified_moatown_panel,
     render_valuation_summary_cards,
+    render_zoomable_image_card,
 )
 import realestate.moatown_cafe as moatown_cafe
 if getattr(moatown_cafe, "MOATOWN_CAFE_REV", "") != "m_cafe_v1":
@@ -616,44 +617,57 @@ def render_seoul_realestate_app() -> None:
         st.markdown('<div class="section-title">🏢 대우건설·정림건축 공식 제안 621세대 배치도 (84㎡ 208세대 · 라이프 통합 · 29층 스카이커뮤니티)</div>', unsafe_allow_html=True)
         assets_dir = Path(__file__).resolve().parent / "assets"
         daewoo_cg_img = assets_dir / "daewoo_84_siteplan_annotated.jpg"
+        daewoo_207_img = assets_dir / "daewoo_207_lines_annotated.png"
         daewoo_bird_img = assets_dir / "daewoo_birdseye_p10.jpg"
         prev_siteplan_img = assets_dir / "royal_84_siteplan_annotated.jpg"
         plan_p11_img = assets_dir / "moatown_plan_change_p11.jpg"
 
-        daewoo_cg_html = render_embedded_image_card(
+        render_zoomable_image_card(
             daewoo_cg_img,
             caption="제8차 이사회(2026.12.21) 공개 · ㈜대우건설×정림건축 2구역 621세대 종합배치도(CG): 84㎡ 208세대(파란색) · 201동 29F 스카이커뮤니티 · 라이프아파트 부지 통합 반영",
             alt="대우건설 정림건축 621세대 공식 제안 배치도 포인팅",
+            key="daewoo_cg",
+            dialog_title="대우건설·정림건축 621세대 종합배치도",
         )
-        if daewoo_cg_html:
-            st.markdown(daewoo_cg_html, unsafe_allow_html=True)
+
+        st.markdown('<div class="section-title" style="font-size:1.05rem;">🎯 207동 5개 라인별(84A·84B·74B) 방향·층수 정밀 테두리 분석도</div>', unsafe_allow_html=True)
+        render_zoomable_image_card(
+            daewoo_207_img,
+            caption="207동(총 120세대) 정밀 확대: ★BEST 정남향 84B(남좌 ②·남우 ③, 27F, 앞 206동 13F 저층→16~27F 영구 개방) vs 알짜 남향 84A(동측 ④, 22F) vs 동·서향 84A(북측 ⑤, 27F 주의) vs 74B(서측 ①, 24F) · 공식 호수는 사업시행인가 시 확정",
+            alt="207동 5개 라인별 타입 방향 정밀 테두리 분석도",
+            key="daewoo_207",
+            dialog_title="207동 5개 라인별 타입·방향 정밀 분석도",
+        )
         st.markdown(render_royal_84_summary_panel(), unsafe_allow_html=True)
 
-        daewoo_bird_html = render_embedded_image_card(
-            daewoo_bird_img,
-            caption="제8차 이사회(p.10) · ㈜대우건설 공식 조감도: 일자산·올림픽공원 외부 열린 조망 + 단지 중앙 대정원 내부 열린 조망 더블 프리미엄 단지",
-            alt="대우건설 공식 조감도 및 더블 프리미엄 조망 특화",
-        )
-        if daewoo_bird_html:
+        if daewoo_bird_img.exists():
             with st.expander("🌆 ㈜대우건설 공식 조감도 & 더블 프리미엄 조망 특화 보기 (제8차 이사회 p.10)", expanded=False):
-                st.markdown(daewoo_bird_html, unsafe_allow_html=True)
+                render_zoomable_image_card(
+                    daewoo_bird_img,
+                    caption="제8차 이사회(p.10) · ㈜대우건설 공식 조감도: 일자산·올림픽공원 외부 열린 조망 + 단지 중앙 대정원 내부 열린 조망 더블 프리미엄 단지",
+                    alt="대우건설 공식 조감도 및 더블 프리미엄 조망 특화",
+                    key="daewoo_bird",
+                    dialog_title="대우건설 공식 조감도 (p.10)",
+                )
 
-        prev_html = render_embedded_image_card(
-            prev_siteplan_img,
-            caption="참고: 제6차 대의원회 기존 조합 변경안 배치도 (559세대 · 84㎡ 96세대 · 라이프 통합 전 1차 구역계 기준)",
-            alt="기존 조합 변경안 559세대 배치도",
-        )
-        plan_p11_html = render_embedded_image_card(
-            plan_p11_img,
-            caption="제1호 안건 소규모주택정비 관리계획 변경(안) 구역도 (2026.12.15 강동구청 정식 접수 완료 · 2구역 23,300㎡)",
-            alt="관리계획 변경안 구역도",
-        )
-        if prev_html or plan_p11_html:
+        if prev_siteplan_img.exists() or plan_p11_img.exists():
             with st.expander("🗺️ 강동구청 접수 관리계획 변경 구역도(23,300㎡) & 이전 조합 변경안(559세대) 비교 보기", expanded=False):
-                if plan_p11_html:
-                    st.markdown(plan_p11_html, unsafe_allow_html=True)
-                if prev_html:
-                    st.markdown(prev_html, unsafe_allow_html=True)
+                if plan_p11_img.exists():
+                    render_zoomable_image_card(
+                        plan_p11_img,
+                        caption="제1호 안건 소규모주택정비 관리계획 변경(안) 구역도 (2026.12.15 강동구청 정식 접수 완료 · 2구역 23,300㎡)",
+                        alt="관리계획 변경안 구역도",
+                        key="plan_p11",
+                        dialog_title="관리계획 변경안 구역도 (23,300㎡)",
+                    )
+                if prev_siteplan_img.exists():
+                    render_zoomable_image_card(
+                        prev_siteplan_img,
+                        caption="참고: 제6차 대의원회 기존 조합 변경안 배치도 (559세대 · 84㎡ 96세대 · 라이프 통합 전 1차 구역계 기준)",
+                        alt="기존 조합 변경안 559세대 배치도",
+                        key="prev_siteplan",
+                        dialog_title="이전 조합 변경안 559세대 배치도",
+                    )
 
         st.markdown('<div class="section-title">🚨 강동구·둔촌동 토지거래허가구역(토허제) &amp; 권리산정기준일</div>', unsafe_allow_html=True)
         st.markdown(render_toheoje_panel(), unsafe_allow_html=True)
