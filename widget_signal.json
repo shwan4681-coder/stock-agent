@@ -1,6 +1,6 @@
 {
-  "updated_kst": "12/25 10:00 KST",
-  "updated_iso": "2026-12-25T10:00:21+09:00",
+  "updated_kst": "12/25 11:44 KST",
+  "updated_iso": "2026-12-25T11:44:31+09:00",
   "m1": {
     "model_id": "M3-slim-2026-12-17",
     "score": 28,
@@ -65,7 +65,7 @@
     "sp500_price": 7430.93,
     "sp500_dd_pct": -5.3
   },
-  "strong_buy_count": 6,
+  "strong_buy_count": 5,
   "strong_buy_top": [
     {
       "sym": "NVDA",
@@ -97,9 +97,9 @@
     {
       "sym": "BKNG",
       "name": "부킹 홀딩스",
-      "price": 151.22,
-      "chg_pct": -1.05,
-      "dd_pct": -35.3,
+      "price": 153.0,
+      "chg_pct": 1.18,
+      "dd_pct": -34.5,
       "upside_pct": 79.3,
       "moat": 92
     },
@@ -111,15 +111,6 @@
       "dd_pct": -34.7,
       "upside_pct": 41.6,
       "moat": 86
-    },
-    {
-      "sym": "NFLX",
-      "name": "넷플릭스",
-      "price": 64.75,
-      "chg_pct": 2.45,
-      "dd_pct": -51.7,
-      "upside_pct": 111.3,
-      "moat": 84
     }
   ],
   "dashboard_url": "https://stock-agent-seokhwan.streamlit.app/"
