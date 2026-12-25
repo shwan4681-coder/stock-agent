@@ -107,7 +107,7 @@ from policy_rates import (
     render_policy_rates_summary_html,
 )
 import leverage_strategy
-if getattr(leverage_strategy, "STRATEGY_REV", "") != "s6_qqqm":
+if getattr(leverage_strategy, "STRATEGY_REV", "") != "s7_qld":
     importlib.reload(leverage_strategy)
 from leverage_strategy import render_leverage_strategy_page
 import swr_cache
@@ -118,7 +118,7 @@ if getattr(research_news, "RESEARCH_REV", "") != "r1_truefriend_pdf_v1":
     importlib.reload(research_news)
 from research_news import render_research_news_page
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v6":
+if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v7":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
@@ -505,7 +505,7 @@ if active_page == "📊 시장현황":
                 label_visibility="collapsed",
             )
         with nq_ctrl2:
-            st.caption("💡 보라 원은 QLD·USD 매수(70~84점), 초록 원은 강력 매수(85점↑) 타점입니다. 우측 축에서 현재가·RSI·MFI를 확인하고 드래그로 확대할 수 있습니다.")
+            st.caption("💡 보라 원은 QLD 매수(70~84점), 초록 원은 강력 매수(85점↑) 타점입니다. 우측 축에서 현재가·RSI·MFI를 확인하고 드래그로 확대할 수 있습니다.")
         st.plotly_chart(
             build_nasdaq_chart(nasdaq, lookback_days=lookback_days, chart_style=nq_chart_style),
             width="stretch",
@@ -523,7 +523,7 @@ if active_page == "📊 시장현황":
                 label_visibility="collapsed",
             )
         with sp_ctrl2:
-            st.caption("💡 보라 원은 QLD·USD 매수(70~84점), 초록 원은 강력 매수(85점↑) 타점이며, 하단에서 고점 대비 -10%/-20% 낙폭 추이를 확인합니다.")
+            st.caption("💡 보라 원은 QLD 매수(70~84점), 초록 원은 강력 매수(85점↑) 타점이며, 하단에서 고점 대비 -10%/-20% 낙폭 추이를 확인합니다.")
         st.plotly_chart(
             build_sp500_drawdown_chart(sp500, lookback_days=lookback_days, chart_style=sp_chart_style),
             width="stretch",

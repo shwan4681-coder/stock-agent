@@ -13,7 +13,7 @@ on:
         default: true
         type: boolean
       sample_70:
-        description: '70점 돌파 QLD·USD ON 샘플 알림 발송 (기록/상태 미변경)'
+        description: '70점 돌파 QLD ON 샘플 알림 발송 (기록/상태 미변경)'
         required: false
         default: false
         type: boolean

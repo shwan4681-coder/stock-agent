@@ -2,7 +2,7 @@
 
 Monitors three Strong-Buy / Strategy triggers automatically on GitHub Actions:
   1) Market-Wide Buy Recommendation Index >= 85/100 (urgent strong buy)
-  2) Leverage Strategy threshold at 70/100 (ON: QLD·USD auto-buy / OFF: QQQM 100% return)
+  2) Leverage Strategy threshold at 70/100 (ON: QQQM auto-buy off, QLD on / OFF: back to QQQM 100%)
   3) Curated Wide-Moat Monopoly 30 stocks triggering '🟢 강력 매수 관심' (Moat >= 80 & Buy Points >= 55)
 
 Sends a native iPhone push notification via ntfy.sh ONLY when:
@@ -295,15 +295,15 @@ def build_alert_payload(
         priority = 5
         tags = ["rotating_light", "chart_with_upwards_trend"]
     elif leverage_active and extreme_fear_triggered:
-        title = f"⚖️ [내 전략 ON] 매수지수 {score}점 + 극단적 공포({fg_val:.1f}) — QLD·USD 켜기!"
+        title = f"⚖️ [내 전략 ON] 매수지수 {score}점 + 극단적 공포({fg_val:.1f}) — QQQM 끄고 QLD 켜기!"
         priority = 5
         tags = ["scales", "scream", "chart_with_upwards_trend"]
     elif leverage_active:
-        title = f"⚖️ [내 전략 ON] 매수지수 {score}점 (70↑) — QLD·USD 자동매수 켜세요!"
+        title = f"⚖️ [내 전략 ON] 매수지수 {score}점 (70↑) — QQQM 끄고 QLD 켜세요!"
         priority = 5
         tags = ["scales", "rotating_light", "chart_with_upwards_trend"]
     elif leverage_off:
-        title = f"⚪ [내 전략 OFF] 매수지수 {score}점 (70↓ 복귀) — QLD·USD 자동매수 끄세요!"
+        title = f"⚪ [내 전략 OFF] 매수지수 {score}점 (70↓ 복귀) — QLD 끄고 QQQM 켜세요!"
         priority = 4
         tags = ["white_circle", "scales"]
     elif extreme_fear_triggered and strong_stocks:
@@ -322,11 +322,11 @@ def build_alert_payload(
         tags = ["green_circle", "chart_with_upwards_trend"]
 
     if leverage_active:
-        strategy_line = "⚖️ 내 전략 [ON · 70↑]: QLD·USD 자동매수 켜기 (QQQM·QLD·USD 각 1/3)"
+        strategy_line = "⚖️ 내 전략 [ON · 70↑]: QQQM 자동매수 끄고 QLD 자동매수 켜기 (QLD 100%)"
     elif leverage_off:
-        strategy_line = "⚪ 내 전략 [OFF · 70↓ 복귀]: QLD·USD 자동매수 끄고 QQQM 100% 복귀!"
+        strategy_line = "⚪ 내 전략 [OFF · 70↓ 복귀]: QLD 자동매수 끄고 QQQM 자동매수 다시 켜기 (QQQM 100%)"
     else:
-        strategy_line = "⚖️ 내 전략 [OFF · 70↓]: QQQM 100% 유지 (70점 돌파 시 QLD·USD 켜기 알림)"
+        strategy_line = "⚖️ 내 전략 [OFF · 70↓]: QQQM 100% 유지 (70점 돌파 시 QLD로 바꾸기 알림)"
 
     fg_badge = "😱 극단적 공포 (Extreme Fear)" if extreme_fear_triggered else fg["kr_label"]
     rev_item = buy_idx["items"][-1] if buy_idx.get("items") else {"value": "N/A", "pts": 0}
@@ -366,7 +366,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="Print alert message without sending push")
     parser.add_argument("--force", action="store_true", help="Force send notification even if already alerted today")
     parser.add_argument("--widget-only", action="store_true", help="Update widget_signal.json without sending push")
-    parser.add_argument("--sample-70", action="store_true", help="Send a sample 74pt QLD/USD ON notification without touching state or logs")
+    parser.add_argument("--sample-70", action="store_true", help="Send a sample 74pt QLD ON notification without touching state or logs")
     args = parser.parse_args()
 
     dashboard_url = os.environ.get("DASHBOARD_URL", "").strip() or DEFAULT_DASHBOARD_URL
@@ -395,7 +395,7 @@ def main() -> int:
         title = f"[샘플] {title}"
         message += (
             "\n\n※ 실제 매수지수가 아닌 미리보기 샘플입니다. (상태/기록 미변경)"
-            "\n※ 70점↓ 복귀 시 예시: ⚪ [내 전략 OFF] 매수지수 66점 (70↓ 복귀) — QLD·USD 자동매수 끄세요!"
+            "\n※ 70점↓ 복귀 시 예시: ⚪ [내 전략 OFF] 매수지수 66점 (70↓ 복귀) — QLD 끄고 QQQM 켜세요!"
         )
         print("\n--- SAMPLE 70+ ALERT PREVIEW ---")
         print(title)
@@ -501,7 +501,7 @@ def main() -> int:
             f"• 공탐지수: {fg['score']:.1f} ({fg['kr_label']})\n"
             f"• 시장 매수지수: {buy_idx['score']}/100점 ({buy_idx['grade']})\n"
             f"• ⚖️ 내 전략: 현재 {buy_idx['score']}점 → QQQM 100% 유지\n"
-            f"  (70점↑ 진입 시 QLD·USD 켜기 / 70점↓ 복귀 시 끄기 알림 자동 발송)\n"
+            f"  (70점↑ 진입 시 QLD로 바꾸기 / 70점↓ 복귀 시 QQQM으로 되돌리기 알림 자동 발송)\n"
             f"• 독점주 30 중 강력 매수 종목: 0개"
         )
         priority = 3

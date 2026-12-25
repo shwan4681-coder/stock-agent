@@ -1,8 +1,10 @@
-"""⚖️ 내 전략 tab: buy-index–driven QQQM · QLD · USD monthly buying plan + backtests.
+"""⚖️ 내 전략 tab: buy-index–driven QQQM · QLD monthly buying plan + backtests.
 
 Rule (buy only, never sell, no weight tracking):
   - buy-index score < 70  -> this month's contribution 100% QQQM
-  - buy-index score >= 70 -> QQQM / QLD / USD one third each
+  - buy-index score >= 70 -> this month's contribution 100% QLD, QQQM paused
+USD (2x semiconductors) left the rule in s7: over 1972~2026 QLD alone returned about as much as a QLD/USD split, with a milder worst case.
+It stays available as a backtest comparison only.
 The former 50% leverage cap was dropped in s3: it needed holdings input and changed no backtest result.
 Backtests use QQQ prices for the 1x leg (QQQM tracks the same index, launched 2020-10).
 """
@@ -17,7 +19,7 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-STRATEGY_REV = "s6_qqqm"
+STRATEGY_REV = "s7_qld"
 
 ASSETS = ("QQQ", "QLD", "USD")
 LABEL = {"QQQ": "QQQM", "QLD": "QLD", "USD": "USD"}
@@ -32,7 +34,7 @@ REBAL_MODES = {
 CAP_EXTRA = 0.15
 
 FEAR_THRESHOLD = 70
-FEAR_SPLIT = (1 / 3, 1 / 3, 1 / 3)
+FEAR_SPLIT = (0.0, 1.0, 0.0)  # QQQM, QLD, USD
 MY_NAME = "내 매수지수 전략"
 
 # Reconstruction cost model: L x (index + dividend) - (L-1) x T-bill - fund fee.
@@ -120,12 +122,12 @@ def plan_index_buy(score: float, monthly: float) -> dict:
     return {"rule": rule, "buy": w * monthly}
 
 
-def _index_buy_weights(scores: np.ndarray) -> np.ndarray:
+def _index_buy_weights(scores: np.ndarray, split: tuple[float, float, float] = FEAR_SPLIT) -> np.ndarray:
     """Vectorized index_rule_weights: one row of this month's split per score."""
     fear = np.asarray(scores, dtype=float) >= FEAR_THRESHOLD
     w = np.zeros((len(fear), 3))
     w[~fear, 0] = 1.0
-    w[fear] = FEAR_SPLIT
+    w[fear] = split
     return w
 
 
@@ -180,12 +182,12 @@ def simulate_fixed(prices: pd.DataFrame, weights: tuple[float, float, float], re
             "weights": pd.DataFrame(wts, index=idx, columns=list(ASSETS)), "note": f"리밸런싱 {n_rebal}회"}
 
 
-def simulate_index(prices: pd.DataFrame, score_prev: np.ndarray, monthly: float) -> dict:
-    """Buy-only: QQQM normally, one-third each into QQQM/QLD/USD in months scoring >= 70."""
+def simulate_index(prices: pd.DataFrame, score_prev: np.ndarray, monthly: float, split: tuple[float, float, float] = FEAR_SPLIT) -> dict:
+    """Buy-only: QQQM normally, `split` (QQQM, QLD, USD) in months scoring >= 70."""
     px = prices[list(ASSETS)].to_numpy(dtype=float)
     idx = prices.index
     ms = _month_starts(idx)
-    buy = np.where(ms[:, None], monthly * _index_buy_weights(score_prev), 0.0)
+    buy = np.where(ms[:, None], monthly * _index_buy_weights(score_prev, split), 0.0)
     fear = int((ms & (np.asarray(score_prev, dtype=float) >= FEAR_THRESHOLD)).sum())
     return _buy_only_result(idx, px, buy, ms, monthly, f"공포 매수 {fear}달 · 매도 0회")
 
@@ -232,12 +234,15 @@ def summarize(sim: dict, monthly: float) -> dict:
 
 @st.cache_data(ttl=21600, show_spinner=False)
 def run_strategies(mode: str, start_year: int, specs: tuple, monthly: float, rev: str = STRATEGY_REV) -> dict:
-    """specs: ((name, "index", None) | (name, "fixed", (weights, rebalance)), ...)."""
+    """specs: ((name, "index", fear split) | (name, "fixed", (weights, rebalance)), ...).
+
+    The split is an argument (not a global) so a rule change also changes the cache key.
+    """
     prices = load_strategy_prices(mode).loc[f"{start_year}-01-01":]
     out = {}
     for name, kind, params in specs:
         if kind == "index":
-            sim = simulate_index(prices, _prev_scores(prices.index, load_score_history()), monthly)
+            sim = simulate_index(prices, _prev_scores(prices.index, load_score_history()), monthly, params)
         else:
             sim = simulate_fixed(prices, params[0], params[1], monthly)
         out[name] = {"sim": sim, "stats": summarize(sim, monthly)}
@@ -279,7 +284,7 @@ def rolling_window_stats(mode: str, specs: tuple, years: int, rev: str = STRATEG
 
     def finals(kind: str, params) -> np.ndarray:
         if kind == "index":
-            return buy_only_finals(_index_buy_weights(sc))
+            return buy_only_finals(_index_buy_weights(sc, params))
         w = np.asarray(params[0], dtype=float)
         w = w / w.sum()
         if params[1] == "none":
@@ -310,7 +315,7 @@ def _won(x: float) -> str:
 def render_rule_card() -> str:
     rows = [
         ("70점 미만 (평소)", "QQQM 100%", "#1d4ed8"),
-        ("70점 이상 (공포 · 매수 추천)", "QQQM ⅓ · QLD ⅓ · USD ⅓", "#15803d"),
+        ("70점 이상 (공포 · 매수 추천)", "QLD 100% (QQQM은 쉬기)", "#15803d"),
     ]
     body = "".join(
         f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);"><td style="padding:9px 8px; font-weight:600; color:#1c1917;">{a}</td>'
@@ -332,14 +337,14 @@ def render_status_card(score: float, grade: str, color: str, plan: dict, monthly
     rule = plan["rule"]
     headline = {
         "normal": "이번 달은 <b>QQQM만</b> 삽니다",
-        "fear": "공포 구간 · 이번 달은 <b>QQQM · QLD · USD 3등분</b>",
+        "fear": "공포 구간 · 이번 달은 QQQM 대신 <b>QLD만</b> 삽니다",
     }[rule]
     buys = " · ".join(f"<b>{LABEL[a]}</b> {plan['buy'][k] / 1e4:,.0f}만원" for k, a in enumerate(ASSETS) if plan["buy"][k] > 0.5)
     gap = FEAR_THRESHOLD - score
     sub = (
-        f"70점까지 {gap:.0f}점 남음 — 70점 이상이 되는 달에 QLD·USD를 함께 삽니다."
+        f"70점까지 {gap:.0f}점 남음 — 70점 이상이 되는 달에는 QQQM 대신 QLD를 삽니다."
         if rule == "normal"
-        else "70점 이상인 동안 매달 3등분으로 삽니다. 팔지 않습니다."
+        else "70점 이상인 동안 매달 QLD만 삽니다. 모아둔 QQQM은 팔지 않습니다."
     )
     src = "실시간 매수지수" if live else "직접 입력한 점수"
     return _compact_html(
@@ -587,7 +592,7 @@ def build_weights_chart(my: dict) -> go.Figure:
 
 # ---------------------------------------------------------------- page
 def render_leverage_strategy_page(buy_idx: dict | None = None) -> None:
-    st.markdown('<div class="section-title" style="margin-top:8px;">⚖️ 내 전략 · 매수지수로 QQQM · QLD · USD 모으기</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title" style="margin-top:8px;">⚖️ 내 전략 · 매수지수로 QQQM · QLD 모으기</div>', unsafe_allow_html=True)
     st.markdown(render_rule_card(), unsafe_allow_html=True)
 
     # ---------- 1. live status & this month's purchase
@@ -605,7 +610,7 @@ def render_leverage_strategy_page(buy_idx: dict | None = None) -> None:
     monthly = float(monthly_man) * 10_000.0
     plan = plan_index_buy(score, monthly)
     st.markdown(render_status_card(score, grade, color, plan, int(monthly_man), live), unsafe_allow_html=True)
-    st.caption("점수는 매수하는 날 기준으로 확인하세요. 평소엔 증권사 자동 매수(주식 모으기)로 QQQM만 사고, 70점 이상인 달에만 그 달 금액을 3등분해 직접 사면 됩니다.")
+    st.caption("점수는 매수하는 날 기준으로 확인하세요. 평소엔 증권사 자동 매수(주식 모으기)로 QQQM만 사고, 70점 이상이면 QQQM 자동 매수를 끄고 같은 금액으로 QLD를 사면 됩니다. 70점 아래로 내려오면 다시 QQQM으로 바꾸세요.")
 
     # ---------- 2. backtest
     st.markdown('<div class="section-title" style="font-size:1.05rem;">🧪 이 전략을 과거에 했다면 (백테스트)</div>', unsafe_allow_html=True)
@@ -648,7 +653,7 @@ def render_leverage_strategy_page(buy_idx: dict | None = None) -> None:
             fixed_w, fixed_rb = ((100 - fq - fu) / 100.0, fq / 100.0, fu / 100.0), REBAL_MODES[rb_label]
             fixed_lbl = f"고정 비중 (QQQM {100 - fq - fu} : QLD {fq} : USD {fu})"
 
-    specs = [(MY_NAME, "index", None), ("QQQM 100%", "fixed", ((1.0, 0.0, 0.0), "none"))]
+    specs = [(MY_NAME, "index", FEAR_SPLIT), ("QQQM 100%", "fixed", ((1.0, 0.0, 0.0), "none"))]
     if "고정 비중" in extra:
         specs.append(("고정 비중", "fixed", (fixed_w, fixed_rb)))
     if "QLD 100%" in extra:
