@@ -75,7 +75,7 @@ from market_leaders import (
     scan_wall_street_leaders,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r15_dcf_gated_strong_buy":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r16_compact_table_fit":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     analyze_custom_ticker_cached,
@@ -778,6 +778,7 @@ elif active_page == "👑 주식발굴":
         default="👑 독점주 30 스크리너",
         key="discovery_view_mode",
         label_visibility="collapsed",
+        width="stretch",
     ) or "👑 독점주 30 스크리너"
 
     if discovery_mode == "👑 독점주 30 스크리너":
