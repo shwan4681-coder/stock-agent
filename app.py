@@ -118,7 +118,7 @@ if getattr(research_news, "RESEARCH_REV", "") != "r1_truefriend_pdf_v1":
     importlib.reload(research_news)
 from research_news import render_research_news_page
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v4":
+if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v5":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,

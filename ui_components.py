@@ -436,34 +436,27 @@ button:focus, button:focus-visible {
   outline: none !important;
 }
 
-/* Mobile & tablet horizontal scrollable pill tab bar (industry-standard pattern) */
+/* Mobile & tablet 2-row wrap grid (Row 1: 4 tabs, Row 2: 3 tabs — all tabs visible at a glance) */
 @media (max-width: 768px) {
   div[data-testid="stButtonGroup"] {
-    padding: 4px !important;
+    padding: 5px !important;
     border-radius: 16px !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-  }
-  div[data-testid="stButtonGroup"]::-webkit-scrollbar {
-    display: none !important;
+    overflow: visible !important;
   }
   div[data-testid="stButtonGroup"] > div {
     display: flex !important;
-    flex-wrap: nowrap !important;
-    width: max-content !important;
-    min-width: 100% !important;
-    gap: 4px !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    gap: 5px !important;
   }
   div[data-testid="stButtonGroup"] button {
-    flex: 0 0 auto !important;
-    width: auto !important;
-    min-width: max-content !important;
-    height: 38px !important;
-    padding: 0 13px !important;
-    font-size: 0.84rem !important;
+    flex: 1 1 calc(25% - 6px) !important;
+    min-width: calc(25% - 6px) !important;
+    height: 36px !important;
+    border-radius: 11px !important;
+    padding: 0 4px !important;
+    font-size: 0.76rem !important;
+    letter-spacing: -0.02em !important;
     white-space: nowrap !important;
   }
   div[data-testid="stButtonGroup"] button p,
@@ -477,20 +470,16 @@ button:focus, button:focus-visible {
     gap: 4px;
     margin-bottom: 12px;
     border-radius: 16px;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    flex-wrap: nowrap !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
-  }
-  .stTabs [data-baseweb="tab-list"]::-webkit-scrollbar {
-    display: none !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
   }
   .stTabs [data-baseweb="tab"] {
-    flex: 0 0 auto !important;
+    flex: 1 1 auto !important;
+    min-width: fit-content !important;
     height: 36px;
-    padding: 0 12px !important;
-    font-size: 0.82rem !important;
+    border-radius: 11px !important;
+    padding: 0 10px !important;
+    font-size: 0.8rem !important;
     white-space: nowrap !important;
   }
 }
@@ -572,7 +561,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m3_slim_ui_v4"
+UI_REV = "m3_slim_ui_v5"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
