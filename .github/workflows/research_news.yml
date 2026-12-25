@@ -1,0 +1,61 @@
+name: Daily Research PDF News Summary
+
+on:
+  schedule:
+    # 평일 오전 08:40 KST (= 일~목 23:40 UTC) — 아침 모닝 리포트 수집
+    - cron: '40 23 * * 0-4'
+    # 평일 오후 14:10 KST (= 월~금 05:10 UTC) — 오전/점심 추가 리포트 수집
+    - cron: '10 5 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: '수집 기간 (일)'
+        required: false
+        default: '14'
+        type: string
+      max_reports:
+        description: '처리할 최신 리포트 최대 건수'
+        required: false
+        default: '20'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  summarize-research-pdfs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pypdf
+
+      - name: Fetch and summarize daily research PDFs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          DAYS="${{ github.event.inputs.days || '14' }}"
+          MAX_REPORTS="${{ github.event.inputs.max_reports || '20' }}"
+          python research_news.py --days "$DAYS" --max-reports "$MAX_REPORTS" --max-ai-calls 12
+
+      - name: Commit updated research_news.json
+        run: |
+          git config user.name "stock-agent-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if [ -f research_news.json ]; then
+            git add research_news.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: update research_news.json daily PDF summaries [skip ci]"
+              git pull --rebase origin main
+              git push
+            fi
+          fi

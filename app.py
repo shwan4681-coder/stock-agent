@@ -5,6 +5,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import importlib
+import os
 import pandas as pd
 import requests
 import streamlit as st
@@ -112,6 +113,10 @@ from leverage_strategy import render_leverage_strategy_page
 import swr_cache
 if getattr(swr_cache, "SWR_REV", "") != "swr_v2":
     importlib.reload(swr_cache)
+import research_news
+if getattr(research_news, "RESEARCH_REV", "") != "r1_truefriend_pdf_v1":
+    importlib.reload(research_news)
+from research_news import render_research_news_page
 import ui_components
 if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v3":
     importlib.reload(ui_components)
@@ -278,9 +283,17 @@ with st.sidebar:
         "추가 자연어 질문을 원하시면 Google AI Studio 무료 Gemini API 키를 입력하세요."
     )
     gemini_key = st.text_input("Gemini API Key", type="password", placeholder="AIza...")
+    effective_gemini_key = gemini_key.strip()
+    if not effective_gemini_key:
+        try:
+            effective_gemini_key = str(st.secrets.get("GEMINI_API_KEY", "") or "").strip()
+        except Exception:
+            effective_gemini_key = ""
+    if not effective_gemini_key:
+        effective_gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
 
     st.divider()
-    st.caption("데이터 출처: Yahoo Finance · CNN Fear & Greed")
+    st.caption("데이터 출처: Yahoo Finance · CNN Fear & Greed · 한국투자증권·연합인포맥스 리서치")
 
 # ---------------- Load Real-Time Data ----------------
 with st.spinner("실시간 미국 증시 데이터를 불러오는 중..."):
@@ -335,7 +348,7 @@ swr_cache.warm("slow_pages", _warm_slow_pages, every=1500)
 kst_now = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M:%S KST")
 
 # ---------------- Lazy Navigation ----------------
-nav_options = ["📊 시장현황", "👑 주식발굴", "🌍 거시지표", "📜 폭락사건", "🧮 분할매수", "⚖️ 내 전략"]
+nav_options = ["📊 시장현황", "📰 시황뉴스", "👑 주식발굴", "🌍 거시지표", "📜 폭락사건", "🧮 분할매수", "⚖️ 내 전략"]
 active_page = st.segmented_control(
     "메뉴",
     options=nav_options,
@@ -397,14 +410,14 @@ if active_page == "📊 시장현황":
             placeholder="예: 지금 나스닥 RSI와 공포지수 기준으로 분할 매수 시작해도 될까?",
         )
         if st.button("질문하기", type="primary"):
-            if not gemini_key.strip():
+            if not effective_gemini_key:
                 st.info("왼쪽 사이드바에서 무료 Gemini API Key를 입력하면 실시간 데이터 기반으로 답변합니다.")
             elif not user_q.strip():
                 st.warning("질문 내용을 입력해 주세요.")
             else:
                 with st.spinner("실시간 지표 기반으로 분석 중..."):
                     try:
-                        answer = ask_gemini_agent(gemini_key, user_q, data, briefing)
+                        answer = ask_gemini_agent(effective_gemini_key, user_q, data, briefing)
                         st.markdown(answer)
                     except Exception as exc:
                         st.error(f"AI 응답 오류: {exc}")
@@ -1170,10 +1183,13 @@ elif active_page == "📜 폭락사건":
     st.plotly_chart(build_backtest_signal_chart(bt_res), width="stretch", theme=None)
     st.markdown(render_backtest_tables_html(bt_res), unsafe_allow_html=True)
 
+elif active_page == "📰 시황뉴스":
+    render_research_news_page(effective_gemini_key)
+
 elif active_page == "⚖️ 내 전략":
     render_leverage_strategy_page(market_buy_idx)
 
 st.caption(
-    f"데이터 소스: Yahoo Finance ({sp500['symbol']}, {nasdaq['symbol']}) · {fg['source']} | "
+    f"데이터 소스: Yahoo Finance ({sp500['symbol']}, {nasdaq['symbol']}) · {fg['source']} · 한국투자증권·연합인포맥스 리서치 | "
     "본 대시보드는 정보 제공 목적이며 투자 판단의 책임은 본인에게 있습니다."
 )
