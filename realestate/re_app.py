@@ -624,10 +624,10 @@ def render_seoul_realestate_app() -> None:
 
         render_zoomable_image_card(
             daewoo_cg_img,
-            caption="제8차 이사회(2026.12.21) 공개 · ㈜대우건설×정림건축 2구역 621세대 종합배치도(CG): 84㎡ 208세대(파란색) · 201동 29F 스카이커뮤니티 · 라이프아파트 부지 통합 반영",
-            alt="대우건설 정림건축 621세대 공식 제안 배치도 포인팅",
+            caption="제8차 이사회(2026.12.21) 공개 · 84㎡ 전용 스포트라이트 하이라이트 (201동 110세대·207동 98세대 = 총 208세대만 컬러 강조 · 기타 평형 음영 처리)",
+            alt="대우건설 정림건축 621세대 배치도 84㎡ 전용 스포트라이트",
             key="daewoo_cg",
-            dialog_title="대우건설·정림건축 621세대 종합배치도",
+            dialog_title="대우건설·정림건축 84㎡ 스포트라이트 배치도",
         )
 
         st.markdown('<div class="section-title" style="font-size:1.05rem;">🎯 207동 5개 라인별(84A·84B·74B) 방향·층수 정밀 테두리 분석도</div>', unsafe_allow_html=True)
