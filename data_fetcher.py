@@ -19,7 +19,7 @@ from indicators import (
     summarize_reversal_context,
 )
 
-FETCHER_REV = "m3_slim_v3_light"
+FETCHER_REV = "m3_slim_v4_70pt"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -295,7 +295,9 @@ def load_all_market_data(nasdaq_symbol: str = "^IXIC") -> dict:
 
     sp_m1 = _compute_idx_m1_history(sp500, sp_close, cnn_hist, rev_series)
     nq_m1 = nasdaq_comp["m1_history"].reindex(sp_m1.index)
-    use_mkt = (nq_m1["Score"] >= 85) & (sp_m1["Score"].fillna(0) < 85)
+    use_mkt_85 = (nq_m1["Score"] >= 85) & (sp_m1["Score"].fillna(0) < 85)
+    use_mkt_70 = (nq_m1["Score"] >= 70) & (nq_m1["Score"] < 85) & (sp_m1["Score"].fillna(0) < 70)
+    use_mkt = use_mkt_85 | use_mkt_70
     if bool(use_mkt.any()):
         sp_m1.loc[use_mkt, "Score"] = nq_m1.loc[use_mkt, "Score"]
         sp_m1.loc[use_mkt, "Rev_Label"] = "시장M1 · " + nq_m1.loc[use_mkt, "Rev_Label"].astype(str)

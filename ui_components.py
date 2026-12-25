@@ -561,7 +561,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m3_slim_ui_v5"
+UI_REV = "m3_slim_ui_v6"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
@@ -930,40 +930,74 @@ def _add_strong_buy_markers(
     sub: pd.DataFrame,
     m1_hist: pd.DataFrame | None,
 ) -> None:
-    """Overlay vivid green M1 Strong Buy (>=85) markers on Row 1 of a market price chart."""
+    """Overlay M1 buy markers on Row 1: purple (70~84pt QLD·USD) and vivid green (85~100pt Strong Buy)."""
     if m1_hist is None or m1_hist.empty or sub.empty:
         return
     aligned = m1_hist.reindex(sub.index)
-    sb = aligned[aligned["Score"] >= 85].dropna(subset=["Score"])
-    if sb.empty:
-        return
 
-    y_vals = sub.loc[sb.index, "Close"]
-    fig.add_trace(
-        go.Scatter(
-            x=sb.index,
-            y=y_vals,
-            mode="markers",
-            showlegend=False,
-            hoverinfo="skip",
-            marker=dict(color="#22c55e", size=24, opacity=0.30, line=dict(width=0)),
-        ),
-        row=1,
-        col=1,
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=sb.index,
-            y=y_vals,
-            mode="markers",
-            name="🟢 강력 매수 (85~100점)",
-            marker=dict(color="#16a34a", size=14, line=dict(color="#ffffff", width=2.2)),
-            customdata=sb[["Score", "Rev_Label"]].values,
-            hovertemplate="매수지수 %{customdata[0]:.0f}점 (%{customdata[1]})<extra>🟢 강력 매수</extra>",
-        ),
-        row=1,
-        col=1,
-    )
+    # 1) 70~84pt: QLD·USD strategy entry markers (drawn first so 85+ sits on top)
+    mb = aligned[(aligned["Score"] >= 70) & (aligned["Score"] < 85)].dropna(subset=["Score"])
+    if not mb.empty:
+        y_mb = sub.loc[mb.index, "Close"]
+        fig.add_trace(
+            go.Scatter(
+                x=mb.index,
+                y=y_mb,
+                mode="markers",
+                legendgroup="buy_70",
+                showlegend=False,
+                hoverinfo="skip",
+                marker=dict(color="#8b5cf6", size=17, opacity=0.24, line=dict(width=0)),
+            ),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=mb.index,
+                y=y_mb,
+                mode="markers",
+                name="QLD·USD 매수 (70~84점)",
+                legendgroup="buy_70",
+                marker=dict(color="#7c3aed", size=9.5, line=dict(color="#ffffff", width=1.6)),
+                customdata=mb[["Score", "Rev_Label"]].values,
+                hovertemplate="매수지수 %{customdata[0]:.0f}점 (%{customdata[1]})<extra>🟣 QLD·USD 매수 (70~84점)</extra>",
+            ),
+            row=1,
+            col=1,
+        )
+
+    # 2) 85~100pt: Strong Buy markers (larger, drawn on top)
+    sb = aligned[aligned["Score"] >= 85].dropna(subset=["Score"])
+    if not sb.empty:
+        y_sb = sub.loc[sb.index, "Close"]
+        fig.add_trace(
+            go.Scatter(
+                x=sb.index,
+                y=y_sb,
+                mode="markers",
+                legendgroup="buy_85",
+                showlegend=False,
+                hoverinfo="skip",
+                marker=dict(color="#22c55e", size=24, opacity=0.30, line=dict(width=0)),
+            ),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=sb.index,
+                y=y_sb,
+                mode="markers",
+                name="강력 매수 (85~100점)",
+                legendgroup="buy_85",
+                marker=dict(color="#16a34a", size=14, line=dict(color="#ffffff", width=2.2)),
+                customdata=sb[["Score", "Rev_Label"]].values,
+                hovertemplate="매수지수 %{customdata[0]:.0f}점 (%{customdata[1]})<extra>🟢 강력 매수 (85~100점)</extra>",
+            ),
+            row=1,
+            col=1,
+        )
 
 
 def build_nasdaq_chart(
