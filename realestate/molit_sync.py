@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import requests
 
 import pandas as pd
 
@@ -17,7 +18,7 @@ from realestate.apt_screener import (
     SEOUL_LANDMARK_UNIVERSE,
     match_complex_trades,
 )
-from realestate.data_fetcher import SEOUL_DISTRICTS, fetch_molit_apt_trades
+from realestate.data_fetcher import MOLIT_TRADE_URL, SEOUL_DISTRICTS, fetch_molit_apt_trades
 
 
 def _resolve_molit_key() -> str:
@@ -45,6 +46,19 @@ def sync_molit_trades(months: int = 6) -> dict:
     molit_key = _resolve_molit_key()
     if not molit_key:
         raise RuntimeError("Missing DATA_GO_KR_API_KEY environment variable.")
+
+    # Quick diagnostic probe (never prints the secret key)
+    try:
+        probe_ym = datetime.now(timezone(timedelta(hours=9))).strftime("%Y%m")
+        pr = requests.get(
+            MOLIT_TRADE_URL,
+            params={"serviceKey": molit_key, "LAWD_CD": "11710", "DEAL_YMD": probe_ym, "pageNo": 1, "numOfRows": 1},
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=10,
+        )
+        print(f"Probe HTTP {pr.status_code}, len={len(pr.text)}, body_head={pr.text[:180].replace(chr(10), ' ')}")
+    except Exception as exc:
+        print(f"Probe ERROR: {type(exc).__name__}: {exc}")
 
     unique_districts = sorted({x["district"] for x in SEOUL_LANDMARK_UNIVERSE if x["district"] in SEOUL_DISTRICTS})
     trades_by_dist: dict[str, pd.DataFrame] = {}
