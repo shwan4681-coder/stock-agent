@@ -75,7 +75,7 @@ from market_leaders import (
     scan_wall_street_leaders,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r17_pricing_power_10y":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r18_shared_table":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
     SCREENER_SCHEMA_V,
@@ -114,6 +114,9 @@ from leverage_strategy import render_leverage_strategy_page
 import swr_cache
 if getattr(swr_cache, "SWR_REV", "") != "swr_v2":
     importlib.reload(swr_cache)
+import moat_fund
+if getattr(moat_fund, "FUND_REV", "") != "f1_moat_holdings":
+    importlib.reload(moat_fund)
 import research_news
 if getattr(research_news, "RESEARCH_REV", "") != "r1_truefriend_pdf_v1":
     importlib.reload(research_news)
@@ -363,6 +366,7 @@ def _warm_slow_pages() -> None:
         (fetch_us_marketcap_top50, (), {"mcap_v": "v2_dynamic"}, 1800),
         (load_macro_dashboard_data, (), {}, 180),
         (run_buy_index_backtest, ("nq_55y",), {}, 3600),
+        (moat_fund.scan_moat_fund, (), {"rev": moat_fund.FUND_REV}, moat_fund.SCAN_TTL),
     )
     for fn, args, kw, ttl in jobs:
         try:
@@ -818,17 +822,17 @@ elif active_page == "👑 주식발굴":
         )
 
     st.markdown(
-        '<div class="section-title" style="margin-top:8px;">👑 독점주 · 월가 주도주 · 시가총액 TOP 50</div>',
+        '<div class="section-title" style="margin-top:8px;">👑 독점주 · 넓은 해자 펀드 · 월가 주도주 · 시가총액 TOP 50</div>',
         unsafe_allow_html=True,
     )
     st.caption(
-        "독점주 30 스크리너 · 월가 주도주(상대강도·신고가·정배열·하락방어) · 미국 시가총액 TOP 50 — "
+        "독점주 30 스크리너 · 모닝스타 넓은 해자 펀드 보유 종목 · 월가 주도주(상대강도·신고가·정배열·하락방어) · 미국 시가총액 TOP 50 — "
         "원하는 종목을 클릭하면 12대 기준 · 리버스 DCF · 10년 매출 · 캔들/RSI/MFI/PER을 즉시 분석합니다."
     )
 
     discovery_mode = st.segmented_control(
         "주식발굴 보기 모드",
-        options=["👑 독점주 30 스크리너", "🔥 월가 주도주 랭킹", "🏆 미국 시가총액 TOP 50"],
+        options=["👑 독점주 30 스크리너", "🏰 모닝스타 넓은 해자", "🔥 월가 주도주 랭킹", "🏆 미국 시가총액 TOP 50"],
         default="👑 독점주 30 스크리너",
         key="discovery_view_mode",
         label_visibility="collapsed",
@@ -910,6 +914,9 @@ elif active_page == "👑 주식발굴":
             sel_label = st.selectbox("상세 분석할 기업 선택", options=stock_labels, index=0)
             sel_stock = monopoly_stocks[stock_labels.index(sel_label)]
             _render_stock_full_analysis(sel_stock, key_prefix=f"curated_{sel_stock['symbol']}")
+
+    elif discovery_mode == "🏰 모닝스타 넓은 해자":
+        moat_fund.render_moat_fund_view(show_detail=_render_stock_full_analysis, show_freshness=_show_freshness)
 
     elif discovery_mode == "🔥 월가 주도주 랭킹":
         with st.spinner("30개 세부 테마 ETF 바로미터와 110여 개 미국 대표 종목의 주도력을 실시간 계산하는 중..."):

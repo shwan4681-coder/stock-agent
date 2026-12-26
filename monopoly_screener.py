@@ -330,7 +330,7 @@ _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
 SCREENER_SCHEMA_V = "v8_pricing_power_10y"
-MODULE_REV = "r17_pricing_power_10y"
+MODULE_REV = "r18_shared_table"
 
 US_TOP_MCAP_CATALOG: dict[str, tuple[str, str]] = {
     "AAPL": ("애플", "빅테크·플랫폼"),
@@ -1417,7 +1417,7 @@ def analyze_single_stock(symbol: str) -> dict:
 
     # ---------------- Monopoly score: pricing power over the last ten fiscal years (100 pts) ----------------
     year_rows = moat_quality.load_history().get(sym)
-    if year_rows is None:  # not one of the curated 30: ask the SEC (same cached download as the revenue chart)
+    if year_rows is None:  # not in the saved file: ask the SEC (same cached download as the revenue chart)
         year_rows = _fetch_sec_bundle(sym, preferred_curr=fin_curr)[2]
     moat = moat_quality.score_years(moat_quality.merge_years(year_rows, moat_quality.yahoo_year_rows(inc, bs, cf)))
     moat_score = moat["score"] or 0
@@ -1734,7 +1734,12 @@ def render_monopoly_summary_cards(stocks: list[dict]) -> str:
     """)
 
 
-def render_monopoly_table_html(stocks: list[dict]) -> str:
+def render_monopoly_table_html(
+    stocks: list[dict],
+    title: str = "글로벌 독점 · 과독점 스크리너",
+    first_col: str = "기업 · 독점 분야",
+    order: str = "매수 신호 우선 → 독점 점수 순",
+) -> str:
     if not stocks:
         return _compact_html('<div class="glass-card">선택한 필터 조건에 해당하는 종목이 없습니다.</div>')
 
@@ -1781,9 +1786,14 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
             up_col = "#78716c"
 
         mcap_str = format_mcap_usd(s.get("mcap_usd"))
+        sub_label = s.get("sub_label") or f'{s["moat_type"]} · 점유율 약 {s["market_share_pct"]}%'
+        score_html = (
+            f'{s["moat_score"]}점<div style="font-size:0.69rem; font-weight:500; color:#86868b;">{s["moat"]["years"]}년 평균</div>'
+            if s["moat"]["score"] is not None else '<span style="font-size:0.72rem; font-weight:500; color:#86868b;">점수 없음</span>'
+        )
         rows.append(
             f'<tr style="border-bottom:1px solid rgba(0,0,0,0.06);">'
-            f'<td style="padding:10px 8px; min-width:145px; max-width:175px; white-space:normal;"><b style="color:#1d1d1f; font-size:0.86rem;">{s["name_kr"]}</b> <span class="ticker-badge" style="font-size:0.68rem;">{s["symbol"]}</span> <span style="font-size:0.69rem; font-weight:600; color:#57534e; font-variant-numeric:tabular-nums;">{mcap_str}</span><div style="font-size:0.70rem; color:#6e6e73; margin-top:2px; line-height:1.3;">{s["moat_type"]} · 점유율 약 {s["market_share_pct"]}%</div></td>'
+            f'<td style="padding:10px 8px; min-width:145px; max-width:175px; white-space:normal;"><b style="color:#1d1d1f; font-size:0.86rem;">{s["name_kr"]}</b> <span class="ticker-badge" style="font-size:0.68rem;">{s["symbol"]}</span> <span style="font-size:0.69rem; font-weight:600; color:#57534e; font-variant-numeric:tabular-nums;">{mcap_str}</span><div style="font-size:0.70rem; color:#6e6e73; margin-top:2px; line-height:1.3;">{sub_label}</div></td>'
             f'<td style="padding:10px 6px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;"><b style="color:{fwd_r_col};">3Y {fwd_r_str}</b> · <span style="color:{fwd_e_col}; font-size:0.71rem; font-weight:600;">EPS {fwd_e_str}</span><div style="font-size:0.70rem; color:{rev_col}; font-weight:600;">과거 CAGR {rev_str}</div></td>'
             f'<td style="padding:10px 6px; text-align:right; white-space:nowrap; color:{op_col}; font-weight:600; font-variant-numeric:tabular-nums;">{op_str.replace(" (", "<br/><span style=\'font-size:0.70rem; font-weight:500; color:#6e6e73;\'>(").replace(")", ")</span>")}</td>'
             f'<td style="padding:10px 6px; text-align:center; white-space:nowrap; font-size:0.73rem; color:#6e6e73; font-variant-numeric:tabular-nums;">ROIC {passed["roic"]}년<br/>GM {passed["gm"]} · FCF {passed["fcf"]}</td>'
@@ -1791,7 +1801,7 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
             f'<td style="padding:10px 6px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;"><b style="color:#1d1d1f;">{fair_str}</b><div style="font-size:0.70rem; font-weight:600; color:{up_col};">괴리 {up_str}</div></td>'
             f'<td style="padding:10px 6px; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums;"><span style="color:{rsi_col}; font-weight:600;">RSI {rsi_str}</span><div style="font-size:0.70rem; color:#78716c;">PER {pe_str} · <b style="color:{peg_col};">PEG {peg_str}</b></div></td>'
             f'<td style="padding:10px 6px; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums;"><b style="color:{eveb_col};">{eveb_str}</b><div style="font-size:0.70rem; color:#78716c;">요구 <b style="color:{rdcf_col};">{rdcf_str}</b></div></td>'
-            f'<td style="padding:10px 6px; text-align:center; white-space:nowrap; font-weight:700; color:#1d1d1f; font-variant-numeric:tabular-nums;">{s["moat_score"]}점<div style="font-size:0.69rem; font-weight:500; color:#86868b;">{s["moat"]["years"]}년 평균</div></td>'
+            f'<td style="padding:10px 6px; text-align:center; white-space:nowrap; font-weight:700; color:#1d1d1f; font-variant-numeric:tabular-nums;">{score_html}</td>'
             f'<td style="padding:10px 8px; text-align:center; min-width:108px; white-space:normal;"><span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.71rem; font-weight:700; background:{sc}16; color:{sc}; white-space:nowrap;">{s["signal"]}</span><div style="font-size:0.69rem; color:#86868b; margin-top:3px; line-height:1.25;">{s["buy_reasons"][0]}</div>{warn_html}</td>'
             f'</tr>'
         )
@@ -1799,14 +1809,14 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
     return _compact_html(f"""
     <div class="glass-card" style="padding:16px 14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px; padding:0 4px;">
-        <span style="font-weight:700; font-size:0.96rem; color:#1d1d1f;">글로벌 독점 · 과독점 스크리너</span>
-        <span style="font-size:0.74rem; color:#86868b;">매수 신호 우선 → 독점 점수 순 · 적정가 할인율 10% 기준 · 향후 3년 예상(매출·EPS 평균)</span>
+        <span style="font-weight:700; font-size:0.96rem; color:#1d1d1f;">{title}</span>
+        <span style="font-size:0.74rem; color:#86868b;">{order} · 적정가 할인율 10% 기준 · 향후 3년 예상(매출·EPS 평균)</span>
       </div>
       <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
         <table style="width:100%; border-collapse:collapse; font-size:0.80rem;">
           <thead>
             <tr style="border-bottom:1px solid rgba(0,0,0,0.10); color:#86868b; font-size:0.71rem; font-weight:600; line-height:1.25;">
-              <th style="padding:8px 8px; text-align:left;">기업 · 독점 분야</th>
+              <th style="padding:8px 8px; text-align:left;">{first_col}</th>
               <th style="padding:8px 6px; text-align:right; white-space:nowrap;">성장률<br/>(3Y · 과거)</th>
               <th style="padding:8px 6px; text-align:right; white-space:nowrap;">영업이익률<br/>(10년 평균)</th>
               <th style="padding:8px 6px; text-align:center; white-space:nowrap;">이익의 질<br/>(통과한 해)</th>

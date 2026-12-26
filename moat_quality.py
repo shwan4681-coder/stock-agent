@@ -5,10 +5,11 @@ Each fiscal year is graded on four profit measures, and the grades are averaged 
   operating margin 35 points, gross margin 22, free cash flow margin 22, ROIC 21.
 Growth, debt, market share and management are shown in the app for reference but do not enter the score.
 
-Where the years come from: moat_history.json for the 30 curated stocks (SEC annual filings, gaps filled from Yahoo
-Finance), and live Yahoo Finance statements for any newer year. Reading old years from a file keeps the score identical
-on every run, so a failed download cannot flip a signal and send a wrong phone alert. The file never has to be
-refreshed for new years; `python moat_quality.py` rebuilds it, for example after adding a stock to the list.
+Where the years come from: moat_history.json for the 30 curated stocks and the wide-moat fund's holdings (SEC annual
+filings, gaps filled from Yahoo Finance), and live Yahoo Finance statements for any newer year. Reading old years from a
+file keeps the score identical on every run, so a failed download cannot flip a signal and send a wrong phone alert.
+The file never has to be refreshed for new years; `python moat_quality.py --missing` adds stocks that are new to either
+list, and without the option it is rebuilt from scratch.
 """
 
 from __future__ import annotations
@@ -282,25 +283,33 @@ def build_warnings(dd_pct: float, quarter: dict) -> list[dict]:
 
 
 # ---------------------------------------------------------------- Rebuild moat_history.json
-def rebuild(facts_dirs: list[str]) -> None:
-    """Write moat_history.json for the curated stocks. Uses saved companyfacts files when given, else asks the SEC."""
+def rebuild(facts_dirs: list[str], missing_only: bool = False) -> None:
+    """Write moat_history.json for both stock lists. Uses saved companyfacts files when given, else asks the SEC."""
+    from moat_fund import load_saved
     from monopoly_screener import MONOPOLY_UNIVERSE, _SEC_HEADERS, _load_sec_cik_map
     import requests
     import yfinance as yf
 
-    stocks: dict[str, list[dict]] = {}
-    for sym in MONOPOLY_UNIVERSE:
+    stocks: dict[str, list[dict]] = load_history() if missing_only else {}
+    for sym in dict.fromkeys([*MONOPOLY_UNIVERSE, *(h["symbol"] for h in load_saved()["stocks"])]):
+        if sym in stocks:
+            continue
         local = next((p for d in facts_dirs if (p := Path(d) / f"{sym}.json").exists()), None)
         if local:
             doc = json.loads(local.read_text(encoding="utf-8"))
         else:
             url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{_load_sec_cik_map()[sym]}.json"
             resp = requests.get(url, headers=_SEC_HEADERS, timeout=60)
-            resp.raise_for_status()
-            doc = resp.json()
+            if resp.status_code == 404:  # newly listed, no annual filing yet
+                doc = {"facts": {}}
+            else:
+                resp.raise_for_status()
+                doc = resp.json()
         t = yf.Ticker(sym)
-        stocks[sym] = merge_years(sec_year_rows(doc["facts"]), yahoo_year_rows(t.income_stmt, t.balance_sheet, t.cashflow))[-WINDOW_YEARS:]
-        print(sym, len(stocks[sym]), "years, last", stocks[sym][-1]["fy"] if stocks[sym] else "-", "score", score_years(stocks[sym])["score"])
+        rows = merge_years(sec_year_rows(doc["facts"]), yahoo_year_rows(t.income_stmt, t.balance_sheet, t.cashflow))[-WINDOW_YEARS:]
+        print(sym, len(rows), "years, last", rows[-1]["fy"] if rows else "-", "score", score_years(rows)["score"])
+        if len(rows) >= MIN_YEARS:  # a newly listed company is looked up live until it has filed enough years
+            stocks[sym] = rows
     lines = [f'    {json.dumps(s)}: [\n' + ",\n".join(f"      {json.dumps(r)}" for r in rows) + "\n    ]" for s, rows in stocks.items()]
     head = {"built": date.today().isoformat(), "source": "SEC EDGAR annual filings (10-K, 20-F); figures missing there come from Yahoo Finance", "units": "percent of revenue; roic = percent of capital used, 999 = almost no capital needed"}
     HISTORY_FILE.write_text("{\n" + "".join(f"  {json.dumps(k)}: {json.dumps(v)},\n" for k, v in head.items()) + '  "stocks": {\n' + ",\n".join(lines) + "\n  }\n}\n", encoding="utf-8")
@@ -309,4 +318,4 @@ def rebuild(facts_dirs: list[str]) -> None:
 if __name__ == "__main__":
     import sys
 
-    rebuild(sys.argv[1:])
+    rebuild([a for a in sys.argv[1:] if a != "--missing"], missing_only="--missing" in sys.argv)
