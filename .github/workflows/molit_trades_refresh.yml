@@ -1,0 +1,46 @@
+name: MOLIT Seoul Apartment Trades Refresh
+
+on:
+  schedule:
+    # 매일 08:20, 20:20 KST (= 23:20, 11:20 UTC)
+    - cron: '20 23,11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-molit-trades:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pandas numpy streamlit plotly
+
+      - name: Sync MOLIT apartment sales trades
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+        run: |
+          python -m realestate.molit_sync --months 6
+
+      - name: Commit updated molit_live_cache.json
+        run: |
+          git config user.name "stock-agent-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if [ -f realestate/molit_live_cache.json ]; then
+            git add realestate/molit_live_cache.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: update molit_live_cache.json [skip ci]"
+              git pull --rebase origin main
+              git push
+            fi
+          fi

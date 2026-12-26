@@ -417,24 +417,24 @@ def fetch_google_news_rss(query: str, max_items: int = 6) -> list[dict]:
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def fetch_life_apt_live_trades(molit_key: str) -> dict:
-    if not molit_key.strip():
-        return {"is_live": False, "trades": pd.DataFrame(), "rents": pd.DataFrame()}
-
-    tdf = fetch_molit_apt_trades(molit_key, "11740", months=12)
-    rdf = fetch_molit_apt_rents(molit_key, "11740", months=12)
-
     life_t = pd.DataFrame()
-    if not tdf.empty:
-        mask = tdf["apt_name"].str.contains("라이프", na=False) & tdf["dong"].str.contains("둔촌", na=False)
-        life_t = tdf[mask].copy()
-        if life_t.empty:
-            life_t = tdf[tdf["apt_name"].str.contains("라이프", na=False)].copy()
+    if molit_key.strip():
+        tdf = fetch_molit_apt_trades(molit_key, "11740", months=12)
+        if not tdf.empty:
+            mask = tdf["apt_name"].str.contains("라이프", na=False) & tdf["dong"].str.contains("둔촌", na=False)
+            life_t = tdf[mask].copy()
+            if life_t.empty:
+                life_t = tdf[tdf["apt_name"].str.contains("라이프", na=False)].copy()
 
-    life_r = pd.DataFrame()
-    if not rdf.empty:
-        life_r = rdf[rdf["apt_name"].str.contains("라이프", na=False)].copy()
+    if life_t.empty:
+        # Fallback to pre-synced automated MOLIT live cache
+        from realestate.apt_screener import load_molit_live_cache
 
-    return {"is_live": not life_t.empty, "trades": life_t, "rents": life_r}
+        cached = load_molit_live_cache().get("life_apt_trades") or []
+        if cached:
+            life_t = pd.DataFrame(cached)
+
+    return {"is_live": not life_t.empty, "trades": life_t, "rents": pd.DataFrame()}
 
 
 # ==============================================================================

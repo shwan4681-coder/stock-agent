@@ -16,11 +16,12 @@ from realestate.agent_analyzer import (
     generate_seoul_briefing,
 )
 import realestate.apt_screener as _apt_screener_mod
-if getattr(_apt_screener_mod, "APT_REV", "") != "r2_naver_hoga_links":
+if getattr(_apt_screener_mod, "APT_REV", "") != "r3_molit_live_cache":
     importlib.reload(_apt_screener_mod)
 from realestate.apt_screener import (
     build_apt_price_comparison_chart,
     build_naver_hoga_url,
+    load_molit_live_cache,
     render_apt_deep_dive_html,
     render_apt_summary_cards,
     render_apt_table_html,
@@ -251,8 +252,17 @@ def render_seoul_realestate_app() -> None:
         reb_key = reb_key_in.strip() or _get_secret_or_env("REB_API_KEY", "RONE_API_KEY")
         gemini_key = gemini_key_in.strip() or _get_secret_or_env("GEMINI_API_KEY")
 
+        molit_cache = load_molit_live_cache()
+        has_molit_cache = bool(molit_cache.get("complexes"))
+        molit_upd_date = str(molit_cache.get("updated_at_kst", "") or "")[:10]
+        if molit_key:
+            molit_badge = "🟢 국토부 LIVE"
+        elif has_molit_cache:
+            molit_badge = f"🟢 국토부 자동갱신 ({molit_upd_date})" if molit_upd_date else "🟢 국토부 자동갱신"
+        else:
+            molit_badge = "⚪ 국토부 미연동(기준값)"
         st.caption(
-            f"{'🟢' if molit_key else '⚪'} 국토부 {'LIVE' if molit_key else '미연동(기준값)'} · "
+            f"{molit_badge} · "
             f"{'🟢' if ecos_key else '⚪'} ECOS {'LIVE' if ecos_key else '미연동'} · "
             f"{'🟢' if reb_key else '⚪'} R-ONE {'LIVE' if reb_key else '미연동'}"
         )
@@ -365,12 +375,17 @@ def render_seoul_realestate_app() -> None:
             f"서울 {dist_cnt}개 전 자치구 대표 대장 아파트 {len(apts)}곳의 전용 84㎡ 실거래가 · 전고점 대비 낙폭 · 전세가율 · 매매-전세 갭 · 입지 해자를 스캔합니다. "
             "(실시간 호가는 각 단지 옆 **네이버 호가 ↗** 버튼으로 바로 확인할 수 있습니다.)"
         )
-        if not molit_key:
+        if has_molit_cache and not molit_key:
+            st.caption(
+                f"✅ **국토부 실거래가 자동 갱신 적용 중** (최근 동기화: `{molit_cache.get('updated_at_kst', '-')}` · "
+                f"**{molit_cache.get('matched_count', 0)}/{molit_cache.get('total_count', len(apts))}단지** LIVE · 매일 08:20/20:20 자동 갱신)"
+            )
+        elif not molit_key:
             with st.expander("🔑 국토부 실시간 실거래가 자동 갱신 설정 (무료 1분 연동)", expanded=False):
                 st.markdown(
                     "현재는 **`2026.11 실거래 기준` 고정값**이 표시 중입니다. (호가 확인은 각 단지의 **네이버 호가 ↗** 버튼으로 즉시 가능합니다.)\n\n"
                     "실거래가까지 **30분마다 자동 갱신**하려면:\n"
-                    "1. [공공데이터포털(data.go.kr)](https://www.data.go.kr/)에서 **국토교통부 아파트 매매/전월세 실거래가 자료** 무료 활용신청 → **일반 인증키(Decoding)** 복사\n"
+                    "1. [공공데이터포털(data.go.kr)](https://www.data.go.kr/)에서 **국토교통부 아파트 매매 실거래가 자료** 무료 활용신청 → **일반 인증키(Decoding)** 복사\n"
                     "2. **Streamlit Cloud → Manage app → Settings → Secrets**에 아래 한 줄 추가 후 저장:\n"
                     "```toml\n"
                     'DATA_GO_KR_API_KEY = "발급받은_Decoding_인증키"\n'

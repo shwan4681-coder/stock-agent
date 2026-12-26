@@ -10,3 +10,4 @@ __pycache__/
 *.log
 deploy-bundle/
 stock-agent-github.zip
+.streamlit/secrets.toml

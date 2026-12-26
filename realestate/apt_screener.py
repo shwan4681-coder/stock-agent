@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import json
+from pathlib import Path
+import re
 from urllib.parse import quote
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from realestate.data_fetcher import SEOUL_DISTRICTS, fetch_molit_apt_rents, fetch_molit_apt_trades
+from realestate.data_fetcher import SEOUL_DISTRICTS, fetch_molit_apt_trades
 from realestate.indicators import lerp_score
 
-APT_REV = "r2_naver_hoga_links"
+APT_REV = "r3_molit_live_cache"
+MOLIT_LIVE_CACHE_PATH = Path(__file__).parent / "molit_live_cache.json"
 
 
 def _compact(html: str) -> str:
@@ -86,7 +90,7 @@ SEOUL_LANDMARK_UNIVERSE: list[dict] = [
     },
     {
         "apt_name": "디에이치자이개포",
-        "match_keys": ["디에이치자이개포"],
+        "match_keys": ["디에이치자이개포", "디에이치자이"],
         "district": "강남구",
         "dong": "일원동",
         "area_label": "전용 84㎡",
@@ -300,7 +304,7 @@ SEOUL_LANDMARK_UNIVERSE: list[dict] = [
     },
     {
         "apt_name": "마포자이3차",
-        "match_keys": ["마포자이3차"],
+        "match_keys": ["마포자이3차", "마포자이3"],
         "district": "마포구",
         "dong": "염리동",
         "area_label": "전용 84㎡",
@@ -638,7 +642,7 @@ SEOUL_LANDMARK_UNIVERSE: list[dict] = [
     # --- 강서구 · 은평구 (3) ---
     {
         "apt_name": "마곡엠밸리7단지",
-        "match_keys": ["마곡엠밸리7"],
+        "match_keys": ["마곡엠밸리7", "엠밸리7"],
         "district": "강서구",
         "dong": "마곡동",
         "area_label": "전용 84㎡",
@@ -684,7 +688,7 @@ SEOUL_LANDMARK_UNIVERSE: list[dict] = [
     # --- 구로구 · 관악구 · 금천구 (서남권, 4) ---
     {
         "apt_name": "신도림5차e편한세상",
-        "match_keys": ["신도림5차", "신도림e편한세상"],
+        "match_keys": ["신도림5차", "신도림e편한세상", "대림e-편한세상5"],
         "district": "구로구",
         "dong": "신도림동",
         "area_label": "전용 84㎡",
@@ -714,7 +718,7 @@ SEOUL_LANDMARK_UNIVERSE: list[dict] = [
     },
     {
         "apt_name": "관악드림타운",
-        "match_keys": ["관악드림타운"],
+        "match_keys": ["관악드림타운", "관악드림(삼성)", "관악드림(동아)"],
         "district": "관악구",
         "dong": "봉천동",
         "area_label": "전용 84㎡",
@@ -760,7 +764,7 @@ SEOUL_LANDMARK_UNIVERSE: list[dict] = [
     },
     {
         "apt_name": "중계청구3차",
-        "match_keys": ["중계청구", "청구3차"],
+        "match_keys": ["중계청구", "청구3차", "청구3"],
         "district": "노원구",
         "dong": "중계동",
         "area_label": "전용 84㎡",
@@ -833,6 +837,62 @@ def build_naver_map_url(district: str, apt_name: str) -> str:
     return f"https://fin.land.naver.com/search?q={q}"
 
 
+def _norm_apt_name(s: str) -> str:
+    return re.sub(r"\s+", "", str(s or ""))
+
+
+def match_complex_trades(tdf: pd.DataFrame | None, item: dict) -> pd.DataFrame:
+    """Match a landmark complex strictly by normalized name/dong and target area band (no 39㎡/144㎡ leakage)."""
+    if tdf is None or tdf.empty:
+        return pd.DataFrame()
+
+    item_dong_prefix = str(item.get("dong", "") or "")[:2]
+    norm_keys = [_norm_apt_name(k) for k in item.get("match_keys", []) if str(k).strip()]
+    if not norm_keys:
+        return pd.DataFrame()
+
+    def _name_hit(row: pd.Series) -> bool:
+        nm = _norm_apt_name(row.get("apt_name", ""))
+        dong = str(row.get("dong", "") or "")
+        for k in norm_keys:
+            if len(k) <= 3:
+                if nm == k or (k in nm and (not item_dong_prefix or item_dong_prefix in dong)):
+                    return True
+            else:
+                if k in nm:
+                    return True
+        return False
+
+    sub = tdf[tdf.apply(_name_hit, axis=1)]
+    if sub.empty:
+        return pd.DataFrame()
+
+    # If multiple dongs match (e.g. 창동삼성래미안 vs 방학동삼성래미안1), narrow to the complex's dong
+    if item_dong_prefix and "dong" in sub.columns and sub["dong"].nunique() > 1:
+        by_dong = sub[sub["dong"].astype(str).str.contains(item_dong_prefix, na=False)]
+        if not by_dong.empty:
+            sub = by_dong
+
+    # Strict area-band filter: 84㎡ -> 70~98㎡, 124/125㎡ -> 108~140㎡ (no fallback to wrong size)
+    target_area = 124.0 if "12" in str(item.get("area_label", "")) else 84.0
+    tol = 16.0 if target_area >= 120.0 else 14.0
+    area_sub = sub[sub["area_m2"].between(target_area - tol, target_area + tol)]
+    if area_sub.empty:
+        return pd.DataFrame()
+    return area_sub.sort_values("deal_date", ascending=False)
+
+
+def load_molit_live_cache() -> dict:
+    """Safely load automated MOLIT live sales cache JSON."""
+    if not MOLIT_LIVE_CACHE_PATH.exists():
+        return {}
+    try:
+        data = json.loads(MOLIT_LIVE_CACHE_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
 def _score_apartment(item: dict) -> dict:
     """Compute transparent 0~100 Buy Signal Score for an individual Seoul apartment complex."""
     price = float(item["price_eok"])
@@ -887,56 +947,61 @@ def _score_apartment(item: dict) -> dict:
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def scan_seoul_apartments(molit_key: str = "") -> list[dict]:
-    """Scan all 22 Seoul landmark apartments; overlay LIVE MOLIT API prices when key is supplied."""
+    """Scan all 52 Seoul landmark apartments; overlay automated MOLIT live cache and optional live API sales."""
     items = [dict(x) for x in SEOUL_LANDMARK_UNIVERSE]
 
+    # 1) Overlay pre-synced automated MOLIT live sales cache (works even with no browser/server key)
+    cache = load_molit_live_cache()
+    cached_complexes = cache.get("complexes") or {}
+    updated_at = str(cache.get("updated_at_kst", "") or "")
+    cache_mmdd = updated_at[5:10].replace("-", "/") if len(updated_at) >= 10 else ""
+    cache_src_label = f"국토부 LIVE ({cache_mmdd})" if cache_mmdd else "국토부 LIVE"
+    if isinstance(cached_complexes, dict) and cached_complexes:
+        for it in items:
+            c = cached_complexes.get(it["apt_name"])
+            if not isinstance(c, dict) or not c.get("price_eok"):
+                continue
+            px = float(c["price_eok"])
+            it["price_eok"] = px
+            it["peak_eok"] = max(float(it["peak_eok"]), float(c.get("peak_6m_eok", px)), px)
+            if c.get("deal_date"):
+                it["deal_date"] = str(c["deal_date"])
+            if c.get("recent_tx_cnt") is not None:
+                it["recent_tx_cnt"] = int(c["recent_tx_cnt"])
+            it["data_source"] = cache_src_label
+
+    # 2) Optionally overlay live MOLIT sales API directly when key is configured (sales-only; skip rent API)
     if molit_key.strip():
-        # Fetch live trades & rents per unique district in parallel
         unique_districts = sorted({x["district"] for x in items if x["district"] in SEOUL_DISTRICTS})
         trades_by_dist: dict[str, pd.DataFrame] = {}
-        rents_by_dist: dict[str, pd.DataFrame] = {}
 
-        def _fetch_dist(dist: str) -> tuple[str, pd.DataFrame, pd.DataFrame]:
+        def _fetch_dist(dist: str) -> tuple[str, pd.DataFrame]:
             cd = SEOUL_DISTRICTS[dist]["code"]
-            return dist, fetch_molit_apt_trades(molit_key, cd, months=3), fetch_molit_apt_rents(molit_key, cd, months=3)
+            return dist, fetch_molit_apt_trades(molit_key, cd, months=3)
 
         with ThreadPoolExecutor(max_workers=6) as pool:
             futs = [pool.submit(_fetch_dist, d) for d in unique_districts]
             for f in as_completed(futs, timeout=25):
                 try:
-                    dist, tdf, rdf = f.result(timeout=12)
+                    dist, tdf = f.result(timeout=12)
                     trades_by_dist[dist] = tdf
-                    rents_by_dist[dist] = rdf
                 except Exception:
                     continue
 
         for it in items:
             tdf = trades_by_dist.get(it["district"])
-            if tdf is not None and not tdf.empty:
-                mask = tdf["apt_name"].apply(lambda nm: any(k in nm for k in it["match_keys"]))
-                # Prefer 72~95 m2 (national standard) unless large-only complex
-                target_area = 124.0 if "12" in it["area_label"] else 84.0
-                sub = tdf[mask & (tdf["area_m2"].between(target_area - 14, target_area + 14))]
-                if sub.empty:
-                    sub = tdf[mask]
-                if not sub.empty:
-                    latest_tx = sub.iloc[0]
-                    live_px = float(latest_tx["price_eok"])
-                    it["price_eok"] = live_px
-                    it["peak_eok"] = max(float(it["peak_eok"]), float(sub["price_eok"].max()))
-                    it["deal_date"] = str(latest_tx["deal_date"])
-                    it["recent_tx_cnt"] = int(len(sub))
-                    it["data_source"] = "국토부 LIVE"
-
-            rdf = rents_by_dist.get(it["district"])
-            if rdf is not None and not rdf.empty:
-                rmask = rdf["apt_name"].apply(lambda nm: any(k in nm for k in it["match_keys"]))
-                target_area = 124.0 if "12" in it["area_label"] else 84.0
-                rsub = rdf[rmask & (rdf["area_m2"].between(target_area - 14, target_area + 14))]
-                if rsub.empty:
-                    rsub = rdf[rmask]
-                if not rsub.empty:
-                    it["jeonse_eok"] = float(rsub.head(3)["jeonse_eok"].median())
+            sub = match_complex_trades(tdf, it)
+            if sub.empty:
+                continue
+            latest_tx = sub.iloc[0]
+            latest_date = str(latest_tx["deal_date"])
+            if not str(it.get("data_source", "")).startswith("국토부 LIVE") or latest_date >= str(it.get("deal_date", "")):
+                live_px = float(latest_tx["price_eok"])
+                it["price_eok"] = live_px
+                it["peak_eok"] = max(float(it["peak_eok"]), float(sub["price_eok"].max()))
+                it["deal_date"] = latest_date
+                it["recent_tx_cnt"] = int(len(sub))
+                it["data_source"] = "국토부 LIVE"
 
     scored = [_score_apartment(x) for x in items]
     scored.sort(key=lambda x: (-x["buy_score"], x["dd_peak_pct"]))
@@ -948,12 +1013,11 @@ def search_custom_seoul_apartment(
     district: str,
     apt_query: str,
 ) -> dict | None:
-    """Search ANY Seoul apartment complex live via MOLIT Open API by district + complex name."""
+    """Search ANY Seoul apartment complex live via MOLIT Sales Open API by district + complex name."""
     if not molit_key.strip() or district not in SEOUL_DISTRICTS:
         return None
     cd = SEOUL_DISTRICTS[district]["code"]
     tdf = fetch_molit_apt_trades(molit_key, cd, months=6)
-    rdf = fetch_molit_apt_rents(molit_key, cd, months=6)
     if tdf.empty:
         return None
     q = apt_query.strip()
@@ -972,10 +1036,6 @@ def search_custom_seoul_apartment(
     dong = str(latest["dong"])
 
     jeonse_eok = round(price_eok * 0.53, 2)
-    if not rdf.empty:
-        rsub = rdf[rdf["apt_name"].str.contains(q, case=False, na=False) & rdf["area_m2"].between(area_m2 - 6, area_m2 + 6)]
-        if not rsub.empty:
-            jeonse_eok = float(rsub.head(5)["jeonse_eok"].median())
 
     return _score_apartment(
         {
@@ -1007,8 +1067,15 @@ def render_apt_summary_cards(apts: list[dict]) -> str:
     avg_jr = float(np.mean([a["jeonse_ratio"] for a in apts])) if apts else 0.0
     top1 = apts[0] if apts else None
     top1_str = f"{top1['district']} {top1['apt_name']} ({top1['price_eok']:.1f}억)" if top1 else "-"
-    live_cnt = sum(1 for a in apts if a["data_source"] == "국토부 LIVE")
-    src_badge = f"국토부 LIVE {live_cnt}곳" if live_cnt > 0 else "2026.11 실거래 기준"
+    live_cnt = sum(1 for a in apts if str(a.get("data_source", "")).startswith("국토부 LIVE"))
+    cache = load_molit_live_cache()
+    upd = str(cache.get("updated_at_kst", "") or "")
+    mmdd = upd[5:10].replace("-", "/") if len(upd) >= 10 else ""
+    has_direct_live = any(a.get("data_source") == "국토부 LIVE" for a in apts)
+    if live_cnt > 0:
+        src_badge = f"국토부 LIVE {live_cnt}곳" if (has_direct_live or not mmdd) else f"국토부 LIVE {live_cnt}곳 · {mmdd}"
+    else:
+        src_badge = "2026.11 실거래 기준"
 
     return _compact(f"""
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin:10px 0 16px 0;">
