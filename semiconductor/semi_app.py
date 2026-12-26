@@ -14,11 +14,12 @@ if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s8_skhynix_terms":
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s5_skhynix_terms":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s6_visual_cutaways":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
     render_defect_matrix_html,
+    render_full_dram_cutaway_html,
     render_glossary_html,
     render_nextgen_roadmap_html,
     render_process_pipeline_strip_html,
@@ -50,7 +51,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s10_ultra_wide_cad"
+SEMI_APP_REV = "s11_flow_visual_cutaways"
 
 
 def render_semiconductor_app() -> None:
@@ -165,6 +166,7 @@ def render_semiconductor_app() -> None:
             unsafe_allow_html=True,
         )
         st.markdown(render_process_pipeline_strip_html(), unsafe_allow_html=True)
+        st.markdown(render_full_dram_cutaway_html(), unsafe_allow_html=True)
 
         fc1, fc2 = st.columns([2.5, 1.2], gap="small")
         with fc1:

@@ -2,7 +2,17 @@
 
 from __future__ import annotations
 
-FLOW_REV = "s5_skhynix_terms"
+import importlib
+
+import semiconductor.flow_diagrams as _flow_diag_mod
+if getattr(_flow_diag_mod, "DIAGRAM_REV", "") != "d1_skhynix_color_cutaways":
+    importlib.reload(_flow_diag_mod)
+from semiconductor.flow_diagrams import (
+    render_full_dram_cutaway_html,
+    render_step_diagram_img_html,
+)
+
+FLOW_REV = "s6_visual_cutaways"
 
 DRAM_PROCESS_STEPS: list[dict] = [
     {
@@ -298,12 +308,16 @@ def render_process_step_cards_html(steps: list[dict]) -> str:
             f'{f_note_html}'
             f'<div style="font-size:0.80rem; color:#78350f; margin-bottom:7px; padding:8px 11px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.28); border-radius:8px; line-height:1.5;">🔧 <b>기계·생활 비유:</b> {s["analogy"]}</div>'
             f'<div style="font-size:0.80rem; color:#292524; margin-bottom:10px; padding:7px 11px; background:rgba(28,25,23,0.03); border-radius:8px; line-height:1.5;">💡 <b>왜 중요한가요?:</b> {s["why_it_matters"]}</div>'
-            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px;">'
+            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px; align-items:start;">'
+            f'<div>'
+            f'{render_step_diagram_img_html(s["step_no"])}'
+            f'<div style="font-size:0.69rem; color:#57534e; margin-top:5px; text-align:center;">📐 STEP {s["step_no"]} 구조 단면도 · 컬러 하이라이트 (우클릭으로 확대/저장 가능)</div>'
+            f'</div>'
+            f'<div style="display:flex; flex-direction:column; gap:8px;">'
             f'<div>'
             f'<div style="font-size:0.72rem; font-weight:800; color:#57534e; margin-bottom:4px;">세부 작업 순서 (쉬운 풀이)</div>'
             f'<ol style="margin:0 0 0 16px; padding:0; font-size:0.79rem; color:#292524; line-height:1.54;">{li_html}</ol>'
             f'</div>'
-            f'<div style="display:flex; flex-direction:column; gap:7px;">'
             f'<div style="background:rgba(29,78,216,0.05); border:1px solid rgba(29,78,216,0.14); border-radius:8px; padding:8px 10px; font-size:0.78rem; line-height:1.48;">'
             f'<b style="color:#1e40af;">📏 핵심 관리 목표 (KPI)</b><br/><span style="color:#292524;">{s["key_metrics"]}</span>'
             f'</div>'
