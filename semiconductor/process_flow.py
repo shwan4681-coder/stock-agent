@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-FLOW_REV = "s3_mech_friendly_flow"
+FLOW_REV = "s4_nit_poly_furnace_flow"
 
 DRAM_PROCESS_STEPS: list[dict] = [
     {
@@ -23,6 +23,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "key_metrics": "Active 폭(CD ≈ 10nm급) · 간격(Pitch) · 도랑 깊이 · ISO 내부 빈 공간(Void)=0",
         "defects": "도랑 채움 빈 공간(Void)으로 옆 칸 누설, 섬이 끊기거나(Pinch) 옆과 붙음(Bridge), CMP 과연마(Dishing)",
         "why_it_matters": "대각선 실리콘 섬 1개가 가운데 수도관 입구(BLC) 1개를 공유하고 양끝에 물탱크 연결관(SNC1) 2개를 올립니다. 같은 땅에 가장 많은 셀을 넣는 6F² 설계의 출발점입니다.",
+        "furnace_roles": ["NIT"],
+        "furnace_note": "Pad SiN 하드마스크 + STI 벽면 LP-CVD SiN 라이너 증착. 웨이퍼 휨과 Active 가장자리 응력(Stress)을 제어하고 CMP 정지층 역할을 맡습니다.",
     },
     {
         "step_no": 2,
@@ -42,6 +44,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "key_metrics": "선 저항(R_WL) 낮을수록 빠른 스위치 · U자 채널 길이 · GIDL 누설 최소화",
         "defects": "GIDL(밸브 틈새 미세 누수로 데이터가 빨리 날아감), Row Hammer(옆줄 반복 호출로 데이터 뒤집힘), 금속 빈틈(Seam)",
         "why_it_matters": "최신 1a/1b/1c nm DRAM은 거의 100% 이 Buried Gate를 씁니다. 밸브를 땅속에 묻어 위쪽 BL과의 전기적 간섭(기생용량)을 획기적으로 줄여줍니다.",
+        "furnace_roles": ["NIT", "POLY"],
+        "furnace_note": "상부 Low-GIDL Work-Function Poly-Si(누수 완화)와 최상단 Flush SiN Capping(좁은 도랑 Seam-Free Gap-fill & CMP 보호)을 담당합니다.",
     },
     {
         "step_no": 3,
@@ -61,6 +65,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "key_metrics": "접촉 마찰(R_c) ↓ · 배선 저항(R_BL) ↓ · 배관 자체 물부피(기생용량 C_BL) ↓",
         "defects": "구멍 오정렬(Misalign) → 옆 BG/SNC1과 합선(Short), 높은 R_c(반응 속도 저하), Air-Gap 붕괴",
         "why_it_matters": "물탱크(SN)의 아주 미세한 수위 변화를 끝단 압력계(Sense Amp)까지 왜곡 없이 전달하는 고속도로입니다. C_BL을 줄일수록 0과 1을 더 정확하게 구분합니다.",
+        "furnace_roles": ["NIT", "POLY"],
+        "furnace_note": "BLC 하부 In-situ Doped Poly-Si/SiP 플러그(접촉 저항↓)와 BL 상단 SiN Capping(SAC 식각 시 BL을 지키는 방패막, 치밀도/WER 핵심)을 담당합니다.",
     },
     {
         "step_no": 4,
@@ -80,6 +86,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "key_metrics": "SAC 선택비(BL 뚜껑 보호력) · SNC1-2 계면 저항 · 정렬 오차(Overlay < 1.5nm)",
         "defects": "SNC1-2 사이에 산화막 찌꺼기가 남아 저항 폭등, BL과 합선(SAC Fail), LP 옆 패드와 붙음(Bridge)",
         "why_it_matters": "1b/1c nm급으로 좁아지면서 ‘안 새는 것(SNC1)’과 ‘전기 잘 통하는 것(SNC2)’을 한 재질로 동시에 못 맞추기 때문에 2단 분할이 표준 공정이 되었습니다.",
+        "furnace_roles": ["POLY"],
+        "furnace_note": "SNC1 하부 In-situ Doped Poly-Si/SiP. 실리콘 접합 손상 방지 및 금속 확산 차단(tREF 보호)이 목적이며, 좁은 홀 Void-Free 충진과 도핑 균일도가 핵심입니다.",
     },
     {
         "step_no": 5,
@@ -100,6 +108,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "key_metrics": "용량 Cs (>10 fF/cell) · 유리막 환산 두께(EOT < 0.5nm) · 누설전류(I_leak) · 10년 수명(TDDB)",
         "defects": "건조 시 물 표면장력으로 기둥이 쓰러져 붙음(Leaning/Bridge), 60:1 드릴이 휘거나 바닥이 안 뚫림(HARC Fail)",
         "why_it_matters": "DRAM 미세화의 가장 큰 벽입니다. 바닥 면적은 계속 줄어드는데 데이터 저장 용량(Cs)은 유지해야 해서, 식각(램리서치)과 증착(ALD) 기술력이 곧 회사의 수율과 수익성이 됩니다.",
+        "furnace_roles": ["NIT", "POLY"],
+        "furnace_note": "60층 기둥을 붙잡는 3단 SiN Supporter(인장/압축 응력 튜닝으로 Leaning 방지)와 상부 Plate Furnace SiGe/Poly Gap-fill(초고종횡비 틈새 빈틈없는 충진)을 담당합니다.",
     },
     {
         "step_no": 6,
@@ -119,6 +129,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "key_metrics": "신호 지연(RC Delay) ↓ · 전압 강하(IR Drop) ↓ · 고전류 수명(EM) ↑",
         "defects": "구리 내부 빈 구멍(Void), 연마 과다(Dishing), 장시간 전류 흐름으로 배선이 깎여 단선(EM)",
         "why_it_matters": "셀이 아무리 빨라도 옥상 도로가 좁거나 저항이 크면 병목(RC Delay)이 생깁니다. DDR5/HBM 초고속 동작의 마지막 퍼즐입니다.",
+        "furnace_roles": [],
+        "furnace_note": "",
     },
     {
         "step_no": 7,
@@ -138,6 +150,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "key_metrics": "데이터 고속도로 폭(1024/2048-bit) · 방열 성능 · 칩 휨(Warpage) 억제 · 수율",
         "defects": "미세 납땜 접합 불량(Cold Joint), 내부 기포(Void)로 열 집중, 얇은 칩이 휘어짐(Warpage)",
         "why_it_matters": "AI GPU(엔비디아)가 기다리지 않고 데이터를 먹게 해주는 핵심 후공정입니다. SK하이닉스가 HBM3/HBM3E에서 앞서간 결정적 비결이 방열·수율이 뛰어난 MR-MUF입니다.",
+        "furnace_roles": [],
+        "furnace_note": "",
     },
 ]
 
@@ -251,15 +265,34 @@ def render_process_step_cards_html(steps: list[dict]) -> str:
         li_html = "".join(
             f'<li style="margin-bottom:4px;">{sub}</li>' for sub in s["sub_steps"]
         )
+        f_roles = s.get("furnace_roles") or []
+        f_pills = "".join(
+            (
+                '<span style="font-size:0.65rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.14); border:1px solid rgba(6,182,212,0.42); padding:2px 7px; border-radius:999px; margin-left:5px;">💎 NIT</span>'
+                if r == "NIT"
+                else '<span style="font-size:0.65rem; font-weight:800; color:#be185d; background:rgba(236,72,153,0.12); border:1px solid rgba(236,72,153,0.42); padding:2px 7px; border-radius:999px; margin-left:5px;">🟣 POLY</span>'
+            )
+            for r in f_roles
+        )
+        f_note_html = (
+            f'<div style="font-size:0.79rem; color:#0f172a; margin-bottom:10px; padding:8px 11px; '
+            f'background:linear-gradient(90deg, rgba(6,182,212,0.10), rgba(236,72,153,0.10)); '
+            f'border:1px solid rgba(8,145,178,0.34); border-radius:8px; line-height:1.5;">'
+            f'🔥 <b style="color:#0e7490;">Furnace NIT/POLY 담당 포인트:</b> {s["furnace_note"]}</div>'
+            if s.get("furnace_note")
+            else ""
+        )
         cards.append(
             f'<div class="glass-card" style="padding:16px 18px; border-left:4px solid {s["color"]}; margin-bottom:12px;">'
             f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">'
             f'<div>'
             f'<span style="font-size:0.68rem; font-weight:800; color:{s["color"]}; background:{s["color"]}14; padding:2px 8px; border-radius:999px; margin-right:6px;">STEP {s["step_no"]} · {s["phase"]}</span>'
             f'<span style="font-size:1.00rem; font-weight:800; color:#1c1917;">{s["code"]} — {s["title"]}</span>'
+            f'{f_pills}'
             f'</div>'
             f'<span style="font-size:0.71rem; font-weight:600; color:#57534e; background:rgba(28,25,23,0.05); padding:2px 9px; border-radius:6px;">{s["materials"]}</span>'
             f'</div>'
+            f'{f_note_html}'
             f'<div style="font-size:0.80rem; color:#78350f; margin-bottom:7px; padding:8px 11px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.28); border-radius:8px; line-height:1.5;">🔧 <b>기계·생활 비유:</b> {s["analogy"]}</div>'
             f'<div style="font-size:0.80rem; color:#292524; margin-bottom:10px; padding:7px 11px; background:rgba(28,25,23,0.03); border-radius:8px; line-height:1.5;">💡 <b>왜 중요한가요?:</b> {s["why_it_matters"]}</div>'
             f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px;">'

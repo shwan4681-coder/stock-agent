@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-VIEWER_3D_REV = "s6_split_all_layers"
+VIEWER_3D_REV = "s7_fullscreen_nit_poly"
 
 
 def build_dram_3d_cad_html(height_px: int = 760) -> str:
@@ -16,7 +16,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    width: 100%; height: __HEIGHT__px; overflow: hidden;
+    width: 100%; height: 100vh; min-height: __HEIGHT__px; overflow: hidden;
     background: radial-gradient(circle at 50% 30%, #1e293b 0%, #0f172a 68%, #020617 100%);
     font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
     color: #e2e8f0;
@@ -65,11 +65,17 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   .btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
   .btn.play { background: #059669; border-color: #34d399; color: #fff; }
   .btn.play:hover { background: #047857; }
+  .btn.furnace-both.active { background: linear-gradient(90deg, #0891b2, #db2777); border-color: #f472b6; color: #fff; }
+  .btn.furnace-nit.active { background: #0891b2; border-color: #22d3ee; color: #fff; }
+  .btn.furnace-poly.active { background: #be185d; border-color: #f472b6; color: #fff; }
+  .btn.fs-btn { background: rgba(14,116,144,0.45); border-color: rgba(56,189,248,0.5); color: #e0f2fe; }
+  .btn.fs-btn.active { background: #0369a1; border-color: #7dd3fc; color: #fff; }
+  .toolbar-sep { width: 1px; height: 16px; background: rgba(148,163,184,0.28); margin: 0 2px; }
 
   /* Left Control Dock */
   .hud-left {
-    position: absolute; top: 58px; left: 10px; width: 220px;
-    max-height: calc(__HEIGHT__px - 118px); overflow-y: auto;
+    position: absolute; top: 58px; left: 10px; width: 238px;
+    max-height: calc(100vh - 118px); overflow-y: auto;
     background: rgba(15, 23, 42, 0.80);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(148, 163, 184, 0.22);
@@ -98,15 +104,21 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   }
   .layer-item:hover { background: rgba(148,163,184,0.14); }
   .layer-item.selected { background: rgba(56,189,248,0.22); color: #f8fafc; }
-  .layer-label { cursor: pointer; flex: 1; }
+  .layer-label { cursor: pointer; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .swatch { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+  .ftag {
+    font-size: 8.5px; font-weight: 800; padding: 1px 4px; border-radius: 4px;
+    letter-spacing: 0.03em; flex-shrink: 0; line-height: 1.25;
+  }
+  .ftag.nit { background: rgba(6,182,212,0.22); border: 1px solid rgba(34,211,238,0.55); color: #67e8f9; }
+  .ftag.poly { background: rgba(236,72,153,0.22); border: 1px solid rgba(244,114,182,0.55); color: #f9a8d4; }
   .layer-item input { accent-color: #38bdf8; cursor: pointer; }
   .divider { border-top: 1px solid rgba(148,163,184,0.16); margin: 8px 0; }
 
   /* Right Circuit + Engineering Inspector */
   .hud-right {
-    position: absolute; top: 58px; right: 10px; width: 316px;
-    max-height: calc(__HEIGHT__px - 108px); overflow-y: auto;
+    position: absolute; top: 58px; right: 10px; width: 320px;
+    max-height: calc(100vh - 108px); overflow-y: auto;
     background: rgba(15, 23, 42, 0.88);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(148, 163, 184, 0.26);
@@ -163,6 +175,22 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   }
   .ins-row b { color: #f1f5f9; }
   .ins-defect { color: #fda4af; }
+  .ins-furnace-box {
+    margin-top: 7px; padding: 7px 9px; border-radius: 8px;
+    background: linear-gradient(135deg, rgba(6,182,212,0.14), rgba(236,72,153,0.14));
+    border: 1px solid rgba(34,211,238,0.40);
+    font-size: 10.8px; line-height: 1.5; color: #f1f5f9;
+  }
+  .ins-furnace-box b { color: #67e8f9; }
+  .fchip-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .fchip {
+    border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 700;
+    cursor: pointer; border: 1px solid transparent; transition: all 0.14s ease;
+  }
+  .fchip.nit { background: rgba(6,182,212,0.20); border-color: rgba(34,211,238,0.55); color: #cffafe; }
+  .fchip.nit:hover { background: rgba(6,182,212,0.42); color: #fff; }
+  .fchip.poly { background: rgba(236,72,153,0.20); border-color: rgba(244,114,182,0.55); color: #fce7f3; }
+  .fchip.poly:hover { background: rgba(236,72,153,0.42); color: #fff; }
 
   /* Bottom Status Bar */
   .hud-bottom {
@@ -210,10 +238,17 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     <button class="btn" id="btn-reset">Reset</button>
   </div>
   <div class="hud-group">
+    <button class="btn furnace-both" data-furnace="both" title="Furnace NIT(SiN) + POLY(Poly-Si/SiP/SiGe) 동시 하이라이트">🔥 NIT/POLY</button>
+    <button class="btn furnace-nit" data-furnace="nit" title="LP-CVD SiN(질화막)만 하이라이트">💎 NIT</button>
+    <button class="btn furnace-poly" data-furnace="poly" title="LP-CVD Poly-Si/SiP/SiGe만 하이라이트">🟣 POLY</button>
+    <span class="toolbar-sep"></span>
     <button class="btn play" id="btn-play">▶ 자동 적층</button>
     <button class="btn" id="btn-wire">Wireframe</button>
     <button class="btn" id="btn-xray">X-Ray</button>
     <button class="btn" id="btn-labels">라벨</button>
+    <span class="toolbar-sep"></span>
+    <button class="btn fs-btn" id="btn-fullscreen" title="모니터 전체화면 전환 (ESC로 종료)">⛶ 전체화면</button>
+    <button class="btn fs-btn" id="btn-popout" title="새 브라우저 탭에서 전체화면 크기로 열기">↗ 새 창</button>
   </div>
 </div>
 
@@ -449,6 +484,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       elecParams: "절연 저항 → 무한대에 가까울수록 좋음 · 옆 셀 누설전류 차단",
       material: "SiO₂ 절연 산화막(SOD/HDP-CVD) + SiN(질화규소) 보호 라이너",
       process: "좁은 도랑 파기(STI 식각) → 도랑 벽 산화 코팅 → 절연막 채움(Gap-fill) → 윗면 평평하게 갈아내기(CMP)",
+      furnaceInfo: "💎 NIT 담당: STI 벽면 LP-CVD SiN 라이너 & Pad SiN 하드마스크. 얇은 도랑 벽에 단차피복성(Step Coverage)이 좋은 질화막을 발라 산화막 부피 팽창 스트레스(Stress)와 Active 가장자리 변형을 막아줍니다.",
       defect: "도랑 안쪽에 빈 공간(Void)이나 이음새(Seam)가 생기면 그 틈으로 전기가 새어 인접 셀 불량이 됩니다. CMP 연마가 과하면(Dishing) 윗면 높이가 들쭉날쭉해집니다.",
       desc: "옆 셀과 전기적으로 섞이지 않도록 파서 채운 방수 격벽입니다."
     },
@@ -479,6 +515,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       elecParams: "V_PP(여는 전압) +2.8~3.2V · V_BBW(잠그는 음전압) -0.3V · 저항(R_WL) ↓ · 기생간섭(C_WL-BL) ↓",
       material: "①Gate Ox(얇은 절연막) ②하부 TiN+W/Mo(고속 전도) ③상부 Low-GIDL Poly(누설 완화) ④Flush SiN Cap(지상 마감 뚜껑)",
       process: "깊은 홈 파기(Recess 식각) → 절연 산화막 → 금속 채움 후 절반 깎아내기 → 상부 Poly 채움 → 뚜껑 SiN 평탄화(CMP)",
+      furnaceInfo: "🟣 POLY + 💎 NIT 핵심 담당: 하부 금속 위 상부 Low-GIDL Work-Function Poly-Si(누수 억제)와 최상단 Flush SiN Capping(좁은 도랑 Seam/Void-Free Gap-fill & CMP 보호막)을 모두 Vertical Furnace로 증착합니다.",
       defect: "GIDL(밸브 틈 누수→데이터 빨리 소실), Row Hammer(옆줄 반복 조작으로 옆 칸 데이터 변조), 금속 속 빈 공간(Seam)으로 단선.",
       desc: "Active 실리콘 표면 아래 완전히 매립된 최신 4층 Dual-WF 게이트입니다."
     },
@@ -494,6 +531,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       elecParams: "접촉 저항(R_c) 최소화 · 속도 지표(tRCD/tWR) 직결 · 옆 콘택과 쇼트(합선) 방지",
       material: "하부 Poly-Si(SiP) + 중간 오믹 계면(TiSi₂/TiN) + 상부 W 금속 플러그",
       process: "수직 구멍 뚫기 → 내부 세정 → BLC1/BLC2 분할 채움 → 상면 연마(CMP)",
+      furnaceInfo: "🟣 POLY 담당: Active 실리콘에 직접 닿는 하부 In-situ Doped Poly-Si(SiP) 플러그를 증착합니다. 좁은 구멍 안쪽까지 인(P) 도핑 농도를 균일하게 채워야 접촉 저항(R_c)과 tREF 누수가 동시에 잡힙니다.",
       defect: "구멍 위치가 비뚤어지면(Misalign) 옆 밸브나 SNC1과 합선(Short)되거나, 바닥 접촉이 좁아져 저항이 급증합니다.",
       desc: "Active 중앙과 Bit Line을 수직으로 직결하는 첫 번째 콘택입니다."
     },
@@ -509,6 +547,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       elecParams: "읽기 신호 ΔV = [탱크 용량 ÷ (탱크+배관 용량)] × 절반 전압 · C_BL(배관 간섭) ↓ · R_BL(마찰) ↓",
       material: "TiN + 텅스텐(W, 차세대 Mo/Ru) + Air-Gap(공기 단열층) + SiN 보호 뚜껑",
       process: "배선층 적층 → BG와 90° 직교 방향으로 정밀 패터닝/식각 → 옆벽 공기층(Air-Gap) 형성",
+      furnaceInfo: "💎 NIT 담당: BL 상단 SiN Capping(SAC 방패막). 이후 SNC2 구멍을 뚫을 때 BL 금속이 깎이지 않도록 버텨줘야 하므로 치밀한 막질과 낮은 습식/건식 식각률(WER)이 핵심입니다.",
       defect: "옆 SNC2와 합선(BL-SNC Bridge)되거나 Air-Gap이 무너지면 신호 크기(Sensing Margin)가 줄어 0과 1을 헷갈립니다.",
       desc: "셀의 미세 전하를 Sense Amp로 전달하는 핵심 신호 배관입니다."
     },
@@ -524,6 +563,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       elecParams: "접합 손상 최소 · 금속 오염 차단 · 데이터 보존시간(tREF) ↑ · 누설(GIDL) ↓",
       material: "인(P) 도핑된 다결정 실리콘 (Poly-Si / SiP)",
       process: "BL 사이 1차 좁은 틈 식각 → 부드러운 표면 세정 → Poly-Si 채움 → 중간 높이까지 깎아내기(Recess)",
+      furnaceInfo: "🟣 POLY 핵심 담당: 좁고 깊은 홀 바닥까지 Void 없이 In-situ Doped Poly-Si/SiP를 채우는 대표 LP-CVD Furnace 공정입니다. 도핑 균일도와 계면 자연산화막 제어가 tREF와 저항을 좌우합니다.",
       defect: "식각이 너무 깊으면(과식각) Active 접합이 손상돼 누설이 급증하고, 옆 BL과 간격이 좁으면 합선(Short)됩니다.",
       desc: "Active 양끝에 부드럽게 붙어 누설·금속 확산을 막는 1단 콘택입니다."
     },
@@ -584,6 +624,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       elecParams: "셀 간 기둥 충돌(Short) = 0 · 기계적 좌굴(Buckling) 강성 확보",
       material: "SiN / SiCN (세정액에 녹지 않는 단단한 질화규소 격자망)",
       process: "거푸집(Mold) 쌓을 때 중간중간 SiN 층 삽입 → 나중에 구멍을 뚫어 거푸집만 녹여냄",
+      furnaceInfo: "💎 NIT 대표 핵심 담당: 60층 높이 SN 기둥이 세정액 표면장력으로 쓰러지지 않게 묶는 3단 SiN 지지망입니다. 막 응력(Tensile/Compressive Stress)을 정밀 제어해야 웨이퍼 휨(Warpage)과 기둥 붕괴(Leaning)를 동시에 잡을 수 있습니다.",
       defect: "지지망에 미세 균열(Crack)이 가거나 얇게 깎이면 거푸집 제거 후 여러 기둥이 무더기로 쓰러집니다.",
       desc: "거푸집 제거 시 높은 SN 기둥이 쓰러지지 않게 묶어주는 3단 버팀망입니다."
     },
@@ -614,6 +655,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       elecParams: "V_CP = VDD/2 (막 스트레스 절반 감소) · 수명(TDDB) 10년+",
       material: "ALD TiN + SiGe(실리콘게르마늄) 갭필 전극",
       process: "기둥 사이 빈 공간 전체를 ALD/CVD 금속으로 빈틈없이 채움 → 평탄화",
+      furnaceInfo: "🟣 POLY(SiGe) 담당: TiN 전극 바깥의 초고종횡비 기둥 사이 틈새를 Furnace LP-CVD SiGe/Poly-Si로 Void 없이 꽉 채워(Gap-fill) 전기 저항과 열·기계적 안정성을 확보합니다.",
       defect: "기둥 사이 좁은 틈에 빈 공간(Void)이 생기면 Plate 저항이 상승하고 열·신뢰성이 떨어집니다.",
       desc: "모든 SN 커패시터 위를 하나로 덮는 공통 상부 전극입니다."
     },
@@ -702,6 +744,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     m.userData.baseTransparent = m.transparent;
     m.userData.baseEmissive = m.emissive.getHex();
     m.userData.baseEmissiveInt = m.emissiveIntensity;
+    m.userData.furnaceTag = opts.furnaceTag || null;
     allMaterials.push(m);
     return m;
   }
@@ -738,23 +781,23 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   }
 
   const layers = [
-    { key: "sub",   name: "SUB · Si 기판",        color: "#475569", step: 1, explodeY: -1.80, defaultPart: "sub",   group: new THREE.Group(), visible: true },
-    { key: "iso",   name: "ISO · STI 절연막",     color: "#38bdf8", step: 2, explodeY: -1.00, defaultPart: "iso",   group: new THREE.Group(), visible: true },
-    { key: "act",   name: "ACT · Saddle-Fin 활성",color: "#2563eb", step: 2, explodeY: -0.50, defaultPart: "act",   group: new THREE.Group(), visible: true },
-    { key: "bg",    name: "BG · 매립 게이트",     color: "#f59e0b", step: 3, explodeY:  0.35, defaultPart: "bg",    group: new THREE.Group(), visible: true },
-    { key: "blc",   name: "BLC · 비트라인 콘택",  color: "#fb7185", step: 4, explodeY:  1.15, defaultPart: "blc",   group: new THREE.Group(), visible: true },
-    { key: "bl",    name: "BL · 비트라인",        color: "#ef4444", step: 4, explodeY:  1.85, defaultPart: "bl",    group: new THREE.Group(), visible: true },
-    { key: "snc1",  name: "SNC1 · 하부 콘택",     color: "#7c3aed", step: 5, explodeY:  2.55, defaultPart: "snc1",  group: new THREE.Group(), visible: true },
-    { key: "snc2",  name: "SNC2 · 상부 콘택",     color: "#a855f7", step: 5, explodeY:  3.25, defaultPart: "snc2",  group: new THREE.Group(), visible: true },
-    { key: "lp",    name: "LP · 랜딩 패드",       color: "#d8b4fe", step: 5, explodeY:  3.95, defaultPart: "lp",    group: new THREE.Group(), visible: true },
-    { key: "sn",    name: "SN · 하부 전극",       color: "#10b981", step: 6, explodeY:  4.85, defaultPart: "sn",    group: new THREE.Group(), visible: true },
-    { key: "zaz",   name: "ZAZ · High-k 유전막",  color: "#22d3ee", step: 6, explodeY:  5.35, defaultPart: "zaz",   group: new THREE.Group(), visible: true },
-    { key: "sup",   name: "Supporter · 3단 지지망",color: "#2dd4bf", step: 6, explodeY: 5.85, defaultPart: "sup",   group: new THREE.Group(), visible: true },
-    { key: "plate", name: "Plate · 상부 공통 전극",color: "#34d399", step: 6, explodeY: 6.65, defaultPart: "plate", group: new THREE.Group(), visible: true },
-    { key: "mlc",   name: "MLC · 금속 콘택",      color: "#94a3b8", step: 7, explodeY:  7.35, defaultPart: "mlc",   group: new THREE.Group(), visible: true },
-    { key: "m0",    name: "M0 · 텅스텐 배선",     color: "#cbd5e1", step: 7, explodeY:  7.95, defaultPart: "m0",    group: new THREE.Group(), visible: true },
-    { key: "m1",    name: "M1 · 구리 배선",       color: "#f97316", step: 7, explodeY:  8.55, defaultPart: "m1",    group: new THREE.Group(), visible: true },
-    { key: "m2",    name: "M2 · 상부 구리 전원선",color: "#fb923c", step: 7, explodeY:  9.15, defaultPart: "m2",    group: new THREE.Group(), visible: true },
+    { key: "sub",   name: "SUB · Si 기판",        color: "#475569", step: 1, explodeY: -1.80, defaultPart: "sub",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "iso",   name: "ISO · STI 절연막",     color: "#38bdf8", step: 2, explodeY: -1.00, defaultPart: "iso",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "act",   name: "ACT · Saddle-Fin 활성",color: "#2563eb", step: 2, explodeY: -0.50, defaultPart: "act",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "bg",    name: "BG · 매립 게이트",     color: "#f59e0b", step: 3, explodeY:  0.35, defaultPart: "bg",    ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
+    { key: "blc",   name: "BLC · 비트라인 콘택",  color: "#fb7185", step: 4, explodeY:  1.15, defaultPart: "blc",   ftags: ["poly"],       group: new THREE.Group(), visible: true },
+    { key: "bl",    name: "BL · 비트라인",        color: "#ef4444", step: 4, explodeY:  1.85, defaultPart: "bl",    ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "snc1",  name: "SNC1 · 하부 콘택",     color: "#7c3aed", step: 5, explodeY:  2.55, defaultPart: "snc1",  ftags: ["poly"],       group: new THREE.Group(), visible: true },
+    { key: "snc2",  name: "SNC2 · 상부 콘택",     color: "#a855f7", step: 5, explodeY:  3.25, defaultPart: "snc2",  ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "lp",    name: "LP · 랜딩 패드",       color: "#d8b4fe", step: 5, explodeY:  3.95, defaultPart: "lp",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "sn",    name: "SN · 하부 전극",       color: "#10b981", step: 6, explodeY:  4.85, defaultPart: "sn",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "zaz",   name: "ZAZ · High-k 유전막",  color: "#22d3ee", step: 6, explodeY:  5.35, defaultPart: "zaz",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "sup",   name: "Supporter · 3단 지지망",color: "#2dd4bf", step: 6, explodeY: 5.85, defaultPart: "sup",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "plate", name: "Plate · 상부 공통 전극",color: "#34d399", step: 6, explodeY: 6.65, defaultPart: "plate", ftags: ["poly"],       group: new THREE.Group(), visible: true },
+    { key: "mlc",   name: "MLC · 금속 콘택",      color: "#94a3b8", step: 7, explodeY:  7.35, defaultPart: "mlc",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "m0",    name: "M0 · 텅스텐 배선",     color: "#cbd5e1", step: 7, explodeY:  7.95, defaultPart: "m0",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "m1",    name: "M1 · 구리 배선",       color: "#f97316", step: 7, explodeY:  8.55, defaultPart: "m1",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "m2",    name: "M2 · 상부 구리 전원선",color: "#fb923c", step: 7, explodeY:  9.15, defaultPart: "m2",    ftags: [],             group: new THREE.Group(), visible: true },
   ];
   const layerMap = {};
   layers.forEach(l => { layerMap[l.key] = l; scene.add(l.group); });
@@ -766,8 +809,9 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   layerMap.sub.group.add(subMesh);
   layerMap.sub.group.add(makeLabel("Si SUB (P-Well)", -4.0, -1.05, 4.9, "#64748b"));
 
-  // 2. ISO (STI SiO2) & Recessed Saddle-Fin 6F² Active Islands (Si Top = +0.58)
+  // 2. ISO (STI SiO2) + LP-CVD SiN Liner walls & Recessed Saddle-Fin 6F² Active Islands (Si Top = +0.58)
   const isoMat = makeMat(0x38bdf8, { transparent: true, opacity: 0.24, roughness: 0.15, metalness: 0.05 });
+  const isoLinerMat = makeMat(0x06b6d4, { transparent: true, opacity: 0.34, roughness: 0.25, metalness: 0.15, furnaceTag: "nit" });
   const isoBox = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(11.2, 1.04, 8.6), isoMat), "iso");
   isoBox.position.set(0, 0.04, 0);
   layerMap.iso.group.add(isoBox);
@@ -783,6 +827,17 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 
   zCoords.forEach(cz => {
     xCoords.forEach(cx => {
+      // Thin Furnace LP-CVD SiN STI Liner wrapping Active/ISO boundary sidewalls
+      const linerGrp = new THREE.Group();
+      linerGrp.position.set(cx, 0.08, cz);
+      linerGrp.rotation.y = tilt;
+      [-0.40, 0.40].forEach(lz => {
+        const wall = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(3.04, 0.88, 0.05), isoLinerMat), "iso");
+        wall.position.set(0, 0, lz);
+        linerGrp.add(wall);
+      });
+      layerMap.iso.group.add(linerGrp);
+
       const actGrp = new THREE.Group();
       actGrp.position.set(cx, 0, cz);
       actGrp.rotation.y = tilt;
@@ -823,8 +878,8 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   // 3. 1b/1c nm Dual-Work-Function Buried Gate (BCAT) + Passing WL (PWL), 100% buried below Si Top (+0.58)
   const bgOxMat = makeMat(0xfef08a, { transparent: true, opacity: 0.42, roughness: 0.22, metalness: 0.1 });
   const bgMetalMat = makeMat(0xf59e0b, { roughness: 0.22, metalness: 0.88 });
-  const bgPolyMat = makeMat(0xd97706, { roughness: 0.40, metalness: 0.42 });
-  const bgCapMat = makeMat(0xfde047, { transparent: true, opacity: 0.70, roughness: 0.30, metalness: 0.18 });
+  const bgPolyMat = makeMat(0xd97706, { roughness: 0.40, metalness: 0.42, furnaceTag: "poly" });
+  const bgCapMat = makeMat(0xfde047, { transparent: true, opacity: 0.70, roughness: 0.30, metalness: 0.18, furnaceTag: "nit" });
 
   // 6 Active BGs cutting cleanly into the ±0.60 trench gaps + 2 Passing WLs (PWL) running in ISO at ±1.50
   [-3.6, -2.4, -1.5, -0.6, 0.6, 1.5, 2.4, 3.6].forEach(wx => {
@@ -852,10 +907,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   layerMap.bg.group.add(makeLabel("BG (Dual-WF BCAT / PWL)", 3.8, 0.85, 4.9, "#f59e0b"));
 
   // 4. BL / BLC + Air-Gap Spacers (k≈1.0 cyan pockets)
-  const blcMat = makeMat(0xfb7185, { roughness: 0.28, metalness: 0.72 });
+  const blcMat = makeMat(0xfb7185, { roughness: 0.28, metalness: 0.72, furnaceTag: "poly" });
   const blMat = makeMat(0xef4444, { roughness: 0.24, metalness: 0.82 });
   const blSpMat = makeMat(0x67e8f9, { transparent: true, opacity: 0.24, roughness: 0.10, metalness: 0.05 });
-  const blCapMat = makeMat(0xf87171, { transparent: true, opacity: 0.55, roughness: 0.35, metalness: 0.2 });
+  const blCapMat = makeMat(0xf87171, { transparent: true, opacity: 0.55, roughness: 0.35, metalness: 0.2, furnaceTag: "nit" });
 
   activeCenters.forEach(ac => {
     const plug = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.20, 0.78, 20), blcMat), "blc");
@@ -879,7 +934,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   layerMap.bl.group.add(makeLabel("BL (Bit Line)", 4.6, 1.55, 2.0, "#ef4444"));
 
   // 5. SNC1 (lower Poly-Si/SiP) + Ohmic Interface + SNC2 (upper W/Mo) + LP (each in own layer)
-  const snc1Mat = makeMat(0x7c3aed, { roughness: 0.34, metalness: 0.45 });
+  const snc1Mat = makeMat(0x7c3aed, { roughness: 0.34, metalness: 0.45, furnaceTag: "poly" });
   const ohmicMat = makeMat(0xe9d5ff, { roughness: 0.18, metalness: 0.92, emissive: 0xc084fc, emissiveIntensity: 0.18 });
   const snc2Mat = makeMat(0xa855f7, { roughness: 0.25, metalness: 0.80 });
   const lpMat = makeMat(0xd8b4fe, { roughness: 0.20, metalness: 0.88 });
@@ -909,8 +964,8 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   // 6. SN, ZAZ, Supporter, Plate (each in its own layer)
   const snMat = makeMat(0x10b981, { roughness: 0.22, metalness: 0.82 });
   const zMat = makeMat(0x22d3ee, { transparent: true, opacity: 0.34, roughness: 0.12, metalness: 0.2, emissive: 0x0891b2, emissiveIntensity: 0.2 });
-  const supMat = makeMat(0x2dd4bf, { transparent: true, opacity: 0.38, roughness: 0.30, metalness: 0.15 });
-  const plateMat = makeMat(0x34d399, { transparent: true, opacity: 0.30, roughness: 0.22, metalness: 0.7 });
+  const supMat = makeMat(0x2dd4bf, { transparent: true, opacity: 0.38, roughness: 0.30, metalness: 0.15, furnaceTag: "nit" });
+  const plateMat = makeMat(0x34d399, { transparent: true, opacity: 0.30, roughness: 0.22, metalness: 0.7, furnaceTag: "poly" });
 
   const snHeight = 4.25;
   const snBaseY = 2.40;
@@ -973,13 +1028,14 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   layerMap.m1.group.add(makeLabel("M1", 4.1, mlcBaseY + 1.72, 2.4, "#f97316"));
   layerMap.m2.group.add(makeLabel("M2", 0.0, mlcBaseY + 2.85, 0.0, "#fb923c"));
 
-  // Build 17 Individual Layer Checkboxes (with clickable label -> inspect circuit)
+  // Build 17 Individual Layer Checkboxes (with NIT/POLY mini badges + clickable label -> inspect circuit)
   const layerListEl = document.getElementById("layer-list");
   layers.forEach(l => {
     const row = document.createElement("div");
     row.className = "layer-item";
     row.dataset.layer = l.key;
-    row.innerHTML = `<input type="checkbox" checked data-layer="${l.key}"/><span class="swatch" style="background:${l.color};"></span><span class="layer-label">${l.name}</span>`;
+    const fBadges = (l.ftags || []).map(t => `<span class="ftag ${t}">${t.toUpperCase()}</span>`).join("");
+    row.innerHTML = `<input type="checkbox" checked data-layer="${l.key}"/><span class="swatch" style="background:${l.color};"></span><span class="layer-label">${l.name}</span>${fBadges}`;
     row.querySelector("input").addEventListener("change", e => {
       l.visible = e.target.checked;
       applyState();
@@ -1026,6 +1082,8 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   let labelsOn = true;
   let playTimer = null;
   let clipAxis = "none";
+  let furnaceMode = "off"; // "off" | "both" | "nit" | "poly"
+  let selectedPartId = null;
 
   const stepSlider = document.getElementById("step-slider");
   const stepVal = document.getElementById("step-val");
@@ -1048,18 +1106,134 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 
     allMaterials.forEach(m => {
       m.wireframe = wireOn;
-      if (xrayOn) {
-        m.transparent = true;
-        m.opacity = Math.min(m.userData.baseOpacity, 0.28);
+      if (furnaceMode !== "off") {
+        const tag = m.userData.furnaceTag;
+        const isMatch = (furnaceMode === "both" && (tag === "nit" || tag === "poly")) || (furnaceMode === tag);
+        if (isMatch) {
+          m.transparent = (m === supMat || m === plateMat || m === isoLinerMat);
+          m.opacity = m.transparent ? 0.88 : 0.96;
+          m.emissive.setHex(tag === "nit" ? 0x06b6d4 : 0xec4899);
+          m.emissiveIntensity = 0.68;
+        } else {
+          m.transparent = true;
+          m.opacity = 0.08;
+          m.emissive.setHex(0x000000);
+          m.emissiveIntensity = 0.0;
+        }
       } else {
-        m.transparent = m.userData.baseTransparent;
-        m.opacity = m.userData.baseOpacity;
+        if (xrayOn) {
+          m.transparent = true;
+          m.opacity = Math.min(m.userData.baseOpacity, 0.28);
+        } else {
+          m.transparent = m.userData.baseTransparent;
+          m.opacity = m.userData.baseOpacity;
+        }
+        m.emissive.setHex(m.userData.baseEmissive);
+        m.emissiveIntensity = m.userData.baseEmissiveInt;
       }
       m.clippingPlanes = (clipAxis === "none") ? [] : [clipPlane];
       m.needsUpdate = true;
     });
+
+    if (selectedPartId) {
+      pickableMeshes.forEach(mesh => {
+        if (mesh.userData.partId !== selectedPartId) return;
+        const m = mesh.material;
+        if (furnaceMode === "off") {
+          m.emissive.setHex(0x38bdf8);
+          m.emissiveIntensity = 0.45;
+        } else {
+          const tag = m.userData.furnaceTag;
+          const isMatch = (furnaceMode === "both" && (tag === "nit" || tag === "poly")) || (furnaceMode === tag);
+          if (isMatch) {
+            m.emissiveIntensity = 0.92;
+          } else {
+            m.transparent = true;
+            m.opacity = Math.max(m.opacity, 0.52);
+            m.emissive.setHex(0x38bdf8);
+            m.emissiveIntensity = 0.32;
+          }
+        }
+      });
+    }
+
     updateClipPlane();
   }
+
+  function renderFurnaceInspector(mode) {
+    const nitChips = [
+      { label: "ISO SiN Liner", pid: "iso" },
+      { label: "BG Flush SiN Cap", pid: "bg" },
+      { label: "BL SAC SiN Cap", pid: "bl" },
+      { label: "3단 SiN Supporter", pid: "sup" },
+    ];
+    const polyChips = [
+      { label: "BG Low-GIDL Poly", pid: "bg" },
+      { label: "BLC Poly/SiP", pid: "blc" },
+      { label: "SNC1 Poly/SiP", pid: "snc1" },
+      { label: "Plate SiGe/Poly", pid: "plate" },
+    ];
+    const titleMap = {
+      both: "🔥 NIT + POLY Furnace 통합 뷰",
+      nit: "💎 Furnace NIT (SiN) 전용 뷰",
+      poly: "🟣 Furnace POLY (Poly-Si / SiP / SiGe) 전용 뷰",
+    };
+    const showNit = (mode === "both" || mode === "nit");
+    const showPoly = (mode === "both" || mode === "poly");
+    const chipsHtml =
+      (showNit ? nitChips.map(c => `<button class="fchip nit" data-jump="${c.pid}">💎 ${c.label}</button>`).join("") : "") +
+      (showPoly ? polyChips.map(c => `<button class="fchip poly" data-jump="${c.pid}">🟣 ${c.label}</button>`).join("") : "");
+
+    document.getElementById("ins-kicker").textContent = "LP-CVD VERTICAL FURNACE VIEW";
+    document.getElementById("ins-title").textContent = titleMap[mode] || "Furnace Highlight";
+    document.getElementById("ins-sub").textContent = "비대상 막질은 Ghost X-Ray(8%)로 투명 처리 · 칩 클릭 시 해당 부품으로 이동";
+    document.getElementById("ins-body").innerHTML =
+      `<div class="ins-furnace-box">` +
+        `<b>🎨 색상 범례</b><br/>` +
+        (showNit ? `• <span style="color:#67e8f9;font-weight:700;">Cyan(청록)</span> = Furnace NIT (LP-CVD SiN 질화막)<br/>` : ``) +
+        (showPoly ? `• <span style="color:#f9a8d4;font-weight:700;">Magenta(자홍)</span> = Furnace POLY (Doped Poly-Si / SiP / SiGe)<br/>` : ``) +
+        `• 나머지 구조물 = 반투명 Ghost (위치 참조용)` +
+        `<div class="fchip-wrap">${chipsHtml}</div>` +
+      `</div>` +
+      `<div class="ins-param-box">📊 <b>Furnace 엔지니어 5대 핵심 KPI</b><br/>` +
+        `1. 단차피복성(Step Coverage): 깊은 틈 벽까지 균일 두께로 칠해지는가<br/>` +
+        `2. 막 응력(Film Stress): 인장/압축력 밸런스 → 60층 Leaning·휨 방지<br/>` +
+        `3. In-situ P Doping 균일도: 홀 상~하단 농도 편차 → R_c / tREF 직결<br/>` +
+        `4. Seam/Void-Free Gap-fill: 좁은 도랑/홀 속 빈틈 제로 충진<br/>` +
+        `5. 습식/건식 식각 선택비(WER): SAC 방패막·지지망 내구성` +
+      `</div>` +
+      `<div class="ins-row"><b>💡 팁</b> · 상단 <b>⛶ 전체화면</b> 버튼이나 <b>↗ 새 창</b>으로 모니터 가득 띄워 휠 확대·회전하면서 NIT/POLY 막질을 입체적으로 확인해 보세요!</div>`;
+
+    document.querySelectorAll("#ins-body [data-jump]").forEach(btn => {
+      btn.addEventListener("click", () => selectPart(btn.dataset.jump));
+    });
+  }
+
+  function setFurnaceMode(mode) {
+    if (furnaceMode === mode) {
+      furnaceMode = "off";
+    } else {
+      furnaceMode = mode;
+      curStep = 7;
+      stepSlider.value = "7";
+      layers.forEach(l => { l.visible = true; });
+      layerListEl.querySelectorAll("input").forEach(cb => { cb.checked = true; });
+      selectedPartId = null;
+      document.querySelectorAll("#dram-svg .c-node").forEach(n => n.classList.remove("active-node"));
+      layerListEl.querySelectorAll(".layer-item").forEach(r => r.classList.remove("selected"));
+    }
+    document.querySelectorAll("[data-furnace]").forEach(b => {
+      b.classList.toggle("active", b.dataset.furnace === furnaceMode);
+    });
+    applyState();
+    if (furnaceMode !== "off") {
+      renderFurnaceInspector(furnaceMode);
+    }
+  }
+
+  document.querySelectorAll("[data-furnace]").forEach(btn => {
+    btn.addEventListener("click", () => setFurnaceMode(btn.dataset.furnace));
+  });
 
   function updateClipPlane() {
     const v = Number(clipSlider.value) / 100;
@@ -1144,13 +1318,17 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     curStep = 7; stepSlider.value = "7";
     explodeRatio = 0; expSlider.value = "0";
     wireOn = false; xrayOn = false; labelsOn = true; clipAxis = "none";
+    furnaceMode = "off"; selectedPartId = null;
     clipSlider.value = "0"; clipSlider.disabled = true;
     document.querySelectorAll("[data-clip]").forEach(b => b.classList.toggle("active", b.dataset.clip === "none"));
+    document.querySelectorAll("[data-furnace]").forEach(b => b.classList.remove("active"));
     document.getElementById("btn-wire").classList.remove("active");
     document.getElementById("btn-xray").classList.remove("active");
     btnLbl.classList.add("active");
     layers.forEach(l => { l.visible = true; });
     layerListEl.querySelectorAll("input").forEach(cb => { cb.checked = true; });
+    document.querySelectorAll("#dram-svg .c-node").forEach(n => n.classList.remove("active-node"));
+    layerListEl.querySelectorAll(".layer-item").forEach(r => r.classList.remove("selected"));
     camGoal = { pos: new THREE.Vector3(...CAM_PRESETS.iso.pos), target: new THREE.Vector3(...CAM_PRESETS.iso.target) };
     applyState();
   });
@@ -1159,18 +1337,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   function selectPart(pid) {
     const info = PART_INFO[pid];
     if (!info) return;
+    selectedPartId = pid;
 
-    // 1. Highlight 3D meshes
-    pickableMeshes.forEach(m => {
-      const mat = m.material;
-      if (m.userData.partId === pid) {
-        mat.emissive.setHex(0x38bdf8);
-        mat.emissiveIntensity = 0.45;
-      } else {
-        mat.emissive.setHex(mat.userData.baseEmissive);
-        mat.emissiveIntensity = mat.userData.baseEmissiveInt;
-      }
-    });
+    // 1. Deterministically refresh 3D highlights (compatible with Furnace mode)
+    applyState();
 
     // 2. Highlight matching 1T1C SVG circuit node
     document.querySelectorAll("#dram-svg .c-node").forEach(n => n.classList.remove("active-node"));
@@ -1182,11 +1352,15 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       r.classList.toggle("selected", r.dataset.layer === info.layerKey);
     });
 
-    // 4. Populate full analogy + circuit + engineering inspector
+    // 4. Populate full analogy + circuit + Furnace + engineering inspector
+    const furnaceHtml = info.furnaceInfo
+      ? `<div class="ins-furnace-box"><b>🔥 Furnace NIT / POLY 엔지니어 포인트</b><br/>${info.furnaceInfo}</div>`
+      : "";
     document.getElementById("ins-kicker").textContent = info.kicker;
     document.getElementById("ins-title").textContent = info.title;
     document.getElementById("ins-sub").textContent = info.sub;
     document.getElementById("ins-body").innerHTML =
+      furnaceHtml +
       `<div class="ins-analogy-box"><b>🔧 기계·생활 비유로 한 번에 이해하기</b><br/>${info.analogy}</div>` +
       `<div class="ins-circuit-box"><b>⚡ 회로에서 무슨 일을 하나요?</b><br/>${info.circuitRole}</div>` +
       `<div class="ins-param-box">📊 ${info.elecParams}</div>` +
@@ -1242,12 +1416,71 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     if (pid && PART_INFO[pid]) selectPart(pid);
   });
 
-  window.addEventListener("resize", () => {
+  function resizeViewport() {
     const w = window.innerWidth, h = window.innerHeight;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
-  });
+  }
+  window.addEventListener("resize", resizeViewport);
+
+  // Fullscreen & Standalone Popout Tab helpers
+  const btnFs = document.getElementById("btn-fullscreen");
+  const btnPopout = document.getElementById("btn-popout");
+
+  function openPopoutTab() {
+    const clone = document.documentElement.cloneNode(true);
+    const cw = clone.querySelector("#canvas-wrap"); if (cw) cw.innerHTML = "";
+    const ll = clone.querySelector("#layer-list"); if (ll) ll.innerHTML = "";
+    const ht = clone.querySelector("#hover-tip"); if (ht) ht.style.display = "none";
+    const eb = clone.querySelector("#err-box"); if (eb) eb.style.display = "none";
+    clone.querySelectorAll("[data-furnace], #btn-fullscreen, #btn-wire, #btn-xray").forEach(el => {
+      el.classList.remove("active");
+    });
+    const cloneFs = clone.querySelector("#btn-fullscreen");
+    if (cloneFs) cloneFs.textContent = "⛶ 전체화면";
+    const blob = new Blob(["<!DOCTYPE html>\\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, "_blank");
+    if (!win && btnPopout) {
+      const prev = btnPopout.textContent;
+      btnPopout.textContent = "팝업 허용 필요";
+      setTimeout(() => { btnPopout.textContent = prev; }, 2500);
+    }
+  }
+
+  function syncFsButton() {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (btnFs) {
+      btnFs.classList.toggle("active", isFs);
+      btnFs.textContent = isFs ? "✕ 종료" : "⛶ 전체화면";
+    }
+    resizeViewport();
+    setTimeout(resizeViewport, 120);
+  }
+  document.addEventListener("fullscreenchange", syncFsButton);
+  document.addEventListener("webkitfullscreenchange", syncFsButton);
+
+  if (btnPopout) btnPopout.addEventListener("click", openPopoutTab);
+  if (btnFs) {
+    btnFs.addEventListener("click", () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      const el = document.documentElement;
+      const req = el.requestFullscreen ? el.requestFullscreen()
+                : el.webkitRequestFullscreen ? Promise.resolve(el.webkitRequestFullscreen())
+                : null;
+      if (!req) {
+        openPopoutTab();
+      } else if (typeof req.catch === "function") {
+        req.catch(() => openPopoutTab());
+      }
+    });
+  }
 
   controls.addEventListener("start", () => { camGoal = null; });
   function animate() {

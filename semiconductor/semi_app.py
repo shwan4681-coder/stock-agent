@@ -9,12 +9,12 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import semiconductor.dram_3d_viewer as _dram_3d_mod
-if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s6_split_all_layers":
+if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s7_fullscreen_nit_poly":
     importlib.reload(_dram_3d_mod)
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s3_mech_friendly_flow":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s4_nit_poly_furnace_flow":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
@@ -49,7 +49,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s7_split_layers_lab"
+SEMI_APP_REV = "s8_fullscreen_nit_poly_lab"
 
 
 def render_semiconductor_app() -> None:
@@ -92,11 +92,23 @@ def render_semiconductor_app() -> None:
     # TAB 1: 3D CAD Interactive DRAM Viewer
     # ==========================================================================
     if active_tab == "🧊 3D DRAM 구조 (CAD)":
-        st.caption(
-            "CATIA/CAD 스타일 **WebGL 3D 뷰어**입니다. **3D 부품 · 왼쪽 레이어 이름 · 우측 1T1C 등가회로도** 중 어디든 클릭하면 "
-            "3D와 회로도가 동시에 하이라이트되며 **⚡ 회로 동작 원리 · 전기적 파라미터 · 소재 · 공정 · 불량** 설명이 표시됩니다."
-        )
-        components.html(build_dram_3d_cad_html(height_px=760), height=770, scrolling=False)
+        hdr_l, hdr_r = st.columns([3.4, 1.2], vertical_alignment="center")
+        with hdr_l:
+            st.caption(
+                "우측 상단 **`⛶ 전체화면 / ↗ 새 창`**으로 모니터 가득 볼 수 있고, **`🔥 NIT/POLY · 💎 NIT · 🟣 POLY`** 버튼으로 "
+                "**Furnace(LP-CVD) 막질만 즉시 하이라이트**할 수 있습니다. (3D 부품 · 레이어 · 회로도 어디든 클릭 연동)"
+            )
+        with hdr_r:
+            cad_size_lbl = st.radio(
+                "뷰어 크기",
+                options=["기본 (760px)", "대형 (960px)"],
+                index=0,
+                horizontal=True,
+                label_visibility="collapsed",
+                key="semi_cad_height",
+            )
+        cad_h = 960 if "960" in cad_size_lbl else 760
+        components.html(build_dram_3d_cad_html(height_px=cad_h), height=cad_h + 10, scrolling=False)
 
         with st.expander("🎓 3분 만에 이해하는 DRAM 원리 (기계공학·물탱크 비유 입문 가이드)", expanded=False):
             st.markdown(
@@ -141,11 +153,11 @@ def render_semiconductor_app() -> None:
         )
         st.markdown(render_process_pipeline_strip_html(), unsafe_allow_html=True)
 
-        fc1, fc2 = st.columns([2.2, 1.4], gap="small")
+        fc1, fc2 = st.columns([2.5, 1.2], gap="small")
         with fc1:
             phase_filter = st.radio(
                 "공정 구간 필터",
-                options=["전체", "FEOL", "MOL", "CAP", "BEOL", "PKG"],
+                options=["전체", "🔥 NIT/POLY 담당만", "FEOL", "MOL", "CAP", "BEOL", "PKG"],
                 index=0,
                 horizontal=True,
                 label_visibility="collapsed",
@@ -161,13 +173,18 @@ def render_semiconductor_app() -> None:
 
         filtered_steps = [
             s for s in DRAM_PROCESS_STEPS
-            if (phase_filter == "전체" or s["phase"] == phase_filter)
+            if (
+                phase_filter == "전체"
+                or (phase_filter == "🔥 NIT/POLY 담당만" and bool(s.get("furnace_roles")))
+                or s["phase"] == phase_filter
+            )
             and (
                 not flow_kw
                 or flow_kw in s["code"].lower()
                 or flow_kw in s["title"].lower()
                 or flow_kw in s["materials"].lower()
                 or flow_kw in s["defects"].lower()
+                or flow_kw in s.get("furnace_note", "").lower()
                 or flow_kw in " ".join(s["sub_steps"]).lower()
             )
         ]
