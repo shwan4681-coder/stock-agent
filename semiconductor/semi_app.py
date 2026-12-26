@@ -9,12 +9,12 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import semiconductor.dram_3d_viewer as _dram_3d_mod
-if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s8_skhynix_terms":
+if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s9_deep_nit_snc2_lp":
     importlib.reload(_dram_3d_mod)
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s6_visual_cutaways":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s7_deep_nit_engineering":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
@@ -22,6 +22,7 @@ from semiconductor.process_flow import (
     render_full_dram_cutaway_html,
     render_glossary_html,
     render_nextgen_roadmap_html,
+    render_nit_deep_dive_html,
     render_process_pipeline_strip_html,
     render_process_step_cards_html,
     render_skhynix_term_compare_html,
@@ -51,7 +52,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s12_numeric_spot_xaxis"
+SEMI_APP_REV = "s13_deep_nit_lab"
 
 
 def render_semiconductor_app() -> None:
@@ -204,6 +205,7 @@ def render_semiconductor_app() -> None:
             )
         ]
         st.markdown(render_process_step_cards_html(filtered_steps), unsafe_allow_html=True)
+        st.markdown(render_nit_deep_dive_html(), unsafe_allow_html=True)
         st.markdown(render_skhynix_term_compare_html(), unsafe_allow_html=True)
         st.markdown(render_nextgen_roadmap_html(), unsafe_allow_html=True)
         st.markdown(render_defect_matrix_html(), unsafe_allow_html=True)

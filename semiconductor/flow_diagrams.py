@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 
-DIAGRAM_REV = "d1_skhynix_color_cutaways"
+DIAGRAM_REV = "d2_snc2_lp_nit_cutaways"
 
 _FONT = "-apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', 'Apple SD Gothic Neo', sans-serif"
 
@@ -88,11 +88,11 @@ def build_full_dram_cutaway_svg() -> str:
         (138, "#f472b6", "PL (Plate) · SiGe/Poly Gap-fill", 545, 138),
         (170, "#22d3ee", "Supporter · 3단 SiN 지지망", 545, 170),
         (206, "#34d399", "SN (TiN) · Diel (ZAZ) 고종횡비", 470, 206),
-        (246, "#d8b4fe", "SNLP (LP) · 벌집 랜딩 패드", 482, 246),
-        (274, "#a855f7", "SNC2 (W/Mo) · TiSi₂ 오믹", 468, 274),
+        (246, "#22d3ee", "SNLP · LP Iso / SN ESL SiN", 482, 246),
+        (274, "#22d3ee", "SNC2 · Fence / Spacer SiN", 462, 274),
         (298, "#f472b6", "SNC1 · In-situ Doped Poly/SiP", 468, 298),
-        (326, "#ef4444", "GBL (BL) · SiN Cap · Air-Gap", 358, 326),
-        (354, "#f472b6", "BLC · ACT 중앙 연결 (Poly/SiP)", 320, 354),
+        (326, "#22d3ee", "GBL · SAC Cap · NAN Seal SiN", 358, 326),
+        (354, "#f472b6", "BLC · Poly/SiP + SiN Liner", 320, 354),
         (382, "#fbbf24", "BG (매립 WL) · Dual-WF · SiN Cap", 408, 376),
         (408, "#22d3ee", "ISO (SiN Liner) · ACT · P-Si Sub", 545, 404),
     ]
@@ -115,7 +115,7 @@ def build_full_dram_cutaway_svg() -> str:
       <text x="628" y="365" fill="#f8fafc" font-size="10.5" font-weight="800">🔥 Furnace (LP-CVD) 하이라이트 색상</text>
       <rect x="628" y="375" width="12" height="12" rx="3" fill="#22d3ee" filter="url(#glowCyan)"/>
       <text x="646" y="385" fill="#67e8f9" font-size="10.5" font-weight="700">NIT (SiN)</text>
-      <text x="706" y="385" fill="#cbd5e1" font-size="9.5">ISO Liner · BG/BL Cap · Supporter</text>
+      <text x="706" y="385" fill="#cbd5e1" font-size="9.0">ISO · BG/BL · SNC2 Fence · LP ESL · Sup</text>
       <rect x="628" y="392" width="12" height="12" rx="3" fill="#f472b6" filter="url(#glowMag)"/>
       <text x="646" y="402" fill="#f9a8d4" font-size="10.5" font-weight="700">POLY</text>
       <text x="684" y="402" fill="#cbd5e1" font-size="9.5">BG GIDL · BLC · SNC1 · PL SiGe</text>
@@ -158,23 +158,30 @@ def build_full_dram_cutaway_svg() -> str:
       <rect x="356" y="347" width="44" height="8" fill="url(#nitGrad)"/>
       <text x="378" y="373" text-anchor="middle" fill="#1c1917" font-size="7.5" font-weight="800">BG</text>
 
-      <!-- BLC (Center Bit Line Contact) -->
+      <!-- BLC (Center Bit Line Contact + Sidewall SiN Liner) -->
       <rect x="275" y="324" width="36" height="25" fill="url(#polyGrad)"/>
+      <line x1="274" y1="324" x2="274" y2="349" stroke="#22d3ee" stroke-width="2.6" filter="url(#glowCyan)"/>
+      <line x1="312" y1="324" x2="312" y2="349" stroke="#22d3ee" stroke-width="2.6" filter="url(#glowCyan)"/>
       <rect x="275" y="322" width="36" height="4" fill="#f5d0fe"/>
 
-      <!-- GBL (BL) + Air-Gap + SiN SAC Cap -->
-      <rect x="249" y="294" width="16" height="36" rx="3" fill="rgba(103,232,249,0.16)" stroke="#67e8f9" stroke-width="1.2" stroke-dasharray="3,2"/>
-      <rect x="321" y="294" width="16" height="36" rx="3" fill="rgba(103,232,249,0.16)" stroke="#67e8f9" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <!-- GBL (BL) + NAN(SiN-Air-SiN) + Air-Gap Sealing SiN + SiN SAC Cap -->
+      <rect x="249" y="294" width="16" height="36" rx="3" fill="rgba(103,232,249,0.16)" stroke="#22d3ee" stroke-width="2.2" filter="url(#glowCyan)"/>
+      <rect x="321" y="294" width="16" height="36" rx="3" fill="rgba(103,232,249,0.16)" stroke="#22d3ee" stroke-width="2.2" filter="url(#glowCyan)"/>
       <rect x="267" y="308" width="52" height="18" rx="2" fill="#ef4444"/>
       <rect x="267" y="294" width="52" height="14" rx="2" fill="url(#nitGrad)"/>
       <text x="293" y="321" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">GBL</text>
       <text x="293" y="304" text-anchor="middle" fill="#083344" font-size="7.5" font-weight="800">SiN Cap</text>
 
-      <!-- Left & Right Split Contacts: SNC1 -> TiSi2 -> SNC2 -> SNLP(LP) -->
+      <!-- SNLP Isolation & SN ESL SiN layer across y=240..256 -->
+      <rect x="38" y="240" width="510" height="16" fill="url(#nitGrad)" opacity="0.58"/>
+
+      <!-- Left & Right Split Contacts: SNC1 -> TiSi2 -> SNC2 (+ Spacer/Fence SiN) -> SNLP(LP) -->
       <!-- Left -->
       <rect x="128" y="290" width="32" height="58" fill="url(#polyGrad)"/>
       <rect x="126" y="286" width="36" height="5" fill="#f5d0fe"/>
       <rect x="128" y="256" width="32" height="30" fill="#a855f7"/>
+      <line x1="126" y1="256" x2="126" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
+      <line x1="162" y1="256" x2="162" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
       <polygon points="108,240 180,240 172,256 116,256" fill="#d8b4fe"/>
       <text x="144" y="322" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC1</text>
       <text x="144" y="274" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC2</text>
@@ -183,6 +190,8 @@ def build_full_dram_cutaway_svg() -> str:
       <rect x="426" y="290" width="32" height="58" fill="url(#polyGrad)"/>
       <rect x="424" y="286" width="36" height="5" fill="#f5d0fe"/>
       <rect x="426" y="256" width="32" height="30" fill="#a855f7"/>
+      <line x1="424" y1="256" x2="424" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
+      <line x1="460" y1="256" x2="460" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
       <polygon points="406,240 478,240 470,256 414,256" fill="#d8b4fe"/>
       <text x="442" y="322" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC1</text>
       <text x="442" y="274" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC2</text>
@@ -337,24 +346,28 @@ def build_step_diagram_svg(step_no: int) -> str:
           <text x="154" y="179" text-anchor="middle" fill="#fef3c7" font-size="8" font-weight="800">BG</text>
           <text x="306" y="179" text-anchor="middle" fill="#fef3c7" font-size="8" font-weight="800">BG</text>
           <text x="230" y="198" text-anchor="middle" fill="#bfdbfe" font-size="9" font-weight="700">ACT (중앙 BLC 접점)</text>
-          <!-- BLC split plug -->
+          <!-- BLC split plug + Sidewall SiN Liner -->
           <rect x="206" y="128" width="48" height="36" fill="url(#polyGrad)"/>
+          <line x1="204" y1="128" x2="204" y2="164" stroke="#22d3ee" stroke-width="3.2" filter="url(#glowCyan)"/>
+          <line x1="256" y1="128" x2="256" y2="164" stroke="#22d3ee" stroke-width="3.2" filter="url(#glowCyan)"/>
           <rect x="204" y="122" width="52" height="6" fill="#f5d0fe"/>
           <text x="230" y="150" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">BLC</text>
-          <text x="295" y="148" fill="#f9a8d4" font-size="8.5" font-weight="700">← Poly/SiP</text>
-          <!-- GBL stack -->
-          <rect x="148" y="60" width="34" height="66" rx="4" fill="rgba(103,232,249,0.16)" stroke="#67e8f9" stroke-width="1.5" stroke-dasharray="4,2"/>
-          <rect x="278" y="60" width="34" height="66" rx="4" fill="rgba(103,232,249,0.16)" stroke="#67e8f9" stroke-width="1.5" stroke-dasharray="4,2"/>
-          <text x="165" y="94" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-weight="800">Air</text>
-          <text x="165" y="104" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-weight="800">Gap</text>
-          <text x="295" y="94" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-weight="800">Air</text>
-          <text x="295" y="104" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-weight="800">Gap</text>
+          <text x="266" y="148" fill="#67e8f9" font-size="8.2" font-weight="700">← SiN Liner + Poly</text>
+          <!-- GBL stack + NAN(SiN-Air-SiN) + Air-Gap Sealing SiN -->
+          <rect x="148" y="60" width="34" height="66" rx="4" fill="rgba(103,232,249,0.16)" stroke="#22d3ee" stroke-width="2.6" filter="url(#glowCyan)"/>
+          <rect x="278" y="60" width="34" height="66" rx="4" fill="rgba(103,232,249,0.16)" stroke="#22d3ee" stroke-width="2.6" filter="url(#glowCyan)"/>
+          <rect x="146" y="56" width="38" height="7" rx="2" fill="url(#nitGrad)"/>
+          <rect x="276" y="56" width="38" height="7" rx="2" fill="url(#nitGrad)"/>
+          <text x="165" y="94" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-weight="800">NAN</text>
+          <text x="165" y="104" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-weight="800">Air</text>
+          <text x="295" y="94" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-weight="800">NAN</text>
+          <text x="295" y="104" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-weight="800">Air</text>
           <rect x="184" y="92" width="92" height="30" rx="2" fill="#ef4444"/>
           <rect x="184" y="58" width="92" height="34" rx="2" fill="url(#nitGrad)"/>
           <text x="230" y="111" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">GBL (W / Mo)</text>
           <text x="230" y="79" text-anchor="middle" fill="#083344" font-size="9.5" font-weight="800">SiN Cap (SAC)</text>
-          <text x="230" y="258" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="700">
-            <tspan fill="#f9a8d4">🟣 BLC Poly/SiP</tspan>  ·  <tspan fill="#67e8f9">💎 BL SiN Cap (방패막 · WER 핵심)</tspan>
+          <text x="230" y="258" text-anchor="middle" fill="#e2e8f0" font-size="8.8" font-weight="700">
+            <tspan fill="#f9a8d4">🟣 BLC Poly/SiP</tspan> · <tspan fill="#67e8f9">💎 BLC Liner + BL Cap + NAN Sealing SiN</tspan>
           </text>
         """
     elif step_no == 4:
@@ -371,27 +384,37 @@ def build_step_diagram_svg(step_no: int) -> str:
           <rect x="20" y="116" width="48" height="32" fill="url(#nitGrad)" opacity="0.82"/>
           <rect x="392" y="148" width="48" height="32" fill="#ef4444" opacity="0.78"/>
           <rect x="392" y="116" width="48" height="32" fill="url(#nitGrad)" opacity="0.82"/>
-          <!-- Left Split Contact -->
+          <!-- LP Isolation & SN ESL SiN filling recess trenches between SNLP pads -->
+          <rect x="20" y="48" width="420" height="40" rx="3" fill="url(#nitGrad)" opacity="0.45"/>
+          <rect x="174" y="54" width="112" height="38" rx="3" fill="url(#nitGrad)" filter="url(#glowCyan)"/>
+          <text x="230" y="72" text-anchor="middle" fill="#083344" font-size="8.2" font-weight="900">LP Iso &amp; ESL SiN</text>
+          <!-- Left Split Contact + SNC2 Sidewall/Fence SiN -->
           <rect x="102" y="138" width="58" height="68" fill="url(#polyGrad)"/>
           <rect x="98" y="130" width="66" height="8" fill="#f5d0fe"/>
           <rect x="102" y="84" width="58" height="46" fill="#a855f7"/>
-          <polygon points="74,56 186,56 172,84 88,84" fill="#d8b4fe"/>
+          <line x1="99" y1="84" x2="99" y2="132" stroke="#22d3ee" stroke-width="4" filter="url(#glowCyan)"/>
+          <line x1="163" y1="84" x2="163" y2="132" stroke="#22d3ee" stroke-width="4" filter="url(#glowCyan)"/>
+          <polygon points="74,56 182,56 170,84 88,84" fill="#d8b4fe"/>
           <text x="131" y="176" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">SNC1</text>
           <text x="131" y="111" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">SNC2</text>
           <text x="131" y="74" text-anchor="middle" fill="#3b0764" font-size="9.5" font-weight="800">SNLP (LP)</text>
-          <!-- Right Split Contact -->
+          <!-- Right Split Contact + SNC2 Sidewall/Fence SiN -->
           <rect x="300" y="138" width="58" height="68" fill="url(#polyGrad)"/>
           <rect x="296" y="130" width="66" height="8" fill="#f5d0fe"/>
           <rect x="300" y="84" width="58" height="46" fill="#a855f7"/>
-          <polygon points="274,56 386,56 372,84 288,84" fill="#d8b4fe"/>
+          <line x1="297" y1="84" x2="297" y2="132" stroke="#22d3ee" stroke-width="4" filter="url(#glowCyan)"/>
+          <line x1="361" y1="84" x2="361" y2="132" stroke="#22d3ee" stroke-width="4" filter="url(#glowCyan)"/>
+          <polygon points="278,56 386,56 372,84 288,84" fill="#d8b4fe"/>
           <text x="329" y="176" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">SNC1</text>
           <text x="329" y="111" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">SNC2</text>
           <text x="329" y="74" text-anchor="middle" fill="#3b0764" font-size="9.5" font-weight="800">SNLP (LP)</text>
-          <!-- TiSi2 label -->
-          <text x="230" y="99" text-anchor="middle" fill="#f5d0fe" font-size="8.2" font-weight="800">TiSi₂ / TiN 오믹 계면</text>
-          <line x1="164" y1="134" x2="188" y2="105" stroke="#f5d0fe" stroke-width="1"/>
-          <line x1="296" y1="134" x2="272" y2="105" stroke="#f5d0fe" stroke-width="1"/>
-          <text x="230" y="258" text-anchor="middle" fill="#f9a8d4" font-size="9.2" font-weight="700">🟣 SNC1 = In-situ Doped Poly/SiP (저손상·tREF 보호 · Void-Free)</text>
+          <!-- SNC2 Fence / Spacer SiN callout -->
+          <text x="230" y="106" text-anchor="middle" fill="#67e8f9" font-size="8.2" font-weight="800">SNC2 Fence·Spacer SiN</text>
+          <line x1="165" y1="108" x2="182" y2="104" stroke="#22d3ee" stroke-width="1.2"/>
+          <line x1="295" y1="108" x2="278" y2="104" stroke="#22d3ee" stroke-width="1.2"/>
+          <text x="230" y="258" text-anchor="middle" fill="#e2e8f0" font-size="8.7" font-weight="700">
+            <tspan fill="#f9a8d4">🟣 SNC1 Poly/SiP</tspan> · <tspan fill="#67e8f9">💎 SNC2 Fence/Spacer SiN + SNLP Iso/ESL SiN</tspan>
+          </text>
         """
     elif step_no == 5:
         body = """

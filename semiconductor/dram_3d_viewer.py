@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-VIEWER_3D_REV = "s8_skhynix_terms"
+VIEWER_3D_REV = "s9_deep_nit_snc2_lp"
 
 
 def build_dram_3d_cad_html(height_px: int = 760) -> str:
@@ -529,9 +529,9 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       analogy: "땅속 밸브(ACT 중앙)와 지상의 긴 수도관(BL)을 수직으로 바로 꽂아주는 ‘엘보 피팅(직결 파이프)’입니다. 최신 1b/1c nm에서는 아랫부분은 실리콘과 부드럽게 붙는 재질(BLC1), 윗부분은 흐름이 빠른 금속(BLC2)으로 2단 구성해 손상과 마찰을 모두 줄입니다.",
       circuitRole: "전류가 지나가는 첫 번째 수직 통로입니다. 이 연결부의 마찰(접촉 저항 R_c)이 크면 물탱크에 물을 채우거나 빼는 속도가 느려져 메모리 반응 속도(tRCD, tWR 타이밍)가 떨어집니다. 바로 옆 SNC1이나 아래 BG와 아주 가깝기 때문에 절연 간격이 핵심입니다.",
       elecParams: "접촉 저항(R_c) 최소화 · 속도 지표(tRCD/tWR) 직결 · 옆 콘택과 쇼트(합선) 방지",
-      material: "하부 Poly-Si(SiP) + 중간 오믹 계면(TiSi₂/TiN) + 상부 W 금속 플러그",
-      process: "수직 구멍 뚫기 → 내부 세정 → BLC1/BLC2 분할 채움 → 상면 연마(CMP)",
-      furnaceInfo: "🟣 POLY 담당: Active 실리콘에 직접 닿는 하부 In-situ Doped Poly-Si(SiP) 플러그를 증착합니다. 좁은 구멍 안쪽까지 인(P) 도핑 농도를 균일하게 채워야 접촉 저항(R_c)과 tREF 누수가 동시에 잡힙니다.",
+      material: "하부 Poly-Si(SiP) + 중간 오믹 계면(TiSi₂/TiN) + 상부 W 플러그 + 측벽 SiN Liner",
+      process: "수직 구멍 뚫기 → 측벽 SiN Liner 증착/에치백 → BLC1(Poly)/BLC2(W) 분할 채움 → CMP",
+      furnaceInfo: "🟣 POLY + 💎 NIT 담당: ① 하부 In-situ Doped Poly-Si(SiP) 플러그로 저손상 접합·저항(R_c)을 확보하고, ② 홀 측벽에 초박막 BLC Sidewall SiN Liner를 입혀 바로 옆 SNC1과의 누설·단락(BLC-SNC Short) 및 산화 침투를 차단합니다.",
       defect: "구멍 위치가 비뚤어지면(Misalign) 옆 밸브나 SNC1과 합선(Short)되거나, 바닥 접촉이 좁아져 저항이 급증합니다.",
       desc: "Active 중앙과 Bit Line을 수직으로 직결하는 첫 번째 콘택입니다."
     },
@@ -545,9 +545,9 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       analogy: "아파트 복도처럼 길게 뻗어 수천 개 물탱크(셀)가 같이 연결된 ‘메인 수도관’입니다. 관 양옆에 절연벽 대신 빈 공기층(Air-Gap)을 넣어 옆 수도관과 간섭(진동·전자기 결합)이 생기지 않게 띄워놓습니다.",
       circuitRole: "평소에 기준 수압(VDD의 절반 = 0.5V 안팎)으로 절반만 채워둡니다. 밸브(BG)가 열리면 물탱크(SN)와 수도관(BL)의 물이 섞이며 수위가 살짝 올라가거나 내려가는데(전하 공유, Charge Sharing), 이 미세한 높이 변화(ΔV)를 끝단의 초고감도 센서(Sense Amp)가 키워서 ‘1’과 ‘0’을 읽습니다. 수도관 자체가 머금는 불필요한 물 부피(기생용량 C_BL)가 작을수록 수위 변화(ΔV)가 커져 읽기 쉬워지므로 Air-Gap(공기층, 간섭 최소)을 씁니다. 배관 저항을 줄이기 위해 텅스텐(W)에서 몰리브덴(Mo)/루테늄(Ru)으로 갈아타는 중입니다.",
       elecParams: "읽기 신호 ΔV = [탱크 용량 ÷ (탱크+배관 용량)] × 절반 전압 · C_BL(배관 간섭) ↓ · R_BL(마찰) ↓",
-      material: "TiN + 텅스텐(W, 차세대 Mo/Ru) + Air-Gap(공기 단열층) + SiN 보호 뚜껑",
-      process: "배선층 적층 → BG와 90° 직교 방향으로 정밀 패터닝/식각 → 옆벽 공기층(Air-Gap) 형성",
-      furnaceInfo: "💎 NIT 담당: BL 상단 SiN Capping(SAC 방패막). 이후 SNC2 구멍을 뚫을 때 BL 금속이 깎이지 않도록 버텨줘야 하므로 치밀한 막질과 낮은 습식/건식 식각률(WER)이 핵심입니다.",
+      material: "TiN + 텅스텐(W, 차세대 Mo/Ru) + NAN(SiN-Air-SiN) 다중 스페이서 + 상단 SAC SiN Cap",
+      process: "배선층·SiN Cap 적층 → BG와 90° 직교 식각 → N-O-N 스페이서 증착 후 중간 산화막 제거(Air-Gap) & 상단 SiN 봉인",
+      furnaceInfo: "💎 NIT 핵심 복합 공정: ① 상단 두꺼운 GBL Capping SiN(SAC 식각 방패막), ② 측벽 N-O-N → N-A-N(내측 SiN · Air-Gap · 외측 SiN/Low-k SiBN·SiCN) 초박막 다중 스페이서, ③ 공기 터널 상단을 덮어 밀봉하는 Air-Gap Sealing SiN까지 고난도 NIT 공정이 집중됩니다.",
       defect: "옆 SNC2와 합선(BL-SNC Bridge)되거나 Air-Gap이 무너지면 신호 크기(Sensing Margin)가 줄어 0과 1을 헷갈립니다.",
       desc: "셀의 미세 전하를 Sense Amp로 전달하는 핵심 신호 배관입니다."
     },
@@ -577,9 +577,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       analogy: "완충 어댑터(SNC1) 위로 끼우는 ‘매끈한 대구경 스테인리스 직관(금속)’입니다. 두 파이프가 만나는 이음새에 전기가 잘 통하게 하는 특수 용접층(TiSi₂ 실리사이드)을 얇게 발라 마찰 저항을 확 낮춥니다.",
       circuitRole: "SNC1에서 상부 랜딩패드(LP)까지를 저항 낮은 금속(W 또는 차세대 Mo)으로 이어주는 고속 통로입니다. BL 양옆 틈이 너무 좁아서 일반 드릴 대신, BL 뚜껑(SiN Cap)이 깎이지 않는 특수 식각액으로 저절로 구멍을 맞히는 ‘자가정렬 식각(SAC)’ 기술을 씁니다.",
       elecParams: "직렬 저항(R_SNC2) 최소 · SNC1↔SNC2 계면 오믹 접합 · BL–SNC2 단락 방지(SAC 마진)",
-      material: "Ti/TiN (TiSi₂ 이음새) + 저저항 텅스텐(W, 차세대 Mo)",
-      process: "상부 SAC 식각 → 얇은 산화막 완전 제거 → Ti/TiN 코팅 → 금속 채움 → CMP 평탄화",
-      defect: "SNC1과 SNC2 사이 이음새에 눈에 안 보이는 산화막이 남으면 저항이 치솟아(Open성 불량) 물탱크 충전이 안 됩니다.",
+      material: "Ti/TiN (TiSi₂ 이음새) + W/Mo 플러그 + SNC Fence SiN + SNC2 Sidewall/Sealing SiN",
+      process: "BL 사이 골짜기에 SNC Fence SiN 칸막이 매립 → 상부 SAC 식각 → SNC2 측벽 SiN Spacer & Air-Gap Sealing → Ti/TiN + W/Mo 채움 → CMP",
+      furnaceInfo: "💎 NIT 핵심 담당 (SNC2 구간): ① SNC Fence SiN — GBL 사이 긴 골짜기를 앞뒤 셀별로 뚝뚝 끊어 개별 콘택 홀로 분리하는 절연 칸막이 질화막(좁은 틈 Void-Free 매립 & SAC 식각 내성 필수), ② SNC2 Sidewall Spacer & Air-Gap Sealing SiN — SNC2 금속(W/Mo)과 세정액이 옆 BL Air-Gap으로 침투하지 못하게 막고 기생용량(C_BL-SNC)을 낮추는 초박막 질화막(SiN / Low-k SiBN·SiCN).",
+      defect: "Fence SiN 내부 Void나 측벽 SiN 손상 시 앞뒤 SNC끼리 붙거나 BL Air-Gap이 뚫려 치명적 쇼트가 나며, 계면 산화막 잔류 시 저항이 치솟습니다.",
       desc: "SNC1과 랜딩패드(LP)를 저저항 금속으로 잇는 2단 콘택입니다."
     },
     lp: {
@@ -592,9 +593,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       analogy: "좁고 비스듬하게 올라온 파이프(SNC2) 위에 넓고 평평한 ‘철골 받침판(베이스 플레이트)’을 조금씩 엇갈리게 얹어, 그 위에 굵은 원통 물탱크(SN)들을 벌집처럼 가장 빽빽하게 세울 수 있게 해주는 변환 플레이트입니다.",
       circuitRole: "회로상으로는 SNC2와 SN을 이어주는 단순한 금속 노드이지만, 기하학적으로 매우 중요합니다. 위쪽의 거대한 물탱크(SN)가 쓰러지지 않고 정확히 얹히도록 접착 면적을 넓혀주며, 옆 패드와 닿아 합선(Bridge)되지 않도록 EUV 노광으로 정밀하게 깎아냅니다.",
       elecParams: "패드 간 절연거리 확보 · 정렬 오차(Overlay) < 1.5nm (머리카락 굵기의 5만분의 1)",
-      material: "텅스텐(W) / TiN 금속 + 층간 절연막",
-      process: "금속 증착 → EUV 초미세 노광 → 식각 → 빈틈 절연막 채움 및 평탄화",
-      defect: "옆 패드와 붙어버리면(LP Bridge) 물탱크 2개가 합선돼 두 셀의 데이터가 똑같이 섞여버립니다.",
+      material: "텅스텐(W) / TiN 패드 + LP Isolation SiN + 상부 SN ESL(식각정지막) SiN",
+      process: "금속 증착 → EUV 벌집 패터닝 & 상부 SNC2 일부까지 분리 홈(Recess) 식각 → LP Isolation SiN 빈틈 매립/CMP → SN ESL SiN 증착",
+      furnaceInfo: "💎 NIT 핵심 담당 (SNLP~SNC2 상단 분리): ① LP Isolation SiN — EUV로 쪼갠 벌집 패드(SNLP) 사이와 상부 SNC2 리세스 홈을 빈틈(Seam/Void) 없이 꽉 채워 인접 패드 간 브릿지를 원천 차단합니다. ② SN ESL(Etch Stop Layer) SiN — 바로 위 60:1 SN 초고종횡비 식각과 Mold 불산(HF) 습식 Dip-out 때 약품이 하부 SNC2/GBL로 절대 뚫고 내려오지 못하게 막는 최후의 방수 바닥판입니다.",
+      defect: "LP Isolation SiN 갭필 중 미세 Void가 남으면 옆 패드와 합선(LP Bridge)되거나, 후속 SN 습식 세정액이 스며들어 하부 배선이 녹아내립니다.",
       desc: "좁은 SNC2 간격을 벌집형 커패시터 배열로 넓혀주는 금속 받침판입니다."
     },
     sn: {
@@ -785,11 +787,11 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     { key: "iso",   name: "ISO · 소자분리막",      color: "#38bdf8", step: 2, explodeY: -1.00, defaultPart: "iso",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
     { key: "act",   name: "ACT · 6F² Saddle-Fin", color: "#2563eb", step: 2, explodeY: -0.50, defaultPart: "act",   ftags: [],             group: new THREE.Group(), visible: true },
     { key: "bg",    name: "BG · 매립 게이트(WL)",  color: "#f59e0b", step: 3, explodeY:  0.35, defaultPart: "bg",    ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
-    { key: "blc",   name: "BLC · 비트라인 콘택",   color: "#fb7185", step: 4, explodeY:  1.15, defaultPart: "blc",   ftags: ["poly"],       group: new THREE.Group(), visible: true },
+    { key: "blc",   name: "BLC · 비트라인 콘택",   color: "#fb7185", step: 4, explodeY:  1.15, defaultPart: "blc",   ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
     { key: "bl",    name: "GBL(BL) · 셀 비트라인", color: "#ef4444", step: 4, explodeY:  1.85, defaultPart: "bl",    ftags: ["nit"],        group: new THREE.Group(), visible: true },
     { key: "snc1",  name: "SNC1 · 하부 Poly 콘택", color: "#7c3aed", step: 5, explodeY:  2.55, defaultPart: "snc1",  ftags: ["poly"],       group: new THREE.Group(), visible: true },
-    { key: "snc2",  name: "SNC2 · 상부 금속 콘택", color: "#a855f7", step: 5, explodeY:  3.25, defaultPart: "snc2",  ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "lp",    name: "SNLP(LP) · 랜딩 패드",  color: "#d8b4fe", step: 5, explodeY:  3.95, defaultPart: "lp",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "snc2",  name: "SNC2 · 상부 금속 콘택", color: "#a855f7", step: 5, explodeY:  3.25, defaultPart: "snc2",  ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "lp",    name: "SNLP(LP) · 랜딩 패드",  color: "#d8b4fe", step: 5, explodeY:  3.95, defaultPart: "lp",    ftags: ["nit"],        group: new THREE.Group(), visible: true },
     { key: "sn",    name: "SN · CAP 하부전극",     color: "#10b981", step: 6, explodeY:  4.85, defaultPart: "sn",    ftags: [],             group: new THREE.Group(), visible: true },
     { key: "zaz",   name: "Diel(ZAZ) · 고유전막",  color: "#22d3ee", step: 6, explodeY:  5.35, defaultPart: "zaz",   ftags: [],             group: new THREE.Group(), visible: true },
     { key: "sup",   name: "Supporter · 3단 지지망",color: "#2dd4bf", step: 6, explodeY: 5.85, defaultPart: "sup",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
@@ -906,16 +908,21 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   });
   layerMap.bg.group.add(makeLabel("BG (WL / PWL)", 3.8, 0.85, 4.9, "#f59e0b"));
 
-  // 4. BL / BLC + Air-Gap Spacers (k≈1.0 cyan pockets)
+  // 4. BL / BLC + Sidewall SiN Liner + NAN(SiN-Air-SiN) Spacers & Air-Gap Sealing SiN
   const blcMat = makeMat(0xfb7185, { roughness: 0.28, metalness: 0.72, furnaceTag: "poly" });
+  const blcNitMat = makeMat(0x22d3ee, { transparent: true, opacity: 0.34, roughness: 0.24, metalness: 0.16, furnaceTag: "nit" });
   const blMat = makeMat(0xef4444, { roughness: 0.24, metalness: 0.82 });
-  const blSpMat = makeMat(0x67e8f9, { transparent: true, opacity: 0.24, roughness: 0.10, metalness: 0.05 });
+  const blSpMat = makeMat(0x67e8f9, { transparent: true, opacity: 0.20, roughness: 0.10, metalness: 0.05 });
+  const blSpacerNitMat = makeMat(0x06b6d4, { transparent: true, opacity: 0.36, roughness: 0.26, metalness: 0.18, furnaceTag: "nit" });
   const blCapMat = makeMat(0xf87171, { transparent: true, opacity: 0.55, roughness: 0.35, metalness: 0.2, furnaceTag: "nit" });
 
   activeCenters.forEach(ac => {
     const plug = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.20, 0.78, 20), blcMat), "blc");
     plug.position.set(ac.center.x, 0.90, ac.center.z);
     layerMap.blc.group.add(plug);
+    const blcLiner = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.248, 0.228, 0.76, 20, 1, true), blcNitMat), "blc");
+    blcLiner.position.set(ac.center.x, 0.90, ac.center.z);
+    layerMap.blc.group.add(blcLiner);
   });
   layerMap.blc.group.add(makeLabel("BLC", -3.0, 0.95, 2.7, "#fb7185"));
   zCoords.forEach(bz => {
@@ -926,18 +933,28 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     cap.position.set(0, 1.70, bz);
     layerMap.bl.group.add(cap);
     [-0.28, 0.28].forEach(off => {
-      const sp = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.62, 0.16), blSpMat), "bl");
-      sp.position.set(0, 1.52, bz + off);
+      const sp = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.58, 0.14), blSpMat), "bl");
+      sp.position.set(0, 1.50, bz + off);
       layerMap.bl.group.add(sp);
+      // Outer NAN SiN wall + top Air-Gap Sealing SiN cap
+      const outerZ = bz + (off < 0 ? off - 0.085 : off + 0.085);
+      const nanWall = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.64, 0.03), blSpacerNitMat), "bl");
+      nanWall.position.set(0, 1.52, outerZ);
+      layerMap.bl.group.add(nanWall);
+      const sealCap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.05, 0.18), blSpacerNitMat), "bl");
+      sealCap.position.set(0, 1.825, bz + off);
+      layerMap.bl.group.add(sealCap);
     });
   });
   layerMap.bl.group.add(makeLabel("GBL (BL)", 4.6, 1.55, 2.0, "#ef4444"));
 
-  // 5. SNC1 (lower Poly-Si/SiP) + Ohmic Interface + SNC2 (upper W/Mo) + LP (each in own layer)
+  // 5. SNC1 (lower Poly-Si/SiP) + Ohmic Interface + SNC2 (upper W/Mo + Fence/Spacer SiN) + SNLP (+ LP Iso & SN ESL SiN)
   const snc1Mat = makeMat(0x7c3aed, { roughness: 0.34, metalness: 0.45, furnaceTag: "poly" });
   const ohmicMat = makeMat(0xe9d5ff, { roughness: 0.18, metalness: 0.92, emissive: 0xc084fc, emissiveIntensity: 0.18 });
   const snc2Mat = makeMat(0xa855f7, { roughness: 0.25, metalness: 0.80 });
+  const snc2NitMat = makeMat(0x22d3ee, { transparent: true, opacity: 0.34, roughness: 0.24, metalness: 0.16, furnaceTag: "nit" });
   const lpMat = makeMat(0xd8b4fe, { roughness: 0.20, metalness: 0.88 });
+  const lpNitMat = makeMat(0x06b6d4, { transparent: true, opacity: 0.30, roughness: 0.26, metalness: 0.15, furnaceTag: "nit" });
   const lpPositions = [];
 
   activeCenters.forEach(ac => {
@@ -951,12 +968,26 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       const snc2 = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.175, 0.76, 20), snc2Mat), "snc2");
       snc2.position.set(pt.x, 1.79, pt.z);
       layerMap.snc2.group.add(snc2);
+      // SNC2 Sidewall Spacer / Sealing SiN sleeve
+      const snc2Spacer = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.222, 0.212, 0.74, 20, 1, true), snc2NitMat), "snc2");
+      snc2Spacer.position.set(pt.x, 1.79, pt.z);
+      layerMap.snc2.group.add(snc2Spacer);
       const lp = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.35, 0.28, 6), lpMat), "lp");
       lp.position.set(pt.x, 2.28, pt.z);
       layerMap.lp.group.add(lp);
       lpPositions.push(new THREE.Vector3(pt.x, 2.40, pt.z));
     });
   });
+  // SNC Fence SiN isolation walls partitioning the inter-GBL valley into discrete contact holes
+  [-3.0, -1.5, 0.0, 1.5, 3.0].forEach(fx => {
+    const fence = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.42, 2.82), snc2NitMat), "snc2");
+    fence.position.set(fx, 1.38, 0.0);
+    layerMap.snc2.group.add(fence);
+  });
+  // SNLP Isolation Gap-fill & SN HARC Etch-Stop Layer (ESL) SiN embedding the hexagonal SNLP pads
+  const lpIsoSheet = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.12, 6.2), lpNitMat), "lp");
+  lpIsoSheet.position.set(0, 2.34, 0);
+  layerMap.lp.group.add(lpIsoSheet);
   layerMap.snc1.group.add(makeLabel("SNC1", -4.4, 1.05, 3.0, "#7c3aed"));
   layerMap.snc2.group.add(makeLabel("SNC2", -4.4, 1.85, 3.0, "#a855f7"));
   layerMap.lp.group.add(makeLabel("SNLP", -4.4, 2.45, 3.0, "#d8b4fe"));
@@ -1110,8 +1141,11 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
         const tag = m.userData.furnaceTag;
         const isMatch = (furnaceMode === "both" && (tag === "nit" || tag === "poly")) || (furnaceMode === tag);
         if (isMatch) {
-          m.transparent = (m === supMat || m === plateMat || m === isoLinerMat);
-          m.opacity = m.transparent ? 0.88 : 0.96;
+          m.transparent = (
+            m === supMat || m === plateMat || m === isoLinerMat ||
+            m === blcNitMat || m === blSpacerNitMat || m === snc2NitMat || m === lpNitMat
+          );
+          m.opacity = m.transparent ? 0.86 : 0.96;
           m.emissive.setHex(tag === "nit" ? 0x06b6d4 : 0xec4899);
           m.emissiveIntensity = 0.68;
         } else {
@@ -1162,9 +1196,12 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 
   function renderFurnaceInspector(mode) {
     const nitChips = [
-      { label: "ISO SiN Liner", pid: "iso" },
+      { label: "ISO Liner/Pad SiN", pid: "iso" },
       { label: "BG Flush SiN Cap", pid: "bg" },
-      { label: "GBL SAC SiN Cap", pid: "bl" },
+      { label: "BLC Liner SiN", pid: "blc" },
+      { label: "GBL Cap & NAN SiN", pid: "bl" },
+      { label: "SNC2 Fence·Spacer SiN", pid: "snc2" },
+      { label: "SNLP Iso·ESL SiN", pid: "lp" },
       { label: "3단 SiN Supporter", pid: "sup" },
     ];
     const polyChips = [
