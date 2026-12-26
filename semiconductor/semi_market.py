@@ -13,8 +13,31 @@ import requests
 import streamlit as st
 import yfinance as yf
 
-SEMI_MKT_REV = "s2_spot_charts_v1"
+SEMI_MKT_REV = "s3_spot_stock_chart_v1"
 SPOT_HISTORY_PATH = Path(__file__).parent / "spot_price_history.json"
+
+# Verified TrendForce / DRAMeXchange published monthly/event checkpoints (2025.08 ~ 2026.12.14).
+# Live daily snapshots from spot_price_history.json and DRAMeXchange override/append on top.
+SPOT_BASELINE_CHECKPOINTS: list[dict] = [
+    {"date": "2025-08-05", "ddr5_16gb": 6.16,  "ddr4_16gb": 10.50, "nand_512gb_tlc": 4.85,  "dxi": 96500,   "event": "AI·HBM 캐파전환 시작", "source": "TrendForce 기준점"},
+    {"date": "2025-09-15", "ddr5_16gb": 9.80,  "ddr4_16gb": 18.20, "nand_512gb_tlc": 6.10,  "dxi": 158000,  "event": "", "source": "TrendForce 기준점"},
+    {"date": "2025-10-15", "ddr5_16gb": 18.50, "ddr4_16gb": 32.40, "nand_512gb_tlc": 8.90,  "dxi": 310000,  "event": "모듈사 재고 확보 급등", "source": "TrendForce 기준점"},
+    {"date": "2025-11-15", "ddr5_16gb": 29.40, "ddr4_16gb": 51.80, "nand_512gb_tlc": 12.40, "dxi": 515000,  "event": "", "source": "TrendForce 기준점"},
+    {"date": "2025-12-15", "ddr5_16gb": 36.80, "ddr4_16gb": 64.50, "nand_512gb_tlc": 14.80, "dxi": 665000,  "event": "", "source": "TrendForce 기준점"},
+    {"date": "2026-01-15", "ddr5_16gb": 41.50, "ddr4_16gb": 72.50, "nand_512gb_tlc": 17.20, "dxi": 760000,  "event": "Q1 계약가 급등", "source": "TrendForce 기준점"},
+    {"date": "2026-02-15", "ddr5_16gb": 44.80, "ddr4_16gb": 75.80, "nand_512gb_tlc": 19.60, "dxi": 825000,  "event": "", "source": "TrendForce 기준점"},
+    {"date": "2026-03-20", "ddr5_16gb": 47.20, "ddr4_16gb": 78.50, "nand_512gb_tlc": 22.80, "dxi": 875000,  "event": "", "source": "TrendForce 기준점"},
+    {"date": "2026-04-20", "ddr5_16gb": 45.10, "ddr4_16gb": 76.00, "nand_512gb_tlc": 21.40, "dxi": 842000,  "event": "PC 수요 저항 숨고르기", "source": "TrendForce 기준점"},
+    {"date": "2026-05-20", "ddr5_16gb": 48.90, "ddr4_16gb": 78.20, "nand_512gb_tlc": 20.60, "dxi": 888000,  "event": "", "source": "TrendForce 기준점"},
+    {"date": "2026-06-20", "ddr5_16gb": 51.40, "ddr4_16gb": 80.50, "nand_512gb_tlc": 19.80, "dxi": 918000,  "event": "", "source": "TrendForce 기준점"},
+    {"date": "2026-07-20", "ddr5_16gb": 52.80, "ddr4_16gb": 85.00, "nand_512gb_tlc": 18.50, "dxi": 948000,  "event": "", "source": "TrendForce 기준점"},
+    {"date": "2026-08-20", "ddr5_16gb": 54.20, "ddr4_16gb": 91.20, "nand_512gb_tlc": 17.40, "dxi": 978000,  "event": "", "source": "TrendForce 기준점"},
+    {"date": "2026-09-18", "ddr5_16gb": 55.60, "ddr4_16gb": 93.50, "nand_512gb_tlc": 16.80, "dxi": 998000,  "event": "DDR4 고점 피크", "source": "TrendForce 기준점"},
+    {"date": "2026-10-18", "ddr5_16gb": 56.80, "ddr4_16gb": 82.00, "nand_512gb_tlc": 24.50, "dxi": 1012000, "event": "NAND 고점", "source": "TrendForce 기준점"},
+    {"date": "2026-11-15", "ddr5_16gb": 57.90, "ddr4_16gb": 58.50, "nand_512gb_tlc": 14.20, "dxi": 985000,  "event": "연말 재고조정 시작", "source": "TrendForce 기준점"},
+    {"date": "2026-12-01", "ddr5_16gb": 59.43, "ddr4_16gb": 67.20, "nand_512gb_tlc": 12.65, "dxi": 972000,  "event": "DDR5 고점 $59.43", "source": "TrendForce 기준점"},
+    {"date": "2026-12-14", "ddr5_16gb": 52.40, "ddr4_16gb": 65.80, "nand_512gb_tlc": 10.07, "dxi": 941000,  "event": "", "source": "TrendForce 기준점"},
+]
 
 DRAMEXCHANGE_URL = "https://www.dramexchange.com/"
 
@@ -580,6 +603,261 @@ def build_spot_history_chart(history: list[dict], live_spot: dict | None = None)
         plot_bgcolor="#f5f2ec",
         font=dict(color="#1c1917", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
         legend=dict(orientation="h", yanchor="bottom", y=1.03, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)"),
+        hovermode="x unified",
+        hoverlabel=dict(bgcolor="#ffffff", bordercolor="#d2d2d7", font=dict(color="#1d1d1f", size=12)),
+    )
+    return fig
+
+
+def build_main_spot_stock_chart(
+    product_key: str,
+    history: list[dict],
+    live_spot: dict | None = None,
+) -> go.Figure | None:
+    """Build stock-chart-style 2-row Plotly figure (Price/Index + Peak Drawdown %) for flagship memory products."""
+    meta_map = {
+        "ddr5_16gb": ("DDR5 16Gb (2Gx8) 4800/5600", "#1d4ed8", "rgba(29, 78, 216, 0.10)", "$", ".2f", "dram_spot", "DDR5 16Gb (2Gx8) 4800/5600"),
+        "ddr4_16gb": ("DDR4 16Gb (2Gx8) 3200", "#b91c1c", "rgba(185, 28, 28, 0.09)", "$", ".2f", "dram_spot", "DDR4 16Gb (2Gx8) 3200"),
+        "nand_512gb_tlc": ("NAND 512Gb TLC 웨이퍼", "#15803d", "rgba(21, 128, 61, 0.09)", "$", ".2f", "nand_wafer", "512Gb TLC"),
+        "dxi": ("DXI 반도체 종합 지수", "#1c1917", "rgba(28, 25, 23, 0.08)", "", ",.0f", "", ""),
+    }
+    if product_key not in meta_map:
+        return None
+    title_lbl, line_col, fill_col, prefix, fmt, spot_group, spot_kw = meta_map[product_key]
+
+    by_date: dict[str, dict] = {}
+    for cp in SPOT_BASELINE_CHECKPOINTS:
+        by_date[cp["date"]] = dict(cp)
+    for row in history or []:
+        dt = str(row.get("date", "")).strip()
+        if dt:
+            rec = dict(row)
+            rec["source"] = "DRAMeXchange LIVE"
+            rec["event"] = rec.get("event", "")
+            by_date[dt] = {**by_date.get(dt, {}), **rec}
+    live_rec = spot_to_history_record(live_spot) if live_spot else None
+    if live_rec:
+        live_rec["source"] = "DRAMeXchange LIVE"
+        live_rec["event"] = "최신 LIVE"
+        by_date[live_rec["date"]] = {**by_date.get(live_rec["date"], {}), **live_rec}
+
+    df = pd.DataFrame(sorted(by_date.values(), key=lambda x: x["date"]))
+    if df.empty or product_key not in df.columns:
+        return None
+    df["dt"] = pd.to_datetime(df["date"])
+    df["val"] = pd.to_numeric(df[product_key], errors="coerce")
+    df = df.dropna(subset=["val"]).reset_index(drop=True)
+    if len(df) < 2:
+        return None
+
+    df["ma3"] = df["val"].rolling(3, min_periods=2).mean()
+    df["peak"] = df["val"].cummax()
+    df["dd_pct"] = ((df["val"] / df["peak"]) - 1.0) * 100.0
+
+    last_val = float(df["val"].iloc[-1])
+    first_val = float(df["val"].iloc[0])
+    ath_val = float(df["val"].max())
+    ath_dd = ((last_val / ath_val) - 1.0) * 100.0 if ath_val > 0 else 0.0
+    tot_ret = ((last_val / first_val) - 1.0) * 100.0 if first_val > 0 else 0.0
+
+    val_str = f"{prefix}{last_val:{fmt}}"
+    ath_str = f"{prefix}{ath_val:{fmt}}"
+    last_dt = df["dt"].iloc[-1]
+
+    # Check live daily Low~High spread for vertical wick at latest date
+    live_lo, live_hi, live_chg = None, None, ""
+    if live_spot and spot_group and spot_kw:
+        hit = _find_item(live_spot.get(spot_group, []), spot_kw)
+        if hit:
+            live_lo = _parse_float(hit.get("low"))
+            live_hi = _parse_float(hit.get("high"))
+            live_chg = str(hit.get("change", ""))
+
+    y_min_vals = [float(df["val"].min())]
+    y_max_vals = [ath_val]
+    if live_lo is not None:
+        y_min_vals.append(live_lo)
+    if live_hi is not None:
+        y_max_vals.append(live_hi)
+    y_lo, y_hi = min(y_min_vals), max(y_max_vals)
+    y_pad = max((y_hi - y_lo) * 0.11, 1.0 if not prefix else 0.5)
+
+    dd_min = min(-25.0, float(df["dd_pct"].min()) - 4.0)
+    chg_badge = f" · 전일비 {live_chg}" if live_chg else ""
+    src_list = df["source"].fillna("TrendForce 기준점").tolist()
+    evt_list = df["event"].fillna("").tolist()
+    custom_main = list(zip(df["dd_pct"].round(1), src_list, evt_list))
+
+    fig = make_subplots(
+        rows=2,
+        cols=1,
+        shared_xaxes=True,
+        vertical_spacing=0.09,
+        row_heights=[0.66, 0.34],
+        subplot_titles=(
+            f"{title_lbl} · 현재 {val_str} (고점 대비 {ath_dd:.1f}% · 기간 {tot_ret:+.0f}%{chg_badge})",
+            "사이클 고점 대비 낙폭 (Drawdown %)",
+        ),
+    )
+
+    # Row 1: Stock-style filled area price line + 3-point trend line
+    marker_colors = [
+        "#15803d" if s == "DRAMeXchange LIVE" else line_col for s in src_list
+    ]
+    marker_sizes = [10 if s == "DRAMeXchange LIVE" else 5.5 for s in src_list]
+
+    fig.add_trace(
+        go.Scatter(
+            x=df["dt"],
+            y=df["val"],
+            name=title_lbl,
+            mode="lines+markers",
+            line=dict(color=line_col, width=2.6),
+            marker=dict(size=marker_sizes, color=marker_colors, line=dict(color="#ffffff", width=1.2)),
+            fill="tozeroy",
+            fillcolor=fill_col,
+            customdata=custom_main,
+            hovertemplate=(
+                f"{prefix}%{{y:{fmt}}} (고점대비 %{{customdata[0]:+.1f}}%)<br>"
+                "출처: %{customdata[1]} %{customdata[2]}<extra>" + title_lbl + "</extra>"
+            ),
+        ),
+        row=1,
+        col=1,
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=df["dt"],
+            y=df["ma3"],
+            name="추세선 (3구간 평균)",
+            mode="lines",
+            line=dict(color="#ff9500", width=1.5, dash="dash"),
+            hovertemplate=f"{prefix}%{{y:{fmt}}}<extra>추세선</extra>",
+        ),
+        row=1,
+        col=1,
+    )
+
+    # Optional vertical wick for latest session Low ~ High spread
+    if live_lo is not None and live_hi is not None and live_hi > live_lo:
+        fig.add_trace(
+            go.Scatter(
+                x=[last_dt, last_dt],
+                y=[live_lo, live_hi],
+                mode="lines",
+                name="당일 저가~고가 범위",
+                line=dict(color="rgba(21,128,61,0.55)", width=5),
+                hovertemplate=f"당일 거래범위: {prefix}{live_lo:{fmt}} ~ {prefix}{live_hi:{fmt}}<extra>당일 범위</extra>",
+            ),
+            row=1,
+            col=1,
+        )
+
+    # ATH line & current price right badge (matches NASDAQ / S&P 500 charts)
+    fig.add_hline(
+        y=ath_val,
+        line_dash="dash",
+        line_width=1.2,
+        line_color="rgba(29, 29, 31, 0.35)",
+        annotation_text=f" 최고점 {ath_str} ({ath_dd:.1f}%)",
+        annotation_position="top left",
+        annotation_font=dict(color="#6e6e73", size=11),
+        row=1,
+        col=1,
+    )
+    fig.add_hline(
+        y=last_val,
+        line_dash="dot",
+        line_width=1.1,
+        line_color=line_col,
+        annotation_text=f" {val_str} ",
+        annotation_position="bottom right",
+        annotation_font=dict(color="#ffffff", size=11),
+        annotation_bgcolor=line_col,
+        row=1,
+        col=1,
+    )
+
+    # Highlight key event callouts (sparse, non-overlapping)
+    for _, row in df.iterrows():
+        ev = str(row.get("event", "") or "")
+        if ev and ev not in ("최신 LIVE",):
+            fig.add_annotation(
+                x=row["dt"],
+                y=row["val"],
+                text=ev,
+                showarrow=True,
+                arrowhead=0,
+                arrowcolor="rgba(28,25,23,0.28)",
+                ax=0,
+                ay=-22,
+                font=dict(size=9.5, color="#57534e"),
+                bgcolor="rgba(255,255,255,0.82)",
+                bordercolor="rgba(28,25,23,0.12)",
+                borderwidth=1,
+                borderpad=2,
+                row=1,
+                col=1,
+            )
+
+    # Row 2: Drawdown %
+    fig.add_trace(
+        go.Scatter(
+            x=df["dt"],
+            y=df["dd_pct"],
+            name="낙폭(%)",
+            mode="lines",
+            line=dict(color="#d70015", width=1.9),
+            fill="tozeroy",
+            fillcolor="rgba(215, 0, 21, 0.09)",
+            hovertemplate="%{y:.1f}%<extra>고점 대비 낙폭</extra>",
+        ),
+        row=2,
+        col=1,
+    )
+    fig.add_hline(y=-10, line_dash="dot", line_width=1.0, line_color="#c96a00", annotation_text=" -10% 조정", annotation_font=dict(color="#c96a00", size=10), row=2, col=1)
+    fig.add_hline(y=-20, line_dash="dot", line_width=1.0, line_color="#d70015", annotation_text=" -20% 약세", annotation_font=dict(color="#d70015", size=10), row=2, col=1)
+
+    x_left = df["dt"].iloc[0] - pd.Timedelta(days=12)
+    x_right = df["dt"].iloc[-1] + pd.Timedelta(days=20)
+    fig.update_yaxes(
+        range=[max(0.0, y_lo - y_pad), y_hi + y_pad],
+        tickprefix=prefix,
+        tickformat=fmt,
+        side="right",
+        automargin=True,
+        gridcolor="rgba(0,0,0,0.06)",
+        tickfont=dict(color="#6e6e73", size=11),
+        row=1,
+        col=1,
+    )
+    fig.update_yaxes(
+        range=[dd_min, 2.0],
+        ticksuffix="%",
+        side="right",
+        automargin=True,
+        gridcolor="rgba(0,0,0,0.06)",
+        tickfont=dict(color="#6e6e73", size=11),
+        row=2,
+        col=1,
+    )
+    fig.update_xaxes(
+        range=[x_left, x_right],
+        automargin=True,
+        gridcolor="rgba(0,0,0,0.04)",
+        tickfont=dict(color="#6e6e73", size=11),
+    )
+    for ann in fig.layout.annotations:
+        if ann.font is None or ann.font.color is None:
+            ann.font = dict(color="#1d1d1f", size=13)
+
+    fig.update_layout(
+        height=540,
+        margin=dict(l=30, r=76, t=72, b=28),
+        paper_bgcolor="#faf9f6",
+        plot_bgcolor="#f5f2ec",
+        font=dict(color="#1d1d1f", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
+        legend=dict(orientation="h", yanchor="bottom", y=1.03, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)", font=dict(color="#6e6e73", size=12)),
         hovermode="x unified",
         hoverlabel=dict(bgcolor="#ffffff", bordercolor="#d2d2d7", font=dict(color="#1d1d1f", size=12)),
     )

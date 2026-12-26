@@ -35,11 +35,11 @@ from semiconductor.semi_news import (
 )
 
 import semiconductor.semi_market as _semi_mkt_mod
-if getattr(_semi_mkt_mod, "SEMI_MKT_REV", "") != "s2_spot_charts_v1":
+if getattr(_semi_mkt_mod, "SEMI_MKT_REV", "") != "s3_spot_stock_chart_v1":
     importlib.reload(_semi_mkt_mod)
 from semiconductor.semi_market import (
+    build_main_spot_stock_chart,
     build_semi_relative_chart,
-    build_spot_history_chart,
     build_spot_range_chart,
     fetch_dramexchange_spot,
     fetch_semi_ecosystem_stocks,
@@ -49,7 +49,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s3_semi_lab_v3"
+SEMI_APP_REV = "s4_semi_lab_v4"
 
 
 def render_semiconductor_app() -> None:
@@ -179,28 +179,45 @@ def render_semiconductor_app() -> None:
             st.caption(f"🟢 **DRAMeXchange LIVE** · 기준 시각: `{upd_txt}` (30분 캐시 · USD)")
             st.markdown(render_spot_kpi_cards_html(spot), unsafe_allow_html=True)
 
-            # Interactive Spot Price Range & Average Chart
-            cat_lbl = st.radio(
-                "현물가 차트 분류",
-                options=["DRAM 칩 현물가", "NAND 웨이퍼·칩", "DRAM 모듈·GDDR"],
-                index=0,
-                horizontal=True,
-                label_visibility="collapsed",
-                key="semi_spot_cat",
-            )
-            cat_key = "nand" if "NAND" in cat_lbl else "module" if "모듈" in cat_lbl else "dram"
-            range_fig = build_spot_range_chart(spot, category=cat_key)
-            if range_fig is not None:
-                st.plotly_chart(range_fig, width="stretch", theme=None)
-
-            # Daily Accumulated Spot Price Trend Chart
+            # Main Flagship Stock-Style Price & Drawdown Charts
             hist = load_spot_price_history()
-            hist_fig = build_spot_history_chart(hist, live_spot=spot)
-            if hist_fig is not None:
-                st.caption(f"📈 **일별 현물가 누적 추이** — GitHub Actions가 매일 **20:30 KST**에 자동 기록합니다. (현재 누적 `{max(len(hist), 1)}일`)")
-                st.plotly_chart(hist_fig, width="stretch", theme=None)
+            st.caption(
+                f"📈 **대표 메모리 현물가 주가형 차트** — `2025.08~2026.12.14`: TrendForce 공개 기준점 · "
+                f"`2026.12.24~`: DRAMeXchange 매일 20:30 KST 자동 수집 LIVE (누적 `{max(len(hist), 1)}일` · 초록 점=실시간 LIVE, 수직 막대=당일 저가~고가 범위)"
+            )
+            t_ddr5, t_ddr4, t_nand, t_dxi = st.tabs([
+                "💾 DDR5 16Gb (메인)",
+                "⚡ DDR4 16Gb",
+                "📦 NAND 512Gb TLC",
+                "📊 DXI 지수",
+            ])
+            for tab_obj, pkey in (
+                (t_ddr5, "ddr5_16gb"),
+                (t_ddr4, "ddr4_16gb"),
+                (t_nand, "nand_512gb_tlc"),
+                (t_dxi, "dxi"),
+            ):
+                with tab_obj:
+                    main_fig = build_main_spot_stock_chart(pkey, hist, live_spot=spot)
+                    if main_fig is not None:
+                        st.plotly_chart(main_fig, width="stretch", theme=None)
+                    else:
+                        st.info("차트 데이터를 일시적으로 불러오지 못했습니다.")
 
-            with st.expander("📋 현물가 상세 수치표 보기 (DRAM · 모듈 · NAND · GDDR)", expanded=False):
+            with st.expander("📋 전 품목 당일 현물가 비교 차트 & 상세 수치표 (DRAM · 모듈 · NAND · GDDR)", expanded=False):
+                cat_lbl = st.radio(
+                    "현물가 차트 분류",
+                    options=["DRAM 칩 현물가", "NAND 웨이퍼·칩", "DRAM 모듈·GDDR"],
+                    index=0,
+                    horizontal=True,
+                    label_visibility="collapsed",
+                    key="semi_spot_cat",
+                )
+                cat_key = "nand" if "NAND" in cat_lbl else "module" if "모듈" in cat_lbl else "dram"
+                range_fig = build_spot_range_chart(spot, category=cat_key)
+                if range_fig is not None:
+                    st.plotly_chart(range_fig, width="stretch", theme=None)
+
                 col_l, col_r = st.columns(2, gap="medium")
                 with col_l:
                     st.markdown(
