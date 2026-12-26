@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 import re
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import requests
 import streamlit as st
 import yfinance as yf
 
-SEMI_MKT_REV = "s1_spot_market_v2"
+SEMI_MKT_REV = "s2_spot_charts_v1"
+SPOT_HISTORY_PATH = Path(__file__).parent / "spot_price_history.json"
 
 DRAMEXCHANGE_URL = "https://www.dramexchange.com/"
 
@@ -348,6 +352,238 @@ def render_semi_stocks_table_html(rows: list[dict]) -> str:
       </table>
     </div>
     """)
+
+
+def load_spot_price_history() -> list[dict]:
+    """Load daily accumulated DRAMeXchange spot price snapshots."""
+    if not SPOT_HISTORY_PATH.exists():
+        return []
+    try:
+        data = json.loads(SPOT_HISTORY_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def _parse_session_date(last_update: str) -> str:
+    """Convert DRAMeXchange 'Dec.24 2026 18:10 (GMT+8)' to '2026-12-24'."""
+    from datetime import datetime, timedelta, timezone
+
+    m = re.search(r"([A-Za-z]{3})\.?\s*(\d{1,2})\s+(\d{4})", str(last_update or ""))
+    if m:
+        mon_map = {
+            "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+            "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+        }
+        mo = mon_map.get(m.group(1).lower())
+        if mo:
+            return f"{int(m.group(3)):04d}-{mo:02d}-{int(m.group(2)):02d}"
+    return datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
+
+
+def spot_to_history_record(spot: dict) -> dict | None:
+    """Extract normalized daily snapshot dict from live DRAMeXchange payload."""
+    if not spot or not spot.get("ok"):
+        return None
+    dram = spot.get("dram_spot", [])
+    mod = spot.get("module_spot", [])
+    nw = spot.get("nand_wafer", [])
+
+    def _val(rows: list[dict], kw: str) -> float | None:
+        hit = _find_item(rows, kw)
+        return hit["avg_num"] if hit else None
+
+    return {
+        "date": _parse_session_date(spot.get("last_update") or spot.get("dxi_date") or ""),
+        "dxi": spot.get("dxi"),
+        "ddr5_16gb": _val(dram, "DDR5 16Gb (2Gx8) 4800/5600") or _val(dram, "DDR5 16Gb"),
+        "ddr5_ett": _val(dram, "DDR5 16Gb (2Gx8) eTT"),
+        "ddr4_16gb": _val(dram, "DDR4 16Gb (2Gx8) 3200") or _val(dram, "DDR4 16Gb"),
+        "ddr4_8gb": _val(dram, "DDR4 8Gb (1Gx8) 3200") or _val(dram, "DDR4 8Gb"),
+        "nand_512gb_tlc": _val(nw, "512Gb TLC"),
+        "nand_256gb_tlc": _val(nw, "256Gb TLC"),
+        "ddr5_udimm_16gb": _val(mod, "UDIMM 16GB"),
+    }
+
+
+def build_spot_range_chart(spot: dict, category: str = "dram") -> go.Figure | None:
+    """Build Apple Studio Light horizontal Low~High range + Session Average spot price chart."""
+    if not spot or not spot.get("ok"):
+        return None
+
+    if category == "nand":
+        raw_rows = list(spot.get("nand_wafer", [])) + list(spot.get("nand_chip", []))
+        title = "NAND 플래시 웨이퍼 · 칩 현물가 범위 및 평균 (USD)"
+    elif category == "module":
+        raw_rows = list(spot.get("module_spot", [])) + list(spot.get("gddr_spot", []))
+        title = "DRAM 모듈 (UDIMM/RDIMM) · GDDR 현물가 범위 및 평균 (USD)"
+    else:
+        raw_rows = list(spot.get("dram_spot", []))
+        title = "DRAM 칩 현물가 범위 및 평균 (USD · Daily Spot)"
+
+    valid = []
+    for r in raw_rows:
+        lo = _parse_float(r.get("low"))
+        hi = _parse_float(r.get("high"))
+        avg = r.get("avg_num")
+        if avg is None:
+            continue
+        if lo is None:
+            lo = avg
+        if hi is None:
+            hi = avg
+        valid.append({**r, "lo_f": lo, "hi_f": max(hi, lo)})
+
+    if not valid:
+        return None
+
+    # Reverse so top item (e.g. DDR5 16Gb) appears at the top of the horizontal chart
+    valid = list(reversed(valid))
+    labels = [r["item"] for r in valid]
+    lows = [r["lo_f"] for r in valid]
+    spans = [max(r["hi_f"] - r["lo_f"], (max(r["hi_f"], 1.0) * 0.008)) for r in valid]
+    avgs = [r["avg_num"] for r in valid]
+    colors = [
+        "#15803d" if (r.get("chg_num") or 0) > 0 else "#b91c1c" if (r.get("chg_num") or 0) < 0 else "#57534e"
+        for r in valid
+    ]
+    texts = [f" ${r['avg']} ({r['change']})" for r in valid]
+    custom = [[r["low"], r["high"], r["avg"], r["change"]] for r in valid]
+
+    max_x = max(r["hi_f"] for r in valid) * 1.24 if valid else 100.0
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            y=labels,
+            x=spans,
+            base=lows,
+            orientation="h",
+            name="저가~고가 범위",
+            marker=dict(color="rgba(29, 78, 216, 0.18)", line=dict(color="rgba(29, 78, 216, 0.45)", width=1)),
+            customdata=custom,
+            hovertemplate="<b>%{y}</b><br>저가: $%{customdata[0]} · 고가: $%{customdata[1]}<br>평균: $%{customdata[2]} (전일비 %{customdata[3]})<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            y=labels,
+            x=avgs,
+            mode="markers+text",
+            name="평균 현물가",
+            marker=dict(size=13, color=colors, line=dict(color="#ffffff", width=2)),
+            text=texts,
+            textposition="middle right",
+            textfont=dict(size=11, color="#1c1917"),
+            customdata=custom,
+            hovertemplate="<b>%{y}</b><br>평균: $%{customdata[2]} (%{customdata[3]})<br>범위: $%{customdata[0]} ~ $%{customdata[1]}<extra></extra>",
+        )
+    )
+    height = max(310, 56 * len(valid) + 110)
+    fig.update_layout(
+        title=dict(text=title, font=dict(size=14, color="#1c1917")),
+        height=height,
+        margin=dict(l=18, r=28, t=64, b=34),
+        xaxis=dict(range=[0, max_x], tickprefix="$", gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11)),
+        yaxis=dict(automargin=True, tickfont=dict(color="#1c1917", size=11)),
+        paper_bgcolor="#faf9f6",
+        plot_bgcolor="#f5f2ec",
+        font=dict(color="#1c1917", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)"),
+        hoverlabel=dict(bgcolor="#ffffff", bordercolor="#d2d2d7", font=dict(color="#1d1d1f", size=12)),
+    )
+    return fig
+
+
+def build_spot_history_chart(history: list[dict], live_spot: dict | None = None) -> go.Figure | None:
+    """Build 2-row daily spot price trend chart (Row 1: DDR5/DDR4/NAND, Row 2: DXI)."""
+    by_date: dict[str, dict] = {}
+    for row in history or []:
+        dt = str(row.get("date", "")).strip()
+        if dt:
+            by_date[dt] = row
+    live_rec = spot_to_history_record(live_spot) if live_spot else None
+    if live_rec:
+        by_date[live_rec["date"]] = live_rec
+    if not by_date:
+        return None
+
+    df = pd.DataFrame(sorted(by_date.values(), key=lambda x: x["date"]))
+    df["dt"] = pd.to_datetime(df["date"])
+
+    fig = make_subplots(
+        rows=2,
+        cols=1,
+        shared_xaxes=True,
+        vertical_spacing=0.11,
+        row_heights=[0.60, 0.40],
+        subplot_titles=(
+            f"메모리 주요 품목 일별 현물가 추이 (USD · 누적 {len(df)}일)",
+            "DXI 반도체 지수 추이",
+        ),
+    )
+
+    series_meta = [
+        ("ddr5_16gb", "DDR5 16Gb", "#1d4ed8"),
+        ("ddr4_16gb", "DDR4 16Gb", "#b91c1c"),
+        ("ddr4_8gb", "DDR4 8Gb", "#b45309"),
+        ("nand_512gb_tlc", "NAND 512Gb TLC", "#15803d"),
+    ]
+    for col, label, color in series_meta:
+        if col not in df.columns:
+            continue
+        s = pd.to_numeric(df[col], errors="coerce")
+        if s.notna().any():
+            fig.add_trace(
+                go.Scatter(
+                    x=df["dt"],
+                    y=s,
+                    name=label,
+                    mode="lines+markers",
+                    line=dict(color=color, width=2.2),
+                    marker=dict(size=7, color=color, line=dict(color="#ffffff", width=1.4)),
+                    hovertemplate="$%{y:.2f}<extra>" + label + "</extra>",
+                ),
+                row=1,
+                col=1,
+            )
+
+    if "dxi" in df.columns:
+        dxi_s = pd.to_numeric(df["dxi"], errors="coerce")
+        if dxi_s.notna().any():
+            fig.add_trace(
+                go.Scatter(
+                    x=df["dt"],
+                    y=dxi_s,
+                    name="DXI 지수",
+                    mode="lines+markers",
+                    line=dict(color="#1c1917", width=2.2),
+                    marker=dict(size=7, color="#1c1917", line=dict(color="#ffffff", width=1.4)),
+                    hovertemplate="%{y:,.1f}<extra>DXI</extra>",
+                ),
+                row=2,
+                col=1,
+            )
+
+    # Pad x-axis gently when only 1~2 data points exist
+    if len(df) <= 2:
+        d0 = df["dt"].min() - pd.Timedelta(days=2)
+        d1 = df["dt"].max() + pd.Timedelta(days=2)
+        fig.update_xaxes(range=[d0, d1])
+
+    fig.update_yaxes(side="right", tickprefix="$", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=1)
+    fig.update_yaxes(side="right", tickformat=",.0f", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=2, col=1)
+    fig.update_xaxes(automargin=True, gridcolor="rgba(0,0,0,0.04)", tickfont=dict(color="#6e6e73", size=11))
+    fig.update_layout(
+        height=470,
+        margin=dict(l=28, r=68, t=68, b=28),
+        paper_bgcolor="#faf9f6",
+        plot_bgcolor="#f5f2ec",
+        font=dict(color="#1c1917", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
+        legend=dict(orientation="h", yanchor="bottom", y=1.03, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)"),
+        hovermode="x unified",
+        hoverlabel=dict(bgcolor="#ffffff", bordercolor="#d2d2d7", font=dict(color="#1d1d1f", size=12)),
+    )
+    return fig
 
 
 def build_semi_relative_chart(stocks_data: dict) -> go.Figure | None:

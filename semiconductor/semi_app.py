@@ -9,7 +9,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import semiconductor.dram_3d_viewer as _dram_3d_mod
-if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s1_dram_3d_cad_v1":
+if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s2_dram_3d_circuit_v2":
     importlib.reload(_dram_3d_mod)
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
@@ -25,18 +25,21 @@ from semiconductor.process_flow import (
 )
 
 import semiconductor.semi_market as _semi_mkt_mod
-if getattr(_semi_mkt_mod, "SEMI_MKT_REV", "") != "s1_spot_market_v2":
+if getattr(_semi_mkt_mod, "SEMI_MKT_REV", "") != "s2_spot_charts_v1":
     importlib.reload(_semi_mkt_mod)
 from semiconductor.semi_market import (
     build_semi_relative_chart,
+    build_spot_history_chart,
+    build_spot_range_chart,
     fetch_dramexchange_spot,
     fetch_semi_ecosystem_stocks,
+    load_spot_price_history,
     render_semi_stocks_table_html,
     render_spot_kpi_cards_html,
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s1_semi_lab_v1"
+SEMI_APP_REV = "s2_semi_lab_v2"
 
 
 def render_semiconductor_app() -> None:
@@ -80,8 +83,8 @@ def render_semiconductor_app() -> None:
     # ==========================================================================
     if active_tab == "🧊 3D DRAM 구조 (CAD)":
         st.caption(
-            "CATIA/CAD 스타일 **WebGL 3D 뷰어**입니다. **마우스 휠로 자유롭게 확대/축소**, **좌드래그 회전**, **우드래그 이동**, "
-            "왼쪽 패널의 **공정 적층 슬라이더 · 분해도(Explode) · X/Y/Z 단면 절단(Section Cut)**으로 내부 구조를 뜯어볼 수 있습니다."
+            "CATIA/CAD 스타일 **WebGL 3D 뷰어**입니다. **3D 부품 · 왼쪽 레이어 이름 · 우측 1T1C 등가회로도** 중 어디든 클릭하면 "
+            "3D와 회로도가 동시에 하이라이트되며 **⚡ 회로 동작 원리 · 전기적 파라미터 · 소재 · 공정 · 불량** 설명이 표시됩니다."
         )
         components.html(build_dram_3d_cad_html(height_px=760), height=770, scrolling=False)
 
@@ -165,32 +168,54 @@ def render_semiconductor_app() -> None:
             st.caption(f"🟢 **DRAMeXchange LIVE** · 기준 시각: `{upd_txt}` (30분 캐시 · USD)")
             st.markdown(render_spot_kpi_cards_html(spot), unsafe_allow_html=True)
 
-            col_l, col_r = st.columns(2, gap="medium")
-            with col_l:
-                st.markdown(
-                    render_spot_table_html("💾 DRAM 칩 현물가 (Daily Spot)", spot.get("dram_spot", []), "DRAMeXchange Session Avg"),
-                    unsafe_allow_html=True,
-                )
-                if spot.get("module_spot"):
+            # Interactive Spot Price Range & Average Chart
+            cat_lbl = st.radio(
+                "현물가 차트 분류",
+                options=["DRAM 칩 현물가", "NAND 웨이퍼·칩", "DRAM 모듈·GDDR"],
+                index=0,
+                horizontal=True,
+                label_visibility="collapsed",
+                key="semi_spot_cat",
+            )
+            cat_key = "nand" if "NAND" in cat_lbl else "module" if "모듈" in cat_lbl else "dram"
+            range_fig = build_spot_range_chart(spot, category=cat_key)
+            if range_fig is not None:
+                st.plotly_chart(range_fig, width="stretch", theme=None)
+
+            # Daily Accumulated Spot Price Trend Chart
+            hist = load_spot_price_history()
+            hist_fig = build_spot_history_chart(hist, live_spot=spot)
+            if hist_fig is not None:
+                st.caption(f"📈 **일별 현물가 누적 추이** — GitHub Actions가 매일 **20:30 KST**에 자동 기록합니다. (현재 누적 `{max(len(hist), 1)}일`)")
+                st.plotly_chart(hist_fig, width="stretch", theme=None)
+
+            with st.expander("📋 현물가 상세 수치표 보기 (DRAM · 모듈 · NAND · GDDR)", expanded=False):
+                col_l, col_r = st.columns(2, gap="medium")
+                with col_l:
                     st.markdown(
-                        render_spot_table_html("🧩 DRAM 모듈 현물가 (UDIMM/RDIMM)", spot.get("module_spot", []), "Weekly Spot"),
+                        render_spot_table_html("💾 DRAM 칩 현물가 (Daily Spot)", spot.get("dram_spot", []), "DRAMeXchange Session Avg"),
                         unsafe_allow_html=True,
                     )
-            with col_r:
-                st.markdown(
-                    render_spot_table_html("📦 NAND 플래시 웨이퍼 현물가", spot.get("nand_wafer", []), "Weekly Spot"),
-                    unsafe_allow_html=True,
-                )
-                if spot.get("gddr_spot"):
+                    if spot.get("module_spot"):
+                        st.markdown(
+                            render_spot_table_html("🧩 DRAM 모듈 현물가 (UDIMM/RDIMM)", spot.get("module_spot", []), "Weekly Spot"),
+                            unsafe_allow_html=True,
+                        )
+                with col_r:
                     st.markdown(
-                        render_spot_table_html("🎮 GDDR 그래픽 메모리 현물가", spot.get("gddr_spot", []), "Weekly Spot"),
+                        render_spot_table_html("📦 NAND 플래시 웨이퍼 현물가", spot.get("nand_wafer", []), "Weekly Spot"),
                         unsafe_allow_html=True,
                     )
-                if spot.get("nand_chip"):
-                    st.markdown(
-                        render_spot_table_html("📀 SLC/MLC 낸드 칩 현물가", spot.get("nand_chip", []), "Daily Spot"),
-                        unsafe_allow_html=True,
-                    )
+                    if spot.get("gddr_spot"):
+                        st.markdown(
+                            render_spot_table_html("🎮 GDDR 그래픽 메모리 현물가", spot.get("gddr_spot", []), "Weekly Spot"),
+                            unsafe_allow_html=True,
+                        )
+                    if spot.get("nand_chip"):
+                        st.markdown(
+                            render_spot_table_html("📀 SLC/MLC 낸드 칩 현물가", spot.get("nand_chip", []), "Daily Spot"),
+                            unsafe_allow_html=True,
+                        )
         else:
             st.warning("DRAMeXchange 공개 현물가 페이지를 일시적으로 불러오지 못했습니다. 아래 바로가기 링크로 확인하거나 잠시 후 다시 시도해 주세요.")
 

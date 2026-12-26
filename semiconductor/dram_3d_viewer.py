@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-VIEWER_3D_REV = "s1_dram_3d_cad_v1"
+VIEWER_3D_REV = "s2_dram_3d_circuit_v2"
 
 
 def build_dram_3d_cad_html(height_px: int = 760) -> str:
-    """Return a self-contained HTML5 + Three.js r128 3D CAD viewer for a 6F² BCAT DRAM array."""
+    """Return a self-contained HTML5 + Three.js r128 3D CAD viewer with clickable 1T1C circuit inspector."""
     html = """<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -22,9 +22,19 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     color: #e2e8f0;
     user-select: none;
   }
-  #canvas-wrap {
-    position: absolute; inset: 0;
+  #canvas-wrap { position: absolute; inset: 0; }
+
+  /* Hover tooltip pill */
+  #hover-tip {
+    position: fixed; display: none; pointer-events: none; z-index: 40;
+    background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    border-radius: 7px; padding: 4px 9px; font-size: 11px; font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.42);
+    white-space: nowrap;
   }
+  #hover-tip span { color: #38bdf8; font-weight: 600; }
+
   /* Top CAD Toolbar */
   .hud-top {
     position: absolute; top: 10px; left: 10px; right: 10px;
@@ -37,8 +47,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     background: rgba(15, 23, 42, 0.80);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 10px;
-    padding: 5px 8px;
+    border-radius: 10px; padding: 5px 8px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   }
   .hud-brand {
@@ -47,8 +56,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   }
   .btn {
     border: 1px solid rgba(148,163,184,0.22);
-    background: rgba(30,41,59,0.85);
-    color: #e2e8f0;
+    background: rgba(30,41,59,0.85); color: #e2e8f0;
     font-size: 11px; font-weight: 600;
     padding: 4px 8px; border-radius: 6px; cursor: pointer;
     transition: all 0.14s ease;
@@ -60,7 +68,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 
   /* Left Control Dock */
   .hud-left {
-    position: absolute; top: 58px; left: 10px; width: 224px;
+    position: absolute; top: 58px; left: 10px; width: 220px;
     max-height: calc(__HEIGHT__px - 118px); overflow-y: auto;
     background: rgba(15, 23, 42, 0.80);
     backdrop-filter: blur(12px);
@@ -75,9 +83,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   }
   .sec-title:first-child { margin-top: 0; }
   .sec-val { color: #38bdf8; font-weight: 700; font-variant-numeric: tabular-nums; }
-  input[type="range"] {
-    width: 100%; accent-color: #38bdf8; cursor: pointer; height: 4px;
-  }
+  input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; height: 4px; }
   .step-badge {
     margin-top: 5px; font-size: 11px; font-weight: 700; color: #f8fafc;
     background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.32);
@@ -88,29 +94,65 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   .layer-list { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; }
   .layer-item {
     display: flex; align-items: center; gap: 6px; font-size: 11px; color: #cbd5e1;
-    cursor: pointer; padding: 2px 4px; border-radius: 5px;
+    padding: 3px 4px; border-radius: 5px;
   }
-  .layer-item:hover { background: rgba(148,163,184,0.12); }
+  .layer-item:hover { background: rgba(148,163,184,0.14); }
+  .layer-item.selected { background: rgba(56,189,248,0.22); color: #f8fafc; }
+  .layer-label { cursor: pointer; flex: 1; }
   .swatch { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
   .layer-item input { accent-color: #38bdf8; cursor: pointer; }
   .divider { border-top: 1px solid rgba(148,163,184,0.16); margin: 8px 0; }
 
-  /* Right Inspector Card */
+  /* Right Circuit + Engineering Inspector */
   .hud-right {
-    position: absolute; top: 58px; right: 10px; width: 256px;
-    max-height: calc(__HEIGHT__px - 118px); overflow-y: auto;
-    background: rgba(15, 23, 42, 0.84);
+    position: absolute; top: 58px; right: 10px; width: 286px;
+    max-height: calc(__HEIGHT__px - 108px); overflow-y: auto;
+    background: rgba(15, 23, 42, 0.86);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(148, 163, 184, 0.24);
+    border: 1px solid rgba(148, 163, 184, 0.26);
     border-radius: 12px; padding: 11px 12px;
-    z-index: 20; box-shadow: 0 10px 28px rgba(0,0,0,0.42);
+    z-index: 20; box-shadow: 0 10px 28px rgba(0,0,0,0.44);
   }
+  .schematic-box {
+    background: rgba(2, 6, 23, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 9px; padding: 6px 6px 3px 6px; margin-bottom: 9px;
+  }
+  .schematic-cap {
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; color: #94a3b8;
+    display: flex; justify-content: space-between; margin-bottom: 3px;
+  }
+  .c-node { cursor: pointer; transition: all 0.16s ease; }
+  .c-node:hover { filter: drop-shadow(0 0 5px rgba(56,189,248,0.85)); }
+  .c-node.active-node .hl-stroke { stroke: #38bdf8 !important; stroke-width: 2.8 !important; }
+  .c-node.active-node .hl-fill { fill: #38bdf8 !important; }
+  .c-node.active-node .hl-bg { fill: rgba(56,189,248,0.28) !important; stroke: #38bdf8 !important; }
+  @keyframes pulseNode {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(56,189,248,0.75)); }
+    50% { filter: drop-shadow(0 0 9px rgba(56,189,248,1.0)); }
+  }
+  .c-node.active-node { animation: pulseNode 1.8s ease-in-out infinite; }
+
   .ins-kicker { font-size: 10px; font-weight: 800; color: #38bdf8; letter-spacing: 0.06em; text-transform: uppercase; }
-  .ins-title { font-size: 14px; font-weight: 800; color: #f8fafc; margin-top: 2px; }
+  .ins-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; margin-top: 2px; line-height: 1.3; }
   .ins-sub { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+  .ins-circuit-box {
+    margin-top: 8px; padding: 7px 9px; border-radius: 8px;
+    background: rgba(14, 165, 233, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    font-size: 11px; line-height: 1.5; color: #e0f2fe;
+  }
+  .ins-circuit-box b { color: #7dd3fc; }
+  .ins-param-box {
+    margin-top: 6px; padding: 6px 9px; border-radius: 8px;
+    background: rgba(16, 185, 129, 0.10);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    font-size: 10.5px; line-height: 1.45; color: #d1fae5;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
   .ins-row {
     margin-top: 7px; padding-top: 6px; border-top: 1px dashed rgba(148,163,184,0.2);
-    font-size: 11px; line-height: 1.48; color: #cbd5e1;
+    font-size: 10.8px; line-height: 1.46; color: #cbd5e1;
   }
   .ins-row b { color: #f1f5f9; }
   .ins-defect { color: #fda4af; }
@@ -122,8 +164,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     pointer-events: none; z-index: 20;
   }
   .hint-pill {
-    pointer-events: auto;
-    font-size: 10.5px; color: #cbd5e1;
+    pointer-events: auto; font-size: 10.5px; color: #cbd5e1;
     background: rgba(15,23,42,0.76); backdrop-filter: blur(10px);
     border: 1px solid rgba(148,163,184,0.2); border-radius: 999px;
     padding: 4px 11px;
@@ -135,13 +176,18 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     display: none; z-index: 50;
   }
   @media (max-width: 780px) {
-    .hud-left { width: 175px; font-size: 10px; }
-    .hud-right { display: none; }
+    .hud-left { width: 162px; max-height: 360px; font-size: 10px; }
+    .hud-right {
+      top: auto; bottom: 38px; left: 10px; right: 10px; width: auto;
+      max-height: 220px;
+    }
+    .hud-bottom { bottom: 6px; }
   }
 </style>
 </head>
 <body>
 <div id="canvas-wrap"></div>
+<div id="hover-tip"></div>
 <div id="err-box" class="err-box">Three.js WebGL 렌더러를 불러오지 못했습니다. 브라우저 하드웨어 가속 및 인터넷 연결을 확인해 주세요.</div>
 
 <!-- Top Camera Preset Bar -->
@@ -184,27 +230,111 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   <input type="range" id="clip-slider" min="-100" max="100" step="1" value="0" disabled/>
 
   <div class="divider"></div>
-  <div class="sec-title"><span>레이어 표시 (Click/Toggle)</span></div>
+  <div class="sec-title"><span>레이어 표시 · 이름 클릭=회로</span></div>
   <div class="layer-list" id="layer-list"></div>
 </div>
 
-<!-- Right Engineering Inspector -->
+<!-- Right Interactive 1T1C Circuit Diagram + Inspector -->
 <div class="hud-right" id="inspector">
-  <div class="ins-kicker" id="ins-kicker">CLICK TO INSPECT</div>
-  <div class="ins-title" id="ins-title">부품을 클릭해 보세요</div>
-  <div class="ins-sub" id="ins-sub">6F² BCAT (Buried Channel Array Transistor) · 2×2 셀 어레이</div>
-  <div class="ins-row" id="ins-body">
-    마우스로 <b>드래그 회전</b>, <b>휠 확대/축소</b>, <b>우클릭 평행이동</b>하며 구조를 자유롭게 살펴볼 수 있습니다.<br/><br/>
-    <b>추천 탐색 순서:</b><br/>
-    ① 왼쪽 <b>분해도(Explode)</b>를 45%로 올려 <code>ACT → BLC → BL</code>, <code>ACT → SNC → LP → SN</code> 수직 정렬 확인<br/>
-    ② <b>X축 / Z축 절단</b>으로 CATIA 단면도처럼 내부 게이트·커패시터 확인<br/>
-    ③ <b>▶ 자동 적층</b>으로 공정 순서 재생
+  <div class="schematic-box">
+    <div class="schematic-cap">
+      <span>⚡ 1T1C DRAM 등가회로도</span>
+      <span style="color:#38bdf8;">클릭 시 3D 연동</span>
+    </div>
+    <svg id="dram-svg" viewBox="0 0 256 128" width="100%" height="122">
+      <!-- BEOL / Plate Supply -->
+      <g class="c-node" id="n-beol" data-part="mlc">
+        <rect class="hl-bg" x="198" y="6" width="52" height="22" rx="4" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="1.2"/>
+        <text x="224" y="16" text-anchor="middle" fill="#fdba74" font-size="7.5" font-weight="800">MLC·M0~2</text>
+        <text x="224" y="24" text-anchor="middle" fill="#cbd5e1" font-size="6.2">V_CP / I/O</text>
+        <line class="hl-stroke" x1="224" y1="28" x2="224" y2="48" stroke="#f97316" stroke-width="1.8"/>
+      </g>
+
+      <!-- Bit Line (BL / BLC) -->
+      <g class="c-node" id="n-bl" data-part="bl">
+        <rect class="hl-bg" x="4" y="42" width="38" height="22" rx="4" fill="rgba(239,68,68,0.18)" stroke="#ef4444" stroke-width="1.2"/>
+        <text x="23" y="51" text-anchor="middle" fill="#fca5a5" font-size="7.2" font-weight="800">Sense</text>
+        <text x="23" y="60" text-anchor="middle" fill="#fca5a5" font-size="6.8" font-weight="700">Amp</text>
+        <line class="hl-stroke" x1="42" y1="53" x2="78" y2="53" stroke="#ef4444" stroke-width="2.2"/>
+        <text x="58" y="47" text-anchor="middle" fill="#f87171" font-size="7.5" font-weight="800">BL</text>
+        <circle class="hl-fill" cx="76" cy="53" r="3" fill="#fb7185"/>
+        <text x="76" y="65" text-anchor="middle" fill="#fda4af" font-size="6.1">BLC</text>
+      </g>
+
+      <!-- Word Line / Buried Gate (BG) -->
+      <g class="c-node" id="n-wl" data-part="bg">
+        <line class="hl-stroke" x1="104" y1="10" x2="104" y2="42" stroke="#f59e0b" stroke-width="2.2"/>
+        <line class="hl-stroke" x1="90" y1="42" x2="118" y2="42" stroke="#f59e0b" stroke-width="2.6"/>
+        <rect class="hl-bg" x="78" y="5" width="52" height="16" rx="4" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.1"/>
+        <text x="104" y="15.5" text-anchor="middle" fill="#fcd34d" font-size="7.4" font-weight="800">WL (BG)</text>
+      </g>
+
+      <!-- Access Transistor (ACT) -->
+      <g class="c-node" id="n-tr" data-part="act">
+        <line class="hl-stroke" x1="90" y1="47" x2="118" y2="47" stroke="#60a5fa" stroke-width="2.4"/>
+        <line class="hl-stroke" x1="78" y1="53" x2="90" y2="53" stroke="#60a5fa" stroke-width="2"/>
+        <line class="hl-stroke" x1="90" y1="53" x2="90" y2="47" stroke="#60a5fa" stroke-width="2"/>
+        <line class="hl-stroke" x1="118" y1="53" x2="118" y2="47" stroke="#60a5fa" stroke-width="2"/>
+        <rect class="hl-bg" x="85" y="58" width="38" height="14" rx="3" fill="rgba(59,130,246,0.18)" stroke="#60a5fa" stroke-width="1"/>
+        <text x="104" y="67.5" text-anchor="middle" fill="#93c5fd" font-size="6.8" font-weight="800">1T (ACT)</text>
+      </g>
+
+      <!-- SNC / LP node -->
+      <g class="c-node" id="n-snc" data-part="snc">
+        <line class="hl-stroke" x1="118" y1="53" x2="162" y2="53" stroke="#c084fc" stroke-width="2.2"/>
+        <circle class="hl-fill" cx="139" cy="53" r="3" fill="#c084fc"/>
+        <text x="139" y="45" text-anchor="middle" fill="#d8b4fe" font-size="6.6" font-weight="800">SNC·LP</text>
+      </g>
+
+      <!-- Capacitor SN + ZAZ -->
+      <g class="c-node" id="n-cap" data-part="sn">
+        <line class="hl-stroke" x1="162" y1="36" x2="162" y2="70" stroke="#10b981" stroke-width="3.2"/>
+        <line class="hl-stroke" x1="170" y1="36" x2="170" y2="70" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <text x="166" y="81" text-anchor="middle" fill="#6ee7b7" font-size="7.1" font-weight="800">1C (SN·ZAZ)</text>
+      </g>
+
+      <!-- Top Plate Electrode -->
+      <g class="c-node" id="n-plate" data-part="hkp">
+        <line class="hl-stroke" x1="178" y1="36" x2="178" y2="70" stroke="#34d399" stroke-width="3.2"/>
+        <line class="hl-stroke" x1="178" y1="53" x2="224" y2="53" stroke="#34d399" stroke-width="2"/>
+        <line class="hl-stroke" x1="224" y1="48" x2="224" y2="53" stroke="#34d399" stroke-width="2"/>
+        <text x="206" y="65" text-anchor="middle" fill="#6ee7b7" font-size="6.5" font-weight="700">Plate</text>
+      </g>
+
+      <!-- ISO / STI Isolation -->
+      <g class="c-node" id="n-iso" data-part="iso">
+        <rect class="hl-bg" x="12" y="92" width="76" height="24" rx="4" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="3,2"/>
+        <text x="50" y="103" text-anchor="middle" fill="#7dd3fc" font-size="7" font-weight="800">ISO / STI</text>
+        <text x="50" y="112" text-anchor="middle" fill="#94a3b8" font-size="6">인접 셀 절연</text>
+      </g>
+
+      <!-- P-Sub Body Bias -->
+      <g class="c-node" id="n-sub" data-part="sub">
+        <line class="hl-stroke" x1="104" y1="72" x2="104" y2="92" stroke="#64748b" stroke-width="1.5" stroke-dasharray="2,2"/>
+        <rect class="hl-bg" x="98" y="92" width="146" height="24" rx="4" fill="rgba(71,85,105,0.28)" stroke="#64748b" stroke-width="1.2"/>
+        <text x="171" y="103" text-anchor="middle" fill="#e2e8f0" font-size="7.2" font-weight="800">P-type Si Sub (V_BB 바이어스)</text>
+        <text x="171" y="112" text-anchor="middle" fill="#94a3b8" font-size="6">기판 접지 / V_BB 음전압 인가로 누설 억제</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="ins-kicker" id="ins-kicker">CLICK 3D OR CIRCUIT</div>
+  <div class="ins-title" id="ins-title">부품·회로를 클릭해 보세요</div>
+  <div class="ins-sub" id="ins-sub">6F² BCAT (Buried Channel Array Transistor) · 1T1C</div>
+  <div id="ins-body">
+    <div class="ins-circuit-box">
+      <b>⚡ 동작 요약 (Read/Write)</b><br/>
+      <b>WL(BG)</b>이 켜지면 <b>1T(ACT)</b> 채널이 열리고, <b>BL</b>과 <b>SN 커패시터</b> 사이에 전하 공유(Charge Sharing)가 일어나 <b>Sense Amp</b>가 미세 전압차(ΔV)를 증폭해 0/1을 읽습니다.
+    </div>
+    <div class="ins-row">
+      3D 모델의 아무 부품이나 왼쪽 레이어 이름, 위 <b>등가회로도 블록</b>을 클릭하면 해당 부품의 <b>회로적 역할 · 전기적 파라미터 · 소재 · 불량</b>이 표시됩니다.
+    </div>
   </div>
 </div>
 
 <!-- Bottom Hint Bar -->
 <div class="hud-bottom">
-  <div class="hint-pill">🖱 좌드래그: 360° 회전 · 휠: 무제한 확대/축소 · 우드래그: 이동 · 클릭: 공정 상세보기</div>
+  <div class="hint-pill">🖱 좌드래그: 회전 · 휠: 확대/축소 · 우드래그: 이동 · 클릭: 3D ↔ 1T1C 회로 설명 연동</div>
   <div class="hint-pill" id="fps-pill">WebGL CAD · 6F² DRAM (ISO · BG · BL · SNC · LP · SN · MLC)</div>
 </div>
 
@@ -218,6 +348,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   }
 
   const wrap = document.getElementById("canvas-wrap");
+  const hoverTip = document.getElementById("hover-tip");
   const W = window.innerWidth, H = window.innerHeight;
 
   const scene = new THREE.Scene();
@@ -253,125 +384,183 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   fillLight.position.set(-6, 4, 14);
   scene.add(fillLight);
 
-  // Subtle floor grid
   const grid = new THREE.GridHelper(32, 32, 0x334155, 0x1e293b);
   grid.position.y = -1.65;
   scene.add(grid);
 
-  // Axis gizmo
   const axes = new THREE.AxesHelper(3.0);
   axes.position.set(-6.2, -1.62, -5.2);
   scene.add(axes);
 
-  // Metadata catalog for engineering click-inspection
+  // Full Engineering + Circuit Metadata Catalog
   const PART_INFO = {
     sub: {
       kicker: "STEP 1 · FEOL WAFER",
+      short: "P-Si 기판 (V_BB)",
       title: "P-type Si Substrate (실리콘 기판)",
-      sub: "단결정 실리콘 웨이퍼 기반",
+      sub: "단결정 실리콘 웨이퍼 · Body Bias 기준면",
+      circuitNode: "n-sub",
+      layerKey: "sub",
+      circuitRole: "모든 Access TR의 Body(기판) 단자 역할을 합니다. 음의 백바이어스(V_BB)를 인가해 기판-접합 간 공핍층을 넓히고 기생 PN 접합 턴온(Latch-up)과 누설전류를 억제해 데이터 보존시간(tREF)을 확보합니다.",
+      elecParams: "V_BB ≈ -0.5V ~ -0.8V · P-Well 농도 · tREF 32~64ms",
       material: "Single-Crystal P-Si (100)",
       process: "Ingot 성장 · Polishing · Well Implantation",
       defect: "Crystal Defect, Heavy Metal Contamination → tREF 열화",
-      desc: "모든 DRAM 셀 트랜지스터가 형성되는 모재입니다. Well 이온주입으로 채널 문턱전압(Vth)과 누설 특성을 제어합니다."
+      desc: "모든 DRAM 셀 트랜지스터가 형성되는 모재입니다."
     },
     iso: {
       kicker: "STEP 2 · FEOL ISOLATION",
+      short: "ISO / STI 절연막",
       title: "ISO / STI (소자 분리막)",
       sub: "Shallow Trench Isolation · 산화막 절연",
+      circuitNode: "n-iso",
+      layerKey: "iso_act",
+      circuitRole: "회로상 무한대에 가까운 절연 저항(R_iso)을 형성해 인접 1T1C 셀 간의 전류 누설(Punch-through)과 전기적 크로스토크를 차단합니다. 또한 인접 WL 구동 시 기생 커패시턴스 결합을 완화합니다.",
+      elecParams: "R_iso → ∞ · Breakdown Voltage · Junction Leakage ↓",
       material: "Gap-fill SiO₂ (SOD / HDP-CVD) + SiN Liner",
       process: "STI Etch → Wall Oxidation → Gap-fill → CMP",
       defect: "Gap-fill Void, Seam, CMP Dishing → Active 간 누설",
-      desc: "인접한 Active(활성 영역) 셀들이 전기적으로 간섭하지 않도록 얕은 트렌치를 파고 절연 산화막으로 채워 격리합니다."
+      desc: "인접한 Active(활성 영역) 셀들을 얕은 트렌치와 절연 산화막으로 격리합니다."
     },
     act: {
       kicker: "STEP 2 · FEOL ACTIVE",
+      short: "ACT (1T 채널)",
       title: "ACT (6F² 대각선 Active Fin)",
-      sub: "Diagonal Active Island · 셀 2개 공유",
+      sub: "Access Transistor (Source · Channel · Drain)",
+      circuitNode: "n-tr",
+      layerKey: "iso_act",
+      circuitRole: "1T1C의 '1T(스위치 트랜지스터)' 본체입니다. 중앙(BLC 쪽)이 Source, 양끝(SNC 쪽)이 Drain으로 동작하며 WL 전압이 문턱전압(Vth)을 넘으면 반전층 채널이 형성되어 Read/Write 전류를 흘려보냅니다.",
+      elecParams: "I_on (구동전류) ↑ · I_off (<1 fA) · Vth 제어 · 6F² 2셀 공유",
       material: "Doped Si (n+ Source/Drain + p-Body)",
       process: "SADP / SAQP 패터닝 → Masking Trim → Ion Implant",
       defect: "ACT Pinch/Bridge, Edge Roughness → Ion/Ioff 편차",
-      desc: "6F² 구조의 핵심! 한 개의 대각선 Active 섬이 가운데 BL Contact(DC) 1개를 공유하고 양쪽 끝에 Storage Node Contact(SNC) 2개를 연결합니다."
+      desc: "6F² 구조의 핵심! 한 개의 대각선 Active 섬에 셀 2개가 배치됩니다."
     },
     bg: {
       kicker: "STEP 3 · FEOL GATE",
+      short: "BG / WL (게이트)",
       title: "BG / BCAT (매립형 워드라인 · 게이트)",
       sub: "Buried Gate / Recessed Word Line",
+      circuitNode: "n-wl",
+      layerKey: "bg",
+      circuitRole: "어드레스 디코더가 특정 행(Row)을 선택하는 스위치 제어선입니다. 선택 시 승압전압(V_PP)을 인가해 채널을 완전히 열고, 대기 시 음전압(V_BBW)으로 강하게 잠가 서브스레시홀드 누설을 차단합니다. 매립 구조 덕분에 BL과의 기생용량(C_WL-BL)도 크게 줄어듭니다.",
+      elecParams: "V_PP ≈ +2.8~3.2V · V_BBW ≈ -0.3V · R_WL · C_WL-BL ↓",
       material: "Gate Oxide + TiN Barrier + W Core + SiN Capping",
       process: "Recess Etch → Gate Ox → TiN/W Fill → Etch-back → SiN Cap",
       defect: "GIDL 누설, Row Hammer (RHH), WL Seam/Open",
-      desc: "Active 실리콘을 깊이 파서 금속 게이트를 땅속에 묻은 구조입니다. 채널 길이를 확보해 단채널 효과를 줄이고 위쪽 BL과의 기생용량(C_WL-BL)을 획기적으로 낮춥니다."
+      desc: "Active 실리콘 속에 금속 게이트를 매립한 구조입니다."
     },
     blc: {
       kicker: "STEP 4 · MOL CONTACT",
+      short: "BLC / DC (콘택)",
       title: "BLC / DC (비트라인 다이렉트 콘택)",
       sub: "Bit Line Contact (Direct Contact)",
+      circuitNode: "n-bl",
+      layerKey: "bl",
+      circuitRole: "Access TR의 Source(Active 중앙)와 Bit Line을 직결하는 저저항 노드입니다. Read 시 전하 공유 경로의 직렬 저항(R_c)을 결정하며, R_c가 높아지면 충전/방전 지연(tRCD, tRP)이 나빠집니다.",
+      elecParams: "R_c (Contact Resistance) ↓ · tRCD / tWR 타이밍 직결",
       material: "Doped Poly-Si / W Plug",
       process: "DC Open Etch → Clean → Fill → CMP",
       defect: "DC Misalign, High Rc, WL-BLC Short",
-      desc: "대각선 Active 섬의 정중앙과 Bit Line(BL)을 연결하는 첫 번째 수직 콘택입니다. 접촉 저항(Rc)을 최소화하는 것이 중요합니다."
+      desc: "대각선 Active 정중앙과 BL을 연결하는 첫 번째 수직 콘택입니다."
     },
     bl: {
       kicker: "STEP 4 · MOL BIT LINE",
-      title: "BL (비트라인 + 스페이서 + 캡핑)",
-      sub: "Bit Line Stack · WL과 직교(90°) 배열",
+      short: "BL (비트라인)",
+      title: "BL (비트라인 + Air-Gap 스페이서)",
+      sub: "Bit Line Stack · Sense Amp 연결선",
+      circuitNode: "n-bl",
+      layerKey: "bl",
+      circuitRole: "WL과 직교하며 Sense Amplifier와 셀을 잇는 데이터 버스입니다. 대기 시 VDD/2로 Precharge된 상태에서 WL이 열리면 전하 공유(Charge Sharing)로 ΔV가 생기며, Air-Gap 스페이서로 C_BL을 줄일수록 센싱 마진(ΔV)이 커집니다.",
+      elecParams: "ΔV = [Cs / (Cs + C_BL)] × (VDD / 2) · C_BL ↓ · R_BL ↓",
       material: "TiN + W Line + SiN/Air-Gap Spacer + SiN Cap",
       process: "BL Stack Depo → SAQP/EUV Etch → Air-Gap Spacer",
       defect: "BL-SNC Bridge, High C_BL → Sensing Margin 악화",
-      desc: "워드라인(BG)과 수직으로 교차하며 커패시터의 미세 전하를 Sense Amp로 전달합니다. 라인 간 기생 정전용량(C_BL)을 줄이기 위해 Air-Gap 스페이서를 적극 도입합니다."
+      desc: "미세 전하를 Sense Amp로 전달하는 핵심 신호선입니다."
     },
     snc: {
       kicker: "STEP 5 · MOL CONTACT",
+      short: "SNC (콘택)",
       title: "SNC (스토리지 노드 콘택)",
       sub: "Self-Aligned Contact (SAC) to Active",
+      circuitNode: "n-snc",
+      layerKey: "snc",
+      circuitRole: "Access TR의 Drain(Active 양끝)과 커패시터 하부 전극(SN)을 잇는 전하 출입구입니다. 쓰기(Write) 시 전하를 빠르게 채우고, 대기 시에는 BL 쪽으로 절대 새지 않도록 높은 절연 마진(SAC)을 유지해야 합니다.",
+      elecParams: "R_SNC ↓ · SNC-BL 기생용량 ↓ · Breakdown V_BD ↑",
       material: "Poly-Si / TiN / W Plug",
       process: "SAC Etch (BL Cap 선택비 활용) → Metal Fill → Etch-back",
       defect: "SNC Not-Open, SNC-BL Short (SAC Fail)",
-      desc: "BL 옆 좁은 틈 사이로 Self-Aligned 식각을 내려 Active 양끝(Drain/Source)과 상부 커패시터를 연결하는 고난도 콘택입니다."
+      desc: "BL 옆 좁은 틈 사이로 Self-Aligned 식각을 내려 형성한 콘택입니다."
     },
     lp: {
       kicker: "STEP 5 · MOL PAD",
+      short: "LP (랜딩 패드)",
       title: "LP (랜딩 패드)",
       sub: "Hexagonal-Packed Landing Pad",
+      circuitNode: "n-snc",
+      layerKey: "snc",
+      circuitRole: "회로 노드상 SNC와 SN 사이를 저저항으로 연결하는 재배선 패드입니다. 대각선 Active의 비좁은 간격을 벌집형 커패시터 배열로 넓혀 인접 셀 간 커패시터 단락(Bridge)을 예방하고 Contact 면적 마진을 넓힙니다.",
+      elecParams: "LP-to-LP Isolation V_BD · R_LP ↓ · Overlay < 1.5nm",
       material: "W / TiN (EUV 패터닝)",
       process: "LP Depo → EUV Litho → Etch → IMD Gap-fill",
       defect: "LP Bridge (인접 패드 단락), Overlay Shift",
-      desc: "대각선 Active의 좁은 SNC 간격을 위쪽 커패시터(SN)의 육각 벌집 배열(Honeycomb)에 맞게 넓게 재배치해 주는 징검다리 금속 패드입니다."
+      desc: "좁은 SNC를 벌집형 SN 배열로 연결하는 징검다리 금속 패드입니다."
     },
     sn: {
       kicker: "STEP 6 · CAPACITOR",
+      short: "SN (커패시터 전극)",
       title: "SN (스토리지 노드 하부 전극)",
-      sub: "High-Aspect-Ratio Cylinder/Pillar (AR > 60:1)",
+      sub: "1C 전하 저장 전극 (AR > 60:1)",
+      circuitNode: "n-cap",
+      layerKey: "sn",
+      circuitRole: "1T1C에서 '0과 1(전하 유무)'을 실제로 담는 그릇입니다. 저장 전압 VDD(Logic 1) 또는 0V(Logic 0)를 유지하며, 정전용량 Cs가 클수록 센싱 전압차(ΔV)가 커지고 Soft Error(알파선)와 Refresh 손실에 강해집니다.",
+      elecParams: "Cs = ε₀·k·A / d (>10 fF/cell) · Soft Error 내성 ↑",
       material: "ALD TiN (초박막 전도성 전극)",
       process: "Mold Oxide Depo → HARC Etch → ALD TiN → Wet Dip-out",
       defect: "SN Leaning (쓰러짐), Bridge, HARC Twisting/Bowing",
-      desc: "실제 '0과 1'의 전하를 저장하는 원통/기둥 구조입니다. 좁은 면적에서 높은 정전용량(Cs)을 얻기 위해 극도로 높고 가늘게(AR 60:1 이상) 세웁니다."
+      desc: "좁은 셀 면적에서 표면적(A)을 극대화하려 매우 높게 세운 원통/기둥입니다."
     },
     sup: {
       kicker: "STEP 6 · CAPACITOR SUPPORT",
+      short: "Supporter (지지망)",
       title: "Supporter Mesh (지지대)",
       sub: "Multi-Tier SiN Mechanical Support",
+      circuitNode: "n-cap",
+      layerKey: "sup",
+      circuitRole: "직접 전류가 흐르는 회로 소자는 아니지만, 높은 SN 기둥이 서로 닿아 생기는 Storage-to-Storage Short(셀 간 단락)를 물리적으로 막아 커패시터 어레이의 전기적 독립성을 지키는 핵심 구조물입니다.",
+      elecParams: "Cell-to-Cell Short = 0 · Dip-out 건전성 · 기계적 강성",
       material: "SiN / SiCN",
       process: "Mold 중간층 삽입 → Hole Open → Dip-out 후 유지",
       defect: "Supporter Crack, Strip Residue → Leaning 유발",
-      desc: "Mold 산화막을 습식 식각(Dip-out)으로 녹여낼 때 키가 큰 SN 기둥들이 표면장력으로 서로 쓰러져 붙는(Leaning) 현상을 막아주는 다층 그물망 버팀목입니다."
+      desc: "Wet Dip-out 건조 시 표면장력으로 SN 기둥이 쓰러지는 현상을 방지합니다."
     },
     hkp: {
       kicker: "STEP 6 · CAPACITOR DIELECTRIC",
+      short: "ZAZ 유전막 · Plate",
       title: "High-k ZAZ & Top Plate (유전막 · 상부 전극)",
-      sub: "ZrO₂/Al₂O₃/ZrO₂ + Plate Electrode",
+      sub: "ZrO₂/Al₂O₃/ZrO₂ + 공통 상부 전극",
+      circuitNode: "n-plate",
+      layerKey: "sup",
+      circuitRole: "ZAZ는 낮은 누설전류(I_leak)와 높은 유전율(k)을 동시에 만족시키는 커패시터 절연막입니다. Top Plate는 모든 셀의 상부 전극을 묶어 통상 VDD/2(V_CP) 고정전압을 인가함으로써 유전막에 걸리는 전기적 스트레스를 절반으로 줄여 수명(TDDB)을 극대화합니다.",
+      elecParams: "EOT < 0.5nm · V_CP = VDD/2 · I_leak ↓ · TDDB 10년+",
       material: "ALD ZAZ (High-k) + TiN/SiGe Plate",
       process: "ALD ZAZ → Annealing → ALD TiN / SiGe Plate Fill",
       defect: "Leakage Current (I_leak), TDDB 신뢰성, EOT 증가",
-      desc: "SN 전극 외벽을 나노미터 두께의 고유전율(ZAZ) 절연막으로 감싼 뒤, 공통 상부 전극(Plate)으로 덮어 대용량 커패시터를 완성합니다."
+      desc: "SN 외벽을 감싼 나노 두께 고유전막과 공통 상부 전극입니다."
     },
     mlc: {
       kicker: "STEP 7 · BEOL CONTACT & METAL",
+      short: "MLC · M0~M2 배선",
       title: "MLC · M0 · M1 · M2 (금속 배선)",
-      sub: "Metal Line Contact & Global Interconnect",
+      sub: "Global Power / Signal Interconnect",
+      circuitNode: "n-beol",
+      layerKey: "mlc",
+      circuitRole: "공통 Plate 전극(V_CP)과 주변 회로(Sense Amp, Row/Column Decoder, I/O 드라이버)에 전원·클럭·데이터 신호를 공급합니다. RC 지연을 줄이고 IR Drop(전압 강하)과 Electromigration을 최소화해야 고속 동작이 가능합니다.",
+      elecParams: "RC Delay ↓ · IR Drop ↓ · EM 수명 · M1/M2 Cu Low-R",
       material: "W (MLC/M0) + Cu (M1/M2 Dual Damascene) + Low-k IMD",
       process: "Via/Trench Etch → Barrier/Seed → ECP → Cu CMP",
       defect: "RC Delay, Electromigration(EM), Cu Dishing/Void",
-      desc: "커패시터 상부 Plate와 주변 회로(Peri)를 외부 전원·I/O 패드까지 연결하는 다층 금속 배선층입니다."
+      desc: "셀 어레이와 칩 외부를 연결하는 BEOL 다층 금속 배선입니다."
     }
   };
 
@@ -379,7 +568,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 99);
   const allMaterials = [];
   const pickableMeshes = [];
-  let labelSprites = [];
+  const labelSprites = [];
 
   function makeMat(color, opts = {}) {
     const m = new THREE.MeshStandardMaterial({
@@ -433,28 +622,27 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     return sp;
   }
 
-  // Layer groups with step number & explode offset
   const layers = [
-    { key: "sub", name: "SUB · Si 기판", color: "#475569", step: 1, explodeY: -1.6, group: new THREE.Group(), visible: true },
-    { key: "iso_act", name: "ISO/ACT · 소자분리·활성", color: "#3b82f6", step: 2, explodeY: -0.5, group: new THREE.Group(), visible: true },
-    { key: "bg", name: "BG · 매립 게이트(WL)", color: "#f59e0b", step: 3, explodeY: 0.55, group: new THREE.Group(), visible: true },
-    { key: "bl", name: "BL/BLC · 비트라인", color: "#ef4444", step: 4, explodeY: 1.75, group: new THREE.Group(), visible: true },
-    { key: "snc", name: "SNC/LP · 콘택·패드", color: "#a855f7", step: 5, explodeY: 3.15, group: new THREE.Group(), visible: true },
-    { key: "sn", name: "SN/ZAZ · 커패시터", color: "#10b981", step: 6, explodeY: 5.05, group: new THREE.Group(), visible: true },
-    { key: "sup", name: "Supporter/Plate", color: "#2dd4bf", step: 6, explodeY: 5.95, group: new THREE.Group(), visible: true },
-    { key: "mlc", name: "MLC/BEOL · 배선", color: "#f97316", step: 7, explodeY: 7.75, group: new THREE.Group(), visible: true },
+    { key: "sub", name: "SUB · Si 기판", color: "#475569", step: 1, explodeY: -1.6, defaultPart: "sub", group: new THREE.Group(), visible: true },
+    { key: "iso_act", name: "ISO/ACT · 소자분리·활성", color: "#3b82f6", step: 2, explodeY: -0.5, defaultPart: "act", group: new THREE.Group(), visible: true },
+    { key: "bg", name: "BG · 매립 게이트(WL)", color: "#f59e0b", step: 3, explodeY: 0.55, defaultPart: "bg", group: new THREE.Group(), visible: true },
+    { key: "bl", name: "BL/BLC · 비트라인", color: "#ef4444", step: 4, explodeY: 1.75, defaultPart: "bl", group: new THREE.Group(), visible: true },
+    { key: "snc", name: "SNC/LP · 콘택·패드", color: "#a855f7", step: 5, explodeY: 3.15, defaultPart: "snc", group: new THREE.Group(), visible: true },
+    { key: "sn", name: "SN/ZAZ · 커패시터", color: "#10b981", step: 6, explodeY: 5.05, defaultPart: "sn", group: new THREE.Group(), visible: true },
+    { key: "sup", name: "Supporter/Plate", color: "#2dd4bf", step: 6, explodeY: 5.95, defaultPart: "hkp", group: new THREE.Group(), visible: true },
+    { key: "mlc", name: "MLC/BEOL · 배선", color: "#f97316", step: 7, explodeY: 7.75, defaultPart: "mlc", group: new THREE.Group(), visible: true },
   ];
   const layerMap = {};
   layers.forEach(l => { layerMap[l.key] = l; scene.add(l.group); });
 
-  // ---------- 1. P-type Si Substrate ----------
+  // 1. SUB
   const subMat = makeMat(0x334155, { roughness: 0.72, metalness: 0.25 });
   const subMesh = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 1.15, 8.6), subMat), "sub");
   subMesh.position.set(0, -1.05, 0);
   layerMap.sub.group.add(subMesh);
   layerMap.sub.group.add(makeLabel("Si SUB (P-Well)", -4.0, -1.05, 4.9, "#64748b"));
 
-  // ---------- 2. ISO (STI SiO2) & Diagonal 6F² Active Fins ----------
+  // 2. ISO & Diagonal 6F² Active Fins
   const isoMat = makeMat(0x38bdf8, { transparent: true, opacity: 0.26, roughness: 0.15, metalness: 0.05 });
   const isoBox = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 1.05, 8.6), isoMat), "iso");
   isoBox.position.set(0, 0.05, 0);
@@ -464,11 +652,11 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   const activeCenters = [];
   const xCoords = [-3.0, 0.0, 3.0];
   const zCoords = [-2.0, 2.0];
-  const tilt = 0.34; // ~20° classic 6F² diagonal active fin
+  const tilt = 0.34;
   const actLen = 2.95;
 
   zCoords.forEach((cz, zi) => {
-    xCoords.forEach((cx, xi) => {
+    xCoords.forEach(cx => {
       const fin = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(actLen, 1.06, 0.76), actMat), "act");
       fin.position.set(cx + (zi % 2 === 1 ? 0.45 : -0.45), 0.06, cz);
       fin.rotation.y = tilt;
@@ -485,29 +673,25 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   });
   layerMap.iso_act.group.add(makeLabel("ISO (STI) + ACT", -4.1, 0.25, 4.9, "#38bdf8"));
 
-  // ---------- 3. BG / BCAT (Buried Gate / Word Lines along Z axis) ----------
+  // 3. BG / BCAT
   const bgOxMat = makeMat(0xfde68a, { transparent: true, opacity: 0.50, roughness: 0.25, metalness: 0.1 });
   const bgMetalMat = makeMat(0xf59e0b, { roughness: 0.25, metalness: 0.82 });
   const bgCapMat = makeMat(0xfbbf24, { transparent: true, opacity: 0.72, roughness: 0.35, metalness: 0.2 });
 
-  const wlPositions = [-3.9, -2.1, -0.9, 0.9, 2.1, 3.9];
-  wlPositions.forEach(wx => {
-    // Gate oxide shell
+  [-3.9, -2.1, -0.9, 0.9, 2.1, 3.9].forEach(wx => {
     const ox = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.86, 8.6), bgOxMat), "bg");
     ox.position.set(wx, 0.10, 0);
     layerMap.bg.group.add(ox);
-    // TiN / W recessed metal core
     const core = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.54, 8.62), bgMetalMat), "bg");
     core.position.set(wx, -0.02, 0);
     layerMap.bg.group.add(core);
-    // SiN Capping layer flush with active top
     const cap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.28, 8.6), bgCapMat), "bg");
     cap.position.set(wx, 0.41, 0);
     layerMap.bg.group.add(cap);
   });
   layerMap.bg.group.add(makeLabel("BG (BCAT / WL)", 3.9, 0.75, 4.9, "#f59e0b"));
 
-  // ---------- 4. BL / BLC (Direct Contact + Bit Line orthogonal along X axis) ----------
+  // 4. BL / BLC
   const blcMat = makeMat(0xfb7185, { roughness: 0.28, metalness: 0.72 });
   const blMat = makeMat(0xef4444, { roughness: 0.24, metalness: 0.82 });
   const blSpMat = makeMat(0xfca5a5, { transparent: true, opacity: 0.28, roughness: 0.18, metalness: 0.1 });
@@ -518,17 +702,13 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     plug.position.set(ac.center.x, 0.90, ac.center.z);
     layerMap.bl.group.add(plug);
   });
-
   zCoords.forEach(bz => {
-    // Bit Line metal
     const line = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.34, 0.34), blMat), "bl");
     line.position.set(0, 1.38, bz);
     layerMap.bl.group.add(line);
-    // BL Capping SiN
     const cap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.30, 0.38), blCapMat), "bl");
     cap.position.set(0, 1.70, bz);
     layerMap.bl.group.add(cap);
-    // Air-gap / SiN Spacers (both sides)
     [-0.28, 0.28].forEach(off => {
       const sp = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.62, 0.16), blSpMat), "bl");
       sp.position.set(0, 1.52, bz + off);
@@ -537,7 +717,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   });
   layerMap.bl.group.add(makeLabel("BL / BLC (Bit Line)", 4.6, 1.55, 2.0, "#ef4444"));
 
-  // ---------- 5. SNC (Storage Node Contact) & LP (Landing Pads) ----------
+  // 5. SNC / LP
   const sncMat = makeMat(0xa855f7, { roughness: 0.30, metalness: 0.68 });
   const lpMat = makeMat(0xc084fc, { roughness: 0.22, metalness: 0.85 });
   const lpPositions = [];
@@ -547,8 +727,6 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       const snc = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 1.56, 20), sncMat), "snc");
       snc.position.set(pt.x, 1.36, pt.z);
       layerMap.snc.group.add(snc);
-
-      // Slightly staggered Landing Pad to feed honeycomb SN array
       const lp = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.35, 0.28, 6), lpMat), "lp");
       lp.position.set(pt.x, 2.26, pt.z);
       layerMap.snc.group.add(lp);
@@ -557,7 +735,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   });
   layerMap.snc.group.add(makeLabel("SNC + LP (Landing Pad)", -4.1, 2.35, 3.2, "#c084fc"));
 
-  // ---------- 6. SN (Storage Node Cylinder/Pillar) + High-k ZAZ + Supporter + Plate ----------
+  // 6. SN + ZAZ + Supporter + Plate
   const snMat = makeMat(0x10b981, { roughness: 0.22, metalness: 0.82 });
   const zMat = makeMat(0x22d3ee, { transparent: true, opacity: 0.34, roughness: 0.12, metalness: 0.2, emissive: 0x0891b2, emissiveIntensity: 0.2 });
   const supMat = makeMat(0x2dd4bf, { transparent: true, opacity: 0.38, roughness: 0.30, metalness: 0.15 });
@@ -566,61 +744,48 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   const snHeight = 4.25;
   const snBaseY = 2.40;
   lpPositions.forEach(lp => {
-    // Inner ALD TiN cylinder/pillar
     const pillar = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.25, snHeight, 24), snMat), "sn");
     pillar.position.set(lp.x, snBaseY + snHeight / 2, lp.z);
     layerMap.sn.group.add(pillar);
-
-    // Thin outer High-k ZAZ dielectric shell
     const zaz = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.32, snHeight + 0.08, 24), zMat), "hkp");
     zaz.position.set(lp.x, snBaseY + snHeight / 2 + 0.04, lp.z);
     layerMap.sn.group.add(zaz);
   });
-
-  // 2-tier SiN Supporter Mesh plates stabilizing HARC SN pillars
   [snBaseY + snHeight * 0.42, snBaseY + snHeight * 0.82].forEach(sy => {
     const sup = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.12, 6.2), supMat), "sup");
     sup.position.set(0, sy, 0);
     layerMap.sup.group.add(sup);
   });
-
-  // Top Common Plate Electrode covering all SN capacitors
   const plate = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.36, 6.4), plateMat), "hkp");
   plate.position.set(0, snBaseY + snHeight + 0.24, 0);
   layerMap.sup.group.add(plate);
-
   layerMap.sn.group.add(makeLabel("SN (TiN + High-k ZAZ)", -4.3, 4.7, 3.6, "#10b981"));
   layerMap.sup.group.add(makeLabel("Supporter / Plate", 3.9, 6.1, 3.5, "#2dd4bf"));
 
-  // ---------- 7. MLC / BEOL (M0 W + V0 + M1 Cu + V1 + M2 Cu) ----------
+  // 7. MLC / BEOL
   const mlcMat = makeMat(0x94a3b8, { roughness: 0.26, metalness: 0.86 });
   const m1Mat = makeMat(0xf97316, { roughness: 0.24, metalness: 0.88 });
   const m2Mat = makeMat(0xfb923c, { roughness: 0.22, metalness: 0.88 });
   const mlcBaseY = snBaseY + snHeight + 0.42;
 
-  // MLC contacts rising from Plate / peri edges
   [[-3.2, -1.8], [-1.0, 1.8], [1.2, -1.8], [3.2, 1.8]].forEach(([mx, mz]) => {
     const cPlug = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.95, 16), mlcMat), "mlc");
     cPlug.position.set(mx, mlcBaseY + 0.47, mz);
     layerMap.mlc.group.add(cPlug);
   });
-  // M0 Tungsten lines
   [-1.8, 1.8].forEach(mz => {
     const m0 = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.20, 0.36), mlcMat), "mlc");
     m0.position.set(0, mlcBaseY + 1.02, mz);
     layerMap.mlc.group.add(m0);
   });
-  // V0 Vias & M1 Copper lines
   [-2.6, 0.0, 2.6].forEach(mx => {
     const v0a = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.46, 12), m1Mat), "mlc");
     v0a.position.set(mx, mlcBaseY + 1.32, mx < 0 ? -1.8 : 1.8);
     layerMap.mlc.group.add(v0a);
-
     const m1 = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 6.2), m1Mat), "mlc");
     m1.position.set(mx, mlcBaseY + 1.62, 0);
     layerMap.mlc.group.add(m1);
   });
-  // V1 Vias & M2 Top Copper power bus
   [-2.6, 2.6].forEach(mx => {
     const v1 = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.45, 12), m2Mat), "mlc");
     v1.position.set(mx, mlcBaseY + 1.92, 0);
@@ -631,17 +796,29 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   layerMap.mlc.group.add(m2);
   layerMap.mlc.group.add(makeLabel("MLC / M0 / M1 / M2", 0.0, mlcBaseY + 2.9, 0.0, "#f97316"));
 
-  // Build Layer Checkboxes
+  // Build Layer Checkboxes (with clickable label -> inspect circuit)
   const layerListEl = document.getElementById("layer-list");
   layers.forEach(l => {
-    const lbl = document.createElement("label");
-    lbl.className = "layer-item";
-    lbl.innerHTML = `<input type="checkbox" checked data-layer="${l.key}"/><span class="swatch" style="background:${l.color};"></span><span>${l.name}</span>`;
-    lbl.querySelector("input").addEventListener("change", e => {
+    const row = document.createElement("div");
+    row.className = "layer-item";
+    row.dataset.layer = l.key;
+    row.innerHTML = `<input type="checkbox" checked data-layer="${l.key}"/><span class="swatch" style="background:${l.color};"></span><span class="layer-label">${l.name}</span>`;
+    row.querySelector("input").addEventListener("change", e => {
       l.visible = e.target.checked;
       applyState();
     });
-    layerListEl.appendChild(lbl);
+    row.querySelector(".layer-label").addEventListener("click", () => {
+      selectPart(l.defaultPart);
+    });
+    layerListEl.appendChild(row);
+  });
+
+  // Bidirectional 1T1C SVG Click Handlers
+  document.querySelectorAll("#dram-svg .c-node").forEach(node => {
+    node.addEventListener("click", () => {
+      const pid = node.dataset.part;
+      if (pid && PART_INFO[pid]) selectPart(pid);
+    });
   });
 
   // State controls
@@ -697,11 +874,8 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   }
 
   function updateClipPlane() {
-    const v = Number(clipSlider.value) / 100; // -1..1
-    if (clipAxis === "none") {
-      clipVal.textContent = "OFF";
-      return;
-    }
+    const v = Number(clipSlider.value) / 100;
+    if (clipAxis === "none") { clipVal.textContent = "OFF"; return; }
     if (clipAxis === "x") {
       const c = v * 5.8;
       clipPlane.set(new THREE.Vector3(-1, 0, 0), c);
@@ -717,14 +891,8 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     }
   }
 
-  stepSlider.addEventListener("input", e => {
-    curStep = Number(e.target.value);
-    applyState();
-  });
-  expSlider.addEventListener("input", e => {
-    explodeRatio = Number(e.target.value) / 100;
-    applyState();
-  });
+  stepSlider.addEventListener("input", e => { curStep = Number(e.target.value); applyState(); });
+  expSlider.addEventListener("input", e => { explodeRatio = Number(e.target.value) / 100; applyState(); });
   clipSlider.addEventListener("input", updateClipPlane);
 
   document.querySelectorAll("[data-clip]").forEach(btn => {
@@ -765,7 +933,6 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     }, 1150);
   });
 
-  // Camera Presets with smooth lerp
   const CAM_PRESETS = {
     iso:   { pos: [13.5, 10.5, 14.0], target: [0, 3.6, 0] },
     top:   { pos: [0.01, 21.0, 0.01], target: [0, 2.0, 0] },
@@ -798,61 +965,92 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     applyState();
   });
 
-  // Raycaster click-to-inspect
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
-  let selectedPart = null;
-  let downPt = null;
+  // Selection + Circuit Highlighting
+  function selectPart(pid) {
+    const info = PART_INFO[pid];
+    if (!info) return;
 
-  renderer.domElement.addEventListener("pointerdown", e => { downPt = { x: e.clientX, y: e.clientY }; });
-  renderer.domElement.addEventListener("pointerup", e => {
-    if (!downPt) return;
-    if (Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 5) return; // ignore drags
-    const rect = renderer.domElement.getBoundingClientRect();
-    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-
-    const visiblePick = pickableMeshes.filter(m => {
-      let o = m;
-      while (o) { if (!o.visible) return false; o = o.parent; }
-      return true;
-    });
-    const hits = raycaster.intersectObjects(visiblePick, false);
-    if (!hits.length) return;
-    const pid = hits[0].object.userData.partId;
-    if (!pid || !PART_INFO[pid]) return;
-    highlightPart(pid);
-    showInspector(pid);
-  });
-
-  function highlightPart(pid) {
-    selectedPart = pid;
+    // 1. Highlight 3D meshes
     pickableMeshes.forEach(m => {
       const mat = m.material;
       if (m.userData.partId === pid) {
         mat.emissive.setHex(0x38bdf8);
-        mat.emissiveIntensity = 0.42;
+        mat.emissiveIntensity = 0.45;
       } else {
         mat.emissive.setHex(mat.userData.baseEmissive);
         mat.emissiveIntensity = mat.userData.baseEmissiveInt;
       }
     });
-  }
 
-  function showInspector(pid) {
-    const info = PART_INFO[pid];
+    // 2. Highlight matching 1T1C SVG circuit node
+    document.querySelectorAll("#dram-svg .c-node").forEach(n => n.classList.remove("active-node"));
+    const svgNode = document.getElementById(info.circuitNode);
+    if (svgNode) svgNode.classList.add("active-node");
+
+    // 3. Highlight matching left-dock layer row
+    layerListEl.querySelectorAll(".layer-item").forEach(r => {
+      r.classList.toggle("selected", r.dataset.layer === info.layerKey);
+    });
+
+    // 4. Populate full circuit + engineering inspector
     document.getElementById("ins-kicker").textContent = info.kicker;
     document.getElementById("ins-title").textContent = info.title;
     document.getElementById("ins-sub").textContent = info.sub;
     document.getElementById("ins-body").innerHTML =
-      `<div>${info.desc}</div>` +
-      `<div class="ins-row"><b>주요 소재</b><br/>${info.material}</div>` +
+      `<div class="ins-circuit-box"><b>⚡ 회로적 역할 · 동작 원리</b><br/>${info.circuitRole}</div>` +
+      `<div class="ins-param-box">📊 ${info.elecParams}</div>` +
+      `<div class="ins-row"><b>주요 소재</b> · ${info.material}</div>` +
       `<div class="ins-row"><b>핵심 단위공정</b><br/>${info.process}</div>` +
       `<div class="ins-row"><b>주요 불량/리스크</b><br/><span class="ins-defect">${info.defect}</span></div>`;
   }
 
-  // Resize handling
+  // Raycaster hover tooltip + click-to-inspect
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let downPt = null;
+
+  function _getVisiblePickables() {
+    return pickableMeshes.filter(m => {
+      let o = m;
+      while (o) { if (!o.visible) return false; o = o.parent; }
+      return true;
+    });
+  }
+
+  renderer.domElement.addEventListener("pointermove", e => {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(_getVisiblePickables(), false);
+    if (hits.length && PART_INFO[hits[0].object.userData.partId]) {
+      const info = PART_INFO[hits[0].object.userData.partId];
+      hoverTip.innerHTML = `${info.short} <span>· 클릭: 회로 설명</span>`;
+      hoverTip.style.left = `${e.clientX + 14}px`;
+      hoverTip.style.top = `${e.clientY + 14}px`;
+      hoverTip.style.display = "block";
+      renderer.domElement.style.cursor = "pointer";
+    } else {
+      hoverTip.style.display = "none";
+      renderer.domElement.style.cursor = "grab";
+    }
+  });
+  renderer.domElement.addEventListener("pointerleave", () => { hoverTip.style.display = "none"; });
+
+  renderer.domElement.addEventListener("pointerdown", e => { downPt = { x: e.clientX, y: e.clientY }; });
+  renderer.domElement.addEventListener("pointerup", e => {
+    if (!downPt) return;
+    if (Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 5) return;
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(_getVisiblePickables(), false);
+    if (!hits.length) return;
+    const pid = hits[0].object.userData.partId;
+    if (pid && PART_INFO[pid]) selectPart(pid);
+  });
+
   window.addEventListener("resize", () => {
     const w = window.innerWidth, h = window.innerHeight;
     camera.aspect = w / h;
@@ -860,7 +1058,6 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     renderer.setSize(w, h);
   });
 
-  // Main render loop
   controls.addEventListener("start", () => { camGoal = null; });
   function animate() {
     requestAnimationFrame(animate);
