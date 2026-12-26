@@ -2,7 +2,7 @@
 
 Monitors three Strong-Buy / Strategy triggers automatically on GitHub Actions:
   1) Market-Wide Buy Recommendation Index >= 85/100 (urgent strong buy)
-  2) Leverage Strategy threshold at 70/100 (ON: QQQM auto-buy off, QLD on / OFF: back to QQQM 100%)
+  2) Buy index at 70/100: time to pick individual stocks (the weekly QQQM/QLD 8:2 auto-buy never changes), plus a note when it drops back
   3) Curated Wide-Moat Monopoly 30 stocks triggering '🟢 강력 매수 관심' (Moat >= 80 & Buy Points >= 55)
 
 Sends a native iPhone push notification via ntfy.sh ONLY when:
@@ -29,7 +29,7 @@ from indicators import MODEL_FREEZE_ID
 from monopoly_screener import MONOPOLY_UNIVERSE, analyze_single_stock
 
 MARKET_STRONG_BUY_THRESHOLD = 85
-LEVERAGE_STRATEGY_THRESHOLD = 70
+STOCK_PICK_THRESHOLD = 70  # individual-stock alert; saved state and widget keep the older key name "leverage_active"
 EXTREME_FEAR_THRESHOLD = 25.0
 STATE_FILE = Path(".alert_state/last_alert.json")
 WIDGET_FILE = Path(__file__).resolve().parent / "widget_signal.json"
@@ -135,7 +135,7 @@ def build_widget_payload(
             "met_count": int(buy_idx["met_count"]),
             "total_pillars": len(items),
             "market_strong": bool(buy_idx["score"] >= MARKET_STRONG_BUY_THRESHOLD),
-            "leverage_active": bool(buy_idx["score"] >= LEVERAGE_STRATEGY_THRESHOLD),
+            "leverage_active": bool(buy_idx["score"] >= STOCK_PICK_THRESHOLD),
             "reversal_label": str(rev_item["value"]),
             "reversal_pts": int(rev_item["pts"]),
             "items": compact_items,
@@ -273,8 +273,8 @@ def build_alert_payload(
     new_tickers: list[str],
     market_triggered: bool,
     extreme_fear_triggered: bool,
-    leverage_active: bool = False,
-    leverage_off: bool = False,
+    pick_active: bool = False,
+    pick_off: bool = False,
 ) -> tuple[str, str, int, list[str]]:
     nq = snapshot["nasdaq"]
     fg = snapshot["fear_greed"]
@@ -294,18 +294,18 @@ def build_alert_payload(
         title = f"🚨 [긴급] 미국증시 강력 매수 구간 진입 ({score}/100점)!"
         priority = 5
         tags = ["rotating_light", "chart_with_upwards_trend"]
-    elif leverage_active and extreme_fear_triggered:
-        title = f"⚖️ [내 전략 ON] 매수지수 {score}점 + 극단적 공포({fg_val:.1f}) — QQQM 끄고 QLD 켜기!"
+    elif pick_active and extreme_fear_triggered:
+        title = f"🛒 [개별 주식 담을 때] 매수지수 {score}점 + 극단적 공포({fg_val:.1f})!"
         priority = 5
-        tags = ["scales", "scream", "chart_with_upwards_trend"]
-    elif leverage_active:
-        title = f"⚖️ [내 전략 ON] 매수지수 {score}점 (70↑) — QQQM 끄고 QLD 켜세요!"
+        tags = ["shopping_cart", "scream", "chart_with_upwards_trend"]
+    elif pick_active:
+        title = f"🛒 [개별 주식 담을 때] 매수지수 {score}점 (70점 이상)"
         priority = 5
-        tags = ["scales", "rotating_light", "chart_with_upwards_trend"]
-    elif leverage_off:
-        title = f"⚪ [내 전략 OFF] 매수지수 {score}점 (70↓ 복귀) — QLD 끄고 QQQM 켜세요!"
-        priority = 4
-        tags = ["white_circle", "scales"]
+        tags = ["shopping_cart", "chart_with_upwards_trend"]
+    elif pick_off:
+        title = f"⚪ [개별 주식 신호 끝] 매수지수 {score}점 (70점 아래로 내려옴)"
+        priority = 3
+        tags = ["white_circle"]
     elif extreme_fear_triggered and strong_stocks:
         title = f"😱 [Extreme Fear {fg_val:.1f}] 극단적 공포 + 강력매수 {len(strong_stocks)}종목!"
         priority = 5
@@ -321,12 +321,12 @@ def build_alert_payload(
         priority = 4
         tags = ["green_circle", "chart_with_upwards_trend"]
 
-    if leverage_active:
-        strategy_line = "⚖️ 내 전략 [ON · 70↑]: QQQM 자동매수 끄고 QLD 자동매수 켜기 (QLD 100%)"
-    elif leverage_off:
-        strategy_line = "⚪ 내 전략 [OFF · 70↓ 복귀]: QLD 자동매수 끄고 QQQM 자동매수 다시 켜기 (QQQM 100%)"
+    if pick_active:
+        strategy_line = "🛒 지금은 여윳돈으로 개별 주식 담을 때 · QQQM·QLD 8:2 자동매수는 그대로"
+    elif pick_off:
+        strategy_line = "⚪ 개별 주식 담기 신호 끝 · QQQM·QLD 8:2 자동매수는 그대로"
     else:
-        strategy_line = "⚖️ 내 전략 [OFF · 70↓]: QQQM 100% 유지 (70점 돌파 시 QLD로 바꾸기 알림)"
+        strategy_line = "⚖️ 내 전략: QQQM·QLD 8:2 자동매수 그대로 (70점 이상이면 개별 주식 알림)"
 
     fg_badge = "😱 극단적 공포 (Extreme Fear)" if extreme_fear_triggered else fg["kr_label"]
     rev_item = buy_idx["items"][-1] if buy_idx.get("items") else {"value": "N/A", "pts": 0}
@@ -357,6 +357,8 @@ def build_alert_payload(
             )
         if len(strong_stocks) > 8:
             lines.append(f"  … 외 {len(strong_stocks) - 8}종목 더 있음")
+    elif pick_active:
+        lines += ["", "👑 지금 '강력 매수' 조건에 든 독점주는 없어요. 앱의 주식발굴 탭에서 후보를 확인하세요."]
 
     return title, "\n".join(lines), priority, tags
 
@@ -366,7 +368,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="Print alert message without sending push")
     parser.add_argument("--force", action="store_true", help="Force send notification even if already alerted today")
     parser.add_argument("--widget-only", action="store_true", help="Update widget_signal.json without sending push")
-    parser.add_argument("--sample-70", action="store_true", help="Send a sample 74pt QLD ON notification without touching state or logs")
+    parser.add_argument("--sample-70", action="store_true", help="Send a sample 74pt individual-stock alert without touching state or logs")
     args = parser.parse_args()
 
     dashboard_url = os.environ.get("DASHBOARD_URL", "").strip() or DEFAULT_DASHBOARD_URL
@@ -389,13 +391,14 @@ def main() -> int:
             new_tickers=[],
             market_triggered=False,
             extreme_fear_triggered=False,
-            leverage_active=True,
-            leverage_off=False,
+            pick_active=True,
+            pick_off=False,
         )
         title = f"[샘플] {title}"
         message += (
             "\n\n※ 실제 매수지수가 아닌 미리보기 샘플입니다. (상태/기록 미변경)"
-            "\n※ 70점↓ 복귀 시 예시: ⚪ [내 전략 OFF] 매수지수 66점 (70↓ 복귀) — QLD 끄고 QQQM 켜세요!"
+            "\n※ 실제 알림에는 그때 '강력 매수' 조건에 든 종목 목록이 함께 옵니다."
+            "\n※ 70점 아래로 내려오면: ⚪ [개별 주식 신호 끝] 매수지수 66점 (70점 아래로 내려옴)"
         )
         print("\n--- SAMPLE 70+ ALERT PREVIEW ---")
         print(title)
@@ -424,7 +427,7 @@ def main() -> int:
     buy_idx = compute_market_buy_index(snapshot)
     fg = snapshot["fear_greed"]
     market_strong = buy_idx["score"] >= MARKET_STRONG_BUY_THRESHOLD
-    leverage_active = buy_idx["score"] >= LEVERAGE_STRATEGY_THRESHOLD
+    pick_active = buy_idx["score"] >= STOCK_PICK_THRESHOLD
     fg_is_fallback = bool(fg.get("is_fallback", False))
     extreme_fear = (not fg_is_fallback) and (
         float(fg["score"]) <= EXTREME_FEAR_THRESHOLD
@@ -432,7 +435,7 @@ def main() -> int:
     )
     print(
         f"     Market Buy Index: {buy_idx['score']}/100 ({buy_idx['grade']}) | "
-        f"strong={market_strong} | leverage_70={leverage_active} | F&G={fg['score']:.1f} ({fg['rating']}) extreme_fear={extreme_fear}"
+        f"strong={market_strong} | stock_pick_70={pick_active} | F&G={fg['score']:.1f} ({fg['rating']}) extreme_fear={extreme_fear}"
     )
 
     print("2/2) Scanning 30 Wide-Moat Monopoly stocks...")
@@ -463,18 +466,18 @@ def main() -> int:
             return 999
 
     prev_market_active = bool(prev.get("market_active", False))
-    prev_leverage_active = bool(prev.get("leverage_active", False))
+    prev_pick_active = bool(prev.get("leverage_active", False))
     prev_ef_active = bool(prev.get("ef_active", False))
     prev_active_syms = set(prev.get("active_tickers", prev.get("alerted_tickers", [])))
 
     # Fire on fresh regime entry (False -> True) OR once per 7 days while regime persists (prevents daily spam)
     new_market_trigger = market_strong and ((not prev_market_active) or _days_since(prev.get("last_market_alert_date")) >= 7)
-    new_leverage_on = leverage_active and ((not prev_leverage_active) or _days_since(prev.get("last_leverage_alert_date")) >= 7)
-    new_leverage_off = (not leverage_active) and prev_leverage_active
+    new_pick_on = pick_active and ((not prev_pick_active) or _days_since(prev.get("last_leverage_alert_date")) >= 7)
+    new_pick_off = (not pick_active) and prev_pick_active
     new_ef_trigger = extreme_fear and ((not prev_ef_active) or _days_since(prev.get("last_ef_alert_date")) >= 7)
     new_tickers = [sym for sym in strong_syms if sym not in prev_active_syms]
 
-    should_notify = args.force or new_market_trigger or new_leverage_on or new_leverage_off or new_ef_trigger or bool(new_tickers)
+    should_notify = args.force or new_market_trigger or new_pick_on or new_pick_off or new_ef_trigger or bool(new_tickers)
 
     if not should_notify:
         # Still persist current active regime so future transitions are tracked accurately
@@ -482,26 +485,26 @@ def main() -> int:
             {
                 "date_kst": today,
                 "market_active": market_strong,
-                "leverage_active": leverage_active,
+                "leverage_active": pick_active,
                 "ef_active": extreme_fear,
                 "active_tickers": sorted(strong_syms),
                 "last_market_alert_date": prev.get("last_market_alert_date") if market_strong else None,
-                "last_leverage_alert_date": prev.get("last_leverage_alert_date") if leverage_active else None,
+                "last_leverage_alert_date": prev.get("last_leverage_alert_date") if pick_active else None,
                 "last_ef_alert_date": prev.get("last_ef_alert_date") if extreme_fear else None,
                 "last_sent_kst": prev.get("last_sent_kst", ""),
             }
         )
-        print("No new Strong-Buy, 70pt strategy, or Extreme Fear transitions today. Exiting quietly (zero daily spam).")
+        print("No new Strong-Buy, 70pt stock-pick, or Extreme Fear transitions today. Exiting quietly (zero daily spam).")
         return 0
 
-    if not market_strong and not leverage_active and not new_leverage_off and not extreme_fear and not strong_stocks:
-        title = f"📊 [테스트] 매수지수 {buy_idx['score']}점 — QQQM 100% 유지 (70점 알림 활성)"
+    if not market_strong and not pick_active and not new_pick_off and not extreme_fear and not strong_stocks:
+        title = f"📊 [테스트] 매수지수 {buy_idx['score']}점 — 70점 개별 주식 알림 켜져 있음"
         message = (
             f"⏱ {_now_kst_str()}\n"
             f"• 공탐지수: {fg['score']:.1f} ({fg['kr_label']})\n"
             f"• 시장 매수지수: {buy_idx['score']}/100점 ({buy_idx['grade']})\n"
-            f"• ⚖️ 내 전략: 현재 {buy_idx['score']}점 → QQQM 100% 유지\n"
-            f"  (70점↑ 진입 시 QLD로 바꾸기 / 70점↓ 복귀 시 QQQM으로 되돌리기 알림 자동 발송)\n"
+            f"• ⚖️ 내 전략: QQQM·QLD 8:2 매주 자동매수 (점수와 상관없이 그대로)\n"
+            f"• 🛒 70점 이상이 되면 개별 주식 담을 때라고 알려드려요\n"
             f"• 독점주 30 중 강력 매수 종목: 0개"
         )
         priority = 3
@@ -514,8 +517,8 @@ def main() -> int:
             new_tickers=new_tickers,
             market_triggered=market_strong,
             extreme_fear_triggered=extreme_fear,
-            leverage_active=leverage_active,
-            leverage_off=new_leverage_off,
+            pick_active=pick_active,
+            pick_off=new_pick_off,
         )
 
     print("\n--- ALERT PREVIEW ---")
@@ -546,11 +549,11 @@ def main() -> int:
         {
             "date_kst": today,
             "market_active": market_strong,
-            "leverage_active": leverage_active,
+            "leverage_active": pick_active,
             "ef_active": extreme_fear,
             "active_tickers": sorted(strong_syms),
             "last_market_alert_date": today if new_market_trigger else prev.get("last_market_alert_date"),
-            "last_leverage_alert_date": today if new_leverage_on else (prev.get("last_leverage_alert_date") if leverage_active else None),
+            "last_leverage_alert_date": today if new_pick_on else (prev.get("last_leverage_alert_date") if pick_active else None),
             "last_ef_alert_date": today if new_ef_trigger else prev.get("last_ef_alert_date"),
             "last_sent_kst": _now_kst_str(),
         }

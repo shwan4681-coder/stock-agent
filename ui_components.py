@@ -561,7 +561,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m3_slim_ui_v7"
+UI_REV = "m3_slim_ui_v8"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
@@ -930,12 +930,12 @@ def _add_strong_buy_markers(
     sub: pd.DataFrame,
     m1_hist: pd.DataFrame | None,
 ) -> None:
-    """Overlay M1 buy markers on Row 1: purple (70~84pt QLD) and vivid green (85~100pt Strong Buy)."""
+    """Overlay M1 buy markers on Row 1: purple (70~84pt, individual-stock alert) and vivid green (85~100pt Strong Buy)."""
     if m1_hist is None or m1_hist.empty or sub.empty:
         return
     aligned = m1_hist.reindex(sub.index)
 
-    # 1) 70~84pt: QLD strategy entry markers (drawn first so 85+ sits on top)
+    # 1) 70~84pt: individual-stock alert markers (drawn first so 85+ sits on top)
     mb = aligned[(aligned["Score"] >= 70) & (aligned["Score"] < 85)].dropna(subset=["Score"])
     if not mb.empty:
         y_mb = sub.loc[mb.index, "Close"]
@@ -957,11 +957,11 @@ def _add_strong_buy_markers(
                 x=mb.index,
                 y=y_mb,
                 mode="markers",
-                name="QLD 매수 (70~84점)",
+                name="개별 주식 담을 때 (70~84점)",
                 legendgroup="buy_70",
                 marker=dict(color="#7c3aed", size=9.5, line=dict(color="#ffffff", width=1.6)),
                 customdata=mb[["Score", "Rev_Label"]].values,
-                hovertemplate="매수지수 %{customdata[0]:.0f}점 (%{customdata[1]})<extra>🟣 QLD 매수 (70~84점)</extra>",
+                hovertemplate="매수지수 %{customdata[0]:.0f}점 (%{customdata[1]})<extra>🟣 개별 주식 담을 때 (70~84점)</extra>",
             ),
             row=1,
             col=1,
