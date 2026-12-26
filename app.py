@@ -262,7 +262,7 @@ if is_re_mode:
 if is_semi_mode:
     import semiconductor.semi_app as _semi_app_mod
 
-    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s13_deep_nit_lab":
+    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s14_fix_cutaway_layout":
         importlib.reload(_semi_app_mod)
     _semi_app_mod.render_semiconductor_app()
     st.stop()

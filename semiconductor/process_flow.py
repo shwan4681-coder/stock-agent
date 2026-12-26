@@ -5,14 +5,14 @@ from __future__ import annotations
 import importlib
 
 import semiconductor.flow_diagrams as _flow_diag_mod
-if getattr(_flow_diag_mod, "DIAGRAM_REV", "") != "d2_snc2_lp_nit_cutaways":
+if getattr(_flow_diag_mod, "DIAGRAM_REV", "") != "d3_fix_legend_overlap":
     importlib.reload(_flow_diag_mod)
 from semiconductor.flow_diagrams import (
     render_full_dram_cutaway_html,
     render_step_diagram_img_html,
 )
 
-FLOW_REV = "s7_deep_nit_engineering"
+FLOW_REV = "s8_fix_cutaway_layout"
 
 DRAM_PROCESS_STEPS: list[dict] = [
     {

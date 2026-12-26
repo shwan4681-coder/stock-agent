@@ -14,7 +14,7 @@ if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s9_deep_nit_snc2_lp":
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s7_deep_nit_engineering":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s8_fix_cutaway_layout":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
@@ -52,7 +52,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s13_deep_nit_lab"
+SEMI_APP_REV = "s14_fix_cutaway_layout"
 
 
 def render_semiconductor_app() -> None:
