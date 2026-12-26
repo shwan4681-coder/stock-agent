@@ -75,9 +75,10 @@ from market_leaders import (
     scan_wall_street_leaders,
 )
 import monopoly_screener
-if getattr(monopoly_screener, "MODULE_REV", "") != "r16_compact_table_fit":
+if getattr(monopoly_screener, "MODULE_REV", "") != "r17_pricing_power_10y":
     importlib.reload(monopoly_screener)
 from monopoly_screener import (
+    SCREENER_SCHEMA_V,
     analyze_custom_ticker_cached,
     build_stock_candle_oscillator_chart,
     build_stock_revenue_10y_chart,
@@ -261,7 +262,7 @@ if is_re_mode:
 if is_semi_mode:
     import semiconductor.semi_app as _semi_app_mod
 
-    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s2_semi_lab_v2":
+    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s3_semi_lab_v3":
         importlib.reload(_semi_app_mod)
     _semi_app_mod.render_semiconductor_app()
     st.stop()
@@ -357,7 +358,7 @@ def _show_freshness(fn, **kw) -> None:
 def _warm_slow_pages() -> None:
     """Fill the slow page loaders in the background, one at a time (gentle on Yahoo), before anyone opens them."""
     jobs = (
-        (scan_monopoly_universe, (), {"schema_v": "v6_fwd_3y_table"}, 1800),
+        (scan_monopoly_universe, (), {"schema_v": SCREENER_SCHEMA_V}, 1800),
         (scan_wall_street_leaders, (), {"rev": "r5_theme_barometer_qqq_spy"}, 1800),
         (fetch_us_marketcap_top50, (), {"mcap_v": "v2_dynamic"}, 1800),
         (load_macro_dashboard_data, (), {}, 180),
@@ -836,14 +837,25 @@ elif active_page == "👑 주식발굴":
 
     if discovery_mode == "👑 독점주 30 스크리너":
         with st.spinner("글로벌 독점·해자 우량주 30종목의 실시간 재무제표와 밸류에이션을 스캔하는 중..."):
-            monopoly_stocks = swr_cache.get(scan_monopoly_universe, ttl=1800, max_stale=21600, schema_v="v6_fwd_3y_table")
-            if monopoly_stocks and (len(monopoly_stocks[0].get("checklist", [])) < 12 or "fwd_rev_3y_avg_pct" not in monopoly_stocks[0]):
+            monopoly_stocks = swr_cache.get(scan_monopoly_universe, ttl=1800, max_stale=21600, schema_v=SCREENER_SCHEMA_V)
+            if monopoly_stocks and "moat" not in monopoly_stocks[0]:
                 swr_cache.clear(scan_monopoly_universe)
                 scan_monopoly_universe.clear()
-                monopoly_stocks = swr_cache.get(scan_monopoly_universe, ttl=1800, max_stale=21600, schema_v="v6_fwd_3y_table")
-        _show_freshness(scan_monopoly_universe, schema_v="v6_fwd_3y_table")
+                monopoly_stocks = swr_cache.get(scan_monopoly_universe, ttl=1800, max_stale=21600, schema_v=SCREENER_SCHEMA_V)
+        _show_freshness(scan_monopoly_universe, schema_v=SCREENER_SCHEMA_V)
 
         st.markdown(render_monopoly_summary_cards(monopoly_stocks), unsafe_allow_html=True)
+
+        with st.expander("📖 독점 점수는 어떻게 매기나요? (쉬운 설명)", expanded=False):
+            st.markdown(
+                "- **생각**: 가격을 스스로 정할 수 있는 회사는 높은 이익을 오래 지킵니다. 그래서 반짝 호황이 아니라 **최근 10년** 동안 이익이 높았는지를 봅니다.\n"
+                "- **점수 (100점)**: 해마다 네 가지를 채점해 10년 평균을 냅니다. **영업이익률** 20% 이상(35점) · **총이익률** 55% 이상(22점) · **현금흐름 마진** 20% 이상(22점) · **ROIC** 20% 이상(21점). "
+                "총이익률 40%, 현금흐름과 ROIC 15%를 넘으면 그해 점수의 80%를 받습니다. ROIC는 사업에 들어간 돈 대비 세후 영업이익입니다.\n"
+                "- **참고만 하는 것**: 매출 성장률 · 부채 · 점유율 · 경영진은 점수에 넣지 않습니다.\n"
+                "- **신호**: 🟢 강력 매수는 독점 점수 80점 이상이고, 많이 빠졌고(매수 포인트 55점 이상), **현재가가 적정가보다 쌀 때**만 켜집니다. 🔵 분할 매수는 72점 · 32점 이상, 🟡 눌림 대기는 70점 이상입니다.\n"
+                "- **⚠️ 경고**: 고점 대비 50% 이상 하락, 최근 분기 매출 감소, 영업이익률 4%p 이상 하락 중 하나라도 있으면 표시합니다. 점수는 깎지 않지만 사기 전에 이유를 확인하세요.\n"
+                "- **약점**: 최근에 강해진 회사(예: 넷플릭스)는 점수가 늦게 오르고, 규제처럼 이제 막 시작된 위험은 점수에 보이지 않습니다."
+            )
 
         f_col1, f_col2, f_col3 = st.columns([2.8, 1.0, 0.7], gap="small")
         with f_col1:
@@ -1091,21 +1103,17 @@ elif active_page == "👑 주식발굴":
 
     # Custom US stock analyzer (available in both modes)
     with st.expander("🔎 목록에 없는 미국 종목 직접 분석하기 (예: PLTR, NFLX, LLY, COST, AAPL)", expanded=False):
-        cc1, cc2, cc3, cc4 = st.columns([1.4, 1.2, 1.2, 1.0])
+        cc1, cc2 = st.columns([3.0, 1.0])
         with cc1:
             custom_sym = st.text_input("미국 티커 입력", value="PLTR", placeholder="예: AAPL, LLY, COST").strip().upper()
         with cc2:
-            custom_share = st.slider("추정 시장점유율 (%)", min_value=10, max_value=100, value=55, step=5)
-        with cc3:
-            custom_mgmt = st.slider("경영진 평가 (1~5점)", min_value=1, max_value=5, value=4, step=1)
-        with cc4:
             st.markdown("<div style='height:27px;'></div>", unsafe_allow_html=True)
             run_custom = st.button("종목 분석", type="primary", width="stretch")
 
         if run_custom and custom_sym:
             with st.spinner(f"{custom_sym} 재무제표 및 매수 신호 분석 중..."):
                 try:
-                    c_stock = analyze_custom_ticker_cached(custom_sym, custom_share, custom_mgmt)
+                    c_stock = analyze_custom_ticker_cached(custom_sym)
                     _render_stock_full_analysis(c_stock, key_prefix=f"custom_{custom_sym}")
                 except Exception as exc:
                     st.error(f"분석 실패: {exc}")

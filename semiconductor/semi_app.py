@@ -9,19 +9,29 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import semiconductor.dram_3d_viewer as _dram_3d_mod
-if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s2_dram_3d_circuit_v2":
+if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s3_dram_snc12_v3":
     importlib.reload(_dram_3d_mod)
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s1_dram_flow_v1":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s2_dram_snc12_roadmap":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
     render_defect_matrix_html,
     render_glossary_html,
+    render_nextgen_roadmap_html,
     render_process_pipeline_strip_html,
     render_process_step_cards_html,
+)
+
+import semiconductor.semi_news as _semi_news_mod
+if getattr(_semi_news_mod, "SEMI_NEWS_REV", "") != "s1_semi_news_v1":
+    importlib.reload(_semi_news_mod)
+from semiconductor.semi_news import (
+    fetch_semi_trend_news,
+    render_semi_news_cards_html,
+    render_tech_trend_cards_html,
 )
 
 import semiconductor.semi_market as _semi_mkt_mod
@@ -39,7 +49,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s2_semi_lab_v2"
+SEMI_APP_REV = "s3_semi_lab_v3"
 
 
 def render_semiconductor_app() -> None:
@@ -65,7 +75,7 @@ def render_semiconductor_app() -> None:
         unsafe_allow_html=True,
     )
 
-    tab_options = ["🧊 3D DRAM 구조 (CAD)", "⚙️ DRAM Process Flow", "💹 현물가 · 반도체 업황"]
+    tab_options = ["🧊 3D DRAM 구조 (CAD)", "⚙️ DRAM Process Flow", "💹 현물가 · 반도체 업황", "📰 최신 반도체 동향"]
     active_tab = st.segmented_control(
         "반도체 메뉴",
         options=tab_options,
@@ -93,7 +103,7 @@ def render_semiconductor_app() -> None:
                 "- **대각선 파란 블록 (`ACT`)**: 6F² 구조의 핵심! 한 개의 Active 섬 중앙에 **비트라인 콘택(`BLC`) 1개**가 서고, 양끝에 **스토리지 노드 콘택(`SNC`) 2개**가 올라갑니다.\n"
                 "- **노란 매립 바 (`BG / BCAT`)**: 기판 안으로 파고든 워드라인(WL)으로, `ACT`와 비스듬히 교차하며 채널을 제어합니다.\n"
                 "- **빨간 라인 (`BL`)**: `BG(WL)`과 **90° 직교**로 달리며 `BLC`를 통해 셀 전하를 Sense Amp로 전달합니다.\n"
-                "- **보라 기둥·육각 패드 (`SNC / LP`)**: `BL` 사이 틈으로 `SAC` 식각을 내려 올라온 뒤, 벌집 모양 커패시터 배열에 맞춰 위치를 재배치합니다.\n"
+                "- **보라 2단 기둥·육각 패드 (`SNC1 / SNC2 / LP`)**: 하부 `SNC1`(Poly-Si/SiP 저손상 접합) → 오믹 계면(`TiSi₂/TiN`) → 상부 `SNC2`(W/Mo SAC) 분할 콘택으로 누설과 저항을 동시에 잡고 `LP`로 벌집형 SN을 정렬합니다.\n"
                 "- **초록 기둥 (`SN`) + 시안 껍질 (`ZAZ`) + 지지망 (`Supporter`)**: 실제 전하(0/1)를 저장하는 고종횡비(AR 60:1+) 커패시터입니다.\n"
                 "- **주황 배선 (`MLC / M0 / M1 / M2`)**: Plate 전극과 주변 회로를 외부 I/O 패드까지 연결하는 BEOL 다층 배선입니다."
             )
@@ -135,6 +145,7 @@ def render_semiconductor_app() -> None:
             )
         ]
         st.markdown(render_process_step_cards_html(filtered_steps), unsafe_allow_html=True)
+        st.markdown(render_nextgen_roadmap_html(), unsafe_allow_html=True)
         st.markdown(render_defect_matrix_html(), unsafe_allow_html=True)
 
         st.markdown('<div class="section-title" style="font-size:1.05rem;">📖 핵심 DRAM · HBM 용어 사전</div>', unsafe_allow_html=True)
@@ -233,6 +244,49 @@ def render_semiconductor_app() -> None:
         rel_fig = build_semi_relative_chart(stocks)
         if rel_fig is not None:
             st.plotly_chart(rel_fig, width="stretch", theme=None)
+
+    # ==========================================================================
+    # TAB 4: Latest Semiconductor Tech Trends & Live News Feed
+    # ==========================================================================
+    elif active_tab == "📰 최신 반도체 동향":
+        st.markdown(render_tech_trend_cards_html(), unsafe_allow_html=True)
+
+        nc1, nc2, nc3 = st.columns([2.2, 1.5, 0.9], vertical_alignment="center")
+        with nc1:
+            news_cat = st.radio(
+                "뉴스 카테고리",
+                options=["전체", "💾 DRAM·HBM", "🔬 미세공정·패키징", "🌐 글로벌·AI 칩"],
+                index=0,
+                horizontal=True,
+                label_visibility="collapsed",
+                key="semi_news_cat",
+            )
+        with nc2:
+            news_kw = st.text_input(
+                "뉴스 검색",
+                placeholder="🔍 키워드 검색 (예: HBM4, 하이브리드, 1c, TSMC)",
+                label_visibility="collapsed",
+                key="semi_news_kw",
+            ).strip().lower()
+        with nc3:
+            if st.button("🔄 뉴스 갱신", width="stretch", key="semi_news_refresh"):
+                fetch_semi_trend_news.clear()
+                st.rerun()
+
+        with st.spinner("최신 반도체 · DRAM · HBM 뉴스를 불러오는 중..."):
+            all_news = fetch_semi_trend_news()
+
+        filtered_news = [
+            a for a in all_news
+            if (news_cat == "전체" or a["category"] == news_cat)
+            and (
+                not news_kw
+                or news_kw in a["title"].lower()
+                or news_kw in a["publisher"].lower()
+            )
+        ]
+        st.caption(f"🟢 **Google News RSS LIVE** (30분 캐시) · 총 **{len(filtered_news)}건** 표시")
+        st.markdown(render_semi_news_cards_html(filtered_news), unsafe_allow_html=True)
 
     st.caption(
         "데이터 출처: DRAMeXchange (공개 현물가) · Yahoo Finance (메모리·파운드리·장비주) | "

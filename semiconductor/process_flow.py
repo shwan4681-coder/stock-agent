@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-FLOW_REV = "s1_dram_flow_v1"
+FLOW_REV = "s2_dram_snc12_roadmap"
 
 DRAM_PROCESS_STEPS: list[dict] = [
     {
@@ -44,38 +44,38 @@ DRAM_PROCESS_STEPS: list[dict] = [
     {
         "step_no": 3,
         "phase": "MOL",
-        "code": "BL & BLC",
-        "title": "비트라인 & 다이렉트 콘택 (Bit Line / DC)",
+        "code": "BLC & BL",
+        "title": "비트라인 & 다이렉트 콘택 (BLC1/2 · W→Mo/Ru · Air-Gap)",
         "color": "#b91c1c",
         "sub_steps": [
-            "Active 중앙부 BLC (Direct Contact) Open Etch",
-            "Doped Poly-Si / W Plug 채움 + 평탄화",
-            "BL Barrier(TiN) + W 금속 스택 + SiN Hardmask 증착",
+            "Active 중앙부 BLC (DC) Open Etch (1b/1c nm BLC1/BLC2 분할)",
+            "하부 저손상 Poly-Si/SiP + TiSi₂/TiN 오믹 계면 + 상부 W Plug",
+            "BL Barrier(TiN) + W(차세대 Mo/Ru) 저저항 금속 스택 + SiN Cap",
             "WL과 수직(90°) 교차 패터닝(SAQP/EUV) & 식각",
             "Low-k / Air-Gap Spacer 형성 (C_BL 최소화)",
         ],
-        "materials": "Doped Poly-Si · TiN · W · SiN Cap · Air-Gap Spacer",
+        "materials": "Doped Poly-Si(SiP) · TiSi₂/TiN · W (차세대 Mo/Ru) · Air-Gap Spacer",
         "key_metrics": "R_c (DC 저항) · R_BL · C_BL (Sensing Margin 직결)",
-        "defects": "DC Misalign · WL-BLC Short · BL Leaning · High C_BL",
-        "why_it_matters": "커패시터의 미세 전하를 Sense Amp로 읽는 신호 고속도로입니다. Air-Gap 스페이서로 기생용량(C_BL)을 줄여 센싱 마진을 지킵니다.",
+        "defects": "DC Misalign · WL-BLC Short · BLC-SNC1 Bridge · High C_BL",
+        "why_it_matters": "커패시터의 미세 전하를 Sense Amp로 읽는 신호 고속도로입니다. BLC 분할·오믹 개선과 Air-Gap·Mo/Ru로 R·C 지연을 동시에 줄입니다.",
     },
     {
         "step_no": 4,
         "phase": "MOL",
-        "code": "SNC & LP",
-        "title": "스토리지 노드 콘택 (SAC) & 랜딩 패드 (LP)",
+        "code": "SNC1 · SNC2 & LP",
+        "title": "2단 분할 스토리지 콘택 (SNC1→SNC2) & 랜딩 패드 (LP)",
         "color": "#7e22ce",
         "sub_steps": [
-            "BL 사이 좁은 공간 Self-Aligned Contact (SAC) 식각",
-            "SNC Barrier/Plug (Poly-Si 또는 TiN/W) 채움 & Etch-back",
-            "Upper Landing Pad (W/TiN) 증착",
-            "EUV 리소그래피로 육각 벌집(Honeycomb) LP 패터닝",
-            "절연막 Gap-fill & CMP 평탄화 (SN 하단 정렬)",
+            "하부 SNC1 Open (BL 사이 1차 SAC 식각) → Soft Clean",
+            "SNC1: In-situ Doped Poly-Si / SiP 채움 → Recess Etch-back (저손상 접합·tREF 보호)",
+            "SNC1 상단 표면 산화막 제거 → Ti/TiN 오믹 계면 (TiSi₂ Silicide) 형성",
+            "상부 SNC2: Low-R W (차세대 Mo) Plug 채움 & CMP (BL-SNC2 단락 방지)",
+            "EUV 리소그래피로 육각 벌집(Honeycomb) LP 패터닝 & IMD 평탄화",
         ],
-        "materials": "Poly-Si · TiN · W · Low-k SiO₂/SiN",
-        "key_metrics": "SAC Selectivity (Cap 대비) · Overlay (<1.5nm) · LP CD",
-        "defects": "SNC Not-Open · SNC-BL Short (SAC Fail) · LP Bridge",
-        "why_it_matters": "대각선 Active 양끝을 커패시터 벌집 배열(SN)에 오차 없이 재배치하는 초정밀 징검다리 공정입니다.",
+        "materials": "SNC1(Poly-Si/SiP) · TiSi₂/TiN · SNC2/LP(W · 차세대 Mo) · Low-k SiO₂/SiN",
+        "key_metrics": "SAC Selectivity · R_SNC (SNC1-2 계면) · Overlay (<1.5nm) · tREF",
+        "defects": "SNC1-SNC2 계면 저항 상승 · SNC-BL Short (SAC Fail) · LP Bridge",
+        "why_it_matters": "1b/1c nm부터 단일 콘택으로는 누설과 저항을 동시에 잡기 어려워져, 접합 보호(SNC1)와 저저항 배선(SNC2)을 나누는 2단 분할 구조가 표준이 됐습니다.",
     },
     {
         "step_no": 5,
@@ -200,6 +200,13 @@ DRAM_GLOSSARY: list[dict] = [
     {"term": "Row Hammer", "full": "Disturbance Failure (RHH)", "desc": "특정 워드라인을 반복 호출할 때 인접 행 셀의 전하가 누설되어 비트가 뒤집히는 현상."},
     {"term": "TSV", "full": "Through-Silicon Via", "desc": "HBM처럼 여러 DRAM 다이를 수직 관통해 신호를 최단거리로 연결하는 구리 기둥."},
     {"term": "MR-MUF", "full": "Mass Reflow Molded Underfill", "desc": "SK하이닉스 HBM 핵심 패키징. 칩을 일괄 리플로우 접합 후 액상 봉지재로 빈틈없이 채워 방열·수율 우수."},
+    {"term": "SNC1", "full": "Lower Storage Node Contact (Poly-Si / SiP)", "desc": "1b/1c nm DRAM에서 2단 분할한 하부 콘택. Active Si와 직접 닿아 저손상 접합·tREF 보호·금속 확산 차단 담당."},
+    {"term": "SNC2", "full": "Upper Storage Node Contact (TiSi₂/TiN + W/Mo)", "desc": "SNC1 위에 오믹 실리사이드 계면 후 저저항 금속(W/Mo)을 채워 LP까지 연결하는 상부 SAC 콘택."},
+    {"term": "BLC (BLC1/BLC2)", "full": "Bit Line Direct Contact (Split)", "desc": "Active 중앙과 BL을 연결하는 직결 콘택. 미세화 따라 하부 접합(BLC1)과 상부 저저항 접속(BLC2)으로 세분화."},
+    {"term": "Mo / Ru 배선", "full": "Molybdenum / Ruthenium Interconnect", "desc": "텅스텐(W)의 선폭 축소 저항 급증(Barrier 두께 한계)을 대체하는 차세대 저저항 배선 금속."},
+    {"term": "4F² VCT", "full": "Vertical Channel Transistor", "desc": "트랜지스터 채널을 수직으로 세워 6F² 대비 셀 면적을 ~33% 줄이는 차세대(1d nm 이후) DRAM 구조."},
+    {"term": "3D DRAM", "full": "Stackable / Monolithic 3D DRAM", "desc": "3D NAND처럼 셀을 수직으로 쌓아 평면 미세화 한계를 돌파하려는 장기 차세대 메모리 아키텍처."},
+    {"term": "Hybrid Bonding", "full": "Cu-to-Cu Direct Hybrid Bonding", "desc": "Micro-Bump 없이 구리와 절연막을 직접 접합해 HBM4/16H+의 적층 두께·발열·I/O 밀도를 획기적으로 개선하는 기술."},
 ]
 
 
@@ -263,6 +270,32 @@ def render_process_step_cards_html(steps: list[dict]) -> str:
             f'</div>'
         )
     return _compact("".join(cards))
+
+
+def render_nextgen_roadmap_html() -> str:
+    """Render 4-column next-generation DRAM & HBM technology roadmap cards."""
+    cards_data = [
+        ("1b / 1c nm (현재 주력)", "#1d4ed8", "6F² EUV · SNC1/SNC2", "EUV 레이어 확대 + 2단 분할 콘택(SNC1 Poly/SiP · SNC2 W/Mo) + Air-Gap 스페이서로 기생용량·누설 억제."),
+        ("1d nm 이후 (차세대 평면)", "#7e22ce", "4F² VCT (수직 채널)", "평면 대각선 Active 대신 수직 채널 트랜지스터(VCT)로 전환해 셀 면적을 6F² → 4F²로 약 33% 축소."),
+        ("장기 (3D 적층)", "#15803d", "3D DRAM (Monolithic)", "수직 수평 게이트/커패시터를 다층 적층(3D NAND 방식)해 노광·HARC 한계를 구조적으로 돌파."),
+        ("HBM4 · 16H+ (패키징)", "#b45309", "2048-bit · Hybrid Bonding", "I/O 폭 2배 확장(1024→2048-bit), TSMC 로직 Base Die 협업, Advanced MR-MUF vs Cu Hybrid Bonding 경합."),
+    ]
+    cards = [
+        f'<div style="background:#ffffff; border:1px solid {col}2e; border-top:3px solid {col}; border-radius:12px; padding:12px 13px;">'
+        f'<div style="font-size:0.68rem; font-weight:800; color:{col}; letter-spacing:0.04em;">{era}</div>'
+        f'<div style="font-size:0.90rem; font-weight:800; color:#1c1917; margin:3px 0 5px 0;">{title}</div>'
+        f'<div style="font-size:0.76rem; color:#57534e; line-height:1.48;">{desc}</div>'
+        f'</div>'
+        for era, col, title, desc in cards_data
+    ]
+    return _compact(f"""
+    <div class="glass-card" style="padding:16px 18px; margin:14px 0;">
+      <div style="font-weight:800; font-size:0.95rem; color:#1c1917; margin-bottom:10px;">🚀 차세대 DRAM · HBM 공정 로드맵 한눈에 보기</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+        {"".join(cards)}
+      </div>
+    </div>
+    """)
 
 
 def render_defect_matrix_html() -> str:

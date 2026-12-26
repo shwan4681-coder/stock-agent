@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-VIEWER_3D_REV = "s2_dram_3d_circuit_v2"
+VIEWER_3D_REV = "s3_dram_snc12_v3"
 
 
 def build_dram_3d_cad_html(height_px: int = 760) -> str:
@@ -250,15 +250,17 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
         <line class="hl-stroke" x1="224" y1="28" x2="224" y2="48" stroke="#f97316" stroke-width="1.8"/>
       </g>
 
-      <!-- Bit Line (BL / BLC) -->
+      <!-- Bit Line (BL) + separate BLC (DC) -->
       <g class="c-node" id="n-bl" data-part="bl">
-        <rect class="hl-bg" x="4" y="42" width="38" height="22" rx="4" fill="rgba(239,68,68,0.18)" stroke="#ef4444" stroke-width="1.2"/>
-        <text x="23" y="51" text-anchor="middle" fill="#fca5a5" font-size="7.2" font-weight="800">Sense</text>
-        <text x="23" y="60" text-anchor="middle" fill="#fca5a5" font-size="6.8" font-weight="700">Amp</text>
-        <line class="hl-stroke" x1="42" y1="53" x2="78" y2="53" stroke="#ef4444" stroke-width="2.2"/>
-        <text x="58" y="47" text-anchor="middle" fill="#f87171" font-size="7.5" font-weight="800">BL</text>
-        <circle class="hl-fill" cx="76" cy="53" r="3" fill="#fb7185"/>
-        <text x="76" y="65" text-anchor="middle" fill="#fda4af" font-size="6.1">BLC</text>
+        <rect class="hl-bg" x="4" y="42" width="36" height="22" rx="4" fill="rgba(239,68,68,0.18)" stroke="#ef4444" stroke-width="1.2"/>
+        <text x="22" y="51" text-anchor="middle" fill="#fca5a5" font-size="7" font-weight="800">Sense</text>
+        <text x="22" y="60" text-anchor="middle" fill="#fca5a5" font-size="6.6" font-weight="700">Amp</text>
+        <line class="hl-stroke" x1="40" y1="53" x2="72" y2="53" stroke="#ef4444" stroke-width="2.2"/>
+        <text x="55" y="47" text-anchor="middle" fill="#f87171" font-size="7.4" font-weight="800">BL</text>
+      </g>
+      <g class="c-node" id="n-blc" data-part="blc">
+        <circle class="hl-fill" cx="74" cy="53" r="4" fill="#fb7185" stroke="#fff" stroke-width="0.7"/>
+        <text x="72" y="66" text-anchor="middle" fill="#fda4af" font-size="6.1" font-weight="800">BLC</text>
       </g>
 
       <!-- Word Line / Buried Gate (BG) -->
@@ -279,11 +281,16 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
         <text x="104" y="67.5" text-anchor="middle" fill="#93c5fd" font-size="6.8" font-weight="800">1T (ACT)</text>
       </g>
 
-      <!-- SNC / LP node -->
-      <g class="c-node" id="n-snc" data-part="snc">
-        <line class="hl-stroke" x1="118" y1="53" x2="162" y2="53" stroke="#c084fc" stroke-width="2.2"/>
-        <circle class="hl-fill" cx="139" cy="53" r="3" fill="#c084fc"/>
-        <text x="139" y="45" text-anchor="middle" fill="#d8b4fe" font-size="6.6" font-weight="800">SNC·LP</text>
+      <!-- SNC1 (bottom Poly-Si/SiP) & SNC2/LP (top W/Mo SAC) split nodes -->
+      <g class="c-node" id="n-snc1" data-part="snc1">
+        <line class="hl-stroke" x1="118" y1="53" x2="140" y2="53" stroke="#7c3aed" stroke-width="2.4"/>
+        <circle class="hl-fill" cx="129" cy="53" r="3.4" fill="#7c3aed"/>
+        <text x="129" y="43" text-anchor="middle" fill="#c4b5fd" font-size="5.9" font-weight="800">SNC1</text>
+      </g>
+      <g class="c-node" id="n-snc2" data-part="snc2">
+        <line class="hl-stroke" x1="140" y1="53" x2="162" y2="53" stroke="#c084fc" stroke-width="2.4"/>
+        <circle class="hl-fill" cx="149" cy="53" r="3.4" fill="#c084fc"/>
+        <text x="149" y="66" text-anchor="middle" fill="#e9d5ff" font-size="5.9" font-weight="800">SNC2·LP</text>
       </g>
 
       <!-- Capacitor SN + ZAZ -->
@@ -452,59 +459,73 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     },
     blc: {
       kicker: "STEP 4 · MOL CONTACT",
-      short: "BLC / DC (콘택)",
-      title: "BLC / DC (비트라인 다이렉트 콘택)",
-      sub: "Bit Line Contact (Direct Contact)",
-      circuitNode: "n-bl",
+      short: "BLC / DC (분할 콘택)",
+      title: "BLC / DC (비트라인 다이렉트 콘택 · BLC1/2)",
+      sub: "Bit Line Contact (Direct Contact · 1b/1c nm 분할)",
+      circuitNode: "n-blc",
       layerKey: "bl",
-      circuitRole: "Access TR의 Source(Active 중앙)와 Bit Line을 직결하는 저저항 노드입니다. Read 시 전하 공유 경로의 직렬 저항(R_c)을 결정하며, R_c가 높아지면 충전/방전 지연(tRCD, tRP)이 나빠집니다.",
-      elecParams: "R_c (Contact Resistance) ↓ · tRCD / tWR 타이밍 직결",
-      material: "Doped Poly-Si / W Plug",
-      process: "DC Open Etch → Clean → Fill → CMP",
-      defect: "DC Misalign, High Rc, WL-BLC Short",
+      circuitRole: "Access TR의 Source(Active 중앙)와 Bit Line을 직결하는 저저항 노드입니다. 최신 1b/1c nm 미세공정에서는 하부 접합(BLC1: 저손상 Poly/SiP)과 상부 저저항 접속(BLC2: Silicide/TiN/W)으로 역할을 나누어 접촉 저항(Rc)을 낮추면서 WL–BLC 및 BLC–SNC1 간 단락 마진을 확보합니다.",
+      elecParams: "R_c ↓ · tRCD / tWR 타이밍 직결 · BLC–SNC1 Short 방지",
+      material: "Doped Poly-Si(SiP) + TiSi₂/TiN + W Plug",
+      process: "DC Open Etch → Recess/Clean → BLC1/BLC2 분할 Fill → CMP",
+      defect: "DC Misalign, High Rc, WL-BLC Short, BLC-SNC1 Bridge",
       desc: "대각선 Active 정중앙과 BL을 연결하는 첫 번째 수직 콘택입니다."
     },
     bl: {
       kicker: "STEP 4 · MOL BIT LINE",
       short: "BL (비트라인)",
       title: "BL (비트라인 + Air-Gap 스페이서)",
-      sub: "Bit Line Stack · Sense Amp 연결선",
+      sub: "Bit Line Stack · W → 차세대 Mo/Ru 배선",
       circuitNode: "n-bl",
       layerKey: "bl",
-      circuitRole: "WL과 직교하며 Sense Amplifier와 셀을 잇는 데이터 버스입니다. 대기 시 VDD/2로 Precharge된 상태에서 WL이 열리면 전하 공유(Charge Sharing)로 ΔV가 생기며, Air-Gap 스페이서로 C_BL을 줄일수록 센싱 마진(ΔV)이 커집니다.",
+      circuitRole: "WL과 직교하며 Sense Amplifier와 셀을 잇는 데이터 버스입니다. 대기 시 VDD/2로 Precharge된 상태에서 WL이 열리면 전하 공유(Charge Sharing)로 ΔV가 생기며, Air-Gap 스페이서로 C_BL을 줄이고 차세대 저저항 금속(W→Mo/Ru)으로 R_BL을 낮출수록 센싱 마진과 속도가 향상됩니다.",
       elecParams: "ΔV = [Cs / (Cs + C_BL)] × (VDD / 2) · C_BL ↓ · R_BL ↓",
-      material: "TiN + W Line + SiN/Air-Gap Spacer + SiN Cap",
+      material: "TiN + W (차세대 Mo/Ru) + Air-Gap Spacer + SiN Cap",
       process: "BL Stack Depo → SAQP/EUV Etch → Air-Gap Spacer",
       defect: "BL-SNC Bridge, High C_BL → Sensing Margin 악화",
       desc: "미세 전하를 Sense Amp로 전달하는 핵심 신호선입니다."
     },
-    snc: {
-      kicker: "STEP 5 · MOL CONTACT",
-      short: "SNC (콘택)",
-      title: "SNC (스토리지 노드 콘택)",
-      sub: "Self-Aligned Contact (SAC) to Active",
-      circuitNode: "n-snc",
+    snc1: {
+      kicker: "STEP 5 · MOL SPLIT CONTACT 1",
+      short: "SNC1 (하부 Poly/SiP)",
+      title: "SNC1 (하부 스토리지 노드 콘택)",
+      sub: "Active 저손상 접합 · Poly-Si / SiP Plug",
+      circuitNode: "n-snc1",
       layerKey: "snc",
-      circuitRole: "Access TR의 Drain(Active 양끝)과 커패시터 하부 전극(SN)을 잇는 전하 출입구입니다. 쓰기(Write) 시 전하를 빠르게 채우고, 대기 시에는 BL 쪽으로 절대 새지 않도록 높은 절연 마진(SAC)을 유지해야 합니다.",
-      elecParams: "R_SNC ↓ · SNC-BL 기생용량 ↓ · Breakdown V_BD ↑",
-      material: "Poly-Si / TiN / W Plug",
-      process: "SAC Etch (BL Cap 선택비 활용) → Metal Fill → Etch-back",
-      defect: "SNC Not-Open, SNC-BL Short (SAC Fail)",
-      desc: "BL 옆 좁은 틈 사이로 Self-Aligned 식각을 내려 형성한 콘택입니다."
+      circuitRole: "최신 1b/1c nm DRAM에서 SNC를 2단으로 나눈 '하부 콘택'입니다. Active 실리콘과 직접 닿아 저손상(Low-Damage) 오믹 접합을 형성함으로써 GIDL·누설전류(I_off)를 줄이고 데이터 보존시간(tREF)을 지킵니다. BL 중간 높이까지만 채워 상부 금속 확산(W 오염)을 차단하는 방파제 역할도 합니다.",
+      elecParams: "Low-Damage Junction · tREF ↑ · I_leak(GIDL) ↓ · 금속 확산 차단",
+      material: "In-situ Doped Poly-Si / SiP (Phosphorus-doped)",
+      process: "하부 SAC Etch → Soft Clean → Poly-Si/SiP Fill → Recess Etch-back",
+      defect: "Junction Damage, Contact Not-Open, S/D Recess 과식각, BL-SNC1 Short",
+      desc: "Active 양끝에 직접 내려앉아 실리콘 접합 품질을 지키는 1단계 콘택입니다."
+    },
+    snc2: {
+      kicker: "STEP 5 · MOL SPLIT CONTACT 2",
+      short: "SNC2 (상부 W/Mo SAC)",
+      title: "SNC2 (상부 스토리지 노드 콘택)",
+      sub: "TiSi₂/TiN 오믹 계면 + W/Mo 저저항 플러그",
+      circuitNode: "n-snc2",
+      layerKey: "snc",
+      circuitRole: "SNC1 위에서 상부 BL 스페이서 틈을 지나 랜딩패드(LP)까지 잇는 '상부 저저항 콘택'입니다. 하단 계면에 TiSi₂/TiN 오믹 배리어를 얇게 형성한 뒤 W(차세대 Mo) 금속을 채워 전체 R_SNC 직렬 저항을 최소화하고, Self-Aligned(SAC) 식각으로 BL–SNC2 단락 마진을 확보합니다.",
+      elecParams: "R_SNC2 ↓ · Ohmic Contact · BL–SNC2 SAC Short Margin ↑",
+      material: "Ti/TiN (TiSi₂ Silicide 계면) + Low-R W (차세대 Mo)",
+      process: "상부 SAC Open → Surface Clean → Ti/TiN Ohmic → W/Mo Fill → CMP",
+      defect: "SNC1-SNC2 Interface R 상승(Oxide 잔류), SAC Fail, LP Bridge",
+      desc: "SNC1과 랜딩패드(LP) 사이를 저저항 금속으로 이어주는 2단계 콘택입니다."
     },
     lp: {
       kicker: "STEP 5 · MOL PAD",
       short: "LP (랜딩 패드)",
       title: "LP (랜딩 패드)",
       sub: "Hexagonal-Packed Landing Pad",
-      circuitNode: "n-snc",
+      circuitNode: "n-snc2",
       layerKey: "snc",
-      circuitRole: "회로 노드상 SNC와 SN 사이를 저저항으로 연결하는 재배선 패드입니다. 대각선 Active의 비좁은 간격을 벌집형 커패시터 배열로 넓혀 인접 셀 간 커패시터 단락(Bridge)을 예방하고 Contact 면적 마진을 넓힙니다.",
+      circuitRole: "회로 노드상 SNC2와 SN 사이를 저저항으로 연결하는 재배선 패드입니다. 대각선 Active의 비좁은 간격을 벌집형 커패시터 배열로 넓혀 인접 셀 간 커패시터 단락(Bridge)을 예방하고 Contact 면적 마진을 넓힙니다.",
       elecParams: "LP-to-LP Isolation V_BD · R_LP ↓ · Overlay < 1.5nm",
       material: "W / TiN (EUV 패터닝)",
       process: "LP Depo → EUV Litho → Etch → IMD Gap-fill",
       defect: "LP Bridge (인접 패드 단락), Overlay Shift",
-      desc: "좁은 SNC를 벌집형 SN 배열로 연결하는 징검다리 금속 패드입니다."
+      desc: "좁은 SNC2를 벌집형 SN 배열로 연결하는 징검다리 금속 패드입니다."
     },
     sn: {
       kicker: "STEP 6 · CAPACITOR",
@@ -627,7 +648,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     { key: "iso_act", name: "ISO/ACT · 소자분리·활성", color: "#3b82f6", step: 2, explodeY: -0.5, defaultPart: "act", group: new THREE.Group(), visible: true },
     { key: "bg", name: "BG · 매립 게이트(WL)", color: "#f59e0b", step: 3, explodeY: 0.55, defaultPart: "bg", group: new THREE.Group(), visible: true },
     { key: "bl", name: "BL/BLC · 비트라인", color: "#ef4444", step: 4, explodeY: 1.75, defaultPart: "bl", group: new THREE.Group(), visible: true },
-    { key: "snc", name: "SNC/LP · 콘택·패드", color: "#a855f7", step: 5, explodeY: 3.15, defaultPart: "snc", group: new THREE.Group(), visible: true },
+    { key: "snc", name: "SNC1/SNC2/LP · 분할콘택", color: "#a855f7", step: 5, explodeY: 3.15, defaultPart: "snc1", group: new THREE.Group(), visible: true },
     { key: "sn", name: "SN/ZAZ · 커패시터", color: "#10b981", step: 6, explodeY: 5.05, defaultPart: "sn", group: new THREE.Group(), visible: true },
     { key: "sup", name: "Supporter/Plate", color: "#2dd4bf", step: 6, explodeY: 5.95, defaultPart: "hkp", group: new THREE.Group(), visible: true },
     { key: "mlc", name: "MLC/BEOL · 배선", color: "#f97316", step: 7, explodeY: 7.75, defaultPart: "mlc", group: new THREE.Group(), visible: true },
@@ -717,23 +738,35 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   });
   layerMap.bl.group.add(makeLabel("BL / BLC (Bit Line)", 4.6, 1.55, 2.0, "#ef4444"));
 
-  // 5. SNC / LP
-  const sncMat = makeMat(0xa855f7, { roughness: 0.30, metalness: 0.68 });
-  const lpMat = makeMat(0xc084fc, { roughness: 0.22, metalness: 0.85 });
+  // 5. SNC1 (lower Poly-Si/SiP) + Ohmic Interface + SNC2 (upper W/Mo) + LP
+  const snc1Mat = makeMat(0x7c3aed, { roughness: 0.34, metalness: 0.45 });
+  const ohmicMat = makeMat(0xe9d5ff, { roughness: 0.18, metalness: 0.92, emissive: 0xc084fc, emissiveIntensity: 0.18 });
+  const snc2Mat = makeMat(0xa855f7, { roughness: 0.25, metalness: 0.80 });
+  const lpMat = makeMat(0xd8b4fe, { roughness: 0.20, metalness: 0.88 });
   const lpPositions = [];
 
   activeCenters.forEach(ac => {
     [ac.sn1, ac.sn2].forEach(pt => {
-      const snc = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 1.56, 20), sncMat), "snc");
-      snc.position.set(pt.x, 1.36, pt.z);
-      layerMap.snc.group.add(snc);
+      // SNC1: bottom low-damage Poly-Si/SiP plug resting on Active up to mid-BL
+      const snc1 = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.78, 20), snc1Mat), "snc1");
+      snc1.position.set(pt.x, 0.96, pt.z);
+      layerMap.snc.group.add(snc1);
+      // Ohmic TiSi2 / TiN interface disc between SNC1 and SNC2
+      const ohmic = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.07, 20), ohmicMat), "snc2");
+      ohmic.position.set(pt.x, 1.38, pt.z);
+      layerMap.snc.group.add(ohmic);
+      // SNC2: upper low-R W/Mo SAC plug clearing BL spacer to Landing Pad
+      const snc2 = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.175, 0.76, 20), snc2Mat), "snc2");
+      snc2.position.set(pt.x, 1.79, pt.z);
+      layerMap.snc.group.add(snc2);
+      // Hexagonal Landing Pad
       const lp = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.35, 0.28, 6), lpMat), "lp");
-      lp.position.set(pt.x, 2.26, pt.z);
+      lp.position.set(pt.x, 2.28, pt.z);
       layerMap.snc.group.add(lp);
       lpPositions.push(new THREE.Vector3(pt.x, 2.40, pt.z));
     });
   });
-  layerMap.snc.group.add(makeLabel("SNC + LP (Landing Pad)", -4.1, 2.35, 3.2, "#c084fc"));
+  layerMap.snc.group.add(makeLabel("SNC1 · SNC2 · LP", -4.1, 2.35, 3.2, "#c084fc"));
 
   // 6. SN + ZAZ + Supporter + Plate
   const snMat = makeMat(0x10b981, { roughness: 0.22, metalness: 0.82 });
@@ -827,7 +860,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     2: "Step 2 · ISO (STI) & 6F² ACT",
     3: "Step 3 · BG / BCAT (매립 WL)",
     4: "Step 4 · BL / BLC (비트라인)",
-    5: "Step 5 · SNC / LP (콘택·패드)",
+    5: "Step 5 · SNC1 / SNC2 / LP (분할 콘택)",
     6: "Step 6 · SN / ZAZ / Supporter / Plate",
     7: "Step 7 · MLC / BEOL 배선 (완성)"
   };
