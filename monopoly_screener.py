@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
+import importlib
 import math
 import re
 import numpy as np
@@ -14,6 +15,9 @@ import requests
 import streamlit as st
 import yfinance as yf
 
+import moat_quality
+if getattr(moat_quality, "MOAT_REV", "") != "q1_pricing_power_10y":
+    importlib.reload(moat_quality)
 from indicators import compute_mfi, compute_rsi
 from ui_components import _compact_html
 
@@ -325,8 +329,8 @@ def _safe_float(val) -> float | None:
 _FX_CACHE: dict[str, float] = {"USD": 1.0}
 _FX_FALLBACK: dict[str, float] = {"TWD": 0.031, "EUR": 1.06, "GBP": 1.27, "JPY": 0.0065, "KRW": 0.00073, "CNY": 0.14}
 _KNOWN_FIN_CURRENCY: dict[str, str] = {"TSM": "TWD", "ASML": "EUR"}
-SCREENER_SCHEMA_V = "v7_dcf_gated_strong_buy"
-MODULE_REV = "r16_compact_table_fit"
+SCREENER_SCHEMA_V = "v8_pricing_power_10y"
+MODULE_REV = "r17_pricing_power_10y"
 
 US_TOP_MCAP_CATALOG: dict[str, tuple[str, str]] = {
     "AAPL": ("애플", "빅테크·플랫폼"),
@@ -572,12 +576,13 @@ def _extract_sec_annual_by_unit(facts_root: dict, ns_tags_list: list[tuple[str, 
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def _fetch_sec_raw_annual(symbol: str, preferred_curr: str = "USD") -> tuple[list[dict], str]:
-    """Fetch up to 10 years of annual Revenue (USD-converted) & Operating Margin from SEC EDGAR."""
+def _fetch_sec_bundle(symbol: str, preferred_curr: str = "USD") -> tuple[list[dict], str, list[dict]]:
+    """One SEC EDGAR download for two uses: annual revenue & operating margin rows (USD) for the chart, their currency,
+    and yearly margins & ROIC for the monopoly score."""
     sym = symbol.strip().upper()
     cik = _load_sec_cik_map().get(sym)
     if not cik:
-        return [], ""
+        return [], "", []
     try:
         resp = requests.get(
             f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json",
@@ -585,15 +590,20 @@ def _fetch_sec_raw_annual(symbol: str, preferred_curr: str = "USD") -> tuple[lis
             timeout=12,
         )
         if resp.status_code != 200:
-            return [], ""
+            return [], "", []
         facts = resp.json().get("facts", {})
     except Exception:
-        return [], ""
+        return [], "", []
+
+    try:
+        quality_rows = moat_quality.sec_year_rows(facts)
+    except Exception:
+        quality_rows = []
 
     rev_by_u = _extract_sec_annual_by_unit(facts, [("us-gaap", _SEC_REV_TAGS_US), ("ifrs-full", _SEC_REV_TAGS_IFRS)])
     op_by_u = _extract_sec_annual_by_unit(facts, [("us-gaap", _SEC_OP_TAGS_US), ("ifrs-full", _SEC_OP_TAGS_IFRS)])
     if not rev_by_u:
-        return [], ""
+        return [], "", quality_rows
 
     # Pick the single currency with the deepest multi-year coverage (keeps YoY % distortion-free)
     pref = (preferred_curr or "USD").upper()
@@ -619,7 +629,12 @@ def _fetch_sec_raw_annual(symbol: str, preferred_curr: str = "USD") -> tuple[lis
                 "op_margin_pct": opm,
             }
         )
-    return rows, best_unit
+    return rows, best_unit, quality_rows
+
+
+def _fetch_sec_raw_annual(symbol: str, preferred_curr: str = "USD") -> tuple[list[dict], str]:
+    rows, unit, _ = _fetch_sec_bundle(symbol, preferred_curr=preferred_curr)
+    return rows, unit
 
 
 def get_10y_annual_rows_usd(symbol: str, yahoo_rows: list[dict], fin_curr: str = "USD") -> tuple[list[dict], str]:
@@ -1095,11 +1110,7 @@ def recompute_valuation_at_rate(s: dict, discount_rate_pct: float = 10.0) -> dic
     }
 
 
-def analyze_single_stock(
-    symbol: str,
-    custom_share_pct: int | None = None,
-    custom_mgmt_score: int | None = None,
-) -> dict:
+def analyze_single_stock(symbol: str) -> dict:
     """Fetch live Yahoo Finance financials + price indicators and evaluate Monopoly + Buffett criteria."""
     sym = symbol.strip().upper()
     meta = MONOPOLY_UNIVERSE.get(
@@ -1107,18 +1118,13 @@ def analyze_single_stock(
         {
             "name_kr": sym,
             "sector": "사용자 지정",
-            "market_share_pct": custom_share_pct if custom_share_pct is not None else 50,
-            "moat_type": "사용자 입력 종목 (해자 직접 확인)",
-            "moat_note": "시장 점유율·경영진 항목은 슬라이더로 직접 조정 가능합니다.",
-            "mgmt_score": custom_mgmt_score if custom_mgmt_score is not None else 4,
-            "mgmt_note": "재무 ROIC/ROE와 경영진 주주환원 이력을 함께 확인하세요.",
+            "market_share_pct": None,
+            "moat_type": "독점주 30 밖의 종목",
+            "moat_note": "점유율 자료가 없는 종목입니다. 무엇의 점유율인지까지 직접 확인하세요.",
+            "mgmt_score": None,
+            "mgmt_note": "경영진 평가가 없는 종목입니다. 주주환원 이력을 직접 확인하세요.",
         },
     ).copy()
-
-    if custom_share_pct is not None:
-        meta["market_share_pct"] = custom_share_pct
-    if custom_mgmt_score is not None:
-        meta["mgmt_score"] = custom_mgmt_score
 
     ticker = yf.Ticker(sym)
     hist = ticker.history(period="2y", interval="1d", auto_adjust=False)
@@ -1165,6 +1171,10 @@ def analyze_single_stock(
         cf = ticker.cashflow
     except Exception:
         cf = pd.DataFrame()
+    try:
+        q_inc = ticker.quarterly_income_stmt
+    except Exception:
+        q_inc = pd.DataFrame()
 
     rev_s = _pick_row(inc, ["Total Revenue", "Operating Revenue", "Revenue"])
     gp_s = _pick_row(inc, ["Gross Profit"])
@@ -1175,7 +1185,6 @@ def analyze_single_stock(
     fcf_s = _pick_row(cf, ["Free Cash Flow"])
 
     eq_s = _pick_row(bs, ["Stockholders Equity", "Common Stock Equity", "Total Equity Gross Minority Interest"])
-    assets_s = _pick_row(bs, ["Total Assets"])
     debt_s = _pick_row(bs, ["Total Debt", "Long Term Debt And Capital Lease Obligation", "Long Term Debt"])
     net_debt_s = _pick_row(bs, ["Net Debt"])
     ca_s = _pick_row(bs, ["Current Assets"])
@@ -1228,21 +1237,17 @@ def analyze_single_stock(
     if rev_cagr_pct is None:
         rev_cagr_pct = recent_rev_growth
 
-    # 2. Operating margin 5Y consistency (>= 20%)
+    # 2. Latest operating margin (the ten-year record comes from moat_quality below)
     valid_op_margins = [r["op_margin_pct"] for r in annual_rows if r["op_margin_pct"] is not None]
-    op_years_total = len(valid_op_margins)
-    op_years_pass = sum(1 for m in valid_op_margins if m >= 20.0)
     latest_op_margin = valid_op_margins[-1] if valid_op_margins else (
         _safe_float(info.get("operatingMargins")) * 100.0 if _safe_float(info.get("operatingMargins")) is not None else None
     )
-    avg_op_margin = float(np.mean(valid_op_margins)) if valid_op_margins else latest_op_margin
 
     # 3. Warren Buffett core fundamental criteria (statements-backed so never N/A on Cloud)
     latest_rev = annual_rows[-1]["revenue"] if annual_rows else _latest_val(rev_s)
     latest_op_inc = annual_rows[-1]["op_income"] if annual_rows else _latest_val(op_s)
     latest_ni = _latest_val(ni_s)
     latest_eq = _latest_val(eq_s)
-    latest_assets = _latest_val(assets_s)
     latest_debt = _latest_val(debt_s)
     latest_net_debt = _latest_val(net_debt_s)
     latest_ca = _latest_val(ca_s)
@@ -1259,12 +1264,7 @@ def analyze_single_stock(
         if latest_gp is not None:
             gross_margin_pct = latest_gp / latest_rev * 100.0
 
-    roe_raw = _safe_float(info.get("returnOnEquity"))
-    roe_pct = roe_raw * 100.0 if roe_raw is not None else None
-    roa_pct = (latest_ni / latest_assets * 100.0) if (latest_ni is not None and latest_assets and latest_assets > 0) else None
     negative_equity_buyback = bool(latest_eq is not None and latest_eq <= 0 and latest_ni is not None and latest_ni > 0)
-    if roe_pct is None and not negative_equity_buyback and latest_ni is not None and latest_eq and latest_eq > 0:
-        roe_pct = latest_ni / latest_eq * 100.0
 
     fcf_info = _safe_float(info.get("freeCashflow"))
     rev_info = _safe_float(info.get("totalRevenue"))
@@ -1415,69 +1415,33 @@ def analyze_single_stock(
         and reverse_dcf_g <= rev_cagr_pct
     )
 
-    # ---------------- 8-Criteria Scorecard (100 pts) ----------------
-    mgmt_pass = meta["mgmt_score"] >= 4
-    mgmt_pts = 12 if meta["mgmt_score"] >= 5 else 9 if meta["mgmt_score"] >= 4 else 4
+    # ---------------- Monopoly score: pricing power over the last ten fiscal years (100 pts) ----------------
+    year_rows = moat_quality.load_history().get(sym)
+    if year_rows is None:  # not one of the curated 30: ask the SEC (same cached download as the revenue chart)
+        year_rows = _fetch_sec_bundle(sym, preferred_curr=fin_curr)[2]
+    moat = moat_quality.score_years(moat_quality.merge_years(year_rows, moat_quality.yahoo_year_rows(inc, bs, cf)))
+    moat_score = moat["score"] or 0
+    quarter_change = moat_quality.latest_quarter_change(q_inc, _safe_float(info.get("revenueGrowth")))
+    warnings = moat_quality.build_warnings(dd_pct, quarter_change)
 
+    # Shown for reference only, never part of the score
+    mgmt_pass = (meta["mgmt_score"] or 0) >= 4
     rev_pass = rev_cagr_pct is not None and rev_cagr_pct >= 20.0
-    if rev_cagr_pct is not None:
-        rev_pts = 16 if rev_cagr_pct >= 20.0 else 11 if rev_cagr_pct >= 12.0 else 6 if rev_cagr_pct >= 7.0 else 2
-    else:
-        rev_pts = 5
-
-    op_all_pass = op_years_total >= 3 and op_years_pass == op_years_total
-    if op_all_pass:
-        op_pts = 16
-    elif op_years_total > 0 and op_years_pass >= max(1, op_years_total - 1):
-        op_pts = 12
-    elif latest_op_margin is not None and latest_op_margin >= 20.0:
-        op_pts = 9
-    else:
-        op_pts = 3
-
     share_pct = meta["market_share_pct"]
-    share_pass = share_pct >= 50
-    share_pts = 16 if share_pct >= 70 else 13 if share_pct >= 50 else 5
-
-    if roe_pct is not None:
-        roe_pass = roe_pct >= 15.0
-        roe_pts = 10 if roe_pct >= 20.0 else 8 if roe_pass else 3
-        roe_display = f"{roe_pct:.1f}%"
-        roe_note = "주주 자본으로 얼마나 높은 이익을 복리로 창출하는지 측정"
-    elif negative_equity_buyback and roa_pct is not None:
-        roe_pass = roa_pct >= 10.0
-        roe_pts = 10 if roa_pct >= 15.0 else 8 if roe_pass else 4
-        roe_display = f"ROA {roa_pct:.1f}% (자사주 소각)"
-        roe_note = "대규모 자사주 소각으로 장부자본이 음수(-)인 주주환원 기업 · ROA로 대체 평가"
-    else:
-        roe_pass = False
-        roe_pts = 3
-        roe_display = "N/A"
-        roe_note = "주주 자본으로 얼마나 높은 이익을 복리로 창출하는지 측정"
-
-    gm_pass = gross_margin_pct is not None and gross_margin_pct >= 40.0
-    gm_pts = 10 if (gross_margin_pct is not None and gross_margin_pct >= 55.0) else 8 if gm_pass else 3
-
-    fcf_pass = fcf_margin_pct is not None and fcf_margin_pct >= 15.0
-    fcf_pts = 10 if (fcf_margin_pct is not None and fcf_margin_pct >= 20.0) else 8 if fcf_pass else 3
+    share_pass = (share_pct or 0) >= 50
 
     if dte is not None:
         debt_pass = dte <= 100.0
-        debt_pts = 10 if dte <= 50.0 else 8 if dte <= 100.0 else 5 if (current_ratio and current_ratio >= 1.3) else 2
         debt_display = "무차입 (D/E 0.0%)" if dte < 0.5 else f"D/E {dte:.1f}%"
         debt_note = "금리 상승이나 경기 침체에도 흔들리지 않는 보수적 재무구조"
     elif net_debt_to_op is not None:
         debt_pass = net_debt_to_op <= 4.0
-        debt_pts = 10 if net_debt_to_op <= 2.0 else 8 if debt_pass else 4
         debt_display = f"순부채/영업이익 {net_debt_to_op:.1f}x"
         debt_note = "자사주 소각 음수자본 기업 · 영업이익 4년치 이내 순부채 상환 여부 평가"
     else:
         debt_pass = current_ratio is not None and current_ratio >= 1.2
-        debt_pts = 7 if debt_pass else 4
         debt_display = f"유동비율 {current_ratio:.2f}" if current_ratio else "N/A"
         debt_note = "금리 상승이나 경기 침체에도 흔들리지 않는 보수적 재무구조"
-
-    moat_score = int(mgmt_pts + rev_pts + op_pts + share_pts + roe_pts + gm_pts + fcf_pts + debt_pts)
 
     # ---------------- Real-Time Buy Signal Engine ----------------
     # Combines Quality (moat_score) + Valuation/Discount (Drawdown, RSI, MFI, PEG)
@@ -1521,15 +1485,19 @@ def analyze_single_stock(
         val_pts += 10
         buy_reasons.append(f"PER {per_eval:.1f}x 양호")
 
+    # "저평가" only when the price is also below the fair value; otherwise say what the reverse DCF really compares
+    rdcf_reason = "리버스DCF 저평가" if (dcf_upside_pct is not None and dcf_upside_pct >= 0.0) else "요구 성장률은 과거 성장률보다 낮음"
     if reverse_dcf_pass and ev_ebitda_pass:
         val_pts += 15
-        buy_reasons.append("리버스DCF·EV/EBITDA 저평가")
+        buy_reasons.append(f"{rdcf_reason} · EV/EBITDA 양호")
     elif reverse_dcf_pass:
         val_pts += 10
-        buy_reasons.append("리버스DCF 저평가")
+        buy_reasons.append(rdcf_reason)
     buy_points += min(25, val_pts)
 
-    val_ok_for_strong = bool(reverse_dcf_pass) or (dcf_upside_pct is not None and dcf_upside_pct >= 0.0)
+    # Strong buy needs a price at or below the conservative fair value. (Comparing the growth the price implies with PAST
+    # growth let any stock through right after a boom.)
+    val_ok_for_strong = dcf_upside_pct is not None and dcf_upside_pct >= 0.0
     if moat_score >= 80 and buy_points >= 55 and val_ok_for_strong:
         signal = "🟢 강력 매수 관심"
         signal_code = "strong_buy"
@@ -1539,7 +1507,7 @@ def analyze_single_stock(
         signal_code = "accumulate"
         signal_color = "#38bdf8"
         if moat_score >= 80 and buy_points >= 55 and not val_ok_for_strong:
-            buy_reasons.insert(0, "기술적 과매도 · DCF 적정가 상회(분할접근)")
+            buy_reasons.insert(0, "적정가보다 비쌈 · 나눠서 접근" if dcf_upside_pct is not None else "적정가 계산 불가 · 나눠서 접근")
     elif moat_score >= 70:
         signal = "🟡 초우량 · 눌림 대기"
         signal_code = "watch"
@@ -1549,62 +1517,51 @@ def analyze_single_stock(
         signal_code = "filtered"
         signal_color = "#94a3b8"
 
+    def _moat_item(no: int, key: str, title: str, rule: str, note: str) -> dict:
+        it = moat["items"][key]
+        if not it["years"]:
+            return {"title": f"{no}. [독점] {title}", "passed": False, "value": "자료 없음", "rule": rule, "note": f"재무제표에 없는 항목이라 점수 계산에서 뺐습니다 · {note}"}
+        latest = "100% 이상" if it["latest"] > 100.0 else f"{it['latest']:.1f}%"
+        return {
+            "title": f"{no}. [독점] {title}",
+            "passed": it["passed"] >= 0.8 * it["years"],
+            "value": f"{it['passed']}/{it['years']}년 (평균 {it['avg']:.0f}%)",
+            "rule": rule,
+            "note": f"{it['max']}점 중 {it['points']:.0f}점 · 최근 {latest} · {note}",
+        }
+
     checklist = [
+        _moat_item(1, "op", "영업이익률", "매년 20% 이상", "불황에도 높은 이익률을 지키는지"),
+        _moat_item(2, "gm", "총이익률 (가격결정력)", "매년 40% 이상 (55%↑ 만점)", "원가가 올라도 가격에 넘길 수 있는 힘"),
+        _moat_item(3, "fcf", "현금흐름 마진 (FCF)", "매년 15% 이상 (20%↑ 만점)", "장부상 이익이 아니라 실제로 남는 현금"),
+        _moat_item(4, "roic", "투하자본이익률 (ROIC)", "매년 15% 이상 (20%↑ 만점)", "사업에 들어간 돈 대비 세후 영업이익 (인수 웃돈과 여유 현금 제외)"),
         {
-            "title": "1. 훌륭한 경영진 & 자본배분",
-            "passed": mgmt_pass,
-            "value": f"{meta['mgmt_score']}/5점",
-            "rule": "4점 이상",
-            "note": meta["mgmt_note"],
-        },
-        {
-            "title": "2. 연평균 매출 성장률 (CAGR)",
+            "title": "5. [참고] 연평균 매출 성장률 (CAGR)",
             "passed": rev_pass,
             "value": f"{rev_cagr_pct:+.1f}%" if rev_cagr_pct is not None else "N/A",
             "rule": "연 20% 이상",
-            "note": f"최근 {max(1, len(annual_rows)-1)}개년 연평균 성장 (최근 분기 YoY: {recent_rev_growth:+.1f}%)" if recent_rev_growth is not None else "연간 재무제표 기준",
+            "note": (f"최근 {max(1, len(annual_rows)-1)}개년 연평균 성장 (최근 분기 YoY: {recent_rev_growth:+.1f}%)" if recent_rev_growth is not None else "연간 재무제표 기준") + " · 점수 미반영",
         },
         {
-            "title": "3. 영업이익률 5년 지속성",
-            "passed": op_all_pass,
-            "value": f"{op_years_pass}/{op_years_total}년 (평균 {avg_op_margin:.1f}%)" if (op_years_total and avg_op_margin is not None) else "N/A",
-            "rule": "매년 20% 이상",
-            "note": "Yahoo Finance 최근 연간 손익계산서 전 기간 영업이익률 20% 돌파 여부",
-        },
-        {
-            "title": "4. 시장 점유율 (독점·과독점)",
-            "passed": share_pass,
-            "value": f"약 {share_pct}%+",
-            "rule": "50% 이상",
-            "note": meta["moat_note"],
-        },
-        {
-            "title": "5. [버핏] 자기자본이익률 (ROE)",
-            "passed": roe_pass,
-            "value": roe_display,
-            "rule": "15% 이상 (자사주소각 ROA 10%↑)",
-            "note": roe_note,
-        },
-        {
-            "title": "6. [버핏] 가격결정력 (매출총이익률)",
-            "passed": gm_pass,
-            "value": f"{gross_margin_pct:.1f}%" if gross_margin_pct is not None else "N/A",
-            "rule": "40% 이상",
-            "note": "높은 매출총이익률은 경쟁자가 흉내 낼 수 없는 경제적 해자의 증거",
-        },
-        {
-            "title": "7. [버핏] 주주이익 (FCF 마진)",
-            "passed": fcf_pass,
-            "value": f"{fcf_margin_pct:.1f}%" if fcf_margin_pct is not None else "N/A",
-            "rule": "15% 이상",
-            "note": "회계상 순이익이 아닌 실제 회사 금고에 쌓이는 잉여현금흐름 비율",
-        },
-        {
-            "title": "8. [버핏] 요새형 재무건전성 (부채비율)",
+            "title": "6. [참고] 재무건전성 (부채비율)",
             "passed": debt_pass,
             "value": debt_display,
             "rule": "D/E 100% 이하 또는 순부채 4x 이하",
-            "note": debt_note,
+            "note": f"{debt_note} · 점수 미반영",
+        },
+        {
+            "title": "7. [참고] 시장 점유율",
+            "passed": share_pass,
+            "value": f"약 {share_pct}%+" if share_pct is not None else "직접 확인",
+            "rule": "50% 이상",
+            "note": f"{meta['moat_note']}" + (" · 손으로 적은 값이라 점수 미반영" if share_pct is not None else ""),
+        },
+        {
+            "title": "8. [참고] 경영진 & 자본배분",
+            "passed": mgmt_pass,
+            "value": f"{meta['mgmt_score']}/5점" if meta["mgmt_score"] is not None else "직접 확인",
+            "rule": "4점 이상",
+            "note": f"{meta['mgmt_note']}" + (" · 손으로 적은 값이라 점수 미반영" if meta["mgmt_score"] is not None else ""),
         },
         {
             "title": "9. [밸류] 성장 대비 저평가 (PEG)",
@@ -1673,13 +1630,10 @@ def analyze_single_stock(
         "fwd_3y_rows": fwd_3y_rows,
         "fwd_rev_3y_avg_pct": fwd_rev_3y_avg_pct,
         "fwd_eps_3y_avg_pct": fwd_eps_3y_avg_pct,
-        "op_years_pass": op_years_pass,
-        "op_years_total": op_years_total,
-        "avg_op_margin": avg_op_margin,
+        "op_years_pass": moat["items"]["op"]["passed"],
+        "op_years_total": moat["items"]["op"]["years"],
+        "avg_op_margin": moat["items"]["op"]["avg"],
         "latest_op_margin": latest_op_margin,
-        "roe_pct": roe_pct,
-        "roa_pct": roa_pct,
-        "roe_display": roe_display,
         "gross_margin_pct": gross_margin_pct,
         "fcf_margin_pct": fcf_margin_pct,
         "dte": dte,
@@ -1700,6 +1654,9 @@ def analyze_single_stock(
         "debt_usd": debt_usd,
         "shares": shares,
         "moat_score": moat_score,
+        "moat": moat,
+        "warnings": warnings,
+        "quarter_change": quarter_change,
         "buy_points": buy_points,
         "signal": signal,
         "signal_code": signal_code,
@@ -1731,14 +1688,9 @@ def scan_monopoly_universe(schema_v: str = SCREENER_SCHEMA_V) -> list[dict]:
 
 
 @st.cache_data(ttl=900, show_spinner=False)
-def analyze_custom_ticker_cached(
-    symbol: str,
-    share_pct: int | None = None,
-    mgmt_score: int | None = None,
-    schema_v: str = SCREENER_SCHEMA_V,
-) -> dict:
+def analyze_custom_ticker_cached(symbol: str, schema_v: str = SCREENER_SCHEMA_V) -> dict:
     _ = schema_v
-    return analyze_single_stock(symbol, custom_share_pct=share_pct, custom_mgmt_score=mgmt_score)
+    return analyze_single_stock(symbol)
 
 
 def _apple_signal_color(hex_c: str) -> str:
@@ -1766,12 +1718,12 @@ def render_monopoly_summary_cards(stocks: list[dict]) -> str:
       <div class="glass-card" style="padding:18px 20px;">
         <div class="card-kicker"><span>매수 · 분할매수 신호</span><span class="ticker-badge" style="color:#1d8f34; background:rgba(29,143,52,0.1);">강력 {strong_cnt}개</span></div>
         <div style="font-size:1.85rem; font-weight:700; color:#1d8f34; margin:6px 0 2px 0; letter-spacing:-0.03em; font-variant-numeric:tabular-nums;">{buy_cnt}종목</div>
-        <div style="font-size:0.78rem; color:#6e6e73;">해자 72점↑ · 조정/과매도/저PEG</div>
+        <div style="font-size:0.78rem; color:#6e6e73;">독점 점수 72점↑ · 조정/과매도/저PEG</div>
       </div>
       <div class="glass-card" style="padding:18px 20px;">
         <div class="card-kicker"><span>후보군 평균 영업이익률</span><span class="ticker-badge">AVG</span></div>
         <div style="font-size:1.85rem; font-weight:700; color:#0071e3; margin:6px 0 2px 0; letter-spacing:-0.03em; font-variant-numeric:tabular-nums;">{avg_op:.1f}%</div>
-        <div style="font-size:0.78rem; color:#6e6e73;">기준: 다개년 연속 20% 이상</div>
+        <div style="font-size:0.78rem; color:#6e6e73;">최근 10년 평균 · 기준 20% 이상</div>
       </div>
       <div class="glass-card" style="padding:18px 20px;">
         <div class="card-kicker"><span>후보군 평균 고점 낙폭</span><span class="ticker-badge">2Y HIGH</span></div>
@@ -1798,10 +1750,12 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
         fwd_r_col = "#15803d" if (fwd_r is not None and fwd_r >= 15.0) else "#0071e3" if (fwd_r is not None and fwd_r >= 5.0) else "#b91c1c" if (fwd_r is not None and fwd_r < 0.0) else "#1d1d1f"
         fwd_e_col = "#15803d" if (fwd_e is not None and fwd_e >= 15.0) else "#b91c1c" if (fwd_e is not None and fwd_e < 0.0) else "#57534e"
         op_str = f"{s['avg_op_margin']:.1f}% ({s['op_years_pass']}/{s['op_years_total']}년)" if s["avg_op_margin"] is not None else "-"
-        op_col = "#1d8f34" if (s["op_years_total"] >= 3 and s["op_years_pass"] == s["op_years_total"]) else "#c96a00"
-        roe_str = f"ROE {s['roe_pct']:.0f}%" if s["roe_pct"] is not None else (f"ROA {s['roa_pct']:.0f}%" if s.get("roa_pct") is not None else "ROE -")
-        gm_str = f"{s['gross_margin_pct']:.0f}%" if s["gross_margin_pct"] is not None else "-"
-        fcf_str = f"{s['fcf_margin_pct']:.0f}%" if s["fcf_margin_pct"] is not None else "-"
+        op_col = "#1d8f34" if (s["op_years_total"] >= 3 and s["op_years_pass"] >= 0.8 * s["op_years_total"]) else "#c96a00"
+        passed = {k: (f"{it['passed']}/{it['years']}" if it["years"] else "-") for k, it in s["moat"]["items"].items()}
+        warn_html = (
+            f'<div style="font-size:0.69rem; font-weight:600; color:#b45309; margin-top:3px; line-height:1.25;">⚠️ {" · ".join(w["short"] for w in s["warnings"])}</div>'
+            if s["warnings"] else ""
+        )
         rsi_str = f"{s['rsi']:.1f}" if s["rsi"] is not None else "-"
         rsi_col = "#1d8f34" if (s["rsi"] is not None and s["rsi"] <= 35) else "#d70015" if (s["rsi"] is not None and s["rsi"] >= 70) else "#1d1d1f"
         dd_col = "#1d8f34" if s["dd_pct"] <= -15 else "#0071e3" if s["dd_pct"] <= -8 else "#6e6e73"
@@ -1832,13 +1786,13 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
             f'<td style="padding:10px 8px; min-width:145px; max-width:175px; white-space:normal;"><b style="color:#1d1d1f; font-size:0.86rem;">{s["name_kr"]}</b> <span class="ticker-badge" style="font-size:0.68rem;">{s["symbol"]}</span> <span style="font-size:0.69rem; font-weight:600; color:#57534e; font-variant-numeric:tabular-nums;">{mcap_str}</span><div style="font-size:0.70rem; color:#6e6e73; margin-top:2px; line-height:1.3;">{s["moat_type"]} · 점유율 약 {s["market_share_pct"]}%</div></td>'
             f'<td style="padding:10px 6px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;"><b style="color:{fwd_r_col};">3Y {fwd_r_str}</b> · <span style="color:{fwd_e_col}; font-size:0.71rem; font-weight:600;">EPS {fwd_e_str}</span><div style="font-size:0.70rem; color:{rev_col}; font-weight:600;">과거 CAGR {rev_str}</div></td>'
             f'<td style="padding:10px 6px; text-align:right; white-space:nowrap; color:{op_col}; font-weight:600; font-variant-numeric:tabular-nums;">{op_str.replace(" (", "<br/><span style=\'font-size:0.70rem; font-weight:500; color:#6e6e73;\'>(").replace(")", ")</span>")}</td>'
-            f'<td style="padding:10px 6px; text-align:center; white-space:nowrap; font-size:0.73rem; color:#6e6e73; font-variant-numeric:tabular-nums;">{roe_str}<br/>GM {gm_str} · FCF {fcf_str}</td>'
+            f'<td style="padding:10px 6px; text-align:center; white-space:nowrap; font-size:0.73rem; color:#6e6e73; font-variant-numeric:tabular-nums;">ROIC {passed["roic"]}년<br/>GM {passed["gm"]} · FCF {passed["fcf"]}</td>'
             f'<td style="padding:10px 6px; text-align:right; white-space:nowrap; color:#1d1d1f; font-weight:600; font-variant-numeric:tabular-nums;">${s["price"]:,.2f}<div style="font-size:0.70rem; color:{dd_col};">고점 {s["dd_pct"]:.1f}%</div></td>'
             f'<td style="padding:10px 6px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;"><b style="color:#1d1d1f;">{fair_str}</b><div style="font-size:0.70rem; font-weight:600; color:{up_col};">괴리 {up_str}</div></td>'
             f'<td style="padding:10px 6px; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums;"><span style="color:{rsi_col}; font-weight:600;">RSI {rsi_str}</span><div style="font-size:0.70rem; color:#78716c;">PER {pe_str} · <b style="color:{peg_col};">PEG {peg_str}</b></div></td>'
             f'<td style="padding:10px 6px; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums;"><b style="color:{eveb_col};">{eveb_str}</b><div style="font-size:0.70rem; color:#78716c;">요구 <b style="color:{rdcf_col};">{rdcf_str}</b></div></td>'
-            f'<td style="padding:10px 6px; text-align:center; white-space:nowrap; font-weight:700; color:#1d1d1f; font-variant-numeric:tabular-nums;">{s["moat_score"]}점</td>'
-            f'<td style="padding:10px 8px; text-align:center; min-width:108px; white-space:normal;"><span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.71rem; font-weight:700; background:{sc}16; color:{sc}; white-space:nowrap;">{s["signal"]}</span><div style="font-size:0.69rem; color:#86868b; margin-top:3px; line-height:1.25;">{s["buy_reasons"][0]}</div></td>'
+            f'<td style="padding:10px 6px; text-align:center; white-space:nowrap; font-weight:700; color:#1d1d1f; font-variant-numeric:tabular-nums;">{s["moat_score"]}점<div style="font-size:0.69rem; font-weight:500; color:#86868b;">{s["moat"]["years"]}년 평균</div></td>'
+            f'<td style="padding:10px 8px; text-align:center; min-width:108px; white-space:normal;"><span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.71rem; font-weight:700; background:{sc}16; color:{sc}; white-space:nowrap;">{s["signal"]}</span><div style="font-size:0.69rem; color:#86868b; margin-top:3px; line-height:1.25;">{s["buy_reasons"][0]}</div>{warn_html}</td>'
             f'</tr>'
         )
 
@@ -1846,7 +1800,7 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
     <div class="glass-card" style="padding:16px 14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px; padding:0 4px;">
         <span style="font-weight:700; font-size:0.96rem; color:#1d1d1f;">글로벌 독점 · 과독점 스크리너</span>
-        <span style="font-size:0.74rem; color:#86868b;">매수 신호 우선 → 해자 · 버핏 점수 순 · 적정가 할인율 10% 기준 · 향후 3년 예상(매출·EPS 평균)</span>
+        <span style="font-size:0.74rem; color:#86868b;">매수 신호 우선 → 독점 점수 순 · 적정가 할인율 10% 기준 · 향후 3년 예상(매출·EPS 평균)</span>
       </div>
       <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
         <table style="width:100%; border-collapse:collapse; font-size:0.80rem;">
@@ -1854,13 +1808,13 @@ def render_monopoly_table_html(stocks: list[dict]) -> str:
             <tr style="border-bottom:1px solid rgba(0,0,0,0.10); color:#86868b; font-size:0.71rem; font-weight:600; line-height:1.25;">
               <th style="padding:8px 8px; text-align:left;">기업 · 독점 분야</th>
               <th style="padding:8px 6px; text-align:right; white-space:nowrap;">성장률<br/>(3Y · 과거)</th>
-              <th style="padding:8px 6px; text-align:right; white-space:nowrap;">영업이익률<br/>(연속)</th>
-              <th style="padding:8px 6px; text-align:center; white-space:nowrap;">버핏 3대 지표</th>
+              <th style="padding:8px 6px; text-align:right; white-space:nowrap;">영업이익률<br/>(10년 평균)</th>
+              <th style="padding:8px 6px; text-align:center; white-space:nowrap;">이익의 질<br/>(통과한 해)</th>
               <th style="padding:8px 6px; text-align:right; white-space:nowrap;">현재가<br/>낙폭</th>
               <th style="padding:8px 6px; text-align:right; white-space:nowrap;">적정가<br/>괴리</th>
               <th style="padding:8px 6px; text-align:center; white-space:nowrap;">RSI · PER<br/>PEG</th>
               <th style="padding:8px 6px; text-align:center; white-space:nowrap;">EV/EBITDA<br/>리버스DCF</th>
-              <th style="padding:8px 6px; text-align:center; white-space:nowrap;">해자</th>
+              <th style="padding:8px 6px; text-align:center; white-space:nowrap;">독점<br/>점수</th>
               <th style="padding:8px 8px; text-align:center; white-space:nowrap;">실시간 신호</th>
             </tr>
           </thead>
@@ -1900,6 +1854,15 @@ def render_stock_deep_dive_html(s: dict) -> str:
 
     sc = _apple_signal_color(s["signal_color"])
     reasons_str = " · ".join(s["buy_reasons"])
+    moat = s["moat"]
+    score_str = f"독점 점수 {moat['score']}점 ({moat['years']}년 평균)" if moat["score"] is not None else "독점 점수 계산 불가 (은행·보험이거나 실적 자료 3년 미만)"
+    warn_html = ""
+    if s["warnings"]:
+        warn_html = (
+            '<div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:14px; padding:12px 16px; margin-top:12px; font-size:0.82rem; color:#7c2d12; line-height:1.55;">'
+            f'<b>⚠️ 사기 전에 이유를 확인하세요.</b> {" ".join(w["text"] for w in s["warnings"])} '
+            '싸진 것인지 독점력이 무너지는 것인지는 점수로 알 수 없습니다. (점수에는 반영하지 않았습니다)</div>'
+        )
     return _compact_html(f"""
     <div class="agent-panel" style="margin-top:12px;">
       <div class="agent-header">
@@ -1909,10 +1872,11 @@ def render_stock_deep_dive_html(s: dict) -> str:
           <div style="font-size:0.84rem; color:#6e6e73; margin-top:4px;">{reasons_str}</div>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <div class="agent-stance" style="background:#f5f5f7; color:#1d1d1f;">12대 기준 {passed_cnt}/{len(s['checklist'])} 충족 · {s['moat_score']}점</div>
+          <div class="agent-stance" style="background:#f5f5f7; color:#1d1d1f;">{score_str} · 12대 기준 {passed_cnt}/{len(s['checklist'])} 충족</div>
           <div class="agent-stance" style="background:{sc}16; color:{sc};">{s['signal']}</div>
         </div>
       </div>
+      {warn_html}
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px; margin-top:12px;">
         {"".join(items)}
       </div>

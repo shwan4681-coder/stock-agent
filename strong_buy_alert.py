@@ -3,7 +3,7 @@
 Monitors three Strong-Buy / Strategy triggers automatically on GitHub Actions:
   1) Market-Wide Buy Recommendation Index >= 85/100 (urgent strong buy)
   2) Buy index at 70/100: time to pick individual stocks (the weekly QQQM/QLD 8:2 auto-buy never changes), plus a note when it drops back
-  3) Curated Wide-Moat Monopoly 30 stocks triggering '🟢 강력 매수 관심' (Moat >= 80 & Buy Points >= 55)
+  3) Curated Monopoly 30 stocks triggering '🟢 강력 매수 관심' (10-year monopoly score >= 80, buy points >= 55, price at or below fair value)
 
 Sends a native iPhone push notification via ntfy.sh ONLY when:
   - A regime transition or Strong-Buy signal is newly detected (plus 7-day reminder while active), OR
@@ -355,6 +355,8 @@ def build_alert_payload(
             lines.append(
                 f"{star}{name_lbl} ${s['price']:,.1f} ({s['dd_pct']:.1f}%) | {meta}"
             )
+            if s.get("warnings"):
+                lines.append(f"   ⚠️ {' · '.join(w['short'] for w in s['warnings'])} → 사기 전에 이유 확인")
         if len(strong_stocks) > 8:
             lines.append(f"  … 외 {len(strong_stocks) - 8}종목 더 있음")
     elif pick_active:
