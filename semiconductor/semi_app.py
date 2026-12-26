@@ -9,7 +9,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import semiconductor.dram_3d_viewer as _dram_3d_mod
-if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s3_dram_snc12_v3":
+if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s4_1c_bcat_buried_gate":
     importlib.reload(_dram_3d_mod)
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
@@ -49,7 +49,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s4_semi_lab_v4"
+SEMI_APP_REV = "s5_semi_lab_v5"
 
 
 def render_semiconductor_app() -> None:
@@ -100,11 +100,11 @@ def render_semiconductor_app() -> None:
 
         with st.expander("💡 3D 구조 읽는 법 (6F² BCAT 1T1C 셀 기준)", expanded=False):
             st.markdown(
-                "- **대각선 파란 블록 (`ACT`)**: 6F² 구조의 핵심! 한 개의 Active 섬 중앙에 **비트라인 콘택(`BLC`) 1개**가 서고, 양끝에 **스토리지 노드 콘택(`SNC`) 2개**가 올라갑니다.\n"
-                "- **노란 매립 바 (`BG / BCAT`)**: 기판 안으로 파고든 워드라인(WL)으로, `ACT`와 비스듬히 교차하며 채널을 제어합니다.\n"
-                "- **빨간 라인 (`BL`)**: `BG(WL)`과 **90° 직교**로 달리며 `BLC`를 통해 셀 전하를 Sense Amp로 전달합니다.\n"
+                "- **대각선 파란 블록 (`Saddle-Fin ACT`)**: 최신 Buried Gate 트렌치로 상부가 좌(`SNC1`)·중(`BLC`)·우(`SNC1`) 3개 `n+` 영역으로 나뉘고, 하부 `p-Body`가 U자 채널을 이룹니다.\n"
+                "- **노란 4층 매립 바 (`BG / Dual-WF BCAT`)**: 기판 표면 아래 100% 매립된 워드라인 — `Gate Ox` + 하부 `W/Mo` + 상부 `Low-GIDL Poly` + `Flush SiN Cap` 구조이며, **`BG 확대`** 버튼으로 바로 들여다볼 수 있습니다.\n"
+                "- **빨간 라인 (`BL`) + 시안 `Air-Gap Spacer`**: `BG(WL)`과 **90° 직교**로 달리며 `BLC`를 통해 셀 전하를 Sense Amp로 전달합니다.\n"
                 "- **보라 2단 기둥·육각 패드 (`SNC1 / SNC2 / LP`)**: 하부 `SNC1`(Poly-Si/SiP 저손상 접합) → 오믹 계면(`TiSi₂/TiN`) → 상부 `SNC2`(W/Mo SAC) 분할 콘택으로 누설과 저항을 동시에 잡고 `LP`로 벌집형 SN을 정렬합니다.\n"
-                "- **초록 기둥 (`SN`) + 시안 껍질 (`ZAZ`) + 지지망 (`Supporter`)**: 실제 전하(0/1)를 저장하는 고종횡비(AR 60:1+) 커패시터입니다.\n"
+                "- **초록 기둥 (`SN`) + 시안 껍질 (`ZAZ`) + `3단 Supporter Mesh`**: 실제 전하(0/1)를 저장하는 고종횡비(AR 60:1+) 커패시터와 하/중/상 3단 지지망입니다.\n"
                 "- **주황 배선 (`MLC / M0 / M1 / M2`)**: Plate 전극과 주변 회로를 외부 I/O 패드까지 연결하는 BEOL 다층 배선입니다."
             )
 

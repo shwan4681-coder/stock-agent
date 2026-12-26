@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-VIEWER_3D_REV = "s3_dram_snc12_v3"
+VIEWER_3D_REV = "s4_1c_bcat_buried_gate"
 
 
 def build_dram_3d_cad_html(height_px: int = 760) -> str:
@@ -193,11 +193,12 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 <!-- Top Camera Preset Bar -->
 <div class="hud-top">
   <div class="hud-group">
-    <span class="hud-brand">6F² BCAT DRAM CAD</span>
+    <span class="hud-brand">1c nm 6F² BCAT · Buried Gate CAD</span>
     <button class="btn active" data-cam="iso">등각(ISO)</button>
     <button class="btn" data-cam="top">평면(6F²)</button>
     <button class="btn" data-cam="front">WL 단면</button>
     <button class="btn" data-cam="side">BL 단면</button>
+    <button class="btn" data-cam="bg">BG 확대</button>
     <button class="btn" data-cam="sn">SN 확대</button>
     <button class="btn" id="btn-reset">Reset</button>
   </div>
@@ -263,12 +264,12 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
         <text x="72" y="66" text-anchor="middle" fill="#fda4af" font-size="6.1" font-weight="800">BLC</text>
       </g>
 
-      <!-- Word Line / Buried Gate (BG) -->
+      <!-- Word Line / Buried Gate (BG · Dual-WF BCAT recessed trench) -->
       <g class="c-node" id="n-wl" data-part="bg">
-        <line class="hl-stroke" x1="104" y1="10" x2="104" y2="42" stroke="#f59e0b" stroke-width="2.2"/>
-        <line class="hl-stroke" x1="90" y1="42" x2="118" y2="42" stroke="#f59e0b" stroke-width="2.6"/>
-        <rect class="hl-bg" x="78" y="5" width="52" height="16" rx="4" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.1"/>
-        <text x="104" y="15.5" text-anchor="middle" fill="#fcd34d" font-size="7.4" font-weight="800">WL (BG)</text>
+        <rect class="hl-bg" x="75" y="4" width="58" height="16" rx="4" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.1"/>
+        <text x="104" y="14.5" text-anchor="middle" fill="#fcd34d" font-size="6.9" font-weight="800">BG (매립 WL)</text>
+        <line class="hl-stroke" x1="104" y1="20" x2="104" y2="39" stroke="#f59e0b" stroke-width="2.0"/>
+        <path class="hl-stroke" d="M 91 34 L 91 42 L 117 42 L 117 34" fill="none" stroke="#f59e0b" stroke-width="2.4"/>
       </g>
 
       <!-- Access Transistor (ACT) -->
@@ -430,32 +431,32 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "인접한 Active(활성 영역) 셀들을 얕은 트렌치와 절연 산화막으로 격리합니다."
     },
     act: {
-      kicker: "STEP 2 · FEOL ACTIVE",
-      short: "ACT (1T 채널)",
-      title: "ACT (6F² 대각선 Active Fin)",
-      sub: "Access Transistor (Source · Channel · Drain)",
+      kicker: "STEP 2 · FEOL SADDLE-FIN ACTIVE",
+      short: "ACT (Saddle-Fin 1T)",
+      title: "ACT (6F² 대각선 Saddle-Fin Active)",
+      sub: "Recessed U-Channel + 3분할 n+ Source/Drain",
       circuitNode: "n-tr",
       layerKey: "iso_act",
-      circuitRole: "1T1C의 '1T(스위치 트랜지스터)' 본체입니다. 중앙(BLC 쪽)이 Source, 양끝(SNC 쪽)이 Drain으로 동작하며 WL 전압이 문턱전압(Vth)을 넘으면 반전층 채널이 형성되어 Read/Write 전류를 흘려보냅니다.",
-      elecParams: "I_on (구동전류) ↑ · I_off (<1 fA) · Vth 제어 · 6F² 2셀 공유",
-      material: "Doped Si (n+ Source/Drain + p-Body)",
+      circuitRole: "1T1C의 '1T(스위치 트랜지스터)' 본체입니다. 최신 Buried Gate 구조에서는 Active 섬에 깊은 게이트 트렌치 2개가 파고들어 하부 p-Body가 U자형 Saddle-Fin 채널을 이루고, 상단은 좌/중/우 3개의 n+ 접합(SNC1–BLC–SNC1)으로 깔끔하게 분리되어 유효 채널 길이(Leff)를 길게 확보합니다.",
+      elecParams: "Leff ↑ (U-Channel) · I_on ↑ · I_off (<1 fA) · Vth 제어 · 6F² 2셀 공유",
+      material: "Doped Si (하부 p-Body Fin + 상부 3분할 n+ S/D)",
       process: "SADP / SAQP 패터닝 → Masking Trim → Ion Implant",
       defect: "ACT Pinch/Bridge, Edge Roughness → Ion/Ioff 편차",
-      desc: "6F² 구조의 핵심! 한 개의 대각선 Active 섬에 셀 2개가 배치됩니다."
+      desc: "Buried Gate 트렌치로 U자 채널이 형성된 최신 1b/1c nm 6F² Active 섬입니다."
     },
     bg: {
-      kicker: "STEP 3 · FEOL GATE",
-      short: "BG / WL (게이트)",
-      title: "BG / BCAT (매립형 워드라인 · 게이트)",
-      sub: "Buried Gate / Recessed Word Line",
+      kicker: "STEP 3 · FEOL BURIED GATE",
+      short: "BG (Dual-WF BCAT)",
+      title: "BG / BCAT (1c nm Dual-Work-Function 매립 게이트)",
+      sub: "실리콘 표면 아래 완전 매립 · 하부 W/Mo + 상부 Low-GIDL Poly + Flush SiN Cap",
       circuitNode: "n-wl",
       layerKey: "bg",
-      circuitRole: "어드레스 디코더가 특정 행(Row)을 선택하는 스위치 제어선입니다. 선택 시 승압전압(V_PP)을 인가해 채널을 완전히 열고, 대기 시 음전압(V_BBW)으로 강하게 잠가 서브스레시홀드 누설을 차단합니다. 매립 구조 덕분에 BL과의 기생용량(C_WL-BL)도 크게 줄어듭니다.",
-      elecParams: "V_PP ≈ +2.8~3.2V · V_BBW ≈ -0.3V · R_WL · C_WL-BL ↓",
-      material: "Gate Oxide + TiN Barrier + W Core + SiN Capping",
-      process: "Recess Etch → Gate Ox → TiN/W Fill → Etch-back → SiN Cap",
-      defect: "GIDL 누설, Row Hammer (RHH), WL Seam/Open",
-      desc: "Active 실리콘 속에 금속 게이트를 매립한 구조입니다."
+      circuitRole: "최신 DRAM은 거의 100% 기판 속에 깊숙이 묻은 Buried Gate(BCAT)를 씁니다. ①Gate Oxide U-라이너 → ②하부 저저항 TiN+W/Mo 금속 코어 → ③상부 Low-GIDL Work-Function Poly-Si(드레인 중첩 전계 완화·누설 억제) → ④Si 상단과 수평을 맞춘 Flush SiN Cap 4층 구조로 기생용량(C_WL-BL)과 GIDL을 동시에 낮춥니다. ISO 위를 지나는 Passing WL(PWL)은 인접 셀 간 Row Hammer(RHH) 주범입니다.",
+      elecParams: "V_PP ≈ +2.8~3.2V · V_BBW ≈ -0.3V · Dual-WF · GIDL ↓ · C_WL-BL ↓",
+      material: "Gate Ox + 하부 TiN/W(Mo) + 상부 Low-GIDL Poly + Flush SiN Cap",
+      process: "Recess Etch → Gate Ox → Metal Fill/Etch-back → Upper WF Poly → SiN Cap CMP",
+      defect: "GIDL 누설(tREF Tail), Row Hammer(RHH), PWL 간섭, WL Seam/Open",
+      desc: "Active 실리콘 표면 아래 완전히 매립된 4층 Dual-Work-Function 게이트입니다."
     },
     blc: {
       kicker: "STEP 4 · MOL CONTACT",
@@ -663,59 +664,94 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   layerMap.sub.group.add(subMesh);
   layerMap.sub.group.add(makeLabel("Si SUB (P-Well)", -4.0, -1.05, 4.9, "#64748b"));
 
-  // 2. ISO & Diagonal 6F² Active Fins
-  const isoMat = makeMat(0x38bdf8, { transparent: true, opacity: 0.26, roughness: 0.15, metalness: 0.05 });
-  const isoBox = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 1.05, 8.6), isoMat), "iso");
-  isoBox.position.set(0, 0.05, 0);
+  // 2. ISO (STI SiO2) & Recessed Saddle-Fin 6F² Active Islands (Si Top = +0.58)
+  const isoMat = makeMat(0x38bdf8, { transparent: true, opacity: 0.24, roughness: 0.15, metalness: 0.05 });
+  const isoBox = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(11.2, 1.04, 8.6), isoMat), "iso");
+  isoBox.position.set(0, 0.04, 0);
   layerMap.iso_act.group.add(isoBox);
 
-  const actMat = makeMat(0x60a5fa, { roughness: 0.35, metalness: 0.35, emissive: 0x1d4ed8, emissiveIntensity: 0.08 });
+  const actBodyMat = makeMat(0x2563eb, { roughness: 0.42, metalness: 0.28 });
+  const actSdMat = makeMat(0x38bdf8, { roughness: 0.30, metalness: 0.38, emissive: 0x0284c7, emissiveIntensity: 0.12 });
+  const actTopMat = makeMat(0x93c5fd, { roughness: 0.22, metalness: 0.45 });
   const activeCenters = [];
   const xCoords = [-3.0, 0.0, 3.0];
   const zCoords = [-2.0, 2.0];
-  const tilt = 0.34;
-  const actLen = 2.95;
+  const tilt = 0.30; // classic 6F² diagonal active fin
 
-  zCoords.forEach((cz, zi) => {
+  zCoords.forEach(cz => {
     xCoords.forEach(cx => {
-      const fin = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(actLen, 1.06, 0.76), actMat), "act");
-      fin.position.set(cx + (zi % 2 === 1 ? 0.45 : -0.45), 0.06, cz);
-      fin.rotation.y = tilt;
-      layerMap.iso_act.group.add(fin);
-      const cPos = fin.position.clone();
-      const dx = Math.cos(tilt) * (actLen * 0.37);
-      const dz = -Math.sin(tilt) * (actLen * 0.37);
+      const actGrp = new THREE.Group();
+      actGrp.position.set(cx, 0, cz);
+      actGrp.rotation.y = tilt;
+
+      // Continuous lower p-Body fin running underneath BOTH Buried Gate trenches (U-shaped Saddle-Fin)
+      const pBody = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.42, 0.72), actBodyMat), "act");
+      pBody.position.set(0, -0.27, 0); // -0.48 .. -0.06
+      actGrp.add(pBody);
+
+      // 3 upper n+ Source/Drain segments leaving physical trench gaps at local x = ±0.60 for BG
+      [
+        [-1.16, 0.62], // Left n+ Drain (under SNC1-L)
+        [ 0.00, 0.68], // Center n+ Source (under BLC)
+        [ 1.16, 0.62], // Right n+ Drain (under SNC1-R)
+      ].forEach(([lx, lw]) => {
+        const sd = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(lw, 0.64, 0.72), actSdMat), "act");
+        sd.position.set(lx, 0.26, 0); // -0.06 .. +0.58
+        actGrp.add(sd);
+        const cap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(lw, 0.05, 0.72), actTopMat), "act");
+        cap.position.set(lx, 0.565, 0);
+        actGrp.add(cap);
+      });
+
+      layerMap.iso_act.group.add(actGrp);
+
+      // Exact world-space landing points matching local (-1.16, 0, 0), (0, 0, 0), (+1.16, 0, 0)
+      const dx = Math.cos(tilt) * 1.16;
+      const dz = -Math.sin(tilt) * 1.16;
       activeCenters.push({
-        center: cPos,
-        sn1: new THREE.Vector3(cPos.x - dx, cPos.y, cPos.z - dz),
-        sn2: new THREE.Vector3(cPos.x + dx, cPos.y, cPos.z + dz),
+        center: new THREE.Vector3(cx, 0.58, cz),
+        sn1: new THREE.Vector3(cx - dx, 0.58, cz - dz),
+        sn2: new THREE.Vector3(cx + dx, 0.58, cz + dz),
       });
     });
   });
-  layerMap.iso_act.group.add(makeLabel("ISO (STI) + ACT", -4.1, 0.25, 4.9, "#38bdf8"));
+  layerMap.iso_act.group.add(makeLabel("ISO + Saddle-Fin ACT", -4.1, 0.25, 4.9, "#38bdf8"));
 
-  // 3. BG / BCAT
-  const bgOxMat = makeMat(0xfde68a, { transparent: true, opacity: 0.50, roughness: 0.25, metalness: 0.1 });
-  const bgMetalMat = makeMat(0xf59e0b, { roughness: 0.25, metalness: 0.82 });
-  const bgCapMat = makeMat(0xfbbf24, { transparent: true, opacity: 0.72, roughness: 0.35, metalness: 0.2 });
+  // 3. 1b/1c nm Dual-Work-Function Buried Gate (BCAT) + Passing WL (PWL), 100% buried below Si Top (+0.58)
+  const bgOxMat = makeMat(0xfef08a, { transparent: true, opacity: 0.42, roughness: 0.22, metalness: 0.1 });
+  const bgMetalMat = makeMat(0xf59e0b, { roughness: 0.22, metalness: 0.88 });
+  const bgPolyMat = makeMat(0xd97706, { roughness: 0.40, metalness: 0.42 });
+  const bgCapMat = makeMat(0xfde047, { transparent: true, opacity: 0.70, roughness: 0.30, metalness: 0.18 });
 
-  [-3.9, -2.1, -0.9, 0.9, 2.1, 3.9].forEach(wx => {
-    const ox = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.86, 8.6), bgOxMat), "bg");
-    ox.position.set(wx, 0.10, 0);
+  // 6 Active BGs cutting cleanly into the ±0.60 trench gaps + 2 Passing WLs (PWL) running in ISO at ±1.50
+  [-3.6, -2.4, -1.5, -0.6, 0.6, 1.5, 2.4, 3.6].forEach(wx => {
+    const isPwl = (Math.abs(Math.abs(wx) - 1.5) < 0.05);
+    const ox = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.74, 8.6), bgOxMat), "bg");
+    ox.position.set(wx, 0.19, 0); // -0.18 .. +0.56
     layerMap.bg.group.add(ox);
-    const core = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.54, 8.62), bgMetalMat), "bg");
-    core.position.set(wx, -0.02, 0);
+
+    // Lower TiN + W/Mo metal core (-0.14 .. +0.16)
+    const core = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.30, 8.62), bgMetalMat), "bg");
+    core.position.set(wx, 0.01, 0);
     layerMap.bg.group.add(core);
-    const cap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.28, 8.6), bgCapMat), "bg");
-    cap.position.set(wx, 0.41, 0);
+
+    // Upper Low-GIDL Work-Function Poly-Si barrier (+0.16 .. +0.32)
+    const wfPoly = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 8.62), bgPolyMat), "bg");
+    wfPoly.position.set(wx, 0.24, 0);
+    layerMap.bg.group.add(wfPoly);
+
+    // Flush SiN Capping (+0.32 .. +0.58, perfectly flush with Si Active top)
+    const cap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.26, 8.6), bgCapMat), "bg");
+    cap.position.set(wx, 0.45, 0);
+    if (isPwl) cap.material = bgCapMat;
     layerMap.bg.group.add(cap);
   });
-  layerMap.bg.group.add(makeLabel("BG (BCAT / WL)", 3.9, 0.75, 4.9, "#f59e0b"));
+  layerMap.bg.group.add(makeLabel("BG (Dual-WF BCAT / PWL)", 3.8, 0.85, 4.9, "#f59e0b"));
 
-  // 4. BL / BLC
+  // 4. BL / BLC + Air-Gap Spacers (k≈1.0 cyan pockets)
   const blcMat = makeMat(0xfb7185, { roughness: 0.28, metalness: 0.72 });
   const blMat = makeMat(0xef4444, { roughness: 0.24, metalness: 0.82 });
-  const blSpMat = makeMat(0xfca5a5, { transparent: true, opacity: 0.28, roughness: 0.18, metalness: 0.1 });
+  const blSpMat = makeMat(0x67e8f9, { transparent: true, opacity: 0.24, roughness: 0.10, metalness: 0.05 });
   const blCapMat = makeMat(0xf87171, { transparent: true, opacity: 0.55, roughness: 0.35, metalness: 0.2 });
 
   activeCenters.forEach(ac => {
@@ -784,8 +820,8 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     zaz.position.set(lp.x, snBaseY + snHeight / 2 + 0.04, lp.z);
     layerMap.sn.group.add(zaz);
   });
-  [snBaseY + snHeight * 0.42, snBaseY + snHeight * 0.82].forEach(sy => {
-    const sup = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.12, 6.2), supMat), "sup");
+  [snBaseY + snHeight * 0.28, snBaseY + snHeight * 0.58, snBaseY + snHeight * 0.86].forEach(sy => {
+    const sup = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.11, 6.2), supMat), "sup");
     sup.position.set(0, sy, 0);
     layerMap.sup.group.add(sup);
   });
@@ -793,7 +829,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   plate.position.set(0, snBaseY + snHeight + 0.24, 0);
   layerMap.sup.group.add(plate);
   layerMap.sn.group.add(makeLabel("SN (TiN + High-k ZAZ)", -4.3, 4.7, 3.6, "#10b981"));
-  layerMap.sup.group.add(makeLabel("Supporter / Plate", 3.9, 6.1, 3.5, "#2dd4bf"));
+  layerMap.sup.group.add(makeLabel("3단 Supporter / Plate", 3.9, 6.1, 3.5, "#2dd4bf"));
 
   // 7. MLC / BEOL
   const mlcMat = makeMat(0x94a3b8, { roughness: 0.26, metalness: 0.86 });
@@ -971,6 +1007,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     top:   { pos: [0.01, 21.0, 0.01], target: [0, 2.0, 0] },
     front: { pos: [0, 3.8, 17.5],     target: [0, 3.6, 0] },
     side:  { pos: [18.0, 3.8, 0.01],  target: [0, 3.6, 0] },
+    bg:    { pos: [3.2, 2.2, 5.2],    target: [0.0, 0.15, 2.0] },
     sn:    { pos: [5.2, 6.2, 5.5],    target: [0.4, 4.4, 0.5] }
   };
   let camGoal = null;
@@ -980,6 +1017,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       btn.classList.add("active");
       const p = CAM_PRESETS[btn.dataset.cam];
       camGoal = { pos: new THREE.Vector3(...p.pos), target: new THREE.Vector3(...p.target) };
+      if (btn.dataset.cam === "bg") selectPart("bg");
     });
   });
   document.getElementById("btn-reset").addEventListener("click", () => {
