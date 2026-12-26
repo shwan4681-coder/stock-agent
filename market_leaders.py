@@ -15,7 +15,7 @@ from monopoly_screener import (
 )
 from ui_components import _compact_html
 
-LEADERS_REV = "r3_theme_barometer_v1"
+LEADERS_REV = "r4_theme_barometer_qqq"
 
 # 1. 5-Group Theme ETF Barometer Catalog (30 ETFs covering Sector, Value/Growth, Dividend, Growth Themes, Innovation Themes)
 THEME_BAROMETER_GROUPS: list[dict] = [
@@ -69,6 +69,7 @@ THEME_BAROMETER_GROUPS: list[dict] = [
             ("AIQ", "인공지능(AI)", True),
             ("CIBR", "사이버보안", True),
             ("IGV", "소프트웨어", True),
+            ("QQQ", "나스닥100", False),   # Pinned benchmark comparison row at bottom of growth box
         ],
     },
     {
@@ -732,17 +733,14 @@ def render_theme_barometer_html(leader_data: dict, metric_mode: str = "ret_3m") 
 
     def _render_group_box(grp_key: str) -> str:
         grp = next(g for g in THEME_BAROMETER_GROUPS if g["key"] == grp_key)
-        rows = [baro[etf] for etf, _, _ in grp["items"] if etf in baro]
+        bench_etfs = {"QQQ"} if grp_key == "growth" else set()
+        rows = [baro[etf] for etf, _, _ in grp["items"] if etf in baro and etf not in bench_etfs]
+        bench_rows = [baro[etf] for etf, _, _ in grp["items"] if etf in baro and etf in bench_etfs]
         # Sort strongest to weakest by selected metric so #1 leader in every category sits right at the top
         rows.sort(key=lambda r: r.get(metric_mode, -999.0), reverse=True)
 
-        row_htmls = []
-        for idx, r in enumerate(rows):
+        def _build_row_html(r: dict, is_leader_top: bool, is_bench: bool = False) -> str:
             val = float(r.get(metric_mode, 0.0))
-            is_leader_top = idx == 0 and (
-                (metric_mode == "dd_52w" and val >= -6.5)
-                or (metric_mode != "dd_52w" and val > 0.0)
-            )
 
             if metric_mode == "dd_52w":
                 # Closer to 0% = green/strong, deep drawdown = proportional red bar (like screenshot)
@@ -766,15 +764,28 @@ def render_theme_barometer_html(leader_data: dict, metric_mode: str = "ret_3m") 
                     f'<span title="52주 고점 대비 낙폭" style="font-size:0.65rem; font-weight:600; color:#78716c; font-variant-numeric:tabular-nums;">고점 {dd:.0f}%</span>'
                 )
 
-            crown = "🔥 " if is_leader_top else ""
+            prefix = "📌 " if is_bench else ("🔥 " if is_leader_top else "")
             val_str = f"{val:.1f}%" if metric_mode == "dd_52w" else f"{val:+.1f}%"
+            row_border = "border:1px solid rgba(30,64,175,0.18);" if is_bench else ""
+            row_bg = "rgba(30,64,175,0.035)" if is_bench else "rgba(28,25,23,0.025)"
+            pill_style = (
+                "font-size:0.68rem; font-weight:700; color:#1e40af; background:rgba(30,64,175,0.08); padding:1px 5px; border-radius:4px;"
+                if is_bench
+                else "font-size:0.68rem; font-weight:700; color:#57534e; background:rgba(255,255,255,0.78); padding:1px 5px; border-radius:4px;"
+            )
+            bench_tag = (
+                '<span style="font-size:0.62rem; font-weight:700; color:#1e40af; background:rgba(30,64,175,0.08); padding:1px 4px; border-radius:4px;">기준</span>'
+                if is_bench
+                else ""
+            )
 
-            row_htmls.append(
-                f'<div style="position:relative; display:flex; justify-content:space-between; align-items:center; padding:6px 9px; border-radius:8px; overflow:hidden; background:rgba(28,25,23,0.025); margin-bottom:5px;">'
+            return (
+                f'<div style="position:relative; display:flex; justify-content:space-between; align-items:center; padding:6px 9px; border-radius:8px; overflow:hidden; background:{row_bg}; {row_border} margin-bottom:5px;">'
                 f'<div style="position:absolute; right:0; top:0; bottom:0; width:{width_pct:.1f}%; background:{bar_col}; border-radius:0 8px 8px 0; pointer-events:none;"></div>'
                 f'<div style="position:relative; display:flex; align-items:center; gap:6px; min-width:0;">'
-                f'<span style="font-size:0.80rem; font-weight:700; color:#1c1917; white-space:nowrap;">{crown}{r["name_kr"]}</span>'
-                f'<span style="font-size:0.68rem; font-weight:700; color:#57534e; background:rgba(255,255,255,0.78); padding:1px 5px; border-radius:4px;">{r["etf"]}</span>'
+                f'<span style="font-size:0.80rem; font-weight:700; color:#1c1917; white-space:nowrap;">{prefix}{r["name_kr"]}</span>'
+                f'<span style="{pill_style}">{r["etf"]}</span>'
+                f'{bench_tag}'
                 f'</div>'
                 f'<div style="position:relative; display:flex; align-items:center; gap:7px; flex-shrink:0;">'
                 f'{sub_badge}'
@@ -782,6 +793,20 @@ def render_theme_barometer_html(leader_data: dict, metric_mode: str = "ret_3m") 
                 f'</div>'
                 f'</div>'
             )
+
+        row_htmls = []
+        for idx, r in enumerate(rows):
+            val = float(r.get(metric_mode, 0.0))
+            is_leader_top = idx == 0 and (
+                (metric_mode == "dd_52w" and val >= -6.5)
+                or (metric_mode != "dd_52w" and val > 0.0)
+            )
+            row_htmls.append(_build_row_html(r, is_leader_top=is_leader_top, is_bench=False))
+
+        if bench_rows:
+            row_htmls.append('<div style="border-top:1px dashed rgba(28,25,23,0.14); margin:7px 0 6px 0;"></div>')
+            for r in bench_rows:
+                row_htmls.append(_build_row_html(r, is_leader_top=False, is_bench=True))
 
         return (
             f'<div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-radius:14px; padding:12px 13px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">'
@@ -812,7 +837,7 @@ def render_theme_barometer_html(leader_data: dict, metric_mode: str = "ret_3m") 
 
       <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:11px;">
         <div>
-          <span style="font-size:0.98rem; font-weight:800; color:#1c1917;">📊 세분화 테마 ETF 바로미터 (5대 그룹 · 30개 테마)</span>
+          <span style="font-size:0.98rem; font-weight:800; color:#1c1917;">📊 세분화 테마 ETF 바로미터 (5대 그룹 · 30개 테마 + QQQ 비교)</span>
           <span style="font-size:0.76rem; color:#57534e; margin-left:8px;">현재 기준: <b>{mode_title}</b></span>
         </div>
         <span style="font-size:0.73rem; color:#78716c;">{mode_bench}</span>

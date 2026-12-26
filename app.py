@@ -67,7 +67,7 @@ from macro_dashboard import (
     render_macro_regime_banner,
 )
 import market_leaders
-if getattr(market_leaders, "LEADERS_REV", "") != "r3_theme_barometer_v1":
+if getattr(market_leaders, "LEADERS_REV", "") != "r4_theme_barometer_qqq":
     importlib.reload(market_leaders)
 from market_leaders import (
     render_sector_leaders_html,
@@ -326,7 +326,7 @@ def _warm_slow_pages() -> None:
     """Fill the slow page loaders in the background, one at a time (gentle on Yahoo), before anyone opens them."""
     jobs = (
         (scan_monopoly_universe, (), {"schema_v": "v6_fwd_3y_table"}, 1800),
-        (scan_wall_street_leaders, (), {"rev": "r3_theme_barometer_v1"}, 1800),
+        (scan_wall_street_leaders, (), {"rev": "r4_theme_barometer_qqq"}, 1800),
         (fetch_us_marketcap_top50, (), {"mcap_v": "v2_dynamic"}, 1800),
         (load_macro_dashboard_data, (), {}, 180),
         (run_buy_index_backtest, ("nq_55y",), {}, 3600),
@@ -848,8 +848,8 @@ elif active_page == "👑 주식발굴":
 
     elif discovery_mode == "🔥 월가 주도주 랭킹":
         with st.spinner("30개 세부 테마 ETF 바로미터와 110여 개 미국 대표 종목의 주도력을 실시간 계산하는 중..."):
-            leader_data = swr_cache.get(scan_wall_street_leaders, ttl=1800, max_stale=21600, rev="r3_theme_barometer_v1")
-        _show_freshness(scan_wall_street_leaders, rev="r3_theme_barometer_v1")
+            leader_data = swr_cache.get(scan_wall_street_leaders, ttl=1800, max_stale=21600, rev="r4_theme_barometer_qqq")
+        _show_freshness(scan_wall_street_leaders, rev="r4_theme_barometer_qqq")
 
         baro_c1, baro_c2 = st.columns([2.6, 1.4], vertical_alignment="center")
         with baro_c1:
