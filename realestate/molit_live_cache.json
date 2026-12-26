@@ -1,7 +1,7 @@
 {
-  "updated_at_kst": "2026-12-26 11:44 KST",
+  "updated_at_kst": "2026-12-26 11:53 KST",
   "months_window": 6,
-  "matched_count": 47,
+  "matched_count": 42,
   "total_count": 52,
   "complexes": {
     "래미안원베일리": {
@@ -20,37 +20,37 @@
       "area_m2": 84.97,
       "floor": "8",
       "deal_date": "2026-11-05",
-      "recent_tx_cnt": 5,
+      "recent_tx_cnt": 3,
       "molit_apt_name": "아크로리버파크",
       "dong": "반포동"
     },
     "반포자이": {
       "price_eok": 46.8,
-      "peak_6m_eok": 52.0,
+      "peak_6m_eok": 50.5,
       "area_m2": 84.94,
       "floor": "21",
       "deal_date": "2026-11-08",
-      "recent_tx_cnt": 7,
+      "recent_tx_cnt": 5,
       "molit_apt_name": "반포자이",
       "dong": "반포동"
     },
     "래미안대치팰리스": {
       "price_eok": 46.7,
-      "peak_6m_eok": 47.0,
+      "peak_6m_eok": 46.75,
       "area_m2": 94.49,
       "floor": "31",
       "deal_date": "2026-11-12",
-      "recent_tx_cnt": 4,
+      "recent_tx_cnt": 3,
       "molit_apt_name": "래미안대치팰리스",
       "dong": "대치동"
     },
     "개포래미안포레스트": {
       "price_eok": 33.0,
-      "peak_6m_eok": 38.0,
+      "peak_6m_eok": 33.0,
       "area_m2": 84.83,
       "floor": "34",
       "deal_date": "2026-10-23",
-      "recent_tx_cnt": 2,
+      "recent_tx_cnt": 1,
       "molit_apt_name": "개포래미안포레스트",
       "dong": "개포동"
     },
@@ -60,47 +60,47 @@
       "area_m2": 76.79,
       "floor": "1",
       "deal_date": "2026-12-08",
-      "recent_tx_cnt": 68,
+      "recent_tx_cnt": 64,
       "molit_apt_name": "은마",
       "dong": "대치동"
     },
     "잠실엘스": {
-      "price_eok": 29.0,
-      "peak_6m_eok": 36.0,
-      "area_m2": 84.8,
-      "floor": "9",
-      "deal_date": "2026-12-12",
-      "recent_tx_cnt": 44,
+      "price_eok": 34.1,
+      "peak_6m_eok": 34.8,
+      "area_m2": 84.97,
+      "floor": "21",
+      "deal_date": "2026-08-21",
+      "recent_tx_cnt": 18,
       "molit_apt_name": "잠실엘스",
       "dong": "잠실동"
     },
     "잠실리센츠": {
-      "price_eok": 31.5,
+      "price_eok": 33.5,
       "peak_6m_eok": 36.95,
       "area_m2": 84.99,
-      "floor": "17",
-      "deal_date": "2026-12-18",
-      "recent_tx_cnt": 28,
+      "floor": "4",
+      "deal_date": "2026-08-12",
+      "recent_tx_cnt": 11,
       "molit_apt_name": "리센츠",
       "dong": "잠실동"
     },
     "파크리오": {
-      "price_eok": 27.5,
-      "peak_6m_eok": 31.5,
+      "price_eok": 29.5,
+      "peak_6m_eok": 31.0,
       "area_m2": 84.79,
-      "floor": "19",
-      "deal_date": "2026-12-14",
-      "recent_tx_cnt": 21,
+      "floor": "9",
+      "deal_date": "2026-08-28",
+      "recent_tx_cnt": 10,
       "molit_apt_name": "파크리오",
       "dong": "신천동"
     },
     "헬리오시티": {
-      "price_eok": 28.7,
+      "price_eok": 29.0,
       "peak_6m_eok": 31.0,
-      "area_m2": 84.98,
-      "floor": "16",
-      "deal_date": "2026-11-25",
-      "recent_tx_cnt": 17,
+      "area_m2": 84.99,
+      "floor": "35",
+      "deal_date": "2026-08-15",
+      "recent_tx_cnt": 6,
       "molit_apt_name": "헬리오시티",
       "dong": "가락동"
     },
@@ -114,33 +114,13 @@
       "molit_apt_name": "래미안첼리투스",
       "dong": "이촌동"
     },
-    "한가람아파트": {
-      "price_eok": 26.35,
-      "peak_6m_eok": 26.35,
-      "area_m2": 84.96,
-      "floor": "2",
-      "deal_date": "2026-09-28",
-      "recent_tx_cnt": 1,
-      "molit_apt_name": "한가람",
-      "dong": "이촌동"
-    },
-    "트리마제": {
-      "price_eok": 46.5,
-      "peak_6m_eok": 46.5,
-      "area_m2": 84.81,
-      "floor": "22",
-      "deal_date": "2026-07-13",
-      "recent_tx_cnt": 1,
-      "molit_apt_name": "트리마제",
-      "dong": "성수동1가"
-    },
     "서울숲리버뷰자이": {
       "price_eok": 25.2,
-      "peak_6m_eok": 27.4,
+      "peak_6m_eok": 26.8,
       "area_m2": 84.96,
       "floor": "17",
       "deal_date": "2026-11-21",
-      "recent_tx_cnt": 6,
+      "recent_tx_cnt": 3,
       "molit_apt_name": "서울숲리버뷰자이",
       "dong": "행당동"
     },
@@ -156,11 +136,11 @@
     },
     "마포프레스티지자이": {
       "price_eok": 27.8,
-      "peak_6m_eok": 28.0,
+      "peak_6m_eok": 27.8,
       "area_m2": 84.94,
       "floor": "11",
       "deal_date": "2026-10-12",
-      "recent_tx_cnt": 2,
+      "recent_tx_cnt": 1,
       "molit_apt_name": "마포프레스티지자이",
       "dong": "염리동"
     },
@@ -170,37 +150,27 @@
       "area_m2": 84.6,
       "floor": "11",
       "deal_date": "2026-11-21",
-      "recent_tx_cnt": 8,
+      "recent_tx_cnt": 7,
       "molit_apt_name": "마포래미안푸르지오3단지",
       "dong": "아현동"
     },
     "목동신시가지7단지": {
-      "price_eok": 28.7,
+      "price_eok": 30.5,
       "peak_6m_eok": 30.5,
-      "area_m2": 74.12,
-      "floor": "3",
-      "deal_date": "2026-11-08",
-      "recent_tx_cnt": 2,
+      "area_m2": 89.05,
+      "floor": "1",
+      "deal_date": "2026-10-02",
+      "recent_tx_cnt": 1,
       "molit_apt_name": "목동신시가지7",
       "dong": "목동"
     },
-    "목동힐스테이트": {
-      "price_eok": 21.0,
-      "peak_6m_eok": 21.8,
-      "area_m2": 84.88,
-      "floor": "11",
-      "deal_date": "2026-12-19",
-      "recent_tx_cnt": 4,
-      "molit_apt_name": "목동힐스테이트",
-      "dong": "신정동"
-    },
     "래미안에스티움": {
-      "price_eok": 19.65,
-      "peak_6m_eok": 20.1,
-      "area_m2": 84.95,
-      "floor": "20",
-      "deal_date": "2026-11-04",
-      "recent_tx_cnt": 7,
+      "price_eok": 20.0,
+      "peak_6m_eok": 20.0,
+      "area_m2": 84.93,
+      "floor": "11",
+      "deal_date": "2026-09-05",
+      "recent_tx_cnt": 1,
       "molit_apt_name": "래미안에스티움",
       "dong": "신길동"
     },
@@ -240,7 +210,7 @@
       "area_m2": 84.99,
       "floor": "33",
       "deal_date": "2026-11-25",
-      "recent_tx_cnt": 25,
+      "recent_tx_cnt": 22,
       "molit_apt_name": "올림픽파크포레온",
       "dong": "둔촌동"
     },
@@ -250,7 +220,7 @@
       "area_m2": 84.05,
       "floor": "13",
       "deal_date": "2026-12-12",
-      "recent_tx_cnt": 13,
+      "recent_tx_cnt": 12,
       "molit_apt_name": "고덕그라시움",
       "dong": "고덕동"
     },
@@ -260,7 +230,7 @@
       "area_m2": 84.97,
       "floor": "13",
       "deal_date": "2026-12-05",
-      "recent_tx_cnt": 13,
+      "recent_tx_cnt": 8,
       "molit_apt_name": "고덕아르테온",
       "dong": "상일동"
     },
@@ -290,17 +260,17 @@
       "area_m2": 84.88,
       "floor": "12",
       "deal_date": "2026-12-12",
-      "recent_tx_cnt": 14,
+      "recent_tx_cnt": 11,
       "molit_apt_name": "남산타운",
       "dong": "신당동"
     },
     "서울역센트럴자이": {
-      "price_eok": 22.9,
-      "peak_6m_eok": 22.9,
-      "area_m2": 84.97,
-      "floor": "2",
-      "deal_date": "2026-08-01",
-      "recent_tx_cnt": 2,
+      "price_eok": 21.9,
+      "peak_6m_eok": 21.9,
+      "area_m2": 72.99,
+      "floor": "10",
+      "deal_date": "2026-07-20",
+      "recent_tx_cnt": 1,
       "molit_apt_name": "서울역센트럴자이",
       "dong": "만리동2가"
     },
@@ -315,13 +285,13 @@
       "dong": "북아현동"
     },
     "DMC파크뷰자이": {
-      "price_eok": 17.85,
-      "peak_6m_eok": 17.85,
+      "price_eok": 16.8,
+      "peak_6m_eok": 17.45,
       "area_m2": 84.97,
-      "floor": "25",
-      "deal_date": "2026-12-17",
-      "recent_tx_cnt": 22,
-      "molit_apt_name": "DMC파크뷰자이1단지",
+      "floor": "18",
+      "deal_date": "2026-10-23",
+      "recent_tx_cnt": 20,
+      "molit_apt_name": "DMC파크뷰자이2단지",
       "dong": "남가좌동"
     },
     "래미안위브": {
@@ -335,12 +305,12 @@
       "dong": "답십리동"
     },
     "래미안크레시티": {
-      "price_eok": 17.1,
-      "peak_6m_eok": 18.5,
-      "area_m2": 84.98,
-      "floor": "3",
-      "deal_date": "2026-11-26",
-      "recent_tx_cnt": 19,
+      "price_eok": 16.6,
+      "peak_6m_eok": 18.4,
+      "area_m2": 84.96,
+      "floor": "1",
+      "deal_date": "2026-10-28",
+      "recent_tx_cnt": 16,
       "molit_apt_name": "래미안크레시티",
       "dong": "전농동"
     },
@@ -355,12 +325,12 @@
       "dong": "길음동"
     },
     "래미안장위퍼스트하이": {
-      "price_eok": 14.6,
-      "peak_6m_eok": 15.5,
+      "price_eok": 14.74,
+      "peak_6m_eok": 15.27,
       "area_m2": 84.94,
-      "floor": "10",
-      "deal_date": "2026-12-10",
-      "recent_tx_cnt": 11,
+      "floor": "6",
+      "deal_date": "2026-08-27",
+      "recent_tx_cnt": 6,
       "molit_apt_name": "래미안장위퍼스트하이",
       "dong": "장위동"
     },
@@ -370,19 +340,9 @@
       "area_m2": 84.97,
       "floor": "20",
       "deal_date": "2026-11-13",
-      "recent_tx_cnt": 15,
+      "recent_tx_cnt": 7,
       "molit_apt_name": "우장산아이파크,이편한세상",
       "dong": "화곡동"
-    },
-    "북한산힐스테이트7차": {
-      "price_eok": 9.7,
-      "peak_6m_eok": 13.4,
-      "area_m2": 84.73,
-      "floor": "3",
-      "deal_date": "2026-12-11",
-      "recent_tx_cnt": 12,
-      "molit_apt_name": "북한산힐스테이트1차아파트",
-      "dong": "불광동"
     },
     "신도림5차e편한세상": {
       "price_eok": 16.0,
@@ -390,7 +350,7 @@
       "area_m2": 84.79,
       "floor": "10",
       "deal_date": "2026-10-23",
-      "recent_tx_cnt": 4,
+      "recent_tx_cnt": 3,
       "molit_apt_name": "대림e-편한세상5",
       "dong": "신도림동"
     },
@@ -424,33 +384,23 @@
       "molit_apt_name": "금천롯데캐슬골드파크3차",
       "dong": "독산동"
     },
-    "포레나노원": {
-      "price_eok": 13.95,
-      "peak_6m_eok": 14.0,
-      "area_m2": 84.9,
-      "floor": "12",
-      "deal_date": "2026-11-22",
-      "recent_tx_cnt": 11,
-      "molit_apt_name": "포레나노원",
-      "dong": "상계동"
-    },
     "중계청구3차": {
       "price_eok": 14.94,
       "peak_6m_eok": 14.94,
       "area_m2": 84.77,
       "floor": "5",
       "deal_date": "2026-12-11",
-      "recent_tx_cnt": 11,
+      "recent_tx_cnt": 1,
       "molit_apt_name": "청구3",
       "dong": "중계동"
     },
     "창동삼성래미안": {
-      "price_eok": 10.1,
-      "peak_6m_eok": 10.7,
+      "price_eok": 9.15,
+      "peak_6m_eok": 9.35,
       "area_m2": 84.87,
-      "floor": "19",
-      "deal_date": "2026-10-30",
-      "recent_tx_cnt": 11,
+      "floor": "9",
+      "deal_date": "2026-08-24",
+      "recent_tx_cnt": 4,
       "molit_apt_name": "삼성래미안",
       "dong": "창동"
     },
@@ -466,11 +416,11 @@
     },
     "사가정센트럴아이파크": {
       "price_eok": 14.9,
-      "peak_6m_eok": 15.9,
+      "peak_6m_eok": 15.4,
       "area_m2": 84.87,
       "floor": "7",
       "deal_date": "2026-12-18",
-      "recent_tx_cnt": 16,
+      "recent_tx_cnt": 5,
       "molit_apt_name": "사가정센트럴아이파크",
       "dong": "면목동"
     }
