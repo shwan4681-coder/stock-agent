@@ -15,7 +15,7 @@ from monopoly_screener import (
 )
 from ui_components import _compact_html
 
-LEADERS_REV = "r4_theme_barometer_qqq"
+LEADERS_REV = "r5_theme_barometer_qqq_spy"
 
 # 1. 5-Group Theme ETF Barometer Catalog (30 ETFs covering Sector, Value/Growth, Dividend, Growth Themes, Innovation Themes)
 THEME_BAROMETER_GROUPS: list[dict] = [
@@ -70,6 +70,7 @@ THEME_BAROMETER_GROUPS: list[dict] = [
             ("CIBR", "사이버보안", True),
             ("IGV", "소프트웨어", True),
             ("QQQ", "나스닥100", False),   # Pinned benchmark comparison row at bottom of growth box
+            ("SPY", "S&P 500", False),     # Pinned benchmark comparison row below QQQ
         ],
     },
     {
@@ -733,7 +734,7 @@ def render_theme_barometer_html(leader_data: dict, metric_mode: str = "ret_3m") 
 
     def _render_group_box(grp_key: str) -> str:
         grp = next(g for g in THEME_BAROMETER_GROUPS if g["key"] == grp_key)
-        bench_etfs = {"QQQ"} if grp_key == "growth" else set()
+        bench_etfs = {"QQQ", "SPY"} if grp_key == "growth" else set()
         rows = [baro[etf] for etf, _, _ in grp["items"] if etf in baro and etf not in bench_etfs]
         bench_rows = [baro[etf] for etf, _, _ in grp["items"] if etf in baro and etf in bench_etfs]
         # Sort strongest to weakest by selected metric so #1 leader in every category sits right at the top
@@ -837,7 +838,7 @@ def render_theme_barometer_html(leader_data: dict, metric_mode: str = "ret_3m") 
 
       <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:11px;">
         <div>
-          <span style="font-size:0.98rem; font-weight:800; color:#1c1917;">📊 세분화 테마 ETF 바로미터 (5대 그룹 · 30개 테마 + QQQ 비교)</span>
+          <span style="font-size:0.98rem; font-weight:800; color:#1c1917;">📊 세분화 테마 ETF 바로미터 (5대 그룹 · 30개 테마 + QQQ·SPY 비교)</span>
           <span style="font-size:0.76rem; color:#57534e; margin-left:8px;">현재 기준: <b>{mode_title}</b></span>
         </div>
         <span style="font-size:0.73rem; color:#78716c;">{mode_bench}</span>
