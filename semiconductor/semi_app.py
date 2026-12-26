@@ -50,7 +50,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s9_skhynix_terms_lab"
+SEMI_APP_REV = "s10_ultra_wide_cad"
 
 
 def render_semiconductor_app() -> None:
@@ -93,7 +93,19 @@ def render_semiconductor_app() -> None:
     # TAB 1: 3D CAD Interactive DRAM Viewer
     # ==========================================================================
     if active_tab == "🧊 3D DRAM 구조 (CAD)":
-        hdr_l, hdr_r = st.columns([3.4, 1.2], vertical_alignment="center")
+        st.markdown(
+            """
+            <style>
+            .block-container {
+              max-width: 98vw !important;
+              padding-left: 1.2rem !important;
+              padding-right: 1.2rem !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+        hdr_l, hdr_r = st.columns([2.8, 1.8], vertical_alignment="center")
         with hdr_l:
             st.caption(
                 "우측 상단 **`⛶ 전체화면 / ↗ 새 창`**으로 모니터 가득 볼 수 있고, **`🔥 NIT/POLY · 💎 NIT · 🟣 POLY`** 버튼으로 "
@@ -102,13 +114,13 @@ def render_semiconductor_app() -> None:
         with hdr_r:
             cad_size_lbl = st.radio(
                 "뷰어 크기",
-                options=["기본 (760px)", "대형 (960px)"],
+                options=["대형 (1080px)", "초대형 (1350px)", "극대 (1600px)"],
                 index=0,
                 horizontal=True,
                 label_visibility="collapsed",
                 key="semi_cad_height",
             )
-        cad_h = 960 if "960" in cad_size_lbl else 760
+        cad_h = 1600 if "1600" in cad_size_lbl else (1350 if "1350" in cad_size_lbl else 1080)
         components.html(build_dram_3d_cad_html(height_px=cad_h), height=cad_h + 10, scrolling=False)
 
         with st.expander("🎓 3분 만에 이해하는 DRAM 원리 (기계공학·물탱크 비유 입문 가이드)", expanded=False):
