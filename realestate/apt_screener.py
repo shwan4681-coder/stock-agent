@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import quote
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -10,6 +11,8 @@ import streamlit as st
 
 from realestate.data_fetcher import SEOUL_DISTRICTS, fetch_molit_apt_rents, fetch_molit_apt_trades
 from realestate.indicators import lerp_score
+
+APT_REV = "r2_naver_hoga_links"
 
 
 def _compact(html: str) -> str:
@@ -818,6 +821,18 @@ SEOUL_LANDMARK_UNIVERSE: list[dict] = [
 ]
 
 
+def build_naver_hoga_url(district: str, apt_name: str) -> str:
+    """Build Naver Real Estate mobile/web direct search URL that jumps to the complex's live asking-price listings."""
+    q = quote(f"{district} {apt_name}".strip())
+    return f"https://m.land.naver.com/search/result/{q}"
+
+
+def build_naver_map_url(district: str, apt_name: str) -> str:
+    """Build Naver Pay Real Estate map search URL for PC browsing."""
+    q = quote(f"{district} {apt_name}".strip())
+    return f"https://fin.land.naver.com/search?q={q}"
+
+
 def _score_apartment(item: dict) -> dict:
     """Compute transparent 0~100 Buy Signal Score for an individual Seoul apartment complex."""
     price = float(item["price_eok"])
@@ -1035,10 +1050,12 @@ def render_district_overview_html(apts: list[dict]) -> str:
         avg_px = float(np.mean([x["price_eok"] for x in lst]))
         rep = lst_sorted[0]
         sc_col = "#15803d" if avg_sc >= 72 else "#1d4ed8" if avg_sc >= 60 else "#b45309"
+        naver_url = build_naver_hoga_url(rep["district"], rep["apt_name"])
         cards.append(
             f'<div class="glass-card" style="padding:15px 17px;">'
             f'<div class="card-kicker"><span>{zone}</span><span class="ticker-badge" style="color:{sc_col}; background:{sc_col}16;">평균 {avg_sc:.0f}점</span></div>'
-            f'<div style="font-size:1.12rem; font-weight:700; color:#1c1917; margin:7px 0 2px 0;">대표: {rep["district"]} {rep["apt_name"]}</div>'
+            f'<div style="font-size:1.12rem; font-weight:700; color:#1c1917; margin:7px 0 2px 0;">대표: {rep["district"]} {rep["apt_name"]}'
+            f'<a href="{naver_url}" target="_blank" rel="noopener noreferrer" style="font-size:0.68rem; font-weight:700; color:#03c75a; background:rgba(3,199,90,0.10); border:1px solid rgba(3,199,90,0.28); padding:1px 6px; border-radius:5px; text-decoration:none; margin-left:6px; vertical-align:middle;">호가 ↗</a></div>'
             f'<div style="font-size:0.86rem; font-weight:700; color:#1d4ed8; font-variant-numeric:tabular-nums;">{rep["price_eok"]:.1f}억 <span style="font-size:0.75rem; color:#b91c1c;">({rep["dd_peak_pct"]:.1f}%)</span> · 전세 {rep["jeonse_eok"]:.1f}억</div>'
             f'<div style="font-size:0.74rem; color:#78716c; margin-top:6px;">권역 평균 {avg_px:.1f}억 · 고점 대비 {avg_dd:.1f}% ({len(lst)}개 단지)</div>'
             f'</div>'
@@ -1056,11 +1073,13 @@ def render_apt_table_html(apts: list[dict]) -> str:
     for a in apts:
         c = a["signal_color"]
         dd_col = "#15803d" if a["dd_peak_pct"] <= -10.0 else "#1d4ed8" if a["dd_peak_pct"] <= -5.0 else "#57534e"
+        naver_url = build_naver_hoga_url(a["district"], a["apt_name"])
         rows.append(
             f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);">'
             f'<td style="padding:12px 10px;">'
             f'<b style="color:#1c1917; font-size:0.92rem;">{a["apt_name"]}</b> '
             f'<span style="font-size:0.72rem; color:#78716c;">({a["area_label"]})</span>'
+            f'<a href="{naver_url}" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:5px; font-size:0.68rem; font-weight:700; color:#03c75a; background:rgba(3,199,90,0.10); border:1px solid rgba(3,199,90,0.28); text-decoration:none; vertical-align:middle; white-space:nowrap;">네이버 호가 ↗</a>'
             f'<div style="font-size:0.74rem; color:#57534e; margin-top:2px;">{a["district"]} {a["dong"]} · {a["households"]:,}세대 · {a["build_year"]}년</div>'
             f'</td>'
             f'<td style="padding:12px 8px; text-align:center;"><span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:700; background:{c}16; color:{c};">{a["signal"]}</span><div style="font-size:0.72rem; color:#78716c; margin-top:2px;">{a["buy_score"]}점</div></td>'
@@ -1076,7 +1095,7 @@ def render_apt_table_html(apts: list[dict]) -> str:
     <div class="glass-card" style="padding:20px 22px; overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <span style="font-weight:700; font-size:0.98rem; color:#1c1917;">🏢 서울 대표 대장 아파트 실거래가 · 매수 신호 랭킹</span>
-        <span style="font-size:0.75rem; color:#78716c;">점수 = 고점낙폭(35) + 전세가율(25) + 입지해자(25) + 세대수/환금성(15)</span>
+        <span style="font-size:0.75rem; color:#78716c;">점수 = 고점낙폭(35) + 전세가율(25) + 입지해자(25) + 세대수/환금성(15) · 네이버 호가 ↗ 클릭 시 실시간 매물 확인</span>
       </div>
       <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
         <thead>
@@ -1099,6 +1118,8 @@ def render_apt_table_html(apts: list[dict]) -> str:
 def render_apt_deep_dive_html(a: dict) -> str:
     p = a["score_parts"]
     c = a["signal_color"]
+    naver_hoga = build_naver_hoga_url(a["district"], a["apt_name"])
+    naver_map = build_naver_map_url(a["district"], a["apt_name"])
     return _compact(f"""
     <div class="agent-panel" style="margin:12px 0 14px 0;">
       <div class="agent-header">
@@ -1109,6 +1130,10 @@ def render_apt_deep_dive_html(a: dict) -> str:
             <span style="font-size:0.92rem; color:#b91c1c; font-weight:700;">(전고점 {a["peak_eok"]:.1f}억 대비 {a["dd_peak_pct"]:.1f}%)</span>
           </div>
           <div style="font-size:0.82rem; color:#57534e; margin-top:5px;">{a["note"]}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:9px;">
+            <a href="{naver_hoga}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:8px; font-size:0.78rem; font-weight:700; color:#ffffff; background:#03c75a; text-decoration:none;">🟢 네이버 호가 바로보기 ↗</a>
+            <a href="{naver_map}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:8px; font-size:0.78rem; font-weight:700; color:#1e40af; background:rgba(30,64,175,0.08); border:1px solid rgba(30,64,175,0.22); text-decoration:none;">🗺️ 네이버 지도매물 ↗</a>
+          </div>
         </div>
         <div class="agent-stance" style="background:{c}16; color:{c};">{a["signal"]} · {a["buy_score"]}점</div>
       </div>

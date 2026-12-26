@@ -60,6 +60,21 @@ MOLIT_TRADE_URL = "https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDa
 MOLIT_RENT_URL = "https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent"
 
 
+def _secret_or_env(*names: str) -> str:
+    """Safely resolve a secret from Streamlit Cloud st.secrets first, then OS environment variables."""
+    for name in names:
+        try:
+            val = str(st.secrets.get(name, "") or "").strip()
+            if val:
+                return val
+        except Exception:
+            pass
+        val = os.getenv(name, "").strip()
+        if val:
+            return val
+    return ""
+
+
 def _parse_int_amount(raw: str) -> float:
     """Parse Korean trade price string (e.g. '255,000' in 10k KRW -> 25.5 eok KRW)."""
     cleaned = str(raw or "").replace(",", "").strip()
@@ -256,7 +271,7 @@ def load_seoul_market_data(
             raw_sources.extend(cols)
 
     # 2) Optional REB R-ONE 20Y Official Monthly API
-    eff_reb = reb_key.strip() or os.getenv("REB_API_KEY", "").strip()
+    eff_reb = reb_key.strip() or _secret_or_env("REB_API_KEY", "RONE_API_KEY")
     reb_live = False
     if eff_reb:
         reb_df = fetch_reb_monthly_history(eff_reb)
@@ -266,7 +281,7 @@ def load_seoul_market_data(
             reb_live = True
 
     # 3) Optional BOK ECOS 20Y Official Monthly History API (or latest overlay)
-    eff_ecos = ecos_key.strip() or os.getenv("ECOS_API_KEY", "").strip()
+    eff_ecos = ecos_key.strip() or _secret_or_env("ECOS_API_KEY", "BOK_ECOS_API_KEY")
     ecos_live = False
     if eff_ecos:
         ecos_hist = fetch_ecos_monthly_history(eff_ecos)

@@ -15,8 +15,12 @@ from realestate.agent_analyzer import (
     compute_seoul_buy_index,
     generate_seoul_briefing,
 )
+import realestate.apt_screener as _apt_screener_mod
+if getattr(_apt_screener_mod, "APT_REV", "") != "r2_naver_hoga_links":
+    importlib.reload(_apt_screener_mod)
 from realestate.apt_screener import (
     build_apt_price_comparison_chart,
+    build_naver_hoga_url,
     render_apt_deep_dive_html,
     render_apt_summary_cards,
     render_apt_table_html,
@@ -24,6 +28,21 @@ from realestate.apt_screener import (
     scan_seoul_apartments,
     search_custom_seoul_apartment,
 )
+
+
+def _get_secret_or_env(*names: str) -> str:
+    """Safely resolve a key from st.secrets first, then OS env vars."""
+    for name in names:
+        try:
+            val = str(st.secrets.get(name, "") or "").strip()
+            if val:
+                return val
+        except Exception:
+            pass
+        val = os.getenv(name, "").strip()
+        if val:
+            return val
+    return ""
 from realestate.backtest_view import (
     BACKTEST_MODES,
     build_seoul_backtest_chart,
@@ -226,18 +245,17 @@ def render_seoul_realestate_app() -> None:
             placeholder="AIza... (미입력 시 서버 설정값 사용)",
             key="re_gemini_key",
         )
-        # Resolve server-side secrets without ever sending env vars to visitor browsers
-        molit_key = molit_key_in.strip() or os.getenv("DATA_GO_KR_API_KEY", "").strip()
-        ecos_key = ecos_key_in.strip() or os.getenv("ECOS_API_KEY", "").strip()
-        reb_key = reb_key_in.strip() or os.getenv("REB_API_KEY", "").strip()
-        gemini_key = gemini_key_in.strip()
-        if not gemini_key:
-            try:
-                gemini_key = str(st.secrets.get("GEMINI_API_KEY", "") or "").strip()
-            except Exception:
-                gemini_key = ""
-        if not gemini_key:
-            gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+        # Resolve server-side secrets (st.secrets -> env) without ever sending keys to visitor browsers
+        molit_key = molit_key_in.strip() or _get_secret_or_env("DATA_GO_KR_API_KEY", "MOLIT_API_KEY", "PUBLIC_DATA_API_KEY")
+        ecos_key = ecos_key_in.strip() or _get_secret_or_env("ECOS_API_KEY", "BOK_ECOS_API_KEY")
+        reb_key = reb_key_in.strip() or _get_secret_or_env("REB_API_KEY", "RONE_API_KEY")
+        gemini_key = gemini_key_in.strip() or _get_secret_or_env("GEMINI_API_KEY")
+
+        st.caption(
+            f"{'🟢' if molit_key else '⚪'} 국토부 {'LIVE' if molit_key else '미연동(기준값)'} · "
+            f"{'🟢' if ecos_key else '⚪'} ECOS {'LIVE' if ecos_key else '미연동'} · "
+            f"{'🟢' if reb_key else '⚪'} R-ONE {'LIVE' if reb_key else '미연동'}"
+        )
 
         if st.button("🔄 캐시 비우고 새로고침", width="stretch", key="re_refresh_btn"):
             st.cache_data.clear()
@@ -345,8 +363,20 @@ def render_seoul_realestate_app() -> None:
         st.markdown('<div class="section-title" style="margin-top:8px;">👑 서울 전 자치구 · 대장 아파트 실거래가 &amp; 매수 신호</div>', unsafe_allow_html=True)
         st.caption(
             f"서울 {dist_cnt}개 전 자치구 대표 대장 아파트 {len(apts)}곳의 전용 84㎡ 실거래가 · 전고점 대비 낙폭 · 전세가율 · 매매-전세 갭 · 입지 해자를 스캔합니다. "
-            "(사이드바에 무료 공공데이터포털 API 키를 입력하면 국토부 실시간 실거래가로 자동 갱신됩니다.)"
+            "(실시간 호가는 각 단지 옆 **네이버 호가 ↗** 버튼으로 바로 확인할 수 있습니다.)"
         )
+        if not molit_key:
+            with st.expander("🔑 국토부 실시간 실거래가 자동 갱신 설정 (무료 1분 연동)", expanded=False):
+                st.markdown(
+                    "현재는 **`2026.11 실거래 기준` 고정값**이 표시 중입니다. (호가 확인은 각 단지의 **네이버 호가 ↗** 버튼으로 즉시 가능합니다.)\n\n"
+                    "실거래가까지 **30분마다 자동 갱신**하려면:\n"
+                    "1. [공공데이터포털(data.go.kr)](https://www.data.go.kr/)에서 **국토교통부 아파트 매매/전월세 실거래가 자료** 무료 활용신청 → **일반 인증키(Decoding)** 복사\n"
+                    "2. **Streamlit Cloud → Manage app → Settings → Secrets**에 아래 한 줄 추가 후 저장:\n"
+                    "```toml\n"
+                    'DATA_GO_KR_API_KEY = "발급받은_Decoding_인증키"\n'
+                    "```\n"
+                    "3. (선택) 한국은행 `ECOS_API_KEY`, 부동산원 `REB_API_KEY`도 같은 방식으로 추가하면 20년 금리·지수까지 자동 연동됩니다."
+                )
 
         st.markdown(render_apt_summary_cards(apts), unsafe_allow_html=True)
         st.markdown('<div class="section-title" style="font-size:1.02rem;">🗺️ 서울 권역별 대표 대장단지 요약</div>', unsafe_allow_html=True)
@@ -434,6 +464,12 @@ def render_seoul_realestate_app() -> None:
             with sc3:
                 st.markdown("<div style='height:27px;'></div>", unsafe_allow_html=True)
                 do_search = st.button("실거래 조회", type="primary", width="stretch", key="re_q_btn")
+
+            if q_name.strip():
+                st.link_button(
+                    f"🟢 '{q_dist} {q_name.strip()}' 네이버 호가 바로보기 ↗",
+                    build_naver_hoga_url(q_dist, q_name.strip()),
+                )
 
             if do_search:
                 if not molit_key.strip():
