@@ -203,15 +203,28 @@ def _track_and_get_visitors() -> tuple[int, int]:
 
 today_visitors, total_visitors = _track_and_get_visitors()
 
-# ---------------- Top Brand Bar + Top-Right Domain Switcher (주식 ⇄ 부동산) ----------------
+# ---------------- Top Brand Bar + Top-Right Domain Switcher (주식 ⇄ 부동산 ⇄ 반도체) ----------------
 if "app_domain" not in st.session_state:
     qp_mode = str(st.query_params.get("mode", "stock")).lower()
-    st.session_state["app_domain"] = "realestate" if qp_mode in ("realestate", "re", "seoul") else "stock"
+    if qp_mode in ("realestate", "re", "seoul"):
+        st.session_state["app_domain"] = "realestate"
+    elif qp_mode in ("semi", "dram", "semiconductor"):
+        st.session_state["app_domain"] = "semi"
+    else:
+        st.session_state["app_domain"] = "stock"
 
-is_re_mode = st.session_state["app_domain"] == "realestate"
-brand_title = "SEOUL REAL ESTATE AGENT" if is_re_mode else "US STOCK AGENT"
+cur_domain = st.session_state["app_domain"]
+is_re_mode = cur_domain == "realestate"
+is_semi_mode = cur_domain == "semi"
+brand_title = (
+    "SEOUL REAL ESTATE AGENT"
+    if is_re_mode
+    else "DRAM & SEMICONDUCTOR LAB"
+    if is_semi_mode
+    else "US STOCK AGENT"
+)
 
-tb_left, tb_right = st.columns([4.8, 1.2], vertical_alignment="center")
+tb_left, tb_right = st.columns([3.8, 2.2], vertical_alignment="center")
 with tb_left:
     st.markdown(
         f'<div style="display:flex; align-items:center; gap:8px; padding:2px 4px; flex-wrap:wrap;">'
@@ -222,17 +235,35 @@ with tb_left:
         unsafe_allow_html=True,
     )
 with tb_right:
-    switch_lbl = "📈 미국주식" if is_re_mode else "🏛️ 부동산"
-    if st.button(switch_lbl, type="primary", width="stretch", key="top_domain_switch_btn"):
-        next_mode = "stock" if is_re_mode else "realestate"
-        st.session_state["app_domain"] = next_mode
-        st.query_params["mode"] = next_mode
-        st.rerun()
+    sw1, sw2, sw3 = st.columns(3, gap="small")
+    with sw1:
+        if st.button("📈 주식", type="primary" if cur_domain == "stock" else "secondary", width="stretch", key="top_sw_stock"):
+            st.session_state["app_domain"] = "stock"
+            st.query_params["mode"] = "stock"
+            st.rerun()
+    with sw2:
+        if st.button("🏛️ 부동산", type="primary" if is_re_mode else "secondary", width="stretch", key="top_sw_re"):
+            st.session_state["app_domain"] = "realestate"
+            st.query_params["mode"] = "realestate"
+            st.rerun()
+    with sw3:
+        if st.button("💾 반도체", type="primary" if is_semi_mode else "secondary", width="stretch", key="top_sw_semi"):
+            st.session_state["app_domain"] = "semi"
+            st.query_params["mode"] = "semi"
+            st.rerun()
 
 if is_re_mode:
     from realestate.re_app import render_seoul_realestate_app
 
     render_seoul_realestate_app()
+    st.stop()
+
+if is_semi_mode:
+    import semiconductor.semi_app as _semi_app_mod
+
+    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s1_semi_lab_v1":
+        importlib.reload(_semi_app_mod)
+    _semi_app_mod.render_semiconductor_app()
     st.stop()
 
 # ---------------- Sidebar Controls ----------------

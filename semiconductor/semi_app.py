@@ -1,0 +1,215 @@
+"""Render entry point for the embedded Semiconductor & DRAM Engineering Lab inside US Stock Agent."""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import importlib
+
+import streamlit as st
+import streamlit.components.v1 as components
+
+import semiconductor.dram_3d_viewer as _dram_3d_mod
+if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s1_dram_3d_cad_v1":
+    importlib.reload(_dram_3d_mod)
+from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
+
+import semiconductor.process_flow as _proc_flow_mod
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s1_dram_flow_v1":
+    importlib.reload(_proc_flow_mod)
+from semiconductor.process_flow import (
+    DRAM_PROCESS_STEPS,
+    render_defect_matrix_html,
+    render_glossary_html,
+    render_process_pipeline_strip_html,
+    render_process_step_cards_html,
+)
+
+import semiconductor.semi_market as _semi_mkt_mod
+if getattr(_semi_mkt_mod, "SEMI_MKT_REV", "") != "s1_spot_market_v2":
+    importlib.reload(_semi_mkt_mod)
+from semiconductor.semi_market import (
+    build_semi_relative_chart,
+    fetch_dramexchange_spot,
+    fetch_semi_ecosystem_stocks,
+    render_semi_stocks_table_html,
+    render_spot_kpi_cards_html,
+    render_spot_table_html,
+)
+
+SEMI_APP_REV = "s1_semi_lab_v1"
+
+
+def render_semiconductor_app() -> None:
+    """Render the dedicated DRAM 3D CAD, Process Flow, and Live Memory Spot Market workbench."""
+    kst_now = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST")
+
+    st.markdown(
+        f"""
+        <div class="hero-wrap">
+          <div>
+            <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#38bdf8; margin-bottom:4px;">SEMICONDUCTOR ENGINEERING TERMINAL</div>
+            <div class="hero-title">DRAM 3D CAD &amp; Memory Lab</div>
+            <div class="hero-sub">6F² BCAT 3D 구조 뷰어 · Process Flow (ISO · BG · BL · SNC · LP · SN · MLC) · DRAMeXchange 현물가</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div class="live-pill">
+              <span class="pulse-dot"></span>
+              {kst_now}
+            </div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    tab_options = ["🧊 3D DRAM 구조 (CAD)", "⚙️ DRAM Process Flow", "💹 현물가 · 반도체 업황"]
+    active_tab = st.segmented_control(
+        "반도체 메뉴",
+        options=tab_options,
+        default="🧊 3D DRAM 구조 (CAD)",
+        selection_mode="single",
+        label_visibility="collapsed",
+        width="stretch",
+        key="semi_nav_tabs",
+    )
+    if not active_tab:
+        active_tab = "🧊 3D DRAM 구조 (CAD)"
+
+    # ==========================================================================
+    # TAB 1: 3D CAD Interactive DRAM Viewer
+    # ==========================================================================
+    if active_tab == "🧊 3D DRAM 구조 (CAD)":
+        st.caption(
+            "CATIA/CAD 스타일 **WebGL 3D 뷰어**입니다. **마우스 휠로 자유롭게 확대/축소**, **좌드래그 회전**, **우드래그 이동**, "
+            "왼쪽 패널의 **공정 적층 슬라이더 · 분해도(Explode) · X/Y/Z 단면 절단(Section Cut)**으로 내부 구조를 뜯어볼 수 있습니다."
+        )
+        components.html(build_dram_3d_cad_html(height_px=760), height=770, scrolling=False)
+
+        with st.expander("💡 3D 구조 읽는 법 (6F² BCAT 1T1C 셀 기준)", expanded=False):
+            st.markdown(
+                "- **대각선 파란 블록 (`ACT`)**: 6F² 구조의 핵심! 한 개의 Active 섬 중앙에 **비트라인 콘택(`BLC`) 1개**가 서고, 양끝에 **스토리지 노드 콘택(`SNC`) 2개**가 올라갑니다.\n"
+                "- **노란 매립 바 (`BG / BCAT`)**: 기판 안으로 파고든 워드라인(WL)으로, `ACT`와 비스듬히 교차하며 채널을 제어합니다.\n"
+                "- **빨간 라인 (`BL`)**: `BG(WL)`과 **90° 직교**로 달리며 `BLC`를 통해 셀 전하를 Sense Amp로 전달합니다.\n"
+                "- **보라 기둥·육각 패드 (`SNC / LP`)**: `BL` 사이 틈으로 `SAC` 식각을 내려 올라온 뒤, 벌집 모양 커패시터 배열에 맞춰 위치를 재배치합니다.\n"
+                "- **초록 기둥 (`SN`) + 시안 껍질 (`ZAZ`) + 지지망 (`Supporter`)**: 실제 전하(0/1)를 저장하는 고종횡비(AR 60:1+) 커패시터입니다.\n"
+                "- **주황 배선 (`MLC / M0 / M1 / M2`)**: Plate 전극과 주변 회로를 외부 I/O 패드까지 연결하는 BEOL 다층 배선입니다."
+            )
+
+    # ==========================================================================
+    # TAB 2: DRAM Process Flow, Defect Matrix & Glossary
+    # ==========================================================================
+    elif active_tab == "⚙️ DRAM Process Flow":
+        st.markdown(render_process_pipeline_strip_html(), unsafe_allow_html=True)
+
+        fc1, fc2 = st.columns([2.2, 1.4], gap="small")
+        with fc1:
+            phase_filter = st.radio(
+                "공정 구간 필터",
+                options=["전체", "FEOL", "MOL", "CAP", "BEOL", "PKG"],
+                index=0,
+                horizontal=True,
+                label_visibility="collapsed",
+                key="semi_phase_filter",
+            )
+        with fc2:
+            flow_kw = st.text_input(
+                "공정·불량 검색",
+                placeholder="🔍 키워드 검색 (예: ISO, BG, SN, GIDL, MR-MUF)",
+                label_visibility="collapsed",
+                key="semi_flow_kw",
+            ).strip().lower()
+
+        filtered_steps = [
+            s for s in DRAM_PROCESS_STEPS
+            if (phase_filter == "전체" or s["phase"] == phase_filter)
+            and (
+                not flow_kw
+                or flow_kw in s["code"].lower()
+                or flow_kw in s["title"].lower()
+                or flow_kw in s["materials"].lower()
+                or flow_kw in s["defects"].lower()
+                or flow_kw in " ".join(s["sub_steps"]).lower()
+            )
+        ]
+        st.markdown(render_process_step_cards_html(filtered_steps), unsafe_allow_html=True)
+        st.markdown(render_defect_matrix_html(), unsafe_allow_html=True)
+
+        st.markdown('<div class="section-title" style="font-size:1.05rem;">📖 핵심 DRAM · HBM 용어 사전</div>', unsafe_allow_html=True)
+        g_kw = st.text_input(
+            "용어 검색",
+            placeholder="🔍 약어 또는 설명 검색 (예: SAC, HARC, ZAZ, Row Hammer)",
+            label_visibility="collapsed",
+            key="semi_glossary_kw",
+        )
+        st.markdown(render_glossary_html(g_kw), unsafe_allow_html=True)
+
+    # ==========================================================================
+    # TAB 3: Live DRAMeXchange Spot Prices & Memory/WFE Peer Stocks
+    # ==========================================================================
+    elif active_tab == "💹 현물가 · 반도체 업황":
+        sc1, sc2 = st.columns([3.8, 1.2], vertical_alignment="center")
+        with sc1:
+            st.caption("실시간 **DRAMeXchange** 공개 현물가(DDR5 · DDR4 · 모듈 · NAND 웨이퍼)와 글로벌 메모리·핵심 장비주 흐름을 한눈에 비교합니다.")
+        with sc2:
+            if st.button("🔄 현물가 갱신", width="stretch", key="semi_refresh_btn"):
+                fetch_dramexchange_spot.clear()
+                fetch_semi_ecosystem_stocks.clear()
+                st.rerun()
+
+        with st.spinner("DRAMeXchange 최신 현물가 및 반도체 장비주 데이터를 불러오는 중..."):
+            spot = fetch_dramexchange_spot()
+            stocks = fetch_semi_ecosystem_stocks()
+
+        if spot.get("ok"):
+            upd_txt = spot.get("last_update") or spot.get("dxi_date") or "-"
+            st.caption(f"🟢 **DRAMeXchange LIVE** · 기준 시각: `{upd_txt}` (30분 캐시 · USD)")
+            st.markdown(render_spot_kpi_cards_html(spot), unsafe_allow_html=True)
+
+            col_l, col_r = st.columns(2, gap="medium")
+            with col_l:
+                st.markdown(
+                    render_spot_table_html("💾 DRAM 칩 현물가 (Daily Spot)", spot.get("dram_spot", []), "DRAMeXchange Session Avg"),
+                    unsafe_allow_html=True,
+                )
+                if spot.get("module_spot"):
+                    st.markdown(
+                        render_spot_table_html("🧩 DRAM 모듈 현물가 (UDIMM/RDIMM)", spot.get("module_spot", []), "Weekly Spot"),
+                        unsafe_allow_html=True,
+                    )
+            with col_r:
+                st.markdown(
+                    render_spot_table_html("📦 NAND 플래시 웨이퍼 현물가", spot.get("nand_wafer", []), "Weekly Spot"),
+                    unsafe_allow_html=True,
+                )
+                if spot.get("gddr_spot"):
+                    st.markdown(
+                        render_spot_table_html("🎮 GDDR 그래픽 메모리 현물가", spot.get("gddr_spot", []), "Weekly Spot"),
+                        unsafe_allow_html=True,
+                    )
+                if spot.get("nand_chip"):
+                    st.markdown(
+                        render_spot_table_html("📀 SLC/MLC 낸드 칩 현물가", spot.get("nand_chip", []), "Daily Spot"),
+                        unsafe_allow_html=True,
+                    )
+        else:
+            st.warning("DRAMeXchange 공개 현물가 페이지를 일시적으로 불러오지 못했습니다. 아래 바로가기 링크로 확인하거나 잠시 후 다시 시도해 주세요.")
+
+        st.markdown(
+            """
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 14px 0;">
+              <a href="https://www.dramexchange.com/" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:8px; font-size:0.78rem; font-weight:700; color:#1e40af; background:rgba(30,64,175,0.08); border:1px solid rgba(30,64,175,0.22); text-decoration:none;">📊 DRAMeXchange 원문 ↗</a>
+              <a href="https://www.trendforce.com/price/dram/dram_spot" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:8px; font-size:0.78rem; font-weight:700; color:#15803d; background:rgba(21,128,61,0.08); border:1px solid rgba(21,128,61,0.22); text-decoration:none;">📈 TrendForce 현물·고정가 ↗</a>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        st.markdown(render_semi_stocks_table_html(stocks.get("rows", [])), unsafe_allow_html=True)
+        rel_fig = build_semi_relative_chart(stocks)
+        if rel_fig is not None:
+            st.plotly_chart(rel_fig, width="stretch", theme=None)
+
+    st.caption(
+        "데이터 출처: DRAMeXchange (공개 현물가) · Yahoo Finance (메모리·파운드리·장비주) | "
+        "3D DRAM 모델은 학습·복습용 표준 6F² BCAT 구조 개념 모델입니다."
+    )
