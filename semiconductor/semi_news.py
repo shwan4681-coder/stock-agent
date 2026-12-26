@@ -12,38 +12,38 @@ import xml.etree.ElementTree as ET
 import requests
 import streamlit as st
 
-SEMI_NEWS_REV = "s1_semi_news_v1"
+SEMI_NEWS_REV = "s2_mech_friendly_trends"
 
 SEMI_TECH_TRENDS: list[dict] = [
     {
         "tag": "MOL · 콘택 미세화",
         "color": "#7e22ce",
-        "title": "1c nm DRAM & SNC1 / SNC2 분할 콘택 표준화",
-        "summary": "선폭이 11~12nm급으로 줄며 단일 SNC로는 접합 손상(tREF)과 저항(Rc)을 동시에 제어할 수 없게 되어, 하부 Poly-Si/SiP(SNC1) + 오믹 TiSi₂/TiN + 상부 W/Mo(SNC2) 2단 분할 구조가 핵심 표준으로 자리잡았습니다.",
+        "title": "1c nm DRAM & SNC1 / SNC2 2단 분할 콘택",
+        "summary": "배관 구멍이 11~12nm급으로 너무 좁아지자, 쇠파이프(금속) 하나만 꽂으면 실리콘이 손상돼 물(데이터)이 새고, 실리콘 파이프(Poly)만 꽂으면 마찰 저항이 너무 커졌습니다. 그래서 하부는 완충관(SNC1: Poly/SiP), 상부는 매끈한 금속관(SNC2: W/Mo)으로 나눈 2단 구조가 표준이 됐습니다.",
     },
     {
         "tag": "배선 · 소재 전환",
         "color": "#b91c1c",
-        "title": "BL / WL 저저항화 — W → Mo(몰리브덴)·Ru(루테늄) & Air-Gap",
-        "summary": "텅스텐(W)은 TiN Barrier 두께 때문에 좁은 선폭에서 저항이 급증합니다. Barrier-less 증착이 가능한 Mo·Ru 도입과 유전율 k≈1.0 Air-Gap 스페이서로 R·C 지연을 동시 개선하고 있습니다.",
+        "title": "배선 금속 교체 (W → Mo·Ru) & Air-Gap 공기 단열",
+        "summary": "텅스텐(W) 배관은 벽면 녹 방지 코팅(TiN) 두께가 고정돼 있어, 관이 얇아질수록 실제 물 흐르는 구멍이 급격히 좁아집니다(저항 폭증). 방지 코팅이 거의 필요 없는 신소재 몰리브덴(Mo)·루테늄(Ru)을 쓰고, 배관 옆에 빈 공기층(Air-Gap)을 넣어 옆 배관과의 간섭까지 줄이고 있습니다.",
     },
     {
         "tag": "차세대 셀 구조",
         "color": "#15803d",
-        "title": "6F² 한계 돌파 — 4F² VCT & 3D DRAM 경쟁 가속",
-        "summary": "1d nm 이후 수직 채널 트랜지스터(4F² VCT)로 셀 면적을 ~33% 줄이고, 장기적으로 3D NAND식 적층형 3D DRAM 개발에 삼성·SK하이닉스·TSMC·CXMT까지 뛰어든 상황입니다.",
+        "title": "단층 한계 돌파 — 4F² VCT & 3D DRAM",
+        "summary": "지금까지는 단층 주택(6F²)을 억지로 쪼개 왔지만 이제 물리적 한계에 다다랐습니다. 다음 단계는 누워있던 밸브(ACT)를 수직으로 세워 면적을 33% 줄이는 ‘4F² VCT’, 더 나아가 3D NAND처럼 셀을 아파트처럼 위로 층층이 쌓는 ‘3D DRAM’ 경쟁으로 넘어가고 있습니다.",
     },
     {
         "tag": "AI 메모리 · HBM",
         "color": "#1d4ed8",
-        "title": "HBM4 (2048-bit I/O · Custom Base Die)",
-        "summary": "HBM3E(1024-bit) 대비 I/O 폭을 2배로 넓힌 HBM4는 최하단 Base Die를 파운드리 로직 공정으로 제작해 AI 가속기와 고객 맞춤형(Custom) 통합을 가속합니다.",
+        "title": "HBM4 (데이터 고속도로 2배 · 맞춤형 바닥 칩)",
+        "summary": "AI GPU가 연산 속도를 못 따라가는 메모리 병목을 깨기 위해, 데이터가 드나드는 차선을 HBM3E(1024차선) → HBM4(2048차선)로 2배 넓혔습니다. 맨 아래층(Base Die)도 TSMC 같은 파운드리 로직 공정으로 만들어 고객 맞춤형 제어 기능을 넣는 추세입니다.",
     },
     {
         "tag": "후공정 · 본딩",
         "color": "#b45309",
-        "title": "Advanced MR-MUF vs Cu Hybrid Bonding 전략 경쟁",
-        "summary": "16단(16H) 이상 고적층 HBM에서는 범프 높이 한계와 방열 때문에 마이크로범프를 없앤 Cu-to-Cu 하이브리드 본딩과 고도화 MR-MUF 간 채택 시점·수율 경쟁이 핵심 관전 포인트입니다.",
+        "title": "Advanced MR-MUF vs Cu Hybrid Bonding",
+        "summary": "DRAM 칩을 16장 이상 높이 쌓으면 사이에 넣던 미세 납땜 볼(Micro-Bump) 두께와 발열이 발목을 잡습니다. 볼 없이 구리 면끼리 원자 단위로 직접 맞붙이는 ‘하이브리드 본딩’과, 방열·수율이 검증된 SK하이닉스의 ‘고도화 MR-MUF’ 중 무엇을 언제 적용할지가 최대 승부처입니다.",
     },
 ]
 

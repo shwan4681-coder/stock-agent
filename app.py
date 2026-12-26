@@ -262,7 +262,7 @@ if is_re_mode:
 if is_semi_mode:
     import semiconductor.semi_app as _semi_app_mod
 
-    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s5_semi_lab_v5":
+    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s6_mech_friendly_lab":
         importlib.reload(_semi_app_mod)
     _semi_app_mod.render_semiconductor_app()
     st.stop()

@@ -1,212 +1,220 @@
-"""Structured DRAM Process Flow Guide (ISO · BG · BL/BLC · SNC/LP · SN · MLC · HBM), Defect Matrix & Glossary."""
+"""Structured DRAM Process Flow Guide (Mechanical-Engineering Friendly Explanations)."""
 
 from __future__ import annotations
 
-FLOW_REV = "s2_dram_snc12_roadmap"
+FLOW_REV = "s3_mech_friendly_flow"
 
 DRAM_PROCESS_STEPS: list[dict] = [
     {
         "step_no": 1,
         "phase": "FEOL",
         "code": "ISO & ACT",
-        "title": "소자 분리막 (STI) · 6F² 대각선 Active Fin",
+        "title": "소자 분리막 (방수 격벽) · 6F² 대각선 Active (밸브 본체)",
         "color": "#1d4ed8",
+        "analogy": "아파트 기초공사에서 옆 세대와 물·전기가 섞이지 않게 콘크리트 방수벽(ISO)을 치고, 각 집마다 물길 기초 블록(ACT)을 촘촘하게 대각선으로 배치하는 작업입니다.",
         "sub_steps": [
-            "Pad Oxide / SiN Hardmask 증착",
-            "SADP / SAQP 패터닝으로 대각선(~20°) 6F² Active 정의",
-            "Shallow Trench Etch (ISO 식각) → Wall Oxidation",
-            "SiN Liner + SOD / HDP-CVD SiO₂ Gap-fill",
-            "Chemical Mechanical Polishing (CMP) 평탄화",
+            "얇은 보호 코팅(Pad Oxide / SiN Hardmask) 올리기",
+            "SADP/SAQP(그림자 스페이서로 선 폭을 반씩 쪼개 더 가늘게 그리는 기법)로 대각선 Active 모양 정의",
+            "얕은 도랑 파기(STI/ISO 식각) → 벽면에 열처리 산화막 코팅",
+            "절연 유리막(SOD/HDP SiO₂)을 빈틈없이 부어 채우기(Gap-fill)",
+            "CMP(화학·기계적 초정밀 연마)로 윗면을 거울처럼 평평하게 갈아내기",
         ],
-        "materials": "Single-Crystal Si · SiN · SOD/HDP SiO₂",
-        "key_metrics": "Active CD (~10nm급) · Pitch · Trench Depth · ISO Void-Free",
-        "defects": "Gap-fill Void/Seam → Leakage, Active Pinch/Bridge, CMP Dishing",
-        "why_it_matters": "1개의 Active 섬이 가운데 BL Contact(DC) 1개를 공유하고 양끝에 SN 2개를 올리는 6F² 셀 면적의 출발점입니다.",
+        "materials": "단결정 실리콘(Si) · SiN(질화규소) · SiO₂(유리질 절연 산화막)",
+        "key_metrics": "Active 폭(CD ≈ 10nm급) · 간격(Pitch) · 도랑 깊이 · ISO 내부 빈 공간(Void)=0",
+        "defects": "도랑 채움 빈 공간(Void)으로 옆 칸 누설, 섬이 끊기거나(Pinch) 옆과 붙음(Bridge), CMP 과연마(Dishing)",
+        "why_it_matters": "대각선 실리콘 섬 1개가 가운데 수도관 입구(BLC) 1개를 공유하고 양끝에 물탱크 연결관(SNC1) 2개를 올립니다. 같은 땅에 가장 많은 셀을 넣는 6F² 설계의 출발점입니다.",
     },
     {
         "step_no": 2,
         "phase": "FEOL",
         "code": "BG (BCAT)",
-        "title": "매립형 게이트 · 워드라인 (Buried Gate / WL)",
+        "title": "매립형 게이트 · 워드라인 (땅속에 묻은 밸브 손잡이)",
         "color": "#b45309",
+        "analogy": "밸브 손잡이(전기 스위치)를 지상에 튀어나오게 두면 위쪽 수도관(BL)과 부딪치고 간섭이 심합니다. 그래서 아예 실리콘 땅속에 깊게 파묻어(Buried) U자형 물길(Saddle-Fin)을 만든 구조입니다.",
         "sub_steps": [
-            "Active & ISO 동시 Recess Etch (깊은 트렌치 형성)",
-            "Gate Oxide 성장 (얇고 균일한 절연막)",
-            "TiN Barrier + Low-R W (텅스텐) Core Fill",
-            "Recess Etch-back (Si 상단보다 낮게 매립)",
-            "SiN Capping Gap-fill & CMP (상부 BL과 절연)",
+            "Active와 ISO를 가로질러 깊은 트렌치(도랑) 파기(Recess 식각)",
+            "도랑 벽에 아주 얇고 균일한 절연 산화막(Gate Oxide) 성장 — 스위치와 물길 사이 절연벽",
+            "하부에 전기가 잘 통하는 금속 코어(TiN + W, 차세대 Mo) 채운 뒤 절반 높이로 깎아내기",
+            "상부에 누수 완화용 특수 층(Low-GIDL Poly-Si) 채우기 — 밸브 틈새 압력 집중 완화",
+            "최상단을 SiN 뚜껑으로 막고 실리콘 상단과 정확히 수평이 되도록 CMP 연마(Flush Cap)",
         ],
-        "materials": "Thermal SiO₂ · ALD TiN · CVD W · SiN Cap",
-        "key_metrics": "WL Resistance (R_WL) · Channel Length · Work Function · GIDL",
-        "defects": "GIDL 누설 → tREF Tail 불량, Row Hammer (RHH), WL Seam/Open",
-        "why_it_matters": "게이트를 실리콘 내부에 매립해 단채널 효과(SCE)를 줄이고, BL과의 기생 정전용량(C_WL-BL)을 크게 낮춥니다.",
+        "materials": "열산화막(SiO₂) · ALD TiN · 텅스텐(W, 차세대 Mo) · Low-GIDL Poly · SiN Cap",
+        "key_metrics": "선 저항(R_WL) 낮을수록 빠른 스위치 · U자 채널 길이 · GIDL 누설 최소화",
+        "defects": "GIDL(밸브 틈새 미세 누수로 데이터가 빨리 날아감), Row Hammer(옆줄 반복 호출로 데이터 뒤집힘), 금속 빈틈(Seam)",
+        "why_it_matters": "최신 1a/1b/1c nm DRAM은 거의 100% 이 Buried Gate를 씁니다. 밸브를 땅속에 묻어 위쪽 BL과의 전기적 간섭(기생용량)을 획기적으로 줄여줍니다.",
     },
     {
         "step_no": 3,
         "phase": "MOL",
         "code": "BLC & BL",
-        "title": "비트라인 & 다이렉트 콘택 (BLC1/2 · W→Mo/Ru · Air-Gap)",
+        "title": "비트라인 & 직결 콘택 (메인 수도관과 엘보 피팅)",
         "color": "#b91c1c",
+        "analogy": "땅속 밸브 중앙(ACT)에 수직 엘보 파이프(BLC)를 꽂고, 그 위로 수천 개 셀을 가로지르는 긴 메인 수도관(BL)을 연결합니다. 옆 수도관과 간섭하지 않게 벽면에 ‘공기 단열층(Air-Gap)’을 넣습니다.",
         "sub_steps": [
-            "Active 중앙부 BLC (DC) Open Etch (1b/1c nm BLC1/BLC2 분할)",
-            "하부 저손상 Poly-Si/SiP + TiSi₂/TiN 오믹 계면 + 상부 W Plug",
-            "BL Barrier(TiN) + W(차세대 Mo/Ru) 저저항 금속 스택 + SiN Cap",
-            "WL과 수직(90°) 교차 패터닝(SAQP/EUV) & 식각",
-            "Low-k / Air-Gap Spacer 형성 (C_BL 최소화)",
+            "Active 중앙부 BLC(Direct Contact) 수직 구멍 뚫기(최신 공정은 BLC1/BLC2로 2단 분할)",
+            "하부 저손상 Poly-Si(SiP) + 이음새 오믹 층(TiSi₂/TiN) + 상부 저저항 W 플러그 채우기",
+            "BL 배선 금속 스택(TiN + W, 차세대 Mo/Ru)과 보호 뚜껑(SiN Cap) 쌓기",
+            "매립 게이트(BG)와 90° 직교(십자가 모양)로 가늘게 패터닝·식각",
+            "BL 양옆 벽면에 Low-k 절연막 또는 빈 공기층(Air-Gap Spacer) 형성 — 간섭 최소",
         ],
-        "materials": "Doped Poly-Si(SiP) · TiSi₂/TiN · W (차세대 Mo/Ru) · Air-Gap Spacer",
-        "key_metrics": "R_c (DC 저항) · R_BL · C_BL (Sensing Margin 직결)",
-        "defects": "DC Misalign · WL-BLC Short · BLC-SNC1 Bridge · High C_BL",
-        "why_it_matters": "커패시터의 미세 전하를 Sense Amp로 읽는 신호 고속도로입니다. BLC 분할·오믹 개선과 Air-Gap·Mo/Ru로 R·C 지연을 동시에 줄입니다.",
+        "materials": "Doped Poly-Si(SiP) · TiSi₂/TiN · W(차세대 Mo/Ru) · Air-Gap 공기층",
+        "key_metrics": "접촉 마찰(R_c) ↓ · 배선 저항(R_BL) ↓ · 배관 자체 물부피(기생용량 C_BL) ↓",
+        "defects": "구멍 오정렬(Misalign) → 옆 BG/SNC1과 합선(Short), 높은 R_c(반응 속도 저하), Air-Gap 붕괴",
+        "why_it_matters": "물탱크(SN)의 아주 미세한 수위 변화를 끝단 압력계(Sense Amp)까지 왜곡 없이 전달하는 고속도로입니다. C_BL을 줄일수록 0과 1을 더 정확하게 구분합니다.",
     },
     {
         "step_no": 4,
         "phase": "MOL",
         "code": "SNC1 · SNC2 & LP",
-        "title": "2단 분할 스토리지 콘택 (SNC1→SNC2) & 랜딩 패드 (LP)",
+        "title": "2단 분할 콘택 (완충관→금속관) & 랜딩 패드 (벌집 받침판)",
         "color": "#7e22ce",
+        "analogy": "실리콘(ACT)에 쇠파이프를 바로 꽂으면 손상·누수가 생기므로, 먼저 부드러운 완충 어댑터(SNC1)를 끼운 뒤 그 위에 저항 낮은 금속 직관(SNC2)을 올리고, 맨 위에 넓은 철골 받침판(LP)을 얹는 3단 연결 공사입니다.",
         "sub_steps": [
-            "하부 SNC1 Open (BL 사이 1차 SAC 식각) → Soft Clean",
-            "SNC1: In-situ Doped Poly-Si / SiP 채움 → Recess Etch-back (저손상 접합·tREF 보호)",
-            "SNC1 상단 표면 산화막 제거 → Ti/TiN 오믹 계면 (TiSi₂ Silicide) 형성",
-            "상부 SNC2: Low-R W (차세대 Mo) Plug 채움 & CMP (BL-SNC2 단락 방지)",
-            "EUV 리소그래피로 육각 벌집(Honeycomb) LP 패터닝 & IMD 평탄화",
+            "SNC1 구멍 열기: BL 뚜껑(SiN)은 안 깎이고 사이 틈만 파내는 자가정렬 식각(SAC) 1단계",
+            "SNC1 채우기: 실리콘과 잘 맞는 Poly-Si/SiP를 채워 저손상 접합·금속 오염 차단(tREF 보호) 후 중간 높이로 깎기",
+            "계면 세정 및 오믹 코팅: SNC1 윗면 산화막을 없애고 Ti/TiN(TiSi₂) 얇은 전도성 접착층 형성",
+            "SNC2 채우기: 저항 낮은 W(차세대 Mo) 금속을 채워 상단 평탄화(CMP)",
+            "LP(랜딩 패드): EUV 초미세 노광으로 대각선 배열을 벌집(Honeycomb) 위치로 옮겨 주는 금속 받침판 제작",
         ],
-        "materials": "SNC1(Poly-Si/SiP) · TiSi₂/TiN · SNC2/LP(W · 차세대 Mo) · Low-k SiO₂/SiN",
-        "key_metrics": "SAC Selectivity · R_SNC (SNC1-2 계면) · Overlay (<1.5nm) · tREF",
-        "defects": "SNC1-SNC2 계면 저항 상승 · SNC-BL Short (SAC Fail) · LP Bridge",
-        "why_it_matters": "1b/1c nm부터 단일 콘택으로는 누설과 저항을 동시에 잡기 어려워져, 접합 보호(SNC1)와 저저항 배선(SNC2)을 나누는 2단 분할 구조가 표준이 됐습니다.",
+        "materials": "SNC1(Poly-Si/SiP) · 계면(TiSi₂/TiN) · SNC2/LP(W, 차세대 Mo) · Low-k 절연막",
+        "key_metrics": "SAC 선택비(BL 뚜껑 보호력) · SNC1-2 계면 저항 · 정렬 오차(Overlay < 1.5nm)",
+        "defects": "SNC1-2 사이에 산화막 찌꺼기가 남아 저항 폭등, BL과 합선(SAC Fail), LP 옆 패드와 붙음(Bridge)",
+        "why_it_matters": "1b/1c nm급으로 좁아지면서 ‘안 새는 것(SNC1)’과 ‘전기 잘 통하는 것(SNC2)’을 한 재질로 동시에 못 맞추기 때문에 2단 분할이 표준 공정이 되었습니다.",
     },
     {
         "step_no": 5,
         "phase": "CAP",
         "code": "SN (CAP)",
-        "title": "스토리지 노드 커패시터 (HARC · ZAZ · Plate)",
+        "title": "스토리지 노드 커패시터 (60층 초고층 물탱크)",
         "color": "#15803d",
+        "analogy": "좁은 한 평 땅에 물을 최대한 많이 담기 위해, 임시 거푸집(Mold)을 60층 높이로 쌓고 수직 드릴(HARC)로 뚫어 안쪽에 얇은 금속 껍데기(SN)를 바른 뒤, 3단 철골 버팀망(Supporter)만 남기고 거푸집을 녹여내는 초고난도 건축입니다.",
         "sub_steps": [
-            "다층 Mold Oxide + 중간/상단 SiN Supporter 적층",
-            "초고종횡비 HARC Etch (AR 60:1+ · 극저온/고선택비 식각)",
-            "하부 전극 ALD TiN 초박막 증착 (내·외벽)",
-            "Supporter Open → Wet Dip-out (Mold 산화막 제거)",
-            "ALD High-k ZAZ (ZrO₂/Al₂O₃/ZrO₂) 증착 + 열처리",
-            "상부 공통 전극 Plate (ALD TiN / SiGe) Fill",
+            "다층 거푸집(Mold 산화막)과 하/중/상 3단 버팀망(SiN Supporter) 번갈아 쌓기",
+            "초고종횡비 수직 식각(HARC): 높이÷지름 60:1 이상 깊게 수직 홀 뚫기(극저온 식각 등 첨단 장비 필수)",
+            "ALD(원자 한 층씩 얇게 바르는 증착)로 구멍 내부 벽면에 초박막 TiN 금속 코팅 → 하부 전극(SN) 완성",
+            "지지망 일부를 열어 약품으로 거푸집 산화막만 싹 녹여내기(Wet Dip-out) — 기둥이 우뚝 섬",
+            "ALD로 외벽에 고유전율 3층 막(ZAZ: ZrO₂/Al₂O₃/ZrO₂) 코팅 → 물탱크 특수 방수막 완성",
+            "기둥 사이 빈 공간 전체를 공통 상부 전극(Plate: TiN/SiGe) 금속으로 덮어 마무리",
         ],
-        "materials": "TEOS/BPSG Mold · SiN Supporter · ALD TiN · ZAZ · SiGe",
-        "key_metrics": "Cs (>10 fF/cell) · EOT (<0.5nm) · AR · I_leak · TDDB",
-        "defects": "SN Leaning (쓰러짐) · Bridge · HARC Twisting/Not-Open · I_leak",
-        "why_it_matters": "DRAM 미세화 최대 난관! 면적이 줄어도 전하량(Cs)을 유지해야 하므로 HARC 식각과 ZAZ 고유전막이 SK하이닉스·삼성 경쟁력의 핵심입니다.",
+        "materials": "거푸집(TEOS/BPSG 산화막) · 버팀망(SiN) · 전극(ALD TiN) · 절연막(ZAZ) · Plate(SiGe)",
+        "key_metrics": "용량 Cs (>10 fF/cell) · 유리막 환산 두께(EOT < 0.5nm) · 누설전류(I_leak) · 10년 수명(TDDB)",
+        "defects": "건조 시 물 표면장력으로 기둥이 쓰러져 붙음(Leaning/Bridge), 60:1 드릴이 휘거나 바닥이 안 뚫림(HARC Fail)",
+        "why_it_matters": "DRAM 미세화의 가장 큰 벽입니다. 바닥 면적은 계속 줄어드는데 데이터 저장 용량(Cs)은 유지해야 해서, 식각(램리서치)과 증착(ALD) 기술력이 곧 회사의 수율과 수익성이 됩니다.",
     },
     {
         "step_no": 6,
         "phase": "BEOL",
         "code": "MLC & BEOL",
-        "title": "금속 콘택 (MLC) · M0/M1/M2 다층 배선",
+        "title": "금속 콘택 (MLC) · M0/M1/M2 다층 배선 (옥상 송전망)",
         "color": "#c2410c",
+        "analogy": "수억 개 물탱크와 건물 제어실을 완성한 뒤, 옥상에 고압 전력선과 외부 통신 고속도로(M0→M1→M2)를 층층이 까는 배선 마감 공사입니다.",
         "sub_steps": [
-            "Plate 및 주변 회로(Peri) 연결 MLC Open Etch + W Plug",
-            "M0 (W) 로컬 라우팅 및 CMP",
-            "IMD (층간 절연막) 증착 → V0 Via / M1 Dual Damascene",
-            "TaN Barrier + Cu Seed → ECP 도금 → Cu CMP",
-            "M2/M3 글로벌 Power Bus + Passivation(SiN/PI) 보호막",
+            "Plate(공통 지붕) 및 주변 제어회로로 연결되는 수직 구멍(MLC) 뚫고 텅스텐(W) 채우기",
+            "M0(하부 로컬 배선, 텅스텐) 깔고 표면 CMP 평탄화",
+            "층간 절연막(IMD) 위에 수직 구멍(V0)과 수평 홈(M1)을 동시에 파기(Dual Damascene)",
+            "구리 번짐 방지벽(TaN) → 전해 도금(ECP)으로 구리(Cu) 채우기 → 윗면 구리 연마(Cu CMP)",
+            "M2/M3 굵은 전원선 + 최상단 습기/충격 보호막(Passivation) 덮기",
         ],
-        "materials": "W (MLC/M0) · Cu (M1/M2) · TaN Barrier · Low-k IMD",
-        "key_metrics": "RC Delay · EM/SM 신뢰성 · Contact Resistance · Planarity",
-        "defects": "Cu Void/Dishing/Erosion · Via Open · Electromigration(EM)",
-        "why_it_matters": "수십억 개 셀과 주변 제어회로(Sense Amp, Row/Col Decoder), 외부 I/O 패드를 낮은 저항과 지연으로 연결합니다.",
+        "materials": "텅스텐(MLC/M0) · 구리(M1/M2, 전기 저항 최소) · TaN 방지벽 · Low-k 절연막",
+        "key_metrics": "신호 지연(RC Delay) ↓ · 전압 강하(IR Drop) ↓ · 고전류 수명(EM) ↑",
+        "defects": "구리 내부 빈 구멍(Void), 연마 과다(Dishing), 장시간 전류 흐름으로 배선이 깎여 단선(EM)",
+        "why_it_matters": "셀이 아무리 빨라도 옥상 도로가 좁거나 저항이 크면 병목(RC Delay)이 생깁니다. DDR5/HBM 초고속 동작의 마지막 퍼즐입니다.",
     },
     {
         "step_no": 7,
         "phase": "PKG",
         "code": "HBM / TSV",
-        "title": "HBM 적층 패키징 (TSV · Micro-Bump · MR-MUF)",
+        "title": "HBM 적층 패키징 (칩 아파트 엘리베이터 · MR-MUF)",
         "color": "#0f766e",
+        "analogy": "DRAM 단층 칩 8~16장을 얇게 갈아 아파트처럼 수직으로 쌓고, 아파트 정중앙에 수천 개 고속 엘리베이터(TSV 구리 기둥)를 뚫은 뒤 열이 잘 빠지는 액상 콘크리트(MR-MUF)로 빈틈없이 채워 굳히는 공정입니다.",
         "sub_steps": [
-            "웨이퍼 내부 Cu 관통전극 TSV 식각 · Barrier · 도금",
-            "웨이퍼 후면 Grinding (초박형화 ~30μm) & Back Bump",
-            "Base Logic Die + DRAM Core Die 8H/12H/16H 정밀 적층",
-            "SK하이닉스 MR-MUF (Mass Reflow Molded Underfill) 일괄 봉지",
-            "KGSD (Known Good Stacked Die) 번인 · 고속 테스트",
+            "실리콘 웨이퍼를 수직으로 관통하는 구리 기둥(TSV) 구멍 뚫기 및 도금",
+            "웨이퍼 뒷면을 종이 절반보다 얇은 ~30μm 수준으로 갈아내기(Back Grinding)",
+            "맨 아래 두뇌 역할(Base Logic Die) 위에 DRAM 코어 칩 8장/12장/16장을 초정밀 적층",
+            "SK하이닉스 MR-MUF: 칩 사이 미세 납땜 볼(Micro-Bump)을 한꺼번에 녹여 붙인 뒤 액상 봉지재로 빈틈없이 충진",
+            "열·전기 고속 테스트로 불량 없는 완벽한 적층 칩(KGSD)만 선별 출하",
         ],
-        "materials": "Cu TSV · SnAg Micro-Bump · EMC Liquid Underfill",
-        "key_metrics": "I/O Bandwidth · Thermal Resistance (방열) · Warpage · Yield",
-        "defects": "Micro-Bump Cold Joint/Bridge · Void · Warpage(휨) · 열폭주",
-        "why_it_matters": "AI 가속기(GPU)의 대역폭 병목을 깨는 핵심 후공정! MR-MUF는 방열·수율 면에서 HBM3/HBM3E 주도권의 결정적 차별화 포인트입니다.",
+        "materials": "구리(TSV) · 초미세 납땜(SnAg Micro-Bump) · 방열 액상 봉지재(EMC Underfill)",
+        "key_metrics": "데이터 고속도로 폭(1024/2048-bit) · 방열 성능 · 칩 휨(Warpage) 억제 · 수율",
+        "defects": "미세 납땜 접합 불량(Cold Joint), 내부 기포(Void)로 열 집중, 얇은 칩이 휘어짐(Warpage)",
+        "why_it_matters": "AI GPU(엔비디아)가 기다리지 않고 데이터를 먹게 해주는 핵심 후공정입니다. SK하이닉스가 HBM3/HBM3E에서 앞서간 결정적 비결이 방열·수율이 뛰어난 MR-MUF입니다.",
     },
 ]
 
 DRAM_DEFECT_MATRIX: list[dict] = [
     {
-        "defect": "SN Leaning / Bridge",
+        "defect": "SN Leaning / Bridge (기둥 쓰러짐)",
         "stage": "CAP (SN)",
-        "cause": "Wet Dip-out 건조 시 표면장력(Capillary Force) 및 Supporter 강성 부족",
-        "fix": "다층(2~3단) Supporter 강화 · Supercritical CO₂ 건조 · SiN Stress 튜닝",
-        "impact": "수율 직격 (Short/Open)",
+        "cause": "거푸집을 녹인 뒤 세정액을 말릴 때, 물방울 표면장력(빨판 힘)이 60층 기둥을 옆으로 끌어당겨 서로 휘어 붙음",
+        "fix": "3단 지지망(Supporter) 보강 · 표면장력이 없는 초임계 CO₂ 건조기 사용 · 기둥 응력 튜닝",
+        "impact": "수율 직격 (셀 합선)",
     },
     {
-        "defect": "SNC–BLC Short (SAC Fail)",
+        "defect": "SNC–BLC Short (SAC 실패)",
         "stage": "MOL (SNC)",
-        "cause": "Overlay 틀어짐 또는 SAC 식각 시 BL SiN Cap 손실(Shoulder Loss)",
-        "fix": "고선택비 C₄F₈/C₄F₆ 식각 레시피 · BL Cap 두께 마진 · EUV Overlay 보정",
-        "impact": "치명적 비트라인 불량",
+        "cause": "포토 정렬이 살짝 틀어지거나, 좁은 틈을 파는 동안 BL 보호 뚜껑(SiN Cap) 모서리가 깎여 구멍이 옆 배선과 뚫림",
+        "fix": "BL 뚜껑은 안 건드리는 고선택비 식각 레시피 · 뚜껑 두께 마진 확대 · EUV 정렬 보정",
+        "impact": "치명적 배선 합선",
     },
     {
-        "defect": "GIDL / tREF Tail",
+        "defect": "GIDL / tREF Tail (누수·보존시간 저하)",
         "stage": "FEOL (BG)",
-        "cause": "Gate-Drain 중첩 전계 상승으로 누설전류 증가(Refresh 유지시간 저하)",
-        "fix": "BG Work-Function 엔지니어링(Dual Poly/TiN) · Junction Profile 완화",
-        "impact": "리프레시 불량 · 전력 증가",
+        "cause": "잠근 밸브(BG) 모서리에 강한 전압 차이가 몰려 전자가 강제로 틈새를 뚫고 새어나감(물탱크가 빨리 빔)",
+        "fix": "Dual-WF(하부 금속 + 상부 Low-GIDL Poly) 적용으로 모서리 전계 완화 · 접합 농도 완만화",
+        "impact": "데이터 증발 · 전력 증가",
     },
     {
-        "defect": "Row Hammer (RHH)",
+        "defect": "Row Hammer (옆줄 흔들림 불량)",
         "stage": "FEOL (BG)",
-        "cause": "인접 WL 반복 스위칭 시 전자/전하 간섭으로 옆 행 데이터 반전",
-        "fix": "TRR(Target Row Refresh) 회로 · Shielding 구조 · High-k/Body 도핑 최적화",
-        "impact": "보안/신뢰성 치명 이슈",
+        "cause": "특정 밸브(WL)를 1초에 수만 번 열었다 닫았다 하면, 전자기 진동 간섭으로 옆 칸 물탱크의 물이 새어 0↔1이 바뀜",
+        "fix": "많이 두드린 옆 줄을 미리 재충전해 주는 회로(TRR) · 차폐 구조 · 기판 도핑 개선",
+        "impact": "보안·신뢰성 치명",
     },
     {
         "defect": "HARC Not-Open / Twisting",
         "stage": "CAP (SN)",
-        "cause": "종횡비 60:1+ 식각 시 이온 직진성 저하 및 바닥부 에천트 공급 부족",
-        "fix": "Cryogenic Etch(-70°C 이하) · Pulsed RF Plasma · Bowing 억제 폴리머 제어",
-        "impact": "Cs 미달 · 셀 Open",
+        "cause": "지름 1에 깊이 60이 넘는 바늘구멍을 뚫을 때, 식각 가스가 바닥까지 못 내려가거나 구멍이 뱀처럼 휘어짐",
+        "fix": "영하 70°C 이하 극저온 식각(Cryo Etch) · 펄스형 플라즈마로 옆벽 보호막 정밀 제어",
+        "impact": "용량 미달 · 미개통",
     },
     {
-        "defect": "CMP Dishing / Erosion",
+        "defect": "CMP Dishing / Erosion (과연마)",
         "stage": "ISO / BEOL",
-        "cause": "패턴 밀도 불균형에 따른 산화막·Cu 과연마",
-        "fix": "Dummy Pattern 삽입 · Endpoint Detection 정밀 제어 · Slurry 선택비 개선",
-        "impact": "배선 저항 편차 · 단락",
+        "cause": "배선이 빽빽한 곳과 텅 빈 곳의 단단함이 달라, 연마 패드가 부드러운 구리/산화막을 그릇처럼 오목하게 더 갈아냄",
+        "fix": "빈 공간에 가짜 패턴(Dummy)을 채워 밀도 균일화 · 실시간 연마 종료 감지(EPD) · 연마액 개선",
+        "impact": "배선 두께 편차 · 단락",
     },
 ]
 
 DRAM_GLOSSARY: list[dict] = [
-    {"term": "ISO / STI", "full": "Isolation / Shallow Trench Isolation", "desc": "Active 셀 사이를 산화막 트렌치로 파서 전기적으로 격리하는 소자 분리막."},
-    {"term": "ACT", "full": "Active Region", "desc": "트랜지스터 채널과 소스/드레인이 만들어지는 대각선(~20°) 실리콘 섬 영역."},
-    {"term": "6F²", "full": "6 Square Feature Size", "desc": "DRAM 1셀이 차지하는 표준 면적(폭 2F × 길이 3F). 4F²(VCT)가 차세대 목표."},
-    {"term": "BG / BCAT", "full": "Buried Gate / Buried Channel Array Transistor", "desc": "게이트(워드라인)를 실리콘 기판 속에 매립해 단채널 효과와 기생용량을 줄인 구조."},
-    {"term": "WL", "full": "Word Line", "desc": "셀 트랜지스터 게이트를 가로로 묶어 어떤 행(Row)을 열지 선택하는 제어선."},
-    {"term": "BL / BLC (DC)", "full": "Bit Line / Direct Contact", "desc": "WL과 직교하며 셀 전하를 Sense Amp로 전달하는 배선(BL) 및 하부 Active 접속 플러그(BLC)."},
-    {"term": "Air-Gap Spacer", "full": "Low-k Air-Gap Bit Line Spacer", "desc": "BL 양옆 절연막 대신 공기층(유전율 k≈1.0)을 넣어 BL 간 기생용량(C_BL)을 줄이는 기술."},
-    {"term": "SNC", "full": "Storage Node Contact", "desc": "Active 양끝과 상부 커패시터를 연결하는 수직 콘택 플러그."},
-    {"term": "SAC", "full": "Self-Aligned Contact", "desc": "BL 위 SiN Cap 식각 선택비를 이용해 오정렬(Misalign)에도 안전하게 SNC를 여는 기술."},
-    {"term": "LP", "full": "Landing Pad", "desc": "대각선 Active의 SNC를 상부 벌집형 SN 커패시터 위치로 옮겨 주는 중간 금속 패드."},
-    {"term": "SN", "full": "Storage Node (Bottom Electrode)", "desc": "전하(0/1)를 저장하는 초고종횡비(AR 60:1+) ALD TiN 하부 전극 기둥/실린더."},
-    {"term": "HARC", "full": "High Aspect Ratio Contact Etch", "desc": "깊이÷폭 비율이 60:1 이상인 극한 수직 홀을 뚫는 플라즈마 식각 공정(LRCX 강점)."},
-    {"term": "Supporter", "full": "SiN Mechanical Supporter Mesh", "desc": "Mold 제거 후 높은 SN 기둥이 쓰러지지(Leaning) 않도록 잡아주는 다층 SiN 버팀망."},
-    {"term": "ZAZ (High-k)", "full": "ZrO₂ / Al₂O₃ / ZrO₂", "desc": "DRAM 커패시터 표준 고유전율 적층 유전막. 얇은 두께로 높은 정전용량(Cs)과 저누설 달성."},
-    {"term": "Plate", "full": "Top Common Plate Electrode", "desc": "모든 SN 커패시터 위를 한 장으로 덮는 공통 상부 전극(TiN / SiGe)."},
-    {"term": "MLC", "full": "Metal Line Contact", "desc": "커패시터 Plate 및 주변 회로를 상부 금속 배선(M0)에 연결하는 콘택 플러그."},
-    {"term": "GIDL", "full": "Gate-Induced Drain Leakage", "desc": "게이트-드레인 고전계로 발생하는 누설전류. DRAM 리프레시 시간(tREF)을 깎아먹는 주범."},
-    {"term": "Row Hammer", "full": "Disturbance Failure (RHH)", "desc": "특정 워드라인을 반복 호출할 때 인접 행 셀의 전하가 누설되어 비트가 뒤집히는 현상."},
-    {"term": "TSV", "full": "Through-Silicon Via", "desc": "HBM처럼 여러 DRAM 다이를 수직 관통해 신호를 최단거리로 연결하는 구리 기둥."},
-    {"term": "MR-MUF", "full": "Mass Reflow Molded Underfill", "desc": "SK하이닉스 HBM 핵심 패키징. 칩을 일괄 리플로우 접합 후 액상 봉지재로 빈틈없이 채워 방열·수율 우수."},
-    {"term": "SNC1", "full": "Lower Storage Node Contact (Poly-Si / SiP)", "desc": "1b/1c nm DRAM에서 2단 분할한 하부 콘택. Active Si와 직접 닿아 저손상 접합·tREF 보호·금속 확산 차단 담당."},
-    {"term": "SNC2", "full": "Upper Storage Node Contact (TiSi₂/TiN + W/Mo)", "desc": "SNC1 위에 오믹 실리사이드 계면 후 저저항 금속(W/Mo)을 채워 LP까지 연결하는 상부 SAC 콘택."},
-    {"term": "BLC (BLC1/BLC2)", "full": "Bit Line Direct Contact (Split)", "desc": "Active 중앙과 BL을 연결하는 직결 콘택. 미세화 따라 하부 접합(BLC1)과 상부 저저항 접속(BLC2)으로 세분화."},
-    {"term": "Mo / Ru 배선", "full": "Molybdenum / Ruthenium Interconnect", "desc": "텅스텐(W)의 선폭 축소 저항 급증(Barrier 두께 한계)을 대체하는 차세대 저저항 배선 금속."},
-    {"term": "4F² VCT", "full": "Vertical Channel Transistor", "desc": "트랜지스터 채널을 수직으로 세워 6F² 대비 셀 면적을 ~33% 줄이는 차세대(1d nm 이후) DRAM 구조."},
-    {"term": "3D DRAM", "full": "Stackable / Monolithic 3D DRAM", "desc": "3D NAND처럼 셀을 수직으로 쌓아 평면 미세화 한계를 돌파하려는 장기 차세대 메모리 아키텍처."},
-    {"term": "Hybrid Bonding", "full": "Cu-to-Cu Direct Hybrid Bonding", "desc": "Micro-Bump 없이 구리와 절연막을 직접 접합해 HBM4/16H+의 적층 두께·발열·I/O 밀도를 획기적으로 개선하는 기술."},
+    {"term": "ISO / STI", "full": "소자 분리막 (Shallow Trench Isolation)", "desc": "옆 셀과 물/전기가 섞이지 않게 땅을 파고 유리질 절연막(SiO₂)으로 채운 방수 격벽."},
+    {"term": "ACT", "full": "활성 영역 (Active Region)", "desc": "밸브 본체(1T 트랜지스터)가 들어가는 대각선 실리콘 섬. BG가 파고들어 U자 물길(Saddle-Fin) 형성."},
+    {"term": "6F²", "full": "셀 면적 규격 (2F × 3F)", "desc": "DRAM 1칸이 차지하는 땅 넓이. 최소 선폭(F) 기준 가로 2칸 × 세로 3칸. 차세대 목표는 4F²."},
+    {"term": "BG / BCAT", "full": "매립형 게이트 (Buried Gate)", "desc": "밸브 손잡이(WL)를 실리콘 땅속에 파묻은 최신 구조. 위쪽 수도관(BL)과 간섭이 확 줄어듦."},
+    {"term": "Dual-WF", "full": "이중 일함수 게이트 (Dual Work-Function)", "desc": "BG 아랫부분은 저항 낮은 금속(W/Mo), 윗부분은 누수를 줄이는 Poly로 2단 구성한 1b/1c nm 핵심 기술."},
+    {"term": "WL / PWL", "full": "워드라인 / 통과 워드라인", "desc": "어떤 가로 줄 밸브를 열지 고르는 제어선(WL). ISO 위를 그냥 지나가는 줄(PWL)은 Row Hammer 원인."},
+    {"term": "BL", "full": "비트라인 (Bit Line)", "desc": "WL과 십자가(90°)로 교차하며 물탱크 전하를 센서(Sense Amp)로 나르는 긴 메인 수도관."},
+    {"term": "BLC (BLC1/BLC2)", "full": "직결 콘택 (Bit Line Direct Contact)", "desc": "ACT 중앙과 BL을 바로 잇는 수직 엘보 파이프. 미세화 따라 하부 완충(1)·상부 금속(2)으로 분할."},
+    {"term": "Air-Gap Spacer", "full": "공기 단열 스페이서", "desc": "BL 양옆 절연막 대신 공기(간섭 최소)를 넣어 옆 수도관과의 전기적 간섭(C_BL)을 줄이는 기술."},
+    {"term": "SNC1", "full": "하부 스토리지 노드 콘택", "desc": "Active 실리콘에 직접 닿는 연질 완충 어댑터(Poly-Si/SiP). 접합 손상과 금속 침투를 막아 보존시간 보호."},
+    {"term": "SNC2", "full": "상부 스토리지 노드 콘택", "desc": "SNC1 위에 오믹 실리사이드(TiSi₂)를 바르고 저항 낮은 금속(W/Mo)을 채워 LP까지 올리는 2단 콘택."},
+    {"term": "SAC", "full": "자가정렬 식각 (Self-Aligned Contact)", "desc": "BL 보호 뚜껑은 안 깎이는 선택적 식각으로, 정렬이 살짝 틀어져도 안전하게 사이 틈만 뚫는 기법."},
+    {"term": "LP", "full": "랜딩 패드 (Landing Pad)", "desc": "좁은 SNC2 위에 얹어 위쪽 거대 물탱크(SN)를 벌집 배열로 옮겨 주는 넓은 금속 받침판."},
+    {"term": "SN", "full": "스토리지 노드 (Storage Node)", "desc": "실제 0/1 전하를 담는 60층 높이 초박막 금속 물탱크(하부 전극). 높을수록 용량(Cs) 증가."},
+    {"term": "HARC", "full": "초고종횡비 식각 (High Aspect Ratio)", "desc": "지름 1에 깊이 60 이상인 극한의 수직 바늘구멍을 휘지 않게 뚫는 첨단 플라즈마 식각(램리서치 강점)."},
+    {"term": "Supporter", "full": "다층 지지망 (3단 버팀대)", "desc": "거푸집을 녹인 뒤 60층 SN 기둥이 표면장력으로 쓰러지지 않게 층층이 묶어주는 SiN 철골 브레이싱."},
+    {"term": "ZAZ (High-k)", "full": "고유전율 3층 막 (ZrO₂/Al₂O₃/ZrO₂)", "desc": "얇은 두께로 누수 없이 전기를 많이 담는 물탱크 특수 방수막."},
+    {"term": "Plate", "full": "공통 상부 전극 (Top Plate)", "desc": "수억 개 물탱크 위를 한 장으로 덮은 지붕 전극. 절반 전압(VDD/2)을 걸어 막 스트레스를 절반으로 줄임."},
+    {"term": "MLC", "full": "금속 콘택 (Metal Line Contact)", "desc": "Plate 지붕 및 제어회로를 옥상 송전망(M0/M1/M2)과 연결하는 수직 전선."},
+    {"term": "CMP", "full": "화학기계적 평탄화 연마", "desc": "울퉁불퉁하게 쌓인 웨이퍼 윗면을 약품+연마 패드로 나노미터 단위까지 거울처럼 평평하게 갈아내는 공정."},
+    {"term": "ALD", "full": "원자층 증착 (Atomic Layer Deposition)", "desc": "기둥 안팎 깊은 틈에도 원자 한 층씩 페인트를 칠하듯 극도로 균일하고 얇게 코팅하는 핵심 기술."},
+    {"term": "GIDL", "full": "게이트 유도 누설 (누수)", "desc": "잠근 밸브 모서리에 걸린 강한 압력차 때문에 전자가 억지로 새어나가 데이터 보존시간(tREF)을 깎는 현상."},
+    {"term": "Row Hammer", "full": "인접 행 간섭 불량 (RHH)", "desc": "한 줄의 밸브를 미친 듯이 두드리면 옆 줄 물탱크 전하가 흔들려 0↔1 데이터가 뒤집히는 현상."},
+    {"term": "Mo / Ru 배선", "full": "몰리브덴 / 루테늄 차세대 금속", "desc": "선이 너무 가늘어져 텅스텐(W)의 마찰 저항이 급증하자, 더 잘 통하는 금속으로 갈아타는 신소재."},
+    {"term": "4F² VCT", "full": "수직 채널 트랜지스터", "desc": "누워있는 밸브(ACT)를 수직으로 세워 1칸 면적을 6칸→4칸(약 33% 축소)으로 줄이는 차세대 구조."},
+    {"term": "3D DRAM", "full": "적층형 3D DRAM", "desc": "단층 주택처럼 옆으로만 줄이는 한계를 넘어, 아파트처럼 셀을 층층이 위로 쌓아 올리는 장기 목표."},
+    {"term": "TSV / MR-MUF", "full": "수직 관통전극 / 방열 몰딩 접합", "desc": "HBM 칩 여러 장을 뚫는 고속 엘리베이터(TSV)와, 열 잘 빠지는 액상 봉지재로 한 번에 굳히는 SK하이닉스 기술(MR-MUF)."},
+    {"term": "Hybrid Bonding", "full": "구리-구리 직접 접합", "desc": "칩 사이 미세 납땜 볼(Bump) 없이 구리 면과 절연 면을 원자 단위로 매끈하게 맞붙여 두께·발열을 확 줄이는 기술."},
 ]
 
 
@@ -226,7 +234,7 @@ def render_process_pipeline_strip_html() -> str:
         )
     return _compact(f"""
     <div class="glass-card" style="padding:14px 16px; margin:8px 0 14px 0; overflow-x:auto;">
-      <div style="font-size:0.74rem; font-weight:700; color:#57534e; margin-bottom:8px;">🔄 DRAM 웨이퍼 제조 전체 흐름 (FEOL → MOL → CAP → BEOL → HBM)</div>
+      <div style="font-size:0.74rem; font-weight:700; color:#57534e; margin-bottom:8px;">🔄 DRAM 웨이퍼 제조 전체 흐름 (기초·밸브 → 배관·콘택 → 물탱크 → 옥상 송전망 → 아파트 적층)</div>
       <div style="display:flex; align-items:center; gap:7px; flex-wrap:nowrap; min-width:max-content;">
         {"".join(pills)}
       </div>
@@ -241,29 +249,30 @@ def render_process_step_cards_html(steps: list[dict]) -> str:
     cards = []
     for s in steps:
         li_html = "".join(
-            f'<li style="margin-bottom:3px;">{sub}</li>' for sub in s["sub_steps"]
+            f'<li style="margin-bottom:4px;">{sub}</li>' for sub in s["sub_steps"]
         )
         cards.append(
             f'<div class="glass-card" style="padding:16px 18px; border-left:4px solid {s["color"]}; margin-bottom:12px;">'
             f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">'
             f'<div>'
             f'<span style="font-size:0.68rem; font-weight:800; color:{s["color"]}; background:{s["color"]}14; padding:2px 8px; border-radius:999px; margin-right:6px;">STEP {s["step_no"]} · {s["phase"]}</span>'
-            f'<span style="font-size:1.02rem; font-weight:800; color:#1c1917;">{s["code"]} — {s["title"]}</span>'
+            f'<span style="font-size:1.00rem; font-weight:800; color:#1c1917;">{s["code"]} — {s["title"]}</span>'
             f'</div>'
-            f'<span style="font-size:0.72rem; font-weight:600; color:#57534e; background:rgba(28,25,23,0.05); padding:2px 9px; border-radius:6px;">{s["materials"]}</span>'
+            f'<span style="font-size:0.71rem; font-weight:600; color:#57534e; background:rgba(28,25,23,0.05); padding:2px 9px; border-radius:6px;">{s["materials"]}</span>'
             f'</div>'
-            f'<div style="font-size:0.80rem; color:#292524; margin-bottom:9px; padding:7px 11px; background:rgba(28,25,23,0.03); border-radius:8px;">💡 <b>핵심 의미:</b> {s["why_it_matters"]}</div>'
-            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">'
+            f'<div style="font-size:0.80rem; color:#78350f; margin-bottom:7px; padding:8px 11px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.28); border-radius:8px; line-height:1.5;">🔧 <b>기계·생활 비유:</b> {s["analogy"]}</div>'
+            f'<div style="font-size:0.80rem; color:#292524; margin-bottom:10px; padding:7px 11px; background:rgba(28,25,23,0.03); border-radius:8px; line-height:1.5;">💡 <b>왜 중요한가요?:</b> {s["why_it_matters"]}</div>'
+            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px;">'
             f'<div>'
-            f'<div style="font-size:0.72rem; font-weight:800; color:#57534e; margin-bottom:4px;">세부 단위공정 (Unit Flow)</div>'
-            f'<ol style="margin:0 0 0 16px; padding:0; font-size:0.79rem; color:#292524; line-height:1.5;">{li_html}</ol>'
+            f'<div style="font-size:0.72rem; font-weight:800; color:#57534e; margin-bottom:4px;">세부 작업 순서 (쉬운 풀이)</div>'
+            f'<ol style="margin:0 0 0 16px; padding:0; font-size:0.79rem; color:#292524; line-height:1.54;">{li_html}</ol>'
             f'</div>'
             f'<div style="display:flex; flex-direction:column; gap:7px;">'
-            f'<div style="background:rgba(29,78,216,0.05); border:1px solid rgba(29,78,216,0.14); border-radius:8px; padding:8px 10px; font-size:0.78rem;">'
-            f'<b style="color:#1e40af;">📏 핵심 관리 지표 (KPI)</b><br/><span style="color:#292524;">{s["key_metrics"]}</span>'
+            f'<div style="background:rgba(29,78,216,0.05); border:1px solid rgba(29,78,216,0.14); border-radius:8px; padding:8px 10px; font-size:0.78rem; line-height:1.48;">'
+            f'<b style="color:#1e40af;">📏 핵심 관리 목표 (KPI)</b><br/><span style="color:#292524;">{s["key_metrics"]}</span>'
             f'</div>'
-            f'<div style="background:rgba(185,28,28,0.05); border:1px solid rgba(185,28,28,0.14); border-radius:8px; padding:8px 10px; font-size:0.78rem;">'
-            f'<b style="color:#b91c1c;">⚠️ 주요 불량 모드</b><br/><span style="color:#292524;">{s["defects"]}</span>'
+            f'<div style="background:rgba(185,28,28,0.05); border:1px solid rgba(185,28,28,0.14); border-radius:8px; padding:8px 10px; font-size:0.78rem; line-height:1.48;">'
+            f'<b style="color:#b91c1c;">⚠️ 자주 나는 불량</b><br/><span style="color:#292524;">{s["defects"]}</span>'
             f'</div>'
             f'</div>'
             f'</div>'
@@ -273,24 +282,24 @@ def render_process_step_cards_html(steps: list[dict]) -> str:
 
 
 def render_nextgen_roadmap_html() -> str:
-    """Render 4-column next-generation DRAM & HBM technology roadmap cards."""
+    """Render 4-column next-generation DRAM & HBM technology roadmap cards in plain Korean."""
     cards_data = [
-        ("1b / 1c nm (현재 주력)", "#1d4ed8", "6F² EUV · SNC1/SNC2", "EUV 레이어 확대 + 2단 분할 콘택(SNC1 Poly/SiP · SNC2 W/Mo) + Air-Gap 스페이서로 기생용량·누설 억제."),
-        ("1d nm 이후 (차세대 평면)", "#7e22ce", "4F² VCT (수직 채널)", "평면 대각선 Active 대신 수직 채널 트랜지스터(VCT)로 전환해 셀 면적을 6F² → 4F²로 약 33% 축소."),
-        ("장기 (3D 적층)", "#15803d", "3D DRAM (Monolithic)", "수직 수평 게이트/커패시터를 다층 적층(3D NAND 방식)해 노광·HARC 한계를 구조적으로 돌파."),
-        ("HBM4 · 16H+ (패키징)", "#b45309", "2048-bit · Hybrid Bonding", "I/O 폭 2배 확장(1024→2048-bit), TSMC 로직 Base Die 협업, Advanced MR-MUF vs Cu Hybrid Bonding 경합."),
+        ("1b / 1c nm (현재 주력)", "#1d4ed8", "6F² · Buried Gate · SNC1/2", "단층 땅 안에서 최대한 좁히는 단계. 밸브를 땅속에 묻고(BG) 콘택을 완충+금속 2단(SNC1/2)으로 나눠 누수와 저항을 동시에 잡습니다."),
+        ("1d nm 이후 (차세대 평면)", "#7e22ce", "4F² VCT (밸브 수직 세우기)", "누워있던 밸브(트랜지스터)를 전봇대처럼 수직으로 세워 1셀 면적을 6칸 → 4칸(약 33% 축소)으로 줄이는 구조입니다."),
+        ("장기 (3D 적층)", "#15803d", "3D DRAM (아파트식 적층)", "더 이상 옆으로 줄이기 어려우면 3D NAND처럼 셀 자체를 아파트 층층이 위로 쌓아 올리는 구조로 진화합니다."),
+        ("HBM4 · 16H+ (패키징)", "#b45309", "2048-bit · Hybrid Bonding", "데이터 고속도로 폭을 2배(1024→2048차선)로 넓히고, 미세 납땜 볼 없이 구리 면과 절연 면을 직접 맞붙이는 접합 기술이 핵심입니다."),
     ]
     cards = [
         f'<div style="background:#ffffff; border:1px solid {col}2e; border-top:3px solid {col}; border-radius:12px; padding:12px 13px;">'
         f'<div style="font-size:0.68rem; font-weight:800; color:{col}; letter-spacing:0.04em;">{era}</div>'
         f'<div style="font-size:0.90rem; font-weight:800; color:#1c1917; margin:3px 0 5px 0;">{title}</div>'
-        f'<div style="font-size:0.76rem; color:#57534e; line-height:1.48;">{desc}</div>'
+        f'<div style="font-size:0.76rem; color:#57534e; line-height:1.5;">{desc}</div>'
         f'</div>'
         for era, col, title, desc in cards_data
     ]
     return _compact(f"""
     <div class="glass-card" style="padding:16px 18px; margin:14px 0;">
-      <div style="font-weight:800; font-size:0.95rem; color:#1c1917; margin-bottom:10px;">🚀 차세대 DRAM · HBM 공정 로드맵 한눈에 보기</div>
+      <div style="font-weight:800; font-size:0.95rem; color:#1c1917; margin-bottom:10px;">🚀 차세대 DRAM · HBM 공정 로드맵 (쉽게 이해하기)</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
         {"".join(cards)}
       </div>
@@ -305,21 +314,21 @@ def render_defect_matrix_html() -> str:
             f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);">'
             f'<td style="padding:9px 10px; font-weight:800; color:#1c1917; white-space:nowrap;">{d["defect"]}</td>'
             f'<td style="padding:9px 8px; text-align:center;"><span style="font-size:0.70rem; font-weight:700; color:#1e40af; background:rgba(30,64,175,0.08); padding:2px 7px; border-radius:5px; white-space:nowrap;">{d["stage"]}</span></td>'
-            f'<td style="padding:9px 10px; color:#292524;">{d["cause"]}</td>'
-            f'<td style="padding:9px 10px; color:#15803d; font-weight:600;">{d["fix"]}</td>'
+            f'<td style="padding:9px 10px; color:#292524; line-height:1.45;">{d["cause"]}</td>'
+            f'<td style="padding:9px 10px; color:#15803d; font-weight:600; line-height:1.45;">{d["fix"]}</td>'
             f'<td style="padding:9px 8px; color:#b91c1c; font-weight:700; white-space:nowrap;">{d["impact"]}</td>'
             f'</tr>'
         )
     return _compact(f"""
     <div class="glass-card" style="padding:18px 20px; margin:14px 0; overflow-x:auto;">
-      <div style="font-weight:800; font-size:0.96rem; color:#1c1917; margin-bottom:10px;">⚠️ DRAM 수율 킬러 불량 · 대책 요약표</div>
+      <div style="font-weight:800; font-size:0.96rem; color:#1c1917; margin-bottom:10px;">⚠️ DRAM 수율 킬러 불량 · 대책 요약표 (쉬운 원인 설명)</div>
       <table style="width:100%; border-collapse:collapse; font-size:0.80rem;">
         <thead>
           <tr style="border-bottom:1px solid rgba(28,25,23,0.14); color:#78716c; font-size:0.73rem;">
             <th style="padding:8px 10px; text-align:left;">불량명</th>
             <th style="padding:8px 8px; text-align:center;">발생 단계</th>
-            <th style="padding:8px 10px; text-align:left;">근본 원인</th>
-            <th style="padding:8px 10px; text-align:left;">공정 대책</th>
+            <th style="padding:8px 10px; text-align:left;">왜 생기나요? (물리적 원인)</th>
+            <th style="padding:8px 10px; text-align:left;">어떻게 고치나요? (대책)</th>
             <th style="padding:8px 8px; text-align:left;">영향</th>
           </tr>
         </thead>
@@ -342,7 +351,7 @@ def render_glossary_html(query: str = "") -> str:
         f'<div style="background:#ffffff; border:1px solid rgba(28,25,23,0.08); border-radius:10px; padding:10px 12px;">'
         f'<div style="font-size:0.86rem; font-weight:800; color:#1c1917;">{g["term"]}</div>'
         f'<div style="font-size:0.69rem; font-weight:600; color:#1d4ed8; margin:1px 0 4px 0;">{g["full"]}</div>'
-        f'<div style="font-size:0.76rem; color:#57534e; line-height:1.45;">{g["desc"]}</div>'
+        f'<div style="font-size:0.76rem; color:#57534e; line-height:1.48;">{g["desc"]}</div>'
         f'</div>'
         for g in items
     ]

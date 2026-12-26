@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-VIEWER_3D_REV = "s4_1c_bcat_buried_gate"
+VIEWER_3D_REV = "s5_mech_friendly_explain"
 
 
 def build_dram_3d_cad_html(height_px: int = 760) -> str:
@@ -105,9 +105,9 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 
   /* Right Circuit + Engineering Inspector */
   .hud-right {
-    position: absolute; top: 58px; right: 10px; width: 286px;
+    position: absolute; top: 58px; right: 10px; width: 316px;
     max-height: calc(__HEIGHT__px - 108px); overflow-y: auto;
-    background: rgba(15, 23, 42, 0.86);
+    background: rgba(15, 23, 42, 0.88);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(148, 163, 184, 0.26);
     border-radius: 12px; padding: 11px 12px;
@@ -136,11 +136,18 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   .ins-kicker { font-size: 10px; font-weight: 800; color: #38bdf8; letter-spacing: 0.06em; text-transform: uppercase; }
   .ins-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; margin-top: 2px; line-height: 1.3; }
   .ins-sub { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
-  .ins-circuit-box {
+  .ins-analogy-box {
     margin-top: 8px; padding: 7px 9px; border-radius: 8px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.38);
+    font-size: 11px; line-height: 1.5; color: #fef3c7;
+  }
+  .ins-analogy-box b { color: #fcd34d; }
+  .ins-circuit-box {
+    margin-top: 7px; padding: 7px 9px; border-radius: 8px;
     background: rgba(14, 165, 233, 0.12);
     border: 1px solid rgba(56, 189, 248, 0.34);
-    font-size: 11px; line-height: 1.5; color: #e0f2fe;
+    font-size: 11px; line-height: 1.52; color: #e0f2fe;
   }
   .ins-circuit-box b { color: #7dd3fc; }
   .ins-param-box {
@@ -328,14 +335,21 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 
   <div class="ins-kicker" id="ins-kicker">CLICK 3D OR CIRCUIT</div>
   <div class="ins-title" id="ins-title">부품·회로를 클릭해 보세요</div>
-  <div class="ins-sub" id="ins-sub">6F² BCAT (Buried Channel Array Transistor) · 1T1C</div>
+  <div class="ins-sub" id="ins-sub">기계공학 비유로 쉽게 보는 1c nm DRAM (물탱크 + 밸브 + 배관)</div>
   <div id="ins-body">
+    <div class="ins-analogy-box">
+      <b>🔧 10초 핵심 비유 (DRAM = 물탱크 + 밸브)</b><br/>
+      • <b>SN 커패시터(1C)</b> = 0과 1을 물 높이로 담는 <b>물탱크</b><br/>
+      • <b>ACT 트랜지스터(1T)</b> = 물탱크를 여닫는 <b>수동 밸브</b><br/>
+      • <b>BG(워드라인)</b> = 밸브를 돌리는 <b>손잡이(레버)</b><br/>
+      • <b>BL(비트라인)</b> = 물이 흘러나가는 <b>긴 수도관</b>
+    </div>
     <div class="ins-circuit-box">
-      <b>⚡ 동작 요약 (Read/Write)</b><br/>
-      <b>WL(BG)</b>이 켜지면 <b>1T(ACT)</b> 채널이 열리고, <b>BL</b>과 <b>SN 커패시터</b> 사이에 전하 공유(Charge Sharing)가 일어나 <b>Sense Amp</b>가 미세 전압차(ΔV)를 증폭해 0/1을 읽습니다.
+      <b>⚡ 읽고(Read) 쓰는(Write) 원리</b><br/>
+      <b>밸브 손잡이(BG)</b>를 돌리면 물탱크(SN) 물이 수도관(BL)으로 퍼집니다. 이때 <b>수위 변화(ΔV)</b>를 끝단의 압력계(Sense Amp)가 재서 “물 가득=1, 빔=0”으로 판별합니다.
     </div>
     <div class="ins-row">
-      3D 모델의 아무 부품이나 왼쪽 레이어 이름, 위 <b>등가회로도 블록</b>을 클릭하면 해당 부품의 <b>회로적 역할 · 전기적 파라미터 · 소재 · 불량</b>이 표시됩니다.
+      3D 모델의 아무 부품, 왼쪽 레이어 이름, 위 <b>회로도 박스</b>를 클릭하면 <b>비유 · 쉬운 동작 원리 · 소재 · 공정 · 불량</b>을 자세히 풀어드립니다.
     </div>
   </div>
 </div>
@@ -400,188 +414,201 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   axes.position.set(-6.2, -1.62, -5.2);
   scene.add(axes);
 
-  // Full Engineering + Circuit Metadata Catalog
+  // Full Engineering + Circuit Metadata Catalog (Mechanical-Engineering Friendly!)
   const PART_INFO = {
     sub: {
       kicker: "STEP 1 · FEOL WAFER",
-      short: "P-Si 기판 (V_BB)",
+      short: "P-Si 기판 (바닥 지반)",
       title: "P-type Si Substrate (실리콘 기판)",
-      sub: "단결정 실리콘 웨이퍼 · Body Bias 기준면",
+      sub: "단결정 실리콘 웨이퍼 · 모든 소자의 기초 지반",
       circuitNode: "n-sub",
       layerKey: "sub",
-      circuitRole: "모든 Access TR의 Body(기판) 단자 역할을 합니다. 음의 백바이어스(V_BB)를 인가해 기판-접합 간 공핍층을 넓히고 기생 PN 접합 턴온(Latch-up)과 누설전류를 억제해 데이터 보존시간(tREF)을 확보합니다.",
-      elecParams: "V_BB ≈ -0.5V ~ -0.8V · P-Well 농도 · tREF 32~64ms",
-      material: "Single-Crystal P-Si (100)",
-      process: "Ingot 성장 · Polishing · Well Implantation",
-      defect: "Crystal Defect, Heavy Metal Contamination → tREF 열화",
-      desc: "모든 DRAM 셀 트랜지스터가 형성되는 모재입니다."
+      analogy: "건물로 치면 ‘암반 기초 지반’, 유체 배관으로 치면 ‘기준 수압(음압) 탱크’입니다. 바닥 압력을 살짝 낮게(-0.5V) 잡아두어 밸브 주변에서 물이 엉뚱한 곳으로 새지 않게 눌러줍니다.",
+      circuitRole: "모든 스위치 트랜지스터(1T) 아래를 받치는 몸체(Body)입니다. 여기에 약한 음전압(V_BB)을 걸어 두면 전기적인 ‘흡입 압력’이 작용해 전자가 의도치 않은 곳으로 흘러나가는 누설을 막아줍니다. 덕분에 물탱크(커패시터)의 전하가 더 오래 버티는 시간(tREF, 데이터 보존시간)이 늘어납니다.",
+      elecParams: "V_BB ≈ -0.5~-0.8V(누설 억제용 바닥 음압) · tREF 32~64ms(0.03~0.06초마다 재충전 필요)",
+      material: "단결정 실리콘 P-Si (결함 없는 순도 99.9999999% 웨이퍼)",
+      process: "실리콘 잉곳 성장 → 얇게 절단/연마 → 붕소(B) 이온 주입(Well 형성)",
+      defect: "실리콘 결정 결함이나 금속 불순물이 섞이면 미세한 ‘핀홀(누수 구멍)’이 생겨 전하가 빨리 빠져나가 데이터 보존(tREF) 불량이 납니다.",
+      desc: "모든 DRAM 셀이 올라가는 단결정 실리콘 바닥 웨이퍼입니다."
     },
     iso: {
       kicker: "STEP 2 · FEOL ISOLATION",
-      short: "ISO / STI 절연막",
+      short: "ISO / STI (방수 격벽)",
       title: "ISO / STI (소자 분리막)",
-      sub: "Shallow Trench Isolation · 산화막 절연",
+      sub: "Shallow Trench Isolation · 산화막 절연 벽",
       circuitNode: "n-iso",
       layerKey: "iso_act",
-      circuitRole: "회로상 무한대에 가까운 절연 저항(R_iso)을 형성해 인접 1T1C 셀 간의 전류 누설(Punch-through)과 전기적 크로스토크를 차단합니다. 또한 인접 WL 구동 시 기생 커패시턴스 결합을 완화합니다.",
-      elecParams: "R_iso → ∞ · Breakdown Voltage · Junction Leakage ↓",
-      material: "Gap-fill SiO₂ (SOD / HDP-CVD) + SiN Liner",
-      process: "STI Etch → Wall Oxidation → Gap-fill → CMP",
-      defect: "Gap-fill Void, Seam, CMP Dishing → Active 간 누설",
-      desc: "인접한 Active(활성 영역) 셀들을 얕은 트렌치와 절연 산화막으로 격리합니다."
+      analogy: "옆집 배관과 물이 섞이지 않게 땅을 파고 콘크리트 방수벽을 세운 것과 같습니다. 벽 두께는 나노미터급으로 얇지만, 옆 셀과의 간섭을 완벽히 막아야 합니다.",
+      circuitRole: "전기가 통하지 않는 절연 유리막(SiO₂)으로 각 셀(ACT) 사이를 뚝 떼어놓습니다. 이 벽이 튼튼하지 않으면 옆 셀의 전류가 타고 넘어오는 ‘혼선(Leakage/Punch-through)’이 생겨 옆 칸의 0/1 데이터가 망가집니다.",
+      elecParams: "절연 저항 → 무한대에 가까울수록 좋음 · 옆 셀 누설전류 차단",
+      material: "SiO₂ 절연 산화막(SOD/HDP-CVD) + SiN(질화규소) 보호 라이너",
+      process: "좁은 도랑 파기(STI 식각) → 도랑 벽 산화 코팅 → 절연막 채움(Gap-fill) → 윗면 평평하게 갈아내기(CMP)",
+      defect: "도랑 안쪽에 빈 공간(Void)이나 이음새(Seam)가 생기면 그 틈으로 전기가 새어 인접 셀 불량이 됩니다. CMP 연마가 과하면(Dishing) 윗면 높이가 들쭉날쭉해집니다.",
+      desc: "옆 셀과 전기적으로 섞이지 않도록 파서 채운 방수 격벽입니다."
     },
     act: {
       kicker: "STEP 2 · FEOL SADDLE-FIN ACTIVE",
-      short: "ACT (Saddle-Fin 1T)",
+      short: "ACT (밸브 본체 · 1T)",
       title: "ACT (6F² 대각선 Saddle-Fin Active)",
-      sub: "Recessed U-Channel + 3분할 n+ Source/Drain",
+      sub: "스위치 밸브 본체 (유입구 · 통로 · 배출구)",
       circuitNode: "n-tr",
       layerKey: "iso_act",
-      circuitRole: "1T1C의 '1T(스위치 트랜지스터)' 본체입니다. 최신 Buried Gate 구조에서는 Active 섬에 깊은 게이트 트렌치 2개가 파고들어 하부 p-Body가 U자형 Saddle-Fin 채널을 이루고, 상단은 좌/중/우 3개의 n+ 접합(SNC1–BLC–SNC1)으로 깔끔하게 분리되어 유효 채널 길이(Leff)를 길게 확보합니다.",
-      elecParams: "Leff ↑ (U-Channel) · I_on ↑ · I_off (<1 fA) · Vth 제어 · 6F² 2셀 공유",
-      material: "Doped Si (하부 p-Body Fin + 상부 3분할 n+ S/D)",
-      process: "SADP / SAQP 패터닝 → Masking Trim → Ion Implant",
-      defect: "ACT Pinch/Bridge, Edge Roughness → Ion/Ioff 편차",
-      desc: "Buried Gate 트렌치로 U자 채널이 형성된 최신 1b/1c nm 6F² Active 섬입니다."
+      analogy: "배관 한가운데 달린 ‘U자형 체크밸브 몸통’입니다. 위에서 매립 게이트(BG)가 U자 홈을 파고 들어와 물길이 아래로 길게 꺾였기 때문에, 밸브를 잠갔을 때 물이 훨씬 덜 샙니다. 대각선 한 덩어리에 중앙(BLC) 1개와 양끝(SNC1) 2개를 붙여 공간을 2배로 아낍니다.",
+      circuitRole: "1T1C에서 ‘1T(트랜지스터=스위치 밸브)’ 역할을 합니다. 중앙(Source)과 양끝(Drain)은 평소 전류가 못 흐르다가, 매립 게이트(BG)에 (+)전압을 걸면 하부 U자 실리콘 길(Channel)에 ‘전자 고속도로’가 열려 수도관(BL)과 물탱크(SN) 사이로 전하가 이동합니다. 6F² 구조라 한 섬에 셀 2개가 같이 삽니다.",
+      elecParams: "켜졌을 때 유량(I_on) ↑ = 빠른 읽기/쓰기 · 잠갔을 때 누수(I_off) < 1fA(1조분의 1A 이하)",
+      material: "불순물 도핑 실리콘(하부 p-Body U자 통로 + 상부 3분할 n+ 접합)",
+      process: "SADP/SAQP(그림자 스페이서로 더 촘촘하게 그리는 멀티 패터닝) → 대각선 섬 절단 → 이온 주입",
+      defect: "실리콘 섬이 너무 가늘게 끊기거나(Pinch) 옆 섬과 붙으면(Bridge) 밸브가 아예 안 열리거나 항상 열린 채 고장 납니다.",
+      desc: "Buried Gate 트렌치로 U자 채널이 형성된 최신 1b/1c nm Active 섬입니다."
     },
     bg: {
       kicker: "STEP 3 · FEOL BURIED GATE",
-      short: "BG (Dual-WF BCAT)",
+      short: "BG (매립 밸브 손잡이)",
       title: "BG / BCAT (1c nm Dual-Work-Function 매립 게이트)",
-      sub: "실리콘 표면 아래 완전 매립 · 하부 W/Mo + 상부 Low-GIDL Poly + Flush SiN Cap",
+      sub: "실리콘 표면 아래 완전 매립 · 4층 복합 게이트",
       circuitNode: "n-wl",
       layerKey: "bg",
-      circuitRole: "최신 DRAM은 거의 100% 기판 속에 깊숙이 묻은 Buried Gate(BCAT)를 씁니다. ①Gate Oxide U-라이너 → ②하부 저저항 TiN+W/Mo 금속 코어 → ③상부 Low-GIDL Work-Function Poly-Si(드레인 중첩 전계 완화·누설 억제) → ④Si 상단과 수평을 맞춘 Flush SiN Cap 4층 구조로 기생용량(C_WL-BL)과 GIDL을 동시에 낮춥니다. ISO 위를 지나는 Passing WL(PWL)은 인접 셀 간 Row Hammer(RHH) 주범입니다.",
-      elecParams: "V_PP ≈ +2.8~3.2V · V_BBW ≈ -0.3V · Dual-WF · GIDL ↓ · C_WL-BL ↓",
-      material: "Gate Ox + 하부 TiN/W(Mo) + 상부 Low-GIDL Poly + Flush SiN Cap",
-      process: "Recess Etch → Gate Ox → Metal Fill/Etch-back → Upper WF Poly → SiN Cap CMP",
-      defect: "GIDL 누설(tREF Tail), Row Hammer(RHH), PWL 간섭, WL Seam/Open",
-      desc: "Active 실리콘 표면 아래 완전히 매립된 4층 Dual-Work-Function 게이트입니다."
+      analogy: "밸브 손잡이(전기 스위치 선)를 지상에 두지 않고 도로(실리콘) 땅속에 아예 파묻은 ‘지하 매립 배관 밸브’입니다. 지상의 수도관(BL)과 거리가 멀어져 서로 전기적 노이즈 간섭을 주지 않고, 아랫부분은 저항이 낮은 구리급 금속(W/Mo), 윗부분은 누수를 막는 특수 층(Low-GIDL Poly)으로 이중 설계했습니다.",
+      circuitRole: "수천 개의 밸브를 가로 한 줄로 동시에 켜고 끄는 ‘행(Row) 선택 제어선’입니다. 읽거나 쓸 때만 높은 수압(+V_PP ≈ 2.8~3.2V)으로 밸브를 확 열고, 대기 때는 음압(-V_BBW ≈ -0.3V)으로 꽉 잠급니다. 상단 Low-GIDL 층은 밸브 틈새에 강한 압력이 걸려 전자가 억지로 새어나가는 현상(GIDL)을 완화합니다. 참고로 ISO 위를 그냥 지나가는 Passing WL(PWL)은 옆 칸 밸브를 계속 흔들어 데이터가 뒤집히는 ‘Row Hammer’ 불량의 원인이 됩니다.",
+      elecParams: "V_PP(여는 전압) +2.8~3.2V · V_BBW(잠그는 음전압) -0.3V · 저항(R_WL) ↓ · 기생간섭(C_WL-BL) ↓",
+      material: "①Gate Ox(얇은 절연막) ②하부 TiN+W/Mo(고속 전도) ③상부 Low-GIDL Poly(누설 완화) ④Flush SiN Cap(지상 마감 뚜껑)",
+      process: "깊은 홈 파기(Recess 식각) → 절연 산화막 → 금속 채움 후 절반 깎아내기 → 상부 Poly 채움 → 뚜껑 SiN 평탄화(CMP)",
+      defect: "GIDL(밸브 틈 누수→데이터 빨리 소실), Row Hammer(옆줄 반복 조작으로 옆 칸 데이터 변조), 금속 속 빈 공간(Seam)으로 단선.",
+      desc: "Active 실리콘 표면 아래 완전히 매립된 최신 4층 Dual-WF 게이트입니다."
     },
     blc: {
       kicker: "STEP 4 · MOL CONTACT",
-      short: "BLC / DC (분할 콘택)",
+      short: "BLC (밸브 입구 엘보)",
       title: "BLC / DC (비트라인 다이렉트 콘택 · BLC1/2)",
-      sub: "Bit Line Contact (Direct Contact · 1b/1c nm 분할)",
+      sub: "밸브 중앙 입구 ↔ 수도관 연결 플러그",
       circuitNode: "n-blc",
       layerKey: "bl",
-      circuitRole: "Access TR의 Source(Active 중앙)와 Bit Line을 직결하는 저저항 노드입니다. 최신 1b/1c nm 미세공정에서는 하부 접합(BLC1: 저손상 Poly/SiP)과 상부 저저항 접속(BLC2: Silicide/TiN/W)으로 역할을 나누어 접촉 저항(Rc)을 낮추면서 WL–BLC 및 BLC–SNC1 간 단락 마진을 확보합니다.",
-      elecParams: "R_c ↓ · tRCD / tWR 타이밍 직결 · BLC–SNC1 Short 방지",
-      material: "Doped Poly-Si(SiP) + TiSi₂/TiN + W Plug",
-      process: "DC Open Etch → Recess/Clean → BLC1/BLC2 분할 Fill → CMP",
-      defect: "DC Misalign, High Rc, WL-BLC Short, BLC-SNC1 Bridge",
-      desc: "대각선 Active 정중앙과 BL을 연결하는 첫 번째 수직 콘택입니다."
+      analogy: "땅속 밸브(ACT 중앙)와 지상의 긴 수도관(BL)을 수직으로 바로 꽂아주는 ‘엘보 피팅(직결 파이프)’입니다. 최신 1b/1c nm에서는 아랫부분은 실리콘과 부드럽게 붙는 재질(BLC1), 윗부분은 흐름이 빠른 금속(BLC2)으로 2단 구성해 손상과 마찰을 모두 줄입니다.",
+      circuitRole: "전류가 지나가는 첫 번째 수직 통로입니다. 이 연결부의 마찰(접촉 저항 R_c)이 크면 물탱크에 물을 채우거나 빼는 속도가 느려져 메모리 반응 속도(tRCD, tWR 타이밍)가 떨어집니다. 바로 옆 SNC1이나 아래 BG와 아주 가깝기 때문에 절연 간격이 핵심입니다.",
+      elecParams: "접촉 저항(R_c) 최소화 · 속도 지표(tRCD/tWR) 직결 · 옆 콘택과 쇼트(합선) 방지",
+      material: "하부 Poly-Si(SiP) + 중간 오믹 계면(TiSi₂/TiN) + 상부 W 금속 플러그",
+      process: "수직 구멍 뚫기 → 내부 세정 → BLC1/BLC2 분할 채움 → 상면 연마(CMP)",
+      defect: "구멍 위치가 비뚤어지면(Misalign) 옆 밸브나 SNC1과 합선(Short)되거나, 바닥 접촉이 좁아져 저항이 급증합니다.",
+      desc: "Active 중앙과 Bit Line을 수직으로 직결하는 첫 번째 콘택입니다."
     },
     bl: {
       kicker: "STEP 4 · MOL BIT LINE",
-      short: "BL (비트라인)",
+      short: "BL (긴 수도관)",
       title: "BL (비트라인 + Air-Gap 스페이서)",
-      sub: "Bit Line Stack · W → 차세대 Mo/Ru 배선",
+      sub: "데이터 전달 메인 배관 · W → 차세대 Mo/Ru",
       circuitNode: "n-bl",
       layerKey: "bl",
-      circuitRole: "WL과 직교하며 Sense Amplifier와 셀을 잇는 데이터 버스입니다. 대기 시 VDD/2로 Precharge된 상태에서 WL이 열리면 전하 공유(Charge Sharing)로 ΔV가 생기며, Air-Gap 스페이서로 C_BL을 줄이고 차세대 저저항 금속(W→Mo/Ru)으로 R_BL을 낮출수록 센싱 마진과 속도가 향상됩니다.",
-      elecParams: "ΔV = [Cs / (Cs + C_BL)] × (VDD / 2) · C_BL ↓ · R_BL ↓",
-      material: "TiN + W (차세대 Mo/Ru) + Air-Gap Spacer + SiN Cap",
-      process: "BL Stack Depo → SAQP/EUV Etch → Air-Gap Spacer",
-      defect: "BL-SNC Bridge, High C_BL → Sensing Margin 악화",
-      desc: "미세 전하를 Sense Amp로 전달하는 핵심 신호선입니다."
+      analogy: "아파트 복도처럼 길게 뻗어 수천 개 물탱크(셀)가 같이 연결된 ‘메인 수도관’입니다. 관 양옆에 절연벽 대신 빈 공기층(Air-Gap)을 넣어 옆 수도관과 간섭(진동·전자기 결합)이 생기지 않게 띄워놓습니다.",
+      circuitRole: "평소에 기준 수압(VDD의 절반 = 0.5V 안팎)으로 절반만 채워둡니다. 밸브(BG)가 열리면 물탱크(SN)와 수도관(BL)의 물이 섞이며 수위가 살짝 올라가거나 내려가는데(전하 공유, Charge Sharing), 이 미세한 높이 변화(ΔV)를 끝단의 초고감도 센서(Sense Amp)가 키워서 ‘1’과 ‘0’을 읽습니다. 수도관 자체가 머금는 불필요한 물 부피(기생용량 C_BL)가 작을수록 수위 변화(ΔV)가 커져 읽기 쉬워지므로 Air-Gap(공기층, 간섭 최소)을 씁니다. 배관 저항을 줄이기 위해 텅스텐(W)에서 몰리브덴(Mo)/루테늄(Ru)으로 갈아타는 중입니다.",
+      elecParams: "읽기 신호 ΔV = [탱크 용량 ÷ (탱크+배관 용량)] × 절반 전압 · C_BL(배관 간섭) ↓ · R_BL(마찰) ↓",
+      material: "TiN + 텅스텐(W, 차세대 Mo/Ru) + Air-Gap(공기 단열층) + SiN 보호 뚜껑",
+      process: "배선층 적층 → BG와 90° 직교 방향으로 정밀 패터닝/식각 → 옆벽 공기층(Air-Gap) 형성",
+      defect: "옆 SNC2와 합선(BL-SNC Bridge)되거나 Air-Gap이 무너지면 신호 크기(Sensing Margin)가 줄어 0과 1을 헷갈립니다.",
+      desc: "셀의 미세 전하를 Sense Amp로 전달하는 핵심 신호 배관입니다."
     },
     snc1: {
       kicker: "STEP 5 · MOL SPLIT CONTACT 1",
-      short: "SNC1 (하부 Poly/SiP)",
+      short: "SNC1 (하부 완충 연결관)",
       title: "SNC1 (하부 스토리지 노드 콘택)",
-      sub: "Active 저손상 접합 · Poly-Si / SiP Plug",
+      sub: "Active 저손상 접합 · Poly-Si / SiP 플러그",
       circuitNode: "n-snc1",
       layerKey: "snc",
-      circuitRole: "최신 1b/1c nm DRAM에서 SNC를 2단으로 나눈 '하부 콘택'입니다. Active 실리콘과 직접 닿아 저손상(Low-Damage) 오믹 접합을 형성함으로써 GIDL·누설전류(I_off)를 줄이고 데이터 보존시간(tREF)을 지킵니다. BL 중간 높이까지만 채워 상부 금속 확산(W 오염)을 차단하는 방파제 역할도 합니다.",
-      elecParams: "Low-Damage Junction · tREF ↑ · I_leak(GIDL) ↓ · 금속 확산 차단",
-      material: "In-situ Doped Poly-Si / SiP (Phosphorus-doped)",
-      process: "하부 SAC Etch → Soft Clean → Poly-Si/SiP Fill → Recess Etch-back",
-      defect: "Junction Damage, Contact Not-Open, S/D Recess 과식각, BL-SNC1 Short",
-      desc: "Active 양끝에 직접 내려앉아 실리콘 접합 품질을 지키는 1단계 콘택입니다."
+      analogy: "실리콘 파이프(ACT)에 쇠파이프(금속)를 바로 용접하면 녹·열변형(누수)이 생기기 때문에, 중간에 실리콘과 성질이 똑같은 ‘연질 완충 어댑터(Poly-Si/SiP)’를 먼저 끼워 넣은 구조입니다.",
+      circuitRole: "최신 1b/1c nm DRAM은 SNC를 1단(SNC1)+2단(SNC2)으로 쪼갭니다. SNC1은 Active 실리콘과 직접 맞닿아 물리적 손상과 금속 원자의 침투를 막아주는 ‘방파제’입니다. 덕분에 밸브가 잠겼을 때 누설전류(GIDL)가 줄어들어 물탱크의 물(데이터)을 훨씬 오래 유지(tREF 상승)합니다.",
+      elecParams: "접합 손상 최소 · 금속 오염 차단 · 데이터 보존시간(tREF) ↑ · 누설(GIDL) ↓",
+      material: "인(P) 도핑된 다결정 실리콘 (Poly-Si / SiP)",
+      process: "BL 사이 1차 좁은 틈 식각 → 부드러운 표면 세정 → Poly-Si 채움 → 중간 높이까지 깎아내기(Recess)",
+      defect: "식각이 너무 깊으면(과식각) Active 접합이 손상돼 누설이 급증하고, 옆 BL과 간격이 좁으면 합선(Short)됩니다.",
+      desc: "Active 양끝에 부드럽게 붙어 누설·금속 확산을 막는 1단 콘택입니다."
     },
     snc2: {
       kicker: "STEP 5 · MOL SPLIT CONTACT 2",
-      short: "SNC2 (상부 W/Mo SAC)",
+      short: "SNC2 (상부 금속 연결관)",
       title: "SNC2 (상부 스토리지 노드 콘택)",
       sub: "TiSi₂/TiN 오믹 계면 + W/Mo 저저항 플러그",
       circuitNode: "n-snc2",
       layerKey: "snc",
-      circuitRole: "SNC1 위에서 상부 BL 스페이서 틈을 지나 랜딩패드(LP)까지 잇는 '상부 저저항 콘택'입니다. 하단 계면에 TiSi₂/TiN 오믹 배리어를 얇게 형성한 뒤 W(차세대 Mo) 금속을 채워 전체 R_SNC 직렬 저항을 최소화하고, Self-Aligned(SAC) 식각으로 BL–SNC2 단락 마진을 확보합니다.",
-      elecParams: "R_SNC2 ↓ · Ohmic Contact · BL–SNC2 SAC Short Margin ↑",
-      material: "Ti/TiN (TiSi₂ Silicide 계면) + Low-R W (차세대 Mo)",
-      process: "상부 SAC Open → Surface Clean → Ti/TiN Ohmic → W/Mo Fill → CMP",
-      defect: "SNC1-SNC2 Interface R 상승(Oxide 잔류), SAC Fail, LP Bridge",
-      desc: "SNC1과 랜딩패드(LP) 사이를 저저항 금속으로 이어주는 2단계 콘택입니다."
+      analogy: "완충 어댑터(SNC1) 위로 끼우는 ‘매끈한 대구경 스테인리스 직관(금속)’입니다. 두 파이프가 만나는 이음새에 전기가 잘 통하게 하는 특수 용접층(TiSi₂ 실리사이드)을 얇게 발라 마찰 저항을 확 낮춥니다.",
+      circuitRole: "SNC1에서 상부 랜딩패드(LP)까지를 저항 낮은 금속(W 또는 차세대 Mo)으로 이어주는 고속 통로입니다. BL 양옆 틈이 너무 좁아서 일반 드릴 대신, BL 뚜껑(SiN Cap)이 깎이지 않는 특수 식각액으로 저절로 구멍을 맞히는 ‘자가정렬 식각(SAC)’ 기술을 씁니다.",
+      elecParams: "직렬 저항(R_SNC2) 최소 · SNC1↔SNC2 계면 오믹 접합 · BL–SNC2 단락 방지(SAC 마진)",
+      material: "Ti/TiN (TiSi₂ 이음새) + 저저항 텅스텐(W, 차세대 Mo)",
+      process: "상부 SAC 식각 → 얇은 산화막 완전 제거 → Ti/TiN 코팅 → 금속 채움 → CMP 평탄화",
+      defect: "SNC1과 SNC2 사이 이음새에 눈에 안 보이는 산화막이 남으면 저항이 치솟아(Open성 불량) 물탱크 충전이 안 됩니다.",
+      desc: "SNC1과 랜딩패드(LP)를 저저항 금속으로 잇는 2단 콘택입니다."
     },
     lp: {
       kicker: "STEP 5 · MOL PAD",
-      short: "LP (랜딩 패드)",
+      short: "LP (징검다리 받침판)",
       title: "LP (랜딩 패드)",
-      sub: "Hexagonal-Packed Landing Pad",
+      sub: "벌집(Honeycomb) 배열 재배치 금속 패드",
       circuitNode: "n-snc2",
       layerKey: "snc",
-      circuitRole: "회로 노드상 SNC2와 SN 사이를 저저항으로 연결하는 재배선 패드입니다. 대각선 Active의 비좁은 간격을 벌집형 커패시터 배열로 넓혀 인접 셀 간 커패시터 단락(Bridge)을 예방하고 Contact 면적 마진을 넓힙니다.",
-      elecParams: "LP-to-LP Isolation V_BD · R_LP ↓ · Overlay < 1.5nm",
-      material: "W / TiN (EUV 패터닝)",
-      process: "LP Depo → EUV Litho → Etch → IMD Gap-fill",
-      defect: "LP Bridge (인접 패드 단락), Overlay Shift",
-      desc: "좁은 SNC2를 벌집형 SN 배열로 연결하는 징검다리 금속 패드입니다."
+      analogy: "좁고 비스듬하게 올라온 파이프(SNC2) 위에 넓고 평평한 ‘철골 받침판(베이스 플레이트)’을 조금씩 엇갈리게 얹어, 그 위에 굵은 원통 물탱크(SN)들을 벌집처럼 가장 빽빽하게 세울 수 있게 해주는 변환 플레이트입니다.",
+      circuitRole: "회로상으로는 SNC2와 SN을 이어주는 단순한 금속 노드이지만, 기하학적으로 매우 중요합니다. 위쪽의 거대한 물탱크(SN)가 쓰러지지 않고 정확히 얹히도록 접착 면적을 넓혀주며, 옆 패드와 닿아 합선(Bridge)되지 않도록 EUV 노광으로 정밀하게 깎아냅니다.",
+      elecParams: "패드 간 절연거리 확보 · 정렬 오차(Overlay) < 1.5nm (머리카락 굵기의 5만분의 1)",
+      material: "텅스텐(W) / TiN 금속 + 층간 절연막",
+      process: "금속 증착 → EUV 초미세 노광 → 식각 → 빈틈 절연막 채움 및 평탄화",
+      defect: "옆 패드와 붙어버리면(LP Bridge) 물탱크 2개가 합선돼 두 셀의 데이터가 똑같이 섞여버립니다.",
+      desc: "좁은 SNC2 간격을 벌집형 커패시터 배열로 넓혀주는 금속 받침판입니다."
     },
     sn: {
       kicker: "STEP 6 · CAPACITOR",
-      short: "SN (커패시터 전극)",
+      short: "SN (물탱크 본체 · 1C)",
       title: "SN (스토리지 노드 하부 전극)",
-      sub: "1C 전하 저장 전극 (AR > 60:1)",
+      sub: "전하(0/1) 저장 초고종횡비 기둥 (AR > 60:1)",
       circuitNode: "n-cap",
       layerKey: "sn",
-      circuitRole: "1T1C에서 '0과 1(전하 유무)'을 실제로 담는 그릇입니다. 저장 전압 VDD(Logic 1) 또는 0V(Logic 0)를 유지하며, 정전용량 Cs가 클수록 센싱 전압차(ΔV)가 커지고 Soft Error(알파선)와 Refresh 손실에 강해집니다.",
-      elecParams: "Cs = ε₀·k·A / d (>10 fF/cell) · Soft Error 내성 ↑",
-      material: "ALD TiN (초박막 전도성 전극)",
-      process: "Mold Oxide Depo → HARC Etch → ALD TiN → Wet Dip-out",
-      defect: "SN Leaning (쓰러짐), Bridge, HARC Twisting/Bowing",
-      desc: "좁은 셀 면적에서 표면적(A)을 극대화하려 매우 높게 세운 원통/기둥입니다."
+      analogy: "좁은 아파트 한 평 땅에 물을 최대한 많이 담으려고, 바닥 넓이는 그대로 둔 채 하늘로 **60층짜리 초고층 원통 물탱크**를 세운 것과 같습니다(높이÷지름 비율 = 60:1 이상). 기계적으로 바람·장력에 쓰러지기 직전의 극한 구조물입니다.",
+      circuitRole: "1T1C에서 ‘1C(데이터 그릇)’입니다. 전자가 가득 차면 1, 비면 0으로 기억합니다. 칩이 작아지면 바닥 면적(A)이 줄어들어 물탱크 용량(Cs)도 줄기 때문에, 용량을 지키려고 기둥을 하늘 높이 세우고 외벽을 얇은 고유전막(ZAZ)으로 감쌉니다. 용량 Cs가 커야 읽기 신호(ΔV)가 뚜렷하고 방사선 등 노이즈(Soft Error)에도 데이터가 안 날아갑니다.",
+      elecParams: "용량 Cs = ε₀·k·면적(A) ÷ 두께(d) > 10 fF(펨토패럿) · 높을수록(A↑) 유리",
+      material: "ALD TiN (원자 한 층씩 얇게 바른 초박막 전도성 금속 껍데기)",
+      process: "임시 거푸집(Mold 산화막) 높게 쌓기 → 60:1 수직 드릴 식각(HARC) → 내부 TiN 코팅 → 거푸집 녹여내기(Wet Dip-out)",
+      defect: "거푸집을 녹여 말릴 때 물의 표면장력 때문에 기둥끼리 휘어 붙는 ‘쓰러짐(Leaning/Bridge)’이 DRAM 최대 수율 불량입니다.",
+      desc: "실제 0과 1의 전하를 저장하는 초고층 원통/기둥 하부 전극입니다."
     },
     sup: {
       kicker: "STEP 6 · CAPACITOR SUPPORT",
-      short: "Supporter (지지망)",
-      title: "Supporter Mesh (지지대)",
+      short: "Supporter (3단 철골 버팀망)",
+      title: "Supporter Mesh (하/중/상 3단 지지대)",
       sub: "Multi-Tier SiN Mechanical Support",
       circuitNode: "n-cap",
       layerKey: "sup",
-      circuitRole: "직접 전류가 흐르는 회로 소자는 아니지만, 높은 SN 기둥이 서로 닿아 생기는 Storage-to-Storage Short(셀 간 단락)를 물리적으로 막아 커패시터 어레이의 전기적 독립성을 지키는 핵심 구조물입니다.",
-      elecParams: "Cell-to-Cell Short = 0 · Dip-out 건전성 · 기계적 강성",
-      material: "SiN / SiCN",
-      process: "Mold 중간층 삽입 → Hole Open → Dip-out 후 유지",
-      defect: "Supporter Crack, Strip Residue → Leaning 유발",
-      desc: "Wet Dip-out 건조 시 표면장력으로 SN 기둥이 쓰러지는 현상을 방지합니다."
+      analogy: "60층짜리 얇은 기둥들이 바람(세정액 표면장력)에 도미노처럼 쓰러지지 않도록, **20층·40층·55층마다 콘크리트 슬래브(수평 버팀망)로 단단히 묶어놓은 건축 구조 브레이싱**입니다.",
+      circuitRole: "직접 전류를 흘리는 전기 부품은 아니지만, 만약 기둥 2개가 쓰러져 서로 닿으면(Short) 두 물탱크의 물이 섞여 버립니다. 그래서 3단 지지망이 기둥 간 물리적·전기적 독립성을 끝까지 지켜줍니다.",
+      elecParams: "셀 간 기둥 충돌(Short) = 0 · 기계적 좌굴(Buckling) 강성 확보",
+      material: "SiN / SiCN (세정액에 녹지 않는 단단한 질화규소 격자망)",
+      process: "거푸집(Mold) 쌓을 때 중간중간 SiN 층 삽입 → 나중에 구멍을 뚫어 거푸집만 녹여냄",
+      defect: "지지망에 미세 균열(Crack)이 가거나 얇게 깎이면 거푸집 제거 후 여러 기둥이 무더기로 쓰러집니다.",
+      desc: "거푸집 제거 시 높은 SN 기둥이 쓰러지지 않게 묶어주는 3단 버팀망입니다."
     },
     hkp: {
       kicker: "STEP 6 · CAPACITOR DIELECTRIC",
-      short: "ZAZ 유전막 · Plate",
+      short: "ZAZ 막 · 공통 뚜껑(Plate)",
       title: "High-k ZAZ & Top Plate (유전막 · 상부 전극)",
-      sub: "ZrO₂/Al₂O₃/ZrO₂ + 공통 상부 전극",
+      sub: "ZrO₂/Al₂O₃/ZrO₂ 나노 절연막 + 공통 상부 전극",
       circuitNode: "n-plate",
       layerKey: "sup",
-      circuitRole: "ZAZ는 낮은 누설전류(I_leak)와 높은 유전율(k)을 동시에 만족시키는 커패시터 절연막입니다. Top Plate는 모든 셀의 상부 전극을 묶어 통상 VDD/2(V_CP) 고정전압을 인가함으로써 유전막에 걸리는 전기적 스트레스를 절반으로 줄여 수명(TDDB)을 극대화합니다.",
-      elecParams: "EOT < 0.5nm · V_CP = VDD/2 · I_leak ↓ · TDDB 10년+",
-      material: "ALD ZAZ (High-k) + TiN/SiGe Plate",
-      process: "ALD ZAZ → Annealing → ALD TiN / SiGe Plate Fill",
-      defect: "Leakage Current (I_leak), TDDB 신뢰성, EOT 증가",
-      desc: "SN 외벽을 감싼 나노 두께 고유전막과 공통 상부 전극입니다."
+      analogy: "물탱크(SN) 바깥벽을 **물 한 방울 안 새면서 에너지는 엄청 많이 담는 초박막 특수 고무막(ZAZ)**으로 감싼 뒤, 수억 개 물탱크 전체 위를 **하나의 거대한 금속 지붕(Top Plate)**으로 한꺼번에 덮어씌운 모습입니다.",
+      circuitRole: "커패시터는 ‘전도판(SN) – 절연막(ZAZ) – 전도판(Plate)’ 샌드위치입니다. ZAZ는 일반 유리막(SiO₂)보다 전기 저장 능력(유전율 k)이 훨씬 높아 두께가 얇아도 누설 없이 큰 용량(Cs)을 냅니다. Top Plate 전체에 딱 절반 전압(VDD/2 = V_CP)을 걸어두면, 0V일 때와 1V일 때 양쪽 모두 막이 받는 최대 압력차가 절반으로 줄어 10년 이상 수명(TDDB)이 보장됩니다.",
+      elecParams: "EOT < 0.5nm(유리막으로 환산한 초박막 두께) · V_CP = VDD/2(막 스트레스 절반 감소)",
+      material: "ALD ZAZ(지르코니아/알루미나 3층 샌드위치) + TiN/SiGe 공통 상부 금속",
+      process: "원자층 증착(ALD)으로 ZAZ 코팅 → 열처리(결정화) → 빈 공간 전체에 Plate 금속 채우기",
+      defect: "막에 미세 결함이 생기면 누설전류(I_leak)가 커지거나, 오래 쓰다 절연이 뚫려(TDDB 파손) 셀이 사망합니다.",
+      desc: "SN 외벽을 감싼 고유전율 3층 막과 모든 셀을 덮는 공통 상부 전극입니다."
     },
     mlc: {
       kicker: "STEP 7 · BEOL CONTACT & METAL",
-      short: "MLC · M0~M2 배선",
+      short: "MLC · M0~M2 (송전망)",
       title: "MLC · M0 · M1 · M2 (금속 배선)",
-      sub: "Global Power / Signal Interconnect",
+      sub: "외부 전원·신호를 연결하는 상부 도로망",
       circuitNode: "n-beol",
       layerKey: "mlc",
-      circuitRole: "공통 Plate 전극(V_CP)과 주변 회로(Sense Amp, Row/Column Decoder, I/O 드라이버)에 전원·클럭·데이터 신호를 공급합니다. RC 지연을 줄이고 IR Drop(전압 강하)과 Electromigration을 최소화해야 고속 동작이 가능합니다.",
-      elecParams: "RC Delay ↓ · IR Drop ↓ · EM 수명 · M1/M2 Cu Low-R",
-      material: "W (MLC/M0) + Cu (M1/M2 Dual Damascene) + Low-k IMD",
-      process: "Via/Trench Etch → Barrier/Seed → ECP → Cu CMP",
-      defect: "RC Delay, Electromigration(EM), Cu Dishing/Void",
+      analogy: "건물 옥상 위의 ‘고압 송전선과 고속도로’입니다. 아래 층의 셀과 주변 제어실(Sense Amp·디코더)에 전기를 공급하고 외부 CPU/GPU와 데이터를 주고받는 최종 다층 배선입니다.",
+      circuitRole: "하부 배선(M0)은 저항이 준수하고 열에 강한 텅스텐(W), 상부 굵은 도로(M1/M2)는 전기가 가장 잘 통하는 구리(Cu)를 씁니다. 전기가 가며 압력이 떨어지는 현상(IR Drop)과 배선이 느려지는 현상(RC Delay)을 최소화해야 고속 DDR5/HBM 동작이 가능합니다.",
+      elecParams: "RC 지연(신호 느려짐) ↓ · 전압 강하(IR Drop) ↓ · 전자 바람에 금속이 밀리는 EM 수명 확보",
+      material: "W(MLC/M0) + Cu(M1/M2 구리 배선) + Low-k(간섭 적은 절연재)",
+      process: "홈/구멍 파기 → 구리 확산 방지벽(TaN) → 전해 도금(ECP) → 표면 연마(Cu CMP)",
+      defect: "구리 내부 빈 구멍(Void), 연마 과다(Dishing), 고전류 장시간 사용 시 금속이 깎여 끊어짐(EM).",
       desc: "셀 어레이와 칩 외부를 연결하는 BEOL 다층 금속 배선입니다."
     }
   };
@@ -1063,16 +1090,17 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       r.classList.toggle("selected", r.dataset.layer === info.layerKey);
     });
 
-    // 4. Populate full circuit + engineering inspector
+    // 4. Populate full analogy + circuit + engineering inspector
     document.getElementById("ins-kicker").textContent = info.kicker;
     document.getElementById("ins-title").textContent = info.title;
     document.getElementById("ins-sub").textContent = info.sub;
     document.getElementById("ins-body").innerHTML =
-      `<div class="ins-circuit-box"><b>⚡ 회로적 역할 · 동작 원리</b><br/>${info.circuitRole}</div>` +
+      `<div class="ins-analogy-box"><b>🔧 기계·생활 비유로 한 번에 이해하기</b><br/>${info.analogy}</div>` +
+      `<div class="ins-circuit-box"><b>⚡ 회로에서 무슨 일을 하나요?</b><br/>${info.circuitRole}</div>` +
       `<div class="ins-param-box">📊 ${info.elecParams}</div>` +
-      `<div class="ins-row"><b>주요 소재</b> · ${info.material}</div>` +
-      `<div class="ins-row"><b>핵심 단위공정</b><br/>${info.process}</div>` +
-      `<div class="ins-row"><b>주요 불량/리스크</b><br/><span class="ins-defect">${info.defect}</span></div>`;
+      `<div class="ins-row"><b>🧱 주요 소재</b> · ${info.material}</div>` +
+      `<div class="ins-row"><b>⚙️ 어떻게 만드나요? (공정)</b><br/>${info.process}</div>` +
+      `<div class="ins-row"><b>⚠️ 왜 불량이 나나요?</b><br/><span class="ins-defect">${info.defect}</span></div>`;
   }
 
   // Raycaster hover tooltip + click-to-inspect

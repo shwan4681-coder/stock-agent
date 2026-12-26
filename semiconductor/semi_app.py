@@ -9,12 +9,12 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import semiconductor.dram_3d_viewer as _dram_3d_mod
-if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s4_1c_bcat_buried_gate":
+if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s5_mech_friendly_explain":
     importlib.reload(_dram_3d_mod)
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s2_dram_snc12_roadmap":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s3_mech_friendly_flow":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
@@ -26,7 +26,7 @@ from semiconductor.process_flow import (
 )
 
 import semiconductor.semi_news as _semi_news_mod
-if getattr(_semi_news_mod, "SEMI_NEWS_REV", "") != "s1_semi_news_v1":
+if getattr(_semi_news_mod, "SEMI_NEWS_REV", "") != "s2_mech_friendly_trends":
     importlib.reload(_semi_news_mod)
 from semiconductor.semi_news import (
     fetch_semi_trend_news,
@@ -49,7 +49,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s5_semi_lab_v5"
+SEMI_APP_REV = "s6_mech_friendly_lab"
 
 
 def render_semiconductor_app() -> None:
@@ -98,20 +98,47 @@ def render_semiconductor_app() -> None:
         )
         components.html(build_dram_3d_cad_html(height_px=760), height=770, scrolling=False)
 
-        with st.expander("💡 3D 구조 읽는 법 (6F² BCAT 1T1C 셀 기준)", expanded=False):
+        with st.expander("🎓 3분 만에 이해하는 DRAM 원리 (기계공학·물탱크 비유 입문 가이드)", expanded=False):
             st.markdown(
-                "- **대각선 파란 블록 (`Saddle-Fin ACT`)**: 최신 Buried Gate 트렌치로 상부가 좌(`SNC1`)·중(`BLC`)·우(`SNC1`) 3개 `n+` 영역으로 나뉘고, 하부 `p-Body`가 U자 채널을 이룹니다.\n"
-                "- **노란 4층 매립 바 (`BG / Dual-WF BCAT`)**: 기판 표면 아래 100% 매립된 워드라인 — `Gate Ox` + 하부 `W/Mo` + 상부 `Low-GIDL Poly` + `Flush SiN Cap` 구조이며, **`BG 확대`** 버튼으로 바로 들여다볼 수 있습니다.\n"
-                "- **빨간 라인 (`BL`) + 시안 `Air-Gap Spacer`**: `BG(WL)`과 **90° 직교**로 달리며 `BLC`를 통해 셀 전하를 Sense Amp로 전달합니다.\n"
-                "- **보라 2단 기둥·육각 패드 (`SNC1 / SNC2 / LP`)**: 하부 `SNC1`(Poly-Si/SiP 저손상 접합) → 오믹 계면(`TiSi₂/TiN`) → 상부 `SNC2`(W/Mo SAC) 분할 콘택으로 누설과 저항을 동시에 잡고 `LP`로 벌집형 SN을 정렬합니다.\n"
-                "- **초록 기둥 (`SN`) + 시안 껍질 (`ZAZ`) + `3단 Supporter Mesh`**: 실제 전하(0/1)를 저장하는 고종횡비(AR 60:1+) 커패시터와 하/중/상 3단 지지망입니다.\n"
-                "- **주황 배선 (`MLC / M0 / M1 / M2`)**: Plate 전극과 주변 회로를 외부 I/O 패드까지 연결하는 BEOL 다층 배선입니다."
+                "#### 1️⃣ 전기 용어 ↔ 기계/유체 1:1 번역표\n"
+                "| 전기/반도체 용어 | 기계·유체 비유 | 쉬운 설명 |\n"
+                "| :--- | :--- | :--- |\n"
+                "| **전압 (`V`, `VDD`, `V_PP`)** | **수압 (압력)** | 전자를 밀어내는 힘. 높을수록 세게 밀고, 음전압(`-`)은 당겨서 잠금 |\n"
+                "| **전류 (`I`)** | **유량 (물의 흐름)** | 단위 시간당 흘러가는 전하의 양 |\n"
+                "| **저항 (`R`)** | **배관 마찰 손실** | 선이 가늘거나 이음새가 거칠면 저항↑ → 신호 지연·발열 |\n"
+                "| **커패시터 (`1C`, `SN`)** | **물탱크** | 물(전하)이 가득 차면 `1`, 비면 `0`으로 기억하는 그릇 |\n"
+                "| **트랜지스터 (`1T`, `ACT`)** | **수동 개폐 밸브** | 신호가 올 때만 물탱크 입구를 열어주는 스위치 |\n"
+                "| **누설전류 (`I_off`, `GIDL`)** | **잠근 밸브 틈새 누수** | 밸브를 잠가도 미세하게 새는 물 → 빨리 새면 데이터 증발 |\n"
+                "| **기생용량 (`C_BL`, `C_WL-BL`)** | **배관 속 쓸데없는 물 부피** | 배관이 머금는 불필요한 용량 → 클수록 물탱크 수위 신호가 묻힘 |\n\n"
+                "#### 2️⃣ DRAM이 `읽고 · 쓰고 · 유지`하는 3단계\n"
+                "- **쓰기 (Write)**: 밸브 손잡이(`BG`)를 돌리고, 수도관(`BL`)으로 물을 가득 넣으면(`1`) 또는 빼면(`0`) 물탱크(`SN`)에 저장됩니다.\n"
+                "- **읽기 (Read)**: 수도관(`BL`)을 절반 수압(`VDD/2`)으로 맞춘 뒤 밸브(`BG`)를 열면, 물탱크 물이 퍼지며 수위가 아주 살짝 변합니다(`ΔV`). 끝단의 정밀 압력계(`Sense Amp`)가 이 미세 변화를 키워 `1`인지 `0`인지 읽습니다.\n"
+                "- **재충전 (Refresh, `tREF`)**: 아무리 잘 잠가도 나노 밸브는 틈새로 물이 샙니다. 그래서 0.03~0.06초(`32~64ms`)마다 물탱크를 읽고 다시 채워줍니다. *(전원을 끄면 물이 다 빠져 지워지는 ‘휘발성 메모리’)*\n\n"
+                "#### 3️⃣ 3D 뷰어 색깔별 부품 안내\n"
+                "- **회색 바닥 (`SUB`)**: 전체 기초 지반(음압 `V_BB`로 누수 억제)\n"
+                "- **파란 U자 블록 (`Saddle-Fin ACT`)**: 밸브 본체 (좌 `SNC1` · 중 `BLC` · 우 `SNC1` 3분할)\n"
+                "- **노란 4층 매립 바 (`BG / Dual-WF BCAT`)**: 땅속에 묻힌 밸브 손잡이 — **`BG 확대`** 버튼으로 바로 확인 가능\n"
+                "- **빨간 배관 (`BL`) + 시안 공기층 (`Air-Gap`)**: 메인 수도관과 간섭 차단 단열층\n"
+                "- **보라 2단 기둥 (`SNC1 → SNC2 → LP`)**: 완충관(`Poly/SiP`) → 금속관(`W/Mo`) → 벌집 받침판\n"
+                "- **초록 60층 기둥 (`SN`) + 시안 막 (`ZAZ`) + `3단 Supporter`**: 물탱크, 특수 방수막, 철골 버팀망\n"
+                "- **주황 배선 (`MLC / M0 / M1 / M2`)**: 옥상 전력·신호 송전망"
             )
 
     # ==========================================================================
     # TAB 2: DRAM Process Flow, Defect Matrix & Glossary
     # ==========================================================================
     elif active_tab == "⚙️ DRAM Process Flow":
+        st.markdown(
+            """
+            <div class="glass-card" style="padding:13px 16px; margin:6px 0 10px 0; background:rgba(29,78,216,0.04); border:1px solid rgba(29,78,216,0.16);">
+              <div style="font-size:0.84rem; font-weight:800; color:#1e40af; margin-bottom:4px;">🏗️ 건물 짓기로 이해하는 DRAM 전체 공정 큰 그림</div>
+              <div style="font-size:0.78rem; color:#292524; line-height:1.55;">
+                <b>FEOL</b>(땅 파서 기초·방수벽·밸브 설치) → <b>MOL</b>(수도관·2단 연결 파이프 설치) → <b>CAP</b>(60층 초고층 물탱크+3단 버팀망) → <b>BEOL</b>(옥상 송전망 마감) → <b>PKG/HBM</b>(칩 8~16장을 아파트처럼 쌓고 고속 엘리베이터 TSV 연결)
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         st.markdown(render_process_pipeline_strip_html(), unsafe_allow_html=True)
 
         fc1, fc2 = st.columns([2.2, 1.4], gap="small")
