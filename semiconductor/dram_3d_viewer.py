@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-VIEWER_3D_REV = "s7_fullscreen_nit_poly"
+VIEWER_3D_REV = "s8_skhynix_terms"
 
 
 def build_dram_3d_cad_html(height_px: int = 760) -> str:
@@ -12,7 +12,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>6F² BCAT DRAM 3D CAD Viewer</title>
+<title>SK하이닉스 1cnm 6F² DRAM (BG) 3D CAD Viewer</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -228,7 +228,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 <!-- Top Camera Preset Bar -->
 <div class="hud-top">
   <div class="hud-group">
-    <span class="hud-brand">1c nm 6F² BCAT · Buried Gate CAD</span>
+    <span class="hud-brand">SK하이닉스 1cnm 6F² · BG DRAM CAD</span>
     <button class="btn active" data-cam="iso">등각(ISO)</button>
     <button class="btn" data-cam="top">평면(6F²)</button>
     <button class="btn" data-cam="front">WL 단면</button>
@@ -294,28 +294,28 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       <!-- BEOL / Plate Supply -->
       <g class="c-node" id="n-beol" data-part="mlc">
         <rect class="hl-bg" x="198" y="6" width="52" height="22" rx="4" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="1.2"/>
-        <text x="224" y="16" text-anchor="middle" fill="#fdba74" font-size="7.5" font-weight="800">MLC·M0~2</text>
+        <text x="224" y="16" text-anchor="middle" fill="#fdba74" font-size="7.1" font-weight="800">MLC·M0·MLM</text>
         <text x="224" y="24" text-anchor="middle" fill="#cbd5e1" font-size="6.2">V_CP / I/O</text>
         <line class="hl-stroke" x1="224" y1="28" x2="224" y2="48" stroke="#f97316" stroke-width="1.8"/>
       </g>
 
-      <!-- Bit Line (BL) + separate BLC (DC) -->
+      <!-- GBL (Cell Bit Line) + BLC (Bit Line Contact) -->
       <g class="c-node" id="n-bl" data-part="bl">
         <rect class="hl-bg" x="4" y="42" width="36" height="22" rx="4" fill="rgba(239,68,68,0.18)" stroke="#ef4444" stroke-width="1.2"/>
         <text x="22" y="51" text-anchor="middle" fill="#fca5a5" font-size="7" font-weight="800">Sense</text>
         <text x="22" y="60" text-anchor="middle" fill="#fca5a5" font-size="6.6" font-weight="700">Amp</text>
         <line class="hl-stroke" x1="40" y1="53" x2="72" y2="53" stroke="#ef4444" stroke-width="2.2"/>
-        <text x="55" y="47" text-anchor="middle" fill="#f87171" font-size="7.4" font-weight="800">BL</text>
+        <text x="55" y="47" text-anchor="middle" fill="#f87171" font-size="6.6" font-weight="800">GBL(BL)</text>
       </g>
       <g class="c-node" id="n-blc" data-part="blc">
         <circle class="hl-fill" cx="74" cy="53" r="4" fill="#fb7185" stroke="#fff" stroke-width="0.7"/>
         <text x="72" y="66" text-anchor="middle" fill="#fda4af" font-size="6.1" font-weight="800">BLC</text>
       </g>
 
-      <!-- Word Line / Buried Gate (BG · Dual-WF BCAT recessed trench) -->
+      <!-- Buried Gate (BG · WL recessed trench) -->
       <g class="c-node" id="n-wl" data-part="bg">
         <rect class="hl-bg" x="75" y="4" width="58" height="16" rx="4" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.1"/>
-        <text x="104" y="14.5" text-anchor="middle" fill="#fcd34d" font-size="6.9" font-weight="800">BG (매립 WL)</text>
+        <text x="104" y="14.5" text-anchor="middle" fill="#fcd34d" font-size="6.9" font-weight="800">BG (WL)</text>
         <line class="hl-stroke" x1="104" y1="20" x2="104" y2="39" stroke="#f59e0b" stroke-width="2.0"/>
         <path class="hl-stroke" d="M 91 34 L 91 42 L 117 42 L 117 34" fill="none" stroke="#f59e0b" stroke-width="2.4"/>
       </g>
@@ -339,29 +339,29 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       <g class="c-node" id="n-snc2" data-part="snc2">
         <line class="hl-stroke" x1="140" y1="53" x2="162" y2="53" stroke="#c084fc" stroke-width="2.4"/>
         <circle class="hl-fill" cx="149" cy="53" r="3.4" fill="#c084fc"/>
-        <text x="149" y="66" text-anchor="middle" fill="#e9d5ff" font-size="5.9" font-weight="800">SNC2·LP</text>
+        <text x="149" y="66" text-anchor="middle" fill="#e9d5ff" font-size="5.6" font-weight="800">SNC2·SNLP</text>
       </g>
 
-      <!-- Capacitor SN + ZAZ -->
+      <!-- Capacitor SN + Diel(ZAZ) -->
       <g class="c-node" id="n-cap" data-part="sn">
         <line class="hl-stroke" x1="162" y1="36" x2="162" y2="70" stroke="#10b981" stroke-width="3.2"/>
         <line class="hl-stroke" x1="170" y1="36" x2="170" y2="70" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="3,2"/>
-        <text x="166" y="81" text-anchor="middle" fill="#6ee7b7" font-size="7.1" font-weight="800">1C (SN·ZAZ)</text>
+        <text x="166" y="81" text-anchor="middle" fill="#6ee7b7" font-size="6.6" font-weight="800">1C (SN·Diel)</text>
       </g>
 
-      <!-- Top Plate Electrode -->
+      <!-- Top PL (Plate) Electrode -->
       <g class="c-node" id="n-plate" data-part="plate">
         <line class="hl-stroke" x1="178" y1="36" x2="178" y2="70" stroke="#34d399" stroke-width="3.2"/>
         <line class="hl-stroke" x1="178" y1="53" x2="224" y2="53" stroke="#34d399" stroke-width="2"/>
         <line class="hl-stroke" x1="224" y1="48" x2="224" y2="53" stroke="#34d399" stroke-width="2"/>
-        <text x="206" y="65" text-anchor="middle" fill="#6ee7b7" font-size="6.5" font-weight="700">Plate</text>
+        <text x="205" y="65" text-anchor="middle" fill="#6ee7b7" font-size="6.2" font-weight="700">PL(Plate)</text>
       </g>
 
-      <!-- ISO / STI Isolation -->
+      <!-- ISO Isolation -->
       <g class="c-node" id="n-iso" data-part="iso">
         <rect class="hl-bg" x="12" y="92" width="76" height="24" rx="4" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="3,2"/>
-        <text x="50" y="103" text-anchor="middle" fill="#7dd3fc" font-size="7" font-weight="800">ISO / STI</text>
-        <text x="50" y="112" text-anchor="middle" fill="#94a3b8" font-size="6">인접 셀 절연</text>
+        <text x="50" y="103" text-anchor="middle" fill="#7dd3fc" font-size="7" font-weight="800">ISO</text>
+        <text x="50" y="112" text-anchor="middle" fill="#94a3b8" font-size="6">소자분리막</text>
       </g>
 
       <!-- P-Sub Body Bias -->
@@ -398,7 +398,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 <!-- Bottom Hint Bar -->
 <div class="hud-bottom">
   <div class="hint-pill">🖱 좌드래그: 회전 · 휠: 확대/축소 · 우드래그: 이동 · 클릭: 3D ↔ 1T1C 회로 설명 연동</div>
-  <div class="hint-pill" id="fps-pill">WebGL CAD · 6F² DRAM (ISO · BG · BL · SNC · LP · SN · MLC)</div>
+  <div class="hint-pill" id="fps-pill">WebGL CAD · SK하이닉스 DRAM (ISO · BG · BLC · GBL · SNC · SNLP · SN · PL · MLC · MLM)</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -473,10 +473,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "모든 DRAM 셀이 올라가는 단결정 실리콘 바닥 웨이퍼입니다."
     },
     iso: {
-      kicker: "STEP 2 · FEOL ISOLATION",
-      short: "ISO / STI (방수 격벽)",
-      title: "ISO / STI (소자 분리막)",
-      sub: "Shallow Trench Isolation · 산화막 절연 벽",
+      kicker: "STEP 2 · ISO (ISOLATION)",
+      short: "ISO (소자분리막)",
+      title: "ISO (소자분리막)",
+      sub: "Isolation · Active 구획 격벽 (타사 STI)",
       circuitNode: "n-iso",
       layerKey: "iso",
       analogy: "옆집 배관과 물이 섞이지 않게 땅을 파고 콘크리트 방수벽을 세운 것과 같습니다. 벽 두께는 나노미터급으로 얇지만, 옆 셀과의 간섭을 완벽히 막아야 합니다.",
@@ -499,15 +499,15 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       circuitRole: "1T1C에서 ‘1T(트랜지스터=스위치 밸브)’ 역할을 합니다. 중앙(Source)과 양끝(Drain)은 평소 전류가 못 흐르다가, 매립 게이트(BG)에 (+)전압을 걸면 하부 U자 실리콘 길(Channel)에 ‘전자 고속도로’가 열려 수도관(BL)과 물탱크(SN) 사이로 전하가 이동합니다. 6F² 구조라 한 섬에 셀 2개가 같이 삽니다.",
       elecParams: "켜졌을 때 유량(I_on) ↑ = 빠른 읽기/쓰기 · 잠갔을 때 누수(I_off) < 1fA(1조분의 1A 이하)",
       material: "불순물 도핑 실리콘(하부 p-Body U자 통로 + 상부 3분할 n+ 접합)",
-      process: "SADP/SAQP(그림자 스페이서로 더 촘촘하게 그리는 멀티 패터닝) → 대각선 섬 절단 → 이온 주입",
+      process: "SPT (Spacer Patterning · SADP/SAQP) → 대각선 섬 절단 → 이온 주입",
       defect: "실리콘 섬이 너무 가늘게 끊기거나(Pinch) 옆 섬과 붙으면(Bridge) 밸브가 아예 안 열리거나 항상 열린 채 고장 납니다.",
       desc: "Buried Gate 트렌치로 U자 채널이 형성된 최신 1b/1c nm Active 섬입니다."
     },
     bg: {
-      kicker: "STEP 3 · FEOL BURIED GATE",
-      short: "BG (매립 밸브 손잡이)",
-      title: "BG / BCAT (1c nm Dual-Work-Function 매립 게이트)",
-      sub: "실리콘 표면 아래 완전 매립 · 4층 복합 게이트",
+      kicker: "STEP 3 · BG (BURIED GATE)",
+      short: "BG (매립 게이트 · WL)",
+      title: "BG (1cnm Dual-WF 매립 게이트 · WL)",
+      sub: "Buried Gate · 실리콘 표면 아래 완전 매립 (타사 BCAT)",
       circuitNode: "n-wl",
       layerKey: "bg",
       analogy: "밸브 손잡이(전기 스위치 선)를 지상에 두지 않고 도로(실리콘) 땅속에 아예 파묻은 ‘지하 매립 배관 밸브’입니다. 지상의 수도관(BL)과 거리가 멀어져 서로 전기적 노이즈 간섭을 주지 않고, 아랫부분은 저항이 낮은 구리급 금속(W/Mo), 윗부분은 누수를 막는 특수 층(Low-GIDL Poly)으로 이중 설계했습니다.",
@@ -520,10 +520,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "Active 실리콘 표면 아래 완전히 매립된 최신 4층 Dual-WF 게이트입니다."
     },
     blc: {
-      kicker: "STEP 4 · MOL CONTACT",
-      short: "BLC (밸브 입구 엘보)",
-      title: "BLC / DC (비트라인 다이렉트 콘택 · BLC1/2)",
-      sub: "밸브 중앙 입구 ↔ 수도관 연결 플러그",
+      kicker: "STEP 4 · BLC (BIT LINE CONTACT)",
+      short: "BLC (비트라인 콘택)",
+      title: "BLC (비트라인 콘택 · BLC1/2)",
+      sub: "Bit Line Contact · ACT 중앙 ↔ GBL 연결 플러그",
       circuitNode: "n-blc",
       layerKey: "blc",
       analogy: "땅속 밸브(ACT 중앙)와 지상의 긴 수도관(BL)을 수직으로 바로 꽂아주는 ‘엘보 피팅(직결 파이프)’입니다. 최신 1b/1c nm에서는 아랫부분은 실리콘과 부드럽게 붙는 재질(BLC1), 윗부분은 흐름이 빠른 금속(BLC2)으로 2단 구성해 손상과 마찰을 모두 줄입니다.",
@@ -536,10 +536,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "Active 중앙과 Bit Line을 수직으로 직결하는 첫 번째 콘택입니다."
     },
     bl: {
-      kicker: "STEP 4 · MOL BIT LINE",
-      short: "BL (긴 수도관)",
-      title: "BL (비트라인 + Air-Gap 스페이서)",
-      sub: "데이터 전달 메인 배관 · W → 차세대 Mo/Ru",
+      kicker: "STEP 4 · GBL (CELL BIT LINE)",
+      short: "GBL/BL (비트라인)",
+      title: "GBL / BL (셀 비트라인 + Air-Gap)",
+      sub: "Cell Bit Line · Peri Gate 통합 모듈 (W → Mo/Ru)",
       circuitNode: "n-bl",
       layerKey: "bl",
       analogy: "아파트 복도처럼 길게 뻗어 수천 개 물탱크(셀)가 같이 연결된 ‘메인 수도관’입니다. 관 양옆에 절연벽 대신 빈 공기층(Air-Gap)을 넣어 옆 수도관과 간섭(진동·전자기 결합)이 생기지 않게 띄워놓습니다.",
@@ -583,9 +583,9 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "SNC1과 랜딩패드(LP)를 저저항 금속으로 잇는 2단 콘택입니다."
     },
     lp: {
-      kicker: "STEP 5 · MOL PAD",
-      short: "LP (징검다리 받침판)",
-      title: "LP (랜딩 패드)",
+      kicker: "STEP 5 · SNLP (LANDING PAD)",
+      short: "SNLP/LP (랜딩 패드)",
+      title: "SNLP / LP (스토리지 노드 랜딩 패드)",
       sub: "벌집(Honeycomb) 배열 재배치 금속 패드",
       circuitNode: "n-snc2",
       layerKey: "lp",
@@ -629,9 +629,9 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "거푸집 제거 시 높은 SN 기둥이 쓰러지지 않게 묶어주는 3단 버팀망입니다."
     },
     zaz: {
-      kicker: "STEP 6 · CAPACITOR DIELECTRIC",
-      short: "ZAZ (고유전 특수 방수막)",
-      title: "ZAZ · High-k 유전막",
+      kicker: "STEP 6 · DIEL (HIGH-K)",
+      short: "Diel/ZAZ (고유전막)",
+      title: "Diel · High-k 유전막 (ZAZ)",
       sub: "ZrO₂ / Al₂O₃ / ZrO₂ 3층 나노 절연 샌드위치",
       circuitNode: "n-cap",
       layerKey: "zaz",
@@ -644,9 +644,9 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "SN 외벽을 감싼 나노 두께 고유전율 3층 절연막입니다."
     },
     plate: {
-      kicker: "STEP 6 · CAPACITOR TOP ELECTRODE",
-      short: "Plate (공통 지붕 전극)",
-      title: "Plate · 상부 공통 전극",
+      kicker: "STEP 6 · PL (CAP TOP ELECTRODE)",
+      short: "PL/Plate (상부 공통전극)",
+      title: "PL · Plate (상부 공통전극)",
       sub: "Top Common Plate Electrode (V_CP = VDD/2)",
       circuitNode: "n-plate",
       layerKey: "plate",
@@ -660,10 +660,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "모든 SN 커패시터 위를 하나로 덮는 공통 상부 전극입니다."
     },
     mlc: {
-      kicker: "STEP 7 · BEOL CONTACT",
-      short: "MLC (금속 콘택 플러그)",
-      title: "MLC · 금속 라인 콘택",
-      sub: "Plate / 주변회로 ↔ M0 연결 수직 전선",
+      kicker: "STEP 7 · MLC / M0C CONTACT",
+      short: "MLC/M0C (금속 콘택)",
+      title: "MLC / M0C · 금속 라인 콘택",
+      sub: "PL / Peri ↔ M0 연결 수직 콘택",
       circuitNode: "n-beol",
       layerKey: "mlc",
       analogy: "옥상 발전실(M0 배선)에서 아래층 금속 지붕(Plate)과 제어실로 내려보내는 굵은 수직 케이블입니다.",
@@ -690,10 +690,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "MLC를 받아 1차 연결하는 하부 텅스텐 배선층입니다."
     },
     m1: {
-      kicker: "STEP 7 · BEOL METAL 1",
-      short: "M1 (중간 구리 배선)",
-      title: "M1 · 중간 구리 배선",
-      sub: "Dual Damascene Copper Routing",
+      kicker: "STEP 7 · MLM (METAL 1)",
+      short: "M1 (MLM 1차 배선)",
+      title: "M1 · MLM 1차 구리 배선",
+      sub: "Multi-Layer Metal · Dual Damascene Cu",
       circuitNode: "n-beol",
       layerKey: "m1",
       analogy: "단지 안 도로(M0)를 받아 구역을 가로질러 빠르게 연결하는 ‘왕복 4차선 간선도로’입니다. 구리(Cu)라 전기가 훨씬 시원하게 흐릅니다.",
@@ -705,10 +705,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "V0를 거쳐 고속 신호를 전달하는 중간 구리 배선층입니다."
     },
     m2: {
-      kicker: "STEP 7 · BEOL METAL 2",
-      short: "M2 (상부 구리 전원선)",
-      title: "M2 · 상부 구리 전원 버스",
-      sub: "Global Power / Clock Bus",
+      kicker: "STEP 7 · MLM (METAL 2)",
+      short: "M2 (MLM 상부 전원선)",
+      title: "M2 · MLM 상부 구리 전원 버스",
+      sub: "Multi-Layer Metal · Global Power / Clock",
       circuitNode: "n-beol",
       layerKey: "m2",
       analogy: "옥상 맨 위에 깔린 ‘고압 메인 송전선(고속도로 본선)’입니다. 선이 가장 굵어 전압 손실 없이 칩 전체에 전기를 공급합니다.",
@@ -781,23 +781,23 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   }
 
   const layers = [
-    { key: "sub",   name: "SUB · Si 기판",        color: "#475569", step: 1, explodeY: -1.80, defaultPart: "sub",   ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "iso",   name: "ISO · STI 절연막",     color: "#38bdf8", step: 2, explodeY: -1.00, defaultPart: "iso",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "act",   name: "ACT · Saddle-Fin 활성",color: "#2563eb", step: 2, explodeY: -0.50, defaultPart: "act",   ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "bg",    name: "BG · 매립 게이트",     color: "#f59e0b", step: 3, explodeY:  0.35, defaultPart: "bg",    ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
-    { key: "blc",   name: "BLC · 비트라인 콘택",  color: "#fb7185", step: 4, explodeY:  1.15, defaultPart: "blc",   ftags: ["poly"],       group: new THREE.Group(), visible: true },
-    { key: "bl",    name: "BL · 비트라인",        color: "#ef4444", step: 4, explodeY:  1.85, defaultPart: "bl",    ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "snc1",  name: "SNC1 · 하부 콘택",     color: "#7c3aed", step: 5, explodeY:  2.55, defaultPart: "snc1",  ftags: ["poly"],       group: new THREE.Group(), visible: true },
-    { key: "snc2",  name: "SNC2 · 상부 콘택",     color: "#a855f7", step: 5, explodeY:  3.25, defaultPart: "snc2",  ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "lp",    name: "LP · 랜딩 패드",       color: "#d8b4fe", step: 5, explodeY:  3.95, defaultPart: "lp",    ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "sn",    name: "SN · 하부 전극",       color: "#10b981", step: 6, explodeY:  4.85, defaultPart: "sn",    ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "zaz",   name: "ZAZ · High-k 유전막",  color: "#22d3ee", step: 6, explodeY:  5.35, defaultPart: "zaz",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "sub",   name: "SUB · P-Si 기판",       color: "#475569", step: 1, explodeY: -1.80, defaultPart: "sub",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "iso",   name: "ISO · 소자분리막",      color: "#38bdf8", step: 2, explodeY: -1.00, defaultPart: "iso",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "act",   name: "ACT · 6F² Saddle-Fin", color: "#2563eb", step: 2, explodeY: -0.50, defaultPart: "act",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "bg",    name: "BG · 매립 게이트(WL)",  color: "#f59e0b", step: 3, explodeY:  0.35, defaultPart: "bg",    ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
+    { key: "blc",   name: "BLC · 비트라인 콘택",   color: "#fb7185", step: 4, explodeY:  1.15, defaultPart: "blc",   ftags: ["poly"],       group: new THREE.Group(), visible: true },
+    { key: "bl",    name: "GBL(BL) · 셀 비트라인", color: "#ef4444", step: 4, explodeY:  1.85, defaultPart: "bl",    ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "snc1",  name: "SNC1 · 하부 Poly 콘택", color: "#7c3aed", step: 5, explodeY:  2.55, defaultPart: "snc1",  ftags: ["poly"],       group: new THREE.Group(), visible: true },
+    { key: "snc2",  name: "SNC2 · 상부 금속 콘택", color: "#a855f7", step: 5, explodeY:  3.25, defaultPart: "snc2",  ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "lp",    name: "SNLP(LP) · 랜딩 패드",  color: "#d8b4fe", step: 5, explodeY:  3.95, defaultPart: "lp",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "sn",    name: "SN · CAP 하부전극",     color: "#10b981", step: 6, explodeY:  4.85, defaultPart: "sn",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "zaz",   name: "Diel(ZAZ) · 고유전막",  color: "#22d3ee", step: 6, explodeY:  5.35, defaultPart: "zaz",   ftags: [],             group: new THREE.Group(), visible: true },
     { key: "sup",   name: "Supporter · 3단 지지망",color: "#2dd4bf", step: 6, explodeY: 5.85, defaultPart: "sup",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "plate", name: "Plate · 상부 공통 전극",color: "#34d399", step: 6, explodeY: 6.65, defaultPart: "plate", ftags: ["poly"],       group: new THREE.Group(), visible: true },
-    { key: "mlc",   name: "MLC · 금속 콘택",      color: "#94a3b8", step: 7, explodeY:  7.35, defaultPart: "mlc",   ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "m0",    name: "M0 · 텅스텐 배선",     color: "#cbd5e1", step: 7, explodeY:  7.95, defaultPart: "m0",    ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "m1",    name: "M1 · 구리 배선",       color: "#f97316", step: 7, explodeY:  8.55, defaultPart: "m1",    ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "m2",    name: "M2 · 상부 구리 전원선",color: "#fb923c", step: 7, explodeY:  9.15, defaultPart: "m2",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "plate", name: "PL(Plate) · 상부전극",  color: "#34d399", step: 6, explodeY:  6.65, defaultPart: "plate", ftags: ["poly"],       group: new THREE.Group(), visible: true },
+    { key: "mlc",   name: "MLC(M0C) · 금속 콘택",  color: "#94a3b8", step: 7, explodeY:  7.35, defaultPart: "mlc",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "m0",    name: "M0 · 하부 W 배선",      color: "#cbd5e1", step: 7, explodeY:  7.95, defaultPart: "m0",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "m1",    name: "M1 · MLM 구리 배선",    color: "#f97316", step: 7, explodeY:  8.55, defaultPart: "m1",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "m2",    name: "M2 · MLM 상부 전원선",  color: "#fb923c", step: 7, explodeY:  9.15, defaultPart: "m2",    ftags: [],             group: new THREE.Group(), visible: true },
   ];
   const layerMap = {};
   layers.forEach(l => { layerMap[l.key] = l; scene.add(l.group); });
@@ -815,7 +815,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   const isoBox = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(11.2, 1.04, 8.6), isoMat), "iso");
   isoBox.position.set(0, 0.04, 0);
   layerMap.iso.group.add(isoBox);
-  layerMap.iso.group.add(makeLabel("ISO (STI)", -4.3, 0.20, 4.9, "#38bdf8"));
+  layerMap.iso.group.add(makeLabel("ISO", -4.3, 0.20, 4.9, "#38bdf8"));
 
   const actBodyMat = makeMat(0x2563eb, { roughness: 0.42, metalness: 0.28 });
   const actSdMat = makeMat(0x38bdf8, { roughness: 0.30, metalness: 0.38, emissive: 0x0284c7, emissiveIntensity: 0.12 });
@@ -873,7 +873,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       });
     });
   });
-  layerMap.act.group.add(makeLabel("ACT (Saddle-Fin)", -0.9, 0.30, 4.9, "#2563eb"));
+  layerMap.act.group.add(makeLabel("ACT", -0.9, 0.30, 4.9, "#2563eb"));
 
   // 3. 1b/1c nm Dual-Work-Function Buried Gate (BCAT) + Passing WL (PWL), 100% buried below Si Top (+0.58)
   const bgOxMat = makeMat(0xfef08a, { transparent: true, opacity: 0.42, roughness: 0.22, metalness: 0.1 });
@@ -904,7 +904,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     if (isPwl) cap.material = bgCapMat;
     layerMap.bg.group.add(cap);
   });
-  layerMap.bg.group.add(makeLabel("BG (Dual-WF BCAT / PWL)", 3.8, 0.85, 4.9, "#f59e0b"));
+  layerMap.bg.group.add(makeLabel("BG (WL / PWL)", 3.8, 0.85, 4.9, "#f59e0b"));
 
   // 4. BL / BLC + Air-Gap Spacers (k≈1.0 cyan pockets)
   const blcMat = makeMat(0xfb7185, { roughness: 0.28, metalness: 0.72, furnaceTag: "poly" });
@@ -931,7 +931,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       layerMap.bl.group.add(sp);
     });
   });
-  layerMap.bl.group.add(makeLabel("BL (Bit Line)", 4.6, 1.55, 2.0, "#ef4444"));
+  layerMap.bl.group.add(makeLabel("GBL (BL)", 4.6, 1.55, 2.0, "#ef4444"));
 
   // 5. SNC1 (lower Poly-Si/SiP) + Ohmic Interface + SNC2 (upper W/Mo) + LP (each in own layer)
   const snc1Mat = makeMat(0x7c3aed, { roughness: 0.34, metalness: 0.45, furnaceTag: "poly" });
@@ -959,7 +959,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   });
   layerMap.snc1.group.add(makeLabel("SNC1", -4.4, 1.05, 3.0, "#7c3aed"));
   layerMap.snc2.group.add(makeLabel("SNC2", -4.4, 1.85, 3.0, "#a855f7"));
-  layerMap.lp.group.add(makeLabel("LP", -4.4, 2.45, 3.0, "#d8b4fe"));
+  layerMap.lp.group.add(makeLabel("SNLP", -4.4, 2.45, 3.0, "#d8b4fe"));
 
   // 6. SN, ZAZ, Supporter, Plate (each in its own layer)
   const snMat = makeMat(0x10b981, { roughness: 0.22, metalness: 0.82 });
@@ -986,9 +986,9 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   plate.position.set(0, snBaseY + snHeight + 0.24, 0);
   layerMap.plate.group.add(plate);
   layerMap.sn.group.add(makeLabel("SN (TiN)", -4.3, 4.4, 3.6, "#10b981"));
-  layerMap.zaz.group.add(makeLabel("ZAZ (High-k)", -4.3, 5.2, 3.6, "#22d3ee"));
+  layerMap.zaz.group.add(makeLabel("Diel (ZAZ)", -4.3, 5.2, 3.6, "#22d3ee"));
   layerMap.sup.group.add(makeLabel("Supporter (3단)", 3.9, 5.0, 3.5, "#2dd4bf"));
-  layerMap.plate.group.add(makeLabel("Plate", 3.9, 6.85, 3.5, "#34d399"));
+  layerMap.plate.group.add(makeLabel("PL (Plate)", 3.9, 6.85, 3.5, "#34d399"));
 
   // 7. MLC, M0, M1, M2 (each in its own layer)
   const mlcMat = makeMat(0x94a3b8, { roughness: 0.26, metalness: 0.86 });
@@ -1025,8 +1025,8 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   layerMap.m2.group.add(m2);
   layerMap.mlc.group.add(makeLabel("MLC", -4.4, mlcBaseY + 0.55, 2.4, "#94a3b8"));
   layerMap.m0.group.add(makeLabel("M0", -4.4, mlcBaseY + 1.12, 2.4, "#cbd5e1"));
-  layerMap.m1.group.add(makeLabel("M1", 4.1, mlcBaseY + 1.72, 2.4, "#f97316"));
-  layerMap.m2.group.add(makeLabel("M2", 0.0, mlcBaseY + 2.85, 0.0, "#fb923c"));
+  layerMap.m1.group.add(makeLabel("M1 (MLM)", 4.1, mlcBaseY + 1.72, 2.4, "#f97316"));
+  layerMap.m2.group.add(makeLabel("M2 (MLM)", 0.0, mlcBaseY + 2.85, 0.0, "#fb923c"));
 
   // Build 17 Individual Layer Checkboxes (with NIT/POLY mini badges + clickable label -> inspect circuit)
   const layerListEl = document.getElementById("layer-list");
@@ -1067,13 +1067,13 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 
   // State controls
   const STEP_NAMES = {
-    1: "Step 1 · Si 기판 (SUB)",
-    2: "Step 2 · ISO (STI) & 6F² ACT",
-    3: "Step 3 · BG / BCAT (매립 WL)",
-    4: "Step 4 · BL / BLC (비트라인)",
-    5: "Step 5 · SNC1 / SNC2 / LP (분할 콘택)",
-    6: "Step 6 · SN / ZAZ / Supporter / Plate",
-    7: "Step 7 · MLC / BEOL 배선 (완성)"
+    1: "Step 1 · P-Si 기판 (SUB)",
+    2: "Step 2 · ISO & 6F² ACT",
+    3: "Step 3 · BG (매립 게이트 · WL)",
+    4: "Step 4 · BLC & GBL (비트라인)",
+    5: "Step 5 · SNC1 / SNC2 / SNLP",
+    6: "Step 6 · SN / Diel / Supporter / PL",
+    7: "Step 7 · MLC / M0 / MLM (완성)"
   };
   let curStep = 7;
   let explodeRatio = 0;
@@ -1164,14 +1164,14 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     const nitChips = [
       { label: "ISO SiN Liner", pid: "iso" },
       { label: "BG Flush SiN Cap", pid: "bg" },
-      { label: "BL SAC SiN Cap", pid: "bl" },
+      { label: "GBL SAC SiN Cap", pid: "bl" },
       { label: "3단 SiN Supporter", pid: "sup" },
     ];
     const polyChips = [
       { label: "BG Low-GIDL Poly", pid: "bg" },
       { label: "BLC Poly/SiP", pid: "blc" },
       { label: "SNC1 Poly/SiP", pid: "snc1" },
-      { label: "Plate SiGe/Poly", pid: "plate" },
+      { label: "PL SiGe/Poly", pid: "plate" },
     ];
     const titleMap = {
       both: "🔥 NIT + POLY Furnace 통합 뷰",

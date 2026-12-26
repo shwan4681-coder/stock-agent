@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-FLOW_REV = "s4_nit_poly_furnace_flow"
+FLOW_REV = "s5_skhynix_terms"
 
 DRAM_PROCESS_STEPS: list[dict] = [
     {
@@ -14,8 +14,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "analogy": "아파트 기초공사에서 옆 세대와 물·전기가 섞이지 않게 콘크리트 방수벽(ISO)을 치고, 각 집마다 물길 기초 블록(ACT)을 촘촘하게 대각선으로 배치하는 작업입니다.",
         "sub_steps": [
             "얇은 보호 코팅(Pad Oxide / SiN Hardmask) 올리기",
-            "SADP/SAQP(그림자 스페이서로 선 폭을 반씩 쪼개 더 가늘게 그리는 기법)로 대각선 Active 모양 정의",
-            "얕은 도랑 파기(STI/ISO 식각) → 벽면에 열처리 산화막 코팅",
+            "SPT (Spacer Patterning · SADP/SAQP)로 대각선 Active 모양 정의",
+            "ISO 도랑 파기(소자분리 식각) → 벽면에 열처리 산화막·SiN Liner 코팅",
             "절연 유리막(SOD/HDP SiO₂)을 빈틈없이 부어 채우기(Gap-fill)",
             "CMP(화학·기계적 초정밀 연마)로 윗면을 거울처럼 평평하게 갈아내기",
         ],
@@ -29,8 +29,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
     {
         "step_no": 2,
         "phase": "FEOL",
-        "code": "BG (BCAT)",
-        "title": "매립형 게이트 · 워드라인 (땅속에 묻은 밸브 손잡이)",
+        "code": "BG",
+        "title": "매립형 게이트 · 워드라인 (Buried Gate · 땅속 밸브 손잡이)",
         "color": "#b45309",
         "analogy": "밸브 손잡이(전기 스위치)를 지상에 튀어나오게 두면 위쪽 수도관(BL)과 부딪치고 간섭이 심합니다. 그래서 아예 실리콘 땅속에 깊게 파묻어(Buried) U자형 물길(Saddle-Fin)을 만든 구조입니다.",
         "sub_steps": [
@@ -50,14 +50,14 @@ DRAM_PROCESS_STEPS: list[dict] = [
     {
         "step_no": 3,
         "phase": "MOL",
-        "code": "BLC & BL",
-        "title": "비트라인 & 직결 콘택 (메인 수도관과 엘보 피팅)",
+        "code": "BLC & GBL",
+        "title": "비트라인 콘택 & 셀 비트라인/페리 게이트 통합 (GBL)",
         "color": "#b91c1c",
-        "analogy": "땅속 밸브 중앙(ACT)에 수직 엘보 파이프(BLC)를 꽂고, 그 위로 수천 개 셀을 가로지르는 긴 메인 수도관(BL)을 연결합니다. 옆 수도관과 간섭하지 않게 벽면에 ‘공기 단열층(Air-Gap)’을 넣습니다.",
+        "analogy": "땅속 밸브 중앙(ACT)에 수직 엘보 파이프(BLC)를 꽂고, 그 위로 수천 개 셀을 가로지르는 긴 메인 수도관(GBL/BL)을 연결합니다. 옆 수도관과 간섭하지 않게 벽면에 ‘공기 단열층(Air-Gap)’을 넣습니다.",
         "sub_steps": [
-            "Active 중앙부 BLC(Direct Contact) 수직 구멍 뚫기(최신 공정은 BLC1/BLC2로 2단 분할)",
+            "Active 중앙부 BLC(Bit Line Contact) 수직 구멍 뚫기(1bnm/1cnm는 BLC1/BLC2로 2단 분할)",
             "하부 저손상 Poly-Si(SiP) + 이음새 오믹 층(TiSi₂/TiN) + 상부 저저항 W 플러그 채우기",
-            "BL 배선 금속 스택(TiN + W, 차세대 Mo/Ru)과 보호 뚜껑(SiN Cap) 쌓기",
+            "GBL(셀 BL + Peri Gate 통합) 금속 스택(TiN + W, 차세대 Mo/Ru)과 보호 뚜껑(SiN Cap) 쌓기",
             "매립 게이트(BG)와 90° 직교(십자가 모양)로 가늘게 패터닝·식각",
             "BL 양옆 벽면에 Low-k 절연막 또는 빈 공기층(Air-Gap Spacer) 형성 — 간섭 최소",
         ],
@@ -71,8 +71,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
     {
         "step_no": 4,
         "phase": "MOL",
-        "code": "SNC1 · SNC2 & LP",
-        "title": "2단 분할 콘택 (완충관→금속관) & 랜딩 패드 (벌집 받침판)",
+        "code": "SNC1 · SNC2 & SNLP",
+        "title": "2단 분할 콘택 (SNC1→SNC2) & 랜딩 패드 (SNLP/LP)",
         "color": "#7e22ce",
         "analogy": "실리콘(ACT)에 쇠파이프를 바로 꽂으면 손상·누수가 생기므로, 먼저 부드러운 완충 어댑터(SNC1)를 끼운 뒤 그 위에 저항 낮은 금속 직관(SNC2)을 올리고, 맨 위에 넓은 철골 받침판(LP)을 얹는 3단 연결 공사입니다.",
         "sub_steps": [
@@ -92,8 +92,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
     {
         "step_no": 5,
         "phase": "CAP",
-        "code": "SN (CAP)",
-        "title": "스토리지 노드 커패시터 (60층 초고층 물탱크)",
+        "code": "SN · Diel · PL",
+        "title": "스토리지 노드 커패시터 (SN · Supporter · Diel · PL)",
         "color": "#15803d",
         "analogy": "좁은 한 평 땅에 물을 최대한 많이 담기 위해, 임시 거푸집(Mold)을 60층 높이로 쌓고 수직 드릴(HARC)로 뚫어 안쪽에 얇은 금속 껍데기(SN)를 바른 뒤, 3단 철골 버팀망(Supporter)만 남기고 거푸집을 녹여내는 초고난도 건축입니다.",
         "sub_steps": [
@@ -114,8 +114,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
     {
         "step_no": 6,
         "phase": "BEOL",
-        "code": "MLC & BEOL",
-        "title": "금속 콘택 (MLC) · M0/M1/M2 다층 배선 (옥상 송전망)",
+        "code": "MLC · M0 · MLM",
+        "title": "금속 콘택 (MLC/M0C) · M0 · 다층 배선 (MLM: M1/M2)",
         "color": "#c2410c",
         "analogy": "수억 개 물탱크와 건물 제어실을 완성한 뒤, 옥상에 고압 전력선과 외부 통신 고속도로(M0→M1→M2)를 층층이 까는 배선 마감 공사입니다.",
         "sub_steps": [
@@ -135,8 +135,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
     {
         "step_no": 7,
         "phase": "PKG",
-        "code": "HBM / TSV",
-        "title": "HBM 적층 패키징 (칩 아파트 엘리베이터 · MR-MUF)",
+        "code": "HBM · MR-MUF",
+        "title": "HBM 적층 패키징 (TSV · SK하이닉스 MR-MUF)",
         "color": "#0f766e",
         "analogy": "DRAM 단층 칩 8~16장을 얇게 갈아 아파트처럼 수직으로 쌓고, 아파트 정중앙에 수천 개 고속 엘리베이터(TSV 구리 기둥)를 뚫은 뒤 열이 잘 빠지는 액상 콘크리트(MR-MUF)로 빈틈없이 채워 굳히는 공정입니다.",
         "sub_steps": [
@@ -193,7 +193,7 @@ DRAM_DEFECT_MATRIX: list[dict] = [
     },
     {
         "defect": "CMP Dishing / Erosion (과연마)",
-        "stage": "ISO / BEOL",
+        "stage": "ISO / MLM",
         "cause": "배선이 빽빽한 곳과 텅 빈 곳의 단단함이 달라, 연마 패드가 부드러운 구리/산화막을 그릇처럼 오목하게 더 갈아냄",
         "fix": "빈 공간에 가짜 패턴(Dummy)을 채워 밀도 균일화 · 실시간 연마 종료 감지(EPD) · 연마액 개선",
         "impact": "배선 두께 편차 · 단락",
@@ -201,31 +201,34 @@ DRAM_DEFECT_MATRIX: list[dict] = [
 ]
 
 DRAM_GLOSSARY: list[dict] = [
-    {"term": "ISO / STI", "full": "소자 분리막 (Shallow Trench Isolation)", "desc": "옆 셀과 물/전기가 섞이지 않게 땅을 파고 유리질 절연막(SiO₂)으로 채운 방수 격벽."},
+    {"term": "ISO", "full": "소자분리막 (Isolation · 타사 STI)", "desc": "옆 셀과 물/전기가 섞이지 않게 땅을 파고 절연 산화막(SiO₂) + SiN Liner로 채운 방수 격벽."},
     {"term": "ACT", "full": "활성 영역 (Active Region)", "desc": "밸브 본체(1T 트랜지스터)가 들어가는 대각선 실리콘 섬. BG가 파고들어 U자 물길(Saddle-Fin) 형성."},
-    {"term": "6F²", "full": "셀 면적 규격 (2F × 3F)", "desc": "DRAM 1칸이 차지하는 땅 넓이. 최소 선폭(F) 기준 가로 2칸 × 세로 3칸. 차세대 목표는 4F²."},
-    {"term": "BG / BCAT", "full": "매립형 게이트 (Buried Gate)", "desc": "밸브 손잡이(WL)를 실리콘 땅속에 파묻은 최신 구조. 위쪽 수도관(BL)과 간섭이 확 줄어듦."},
-    {"term": "Dual-WF", "full": "이중 일함수 게이트 (Dual Work-Function)", "desc": "BG 아랫부분은 저항 낮은 금속(W/Mo), 윗부분은 누수를 줄이는 Poly로 2단 구성한 1b/1c nm 핵심 기술."},
-    {"term": "WL / PWL", "full": "워드라인 / 통과 워드라인", "desc": "어떤 가로 줄 밸브를 열지 고르는 제어선(WL). ISO 위를 그냥 지나가는 줄(PWL)은 Row Hammer 원인."},
-    {"term": "BL", "full": "비트라인 (Bit Line)", "desc": "WL과 십자가(90°)로 교차하며 물탱크 전하를 센서(Sense Amp)로 나르는 긴 메인 수도관."},
-    {"term": "BLC (BLC1/BLC2)", "full": "직결 콘택 (Bit Line Direct Contact)", "desc": "ACT 중앙과 BL을 바로 잇는 수직 엘보 파이프. 미세화 따라 하부 완충(1)·상부 금속(2)으로 분할."},
+    {"term": "6F²", "full": "셀 면적 규격 (2F × 3F)", "desc": "DRAM 1칸이 차지하는 땅 넓이. 최소 선폭(F) 기준 가로 2칸 × 세로 3칸. 차세대 목표는 4F² VG."},
+    {"term": "BG", "full": "매립 게이트 (Buried Gate · 타사 BCAT)", "desc": "밸브 손잡이(WL)를 실리콘 땅속에 파묻은 구조. 위쪽 GBL(BL)과 전기적 간섭이 확 줄어듦."},
+    {"term": "Dual-WF", "full": "이중 일함수 게이트 (Dual Work-Function)", "desc": "BG 아랫부분은 저항 낮은 금속(W/Mo), 윗부분은 누수를 줄이는 Poly로 2단 구성한 1bnm/1cnm 핵심 기술."},
+    {"term": "WL / PWL", "full": "워드라인 / 통과 워드라인", "desc": "어떤 가로 줄 밸브를 열지 고르는 제어선(WL). ISO 위를 지나가는 줄(PWL)은 Row Hammer 원인."},
+    {"term": "GBL (BL)", "full": "셀 비트라인 + 페리 게이트 통합 모듈", "desc": "SK하이닉스에서 셀 비트라인(BL)과 주변회로(Peri) 게이트를 함께 형성하는 핵심 모듈. Sense Amp로 전하 전달."},
+    {"term": "BLC (BLC1/2)", "full": "비트라인 콘택 (Bit Line Contact · 타사 DC)", "desc": "ACT 중앙과 GBL(BL)을 바로 잇는 수직 엘보 파이프. 미세화 따라 하부 Poly(1)·상부 금속(2)으로 분할."},
     {"term": "Air-Gap Spacer", "full": "공기 단열 스페이서", "desc": "BL 양옆 절연막 대신 공기(간섭 최소)를 넣어 옆 수도관과의 전기적 간섭(C_BL)을 줄이는 기술."},
-    {"term": "SNC1", "full": "하부 스토리지 노드 콘택", "desc": "Active 실리콘에 직접 닿는 연질 완충 어댑터(Poly-Si/SiP). 접합 손상과 금속 침투를 막아 보존시간 보호."},
-    {"term": "SNC2", "full": "상부 스토리지 노드 콘택", "desc": "SNC1 위에 오믹 실리사이드(TiSi₂)를 바르고 저항 낮은 금속(W/Mo)을 채워 LP까지 올리는 2단 콘택."},
-    {"term": "SAC", "full": "자가정렬 식각 (Self-Aligned Contact)", "desc": "BL 보호 뚜껑은 안 깎이는 선택적 식각으로, 정렬이 살짝 틀어져도 안전하게 사이 틈만 뚫는 기법."},
-    {"term": "LP", "full": "랜딩 패드 (Landing Pad)", "desc": "좁은 SNC2 위에 얹어 위쪽 거대 물탱크(SN)를 벌집 배열로 옮겨 주는 넓은 금속 받침판."},
-    {"term": "SN", "full": "스토리지 노드 (Storage Node)", "desc": "실제 0/1 전하를 담는 60층 높이 초박막 금속 물탱크(하부 전극). 높을수록 용량(Cs) 증가."},
-    {"term": "HARC", "full": "초고종횡비 식각 (High Aspect Ratio)", "desc": "지름 1에 깊이 60 이상인 극한의 수직 바늘구멍을 휘지 않게 뚫는 첨단 플라즈마 식각(램리서치 강점)."},
-    {"term": "Supporter", "full": "다층 지지망 (3단 버팀대)", "desc": "거푸집을 녹인 뒤 60층 SN 기둥이 표면장력으로 쓰러지지 않게 층층이 묶어주는 SiN 철골 브레이싱."},
-    {"term": "ZAZ (High-k)", "full": "고유전율 3층 막 (ZrO₂/Al₂O₃/ZrO₂)", "desc": "얇은 두께로 누수 없이 전기를 많이 담는 물탱크 특수 방수막."},
-    {"term": "Plate", "full": "공통 상부 전극 (Top Plate)", "desc": "수억 개 물탱크 위를 한 장으로 덮은 지붕 전극. 절반 전압(VDD/2)을 걸어 막 스트레스를 절반으로 줄임."},
-    {"term": "MLC", "full": "금속 콘택 (Metal Line Contact)", "desc": "Plate 지붕 및 제어회로를 옥상 송전망(M0/M1/M2)과 연결하는 수직 전선."},
+    {"term": "SNC1", "full": "하부 스토리지 노드 콘택", "desc": "Active 실리콘에 직접 닿는 연질 완충 어댑터(Poly-Si/SiP). 접합 손상과 금속 침투를 막아 tREF 보호."},
+    {"term": "SNC2", "full": "상부 스토리지 노드 콘택", "desc": "SNC1 위에 오믹 실리사이드(TiSi₂)를 바르고 저항 낮은 금속(W/Mo)을 채워 SNLP까지 올리는 2단 콘택."},
+    {"term": "SAC", "full": "자가정렬 식각 (Self-Aligned Contact)", "desc": "BL 보호 뚜껑(SiN Cap)은 안 깎이는 선택적 식각으로, 정렬이 살짝 틀어져도 안전하게 사이 틈만 뚫는 기법."},
+    {"term": "SNLP (LP)", "full": "스토리지 노드 랜딩 패드 (Landing Pad)", "desc": "좁은 SNC2 위에 얹어 위쪽 거대 물탱크(SN)를 벌집 배열로 옮겨 주는 넓은 금속 받침판."},
+    {"term": "SN", "full": "스토리지 노드 (Storage Node)", "desc": "실제 0/1 전하를 담는 60층 높이 초박막 금속 물탱크(CAP 하부전극). 높을수록 용량(Cs) 증가."},
+    {"term": "HARC", "full": "초고종횡비 식각 (High Aspect Ratio)", "desc": "지름 1에 깊이 60 이상인 극한의 수직 바늘구멍을 휘지 않게 뚫는 첨단 플라즈마 식각."},
+    {"term": "Supporter", "full": "다층 지지망 (3단 SiN 버팀대)", "desc": "거푸집을 녹인 뒤 60층 SN 기둥이 표면장력으로 쓰러지지 않게 층층이 묶어주는 LP-CVD SiN 철골 브레이싱."},
+    {"term": "Diel (ZAZ)", "full": "CAP 고유전율 유전막 (ZrO₂/Al₂O₃/ZrO₂)", "desc": "얇은 두께로 누수 없이 전기를 많이 담는 물탱크 특수 방수막."},
+    {"term": "PL (Plate)", "full": "상부 공통전극 (Top Plate)", "desc": "수억 개 물탱크 위를 한 장으로 덮은 지붕 전극(TiN + Furnace SiGe/Poly Gap-fill). V_CP = VDD/2."},
+    {"term": "MLC (M0C)", "full": "금속 콘택 (Metal Line Contact)", "desc": "PL 지붕 및 제어회로를 옥상 배선(M0/MLM)과 연결하는 수직 콘택."},
+    {"term": "M0 / MLM", "full": "다층 금속배선 (Multi-Layer Metal)", "desc": "M0 로컬 배선과 상부 구리 배선층(M1/M2/M3…)을 통칭하는 SK하이닉스 모듈명."},
+    {"term": "SPT", "full": "스페이서 멀티패터닝 (SADP / SAQP)", "desc": "노광 한계를 넘기 위해 스페이서 측벽 두께로 선폭을 반씩 쪼개어 더 가늘게 그리는 패터닝 기술."},
+    {"term": "Peri / SWD / PUC", "full": "주변회로 / 서브 WL 드라이버 / 셀 하부 배치", "desc": "셀을 구동하는 주변회로(Peri·SWD)를 셀 아래로 숨겨 면적 효율을 극대화하는 기술(PUC)."},
     {"term": "CMP", "full": "화학기계적 평탄화 연마", "desc": "울퉁불퉁하게 쌓인 웨이퍼 윗면을 약품+연마 패드로 나노미터 단위까지 거울처럼 평평하게 갈아내는 공정."},
-    {"term": "ALD", "full": "원자층 증착 (Atomic Layer Deposition)", "desc": "기둥 안팎 깊은 틈에도 원자 한 층씩 페인트를 칠하듯 극도로 균일하고 얇게 코팅하는 핵심 기술."},
+    {"term": "ALD / LP-CVD Furnace", "full": "원자층 증착 / 배치형 수직 퍼니스", "desc": "단차피복성이 뛰어난 초박막(ALD)과 웨이퍼 수십~백장을 동시에 증착하는 NIT(SiN)·POLY(SiP/SiGe) 퍼니스."},
     {"term": "GIDL", "full": "게이트 유도 누설 (누수)", "desc": "잠근 밸브 모서리에 걸린 강한 압력차 때문에 전자가 억지로 새어나가 데이터 보존시간(tREF)을 깎는 현상."},
     {"term": "Row Hammer", "full": "인접 행 간섭 불량 (RHH)", "desc": "한 줄의 밸브를 미친 듯이 두드리면 옆 줄 물탱크 전하가 흔들려 0↔1 데이터가 뒤집히는 현상."},
     {"term": "Mo / Ru 배선", "full": "몰리브덴 / 루테늄 차세대 금속", "desc": "선이 너무 가늘어져 텅스텐(W)의 마찰 저항이 급증하자, 더 잘 통하는 금속으로 갈아타는 신소재."},
-    {"term": "4F² VCT", "full": "수직 채널 트랜지스터", "desc": "누워있는 밸브(ACT)를 수직으로 세워 1칸 면적을 6칸→4칸(약 33% 축소)으로 줄이는 차세대 구조."},
+    {"term": "4F² VG", "full": "수직 게이트 (Vertical Gate · 타사 VCT)", "desc": "누워있던 밸브(ACT)를 수직으로 세워 1셀 면적을 6F²→4F²로 줄이는 SK하이닉스 차세대 플랫폼(Back Gate·BLS·PUC)."},
     {"term": "3D DRAM", "full": "적층형 3D DRAM", "desc": "단층 주택처럼 옆으로만 줄이는 한계를 넘어, 아파트처럼 셀을 층층이 위로 쌓아 올리는 장기 목표."},
     {"term": "TSV / MR-MUF", "full": "수직 관통전극 / 방열 몰딩 접합", "desc": "HBM 칩 여러 장을 뚫는 고속 엘리베이터(TSV)와, 열 잘 빠지는 액상 봉지재로 한 번에 굳히는 SK하이닉스 기술(MR-MUF)."},
     {"term": "Hybrid Bonding", "full": "구리-구리 직접 접합", "desc": "칩 사이 미세 납땜 볼(Bump) 없이 구리 면과 절연 면을 원자 단위로 매끈하게 맞붙여 두께·발열을 확 줄이는 기술."},
@@ -314,13 +317,54 @@ def render_process_step_cards_html(steps: list[dict]) -> str:
     return _compact("".join(cards))
 
 
+def render_skhynix_term_compare_html() -> str:
+    """Render an SK Hynix Fab vs Competitor/Textbook DRAM terminology comparison table."""
+    pairs = [
+        ("ISO", "STI (Shallow Trench Isolation)", "소자분리막 · Active 구획 격벽"),
+        ("BG (Buried Gate)", "BCAT / RCAT", "매립형 워드라인 게이트"),
+        ("BLC (BLC1/2)", "DC (Direct Contact)", "Active 중앙 ↔ 비트라인 연결 콘택"),
+        ("GBL (BL)", "BL + Peri Gate", "셀 비트라인 · 주변회로 게이트 통합 공정"),
+        ("SNC1 / SNC2", "BC (Buried Contact)", "Active 양끝 ↔ CAP 연결 2단 콘택"),
+        ("SNLP (LP)", "Landing Pad", "SNC2 상단 벌집 재배치 금속 패드"),
+        ("Diel (ZAZ)", "High-k Dielectric", "CAP 고유전 절연막 (ZrO₂/Al₂O₃/ZrO₂)"),
+        ("PL (Plate)", "Top Plate", "CAP 상부 공통전극 · Furnace SiGe/Poly"),
+        ("MLC / M0 / MLM", "MC / BEOL Metal", "금속 콘택 · 다층 금속배선 (M1/M2…)"),
+        ("SPT", "SADP / SAQP", "스페이서 기반 멀티패터닝"),
+        ("4F² VG (Back Gate · BLS · PUC)", "4F² VCT", "차세대 수직 게이트 DRAM 플랫폼"),
+    ]
+    rows = [
+        f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);">'
+        f'<td style="padding:7px 10px; font-weight:800; color:#0e7490; white-space:nowrap;">{hx}</td>'
+        f'<td style="padding:7px 10px; color:#57534e; white-space:nowrap;">{other}</td>'
+        f'<td style="padding:7px 10px; color:#292524;">{desc}</td>'
+        f'</tr>'
+        for hx, other, desc in pairs
+    ]
+    return _compact(f"""
+    <div class="glass-card" style="padding:16px 18px; margin:14px 0; overflow-x:auto; border-left:4px solid #0891b2;">
+      <div style="font-weight:800; font-size:0.95rem; color:#1c1917; margin-bottom:4px;">🏢 SK하이닉스 Fab 표준 용어 ↔ 타사/교과서 용어 대조표</div>
+      <div style="font-size:0.75rem; color:#57534e; margin-bottom:9px;">이천·청주 Fab 현장 공식 모듈명 기준 (타사·학회 발표 자료 볼 때도 바로 매칭 가능)</div>
+      <table style="width:100%; border-collapse:collapse; font-size:0.79rem;">
+        <thead>
+          <tr style="border-bottom:1px solid rgba(28,25,23,0.14); color:#78716c; font-size:0.72rem;">
+            <th style="padding:7px 10px; text-align:left;">SK하이닉스 공식 용어</th>
+            <th style="padding:7px 10px; text-align:left;">타사(삼성 등) / 교과서</th>
+            <th style="padding:7px 10px; text-align:left;">쉬운 설명</th>
+          </tr>
+        </thead>
+        <tbody>{"".join(rows)}</tbody>
+      </table>
+    </div>
+    """)
+
+
 def render_nextgen_roadmap_html() -> str:
     """Render 4-column next-generation DRAM & HBM technology roadmap cards in plain Korean."""
     cards_data = [
-        ("1b / 1c nm (현재 주력)", "#1d4ed8", "6F² · Buried Gate · SNC1/2", "단층 땅 안에서 최대한 좁히는 단계. 밸브를 땅속에 묻고(BG) 콘택을 완충+금속 2단(SNC1/2)으로 나눠 누수와 저항을 동시에 잡습니다."),
-        ("1d nm 이후 (차세대 평면)", "#7e22ce", "4F² VCT (밸브 수직 세우기)", "누워있던 밸브(트랜지스터)를 전봇대처럼 수직으로 세워 1셀 면적을 6칸 → 4칸(약 33% 축소)으로 줄이는 구조입니다."),
+        ("1bnm / 1cnm (현재 주력)", "#1d4ed8", "6F² · BG · SNC1/2 · GBL", "단층 땅 안에서 최대한 좁히는 단계. 밸브를 땅속에 묻고(BG) 콘택을 완충+금속 2단(SNC1/2)으로 나눠 누수와 저항을 동시에 잡습니다."),
+        ("1dnm 이후 (SK하이닉스 차세대)", "#7e22ce", "4F² VG (Vertical Gate)", "누워있던 밸브(트랜지스터)를 수직으로 세워 면적을 6F² → 4F²로 줄이는 SK하이닉스 플랫폼. Back Gate·BLS·PUC를 결합합니다. (타사명: 4F² VCT)"),
         ("장기 (3D 적층)", "#15803d", "3D DRAM (아파트식 적층)", "더 이상 옆으로 줄이기 어려우면 3D NAND처럼 셀 자체를 아파트 층층이 위로 쌓아 올리는 구조로 진화합니다."),
-        ("HBM4 · 16H+ (패키징)", "#b45309", "2048-bit · Hybrid Bonding", "데이터 고속도로 폭을 2배(1024→2048차선)로 넓히고, 미세 납땜 볼 없이 구리 면과 절연 면을 직접 맞붙이는 접합 기술이 핵심입니다."),
+        ("HBM4 · 16H+ (패키징)", "#b45309", "2048-bit · Advanced MR-MUF · Hybrid Bonding", "데이터 고속도로 폭을 2배(1024→2048차선)로 넓히고, Advanced MR-MUF와 구리 직접 접합(Hybrid Bonding)을 세대별로 적용합니다."),
     ]
     cards = [
         f'<div style="background:#ffffff; border:1px solid {col}2e; border-top:3px solid {col}; border-radius:12px; padding:12px 13px;">'

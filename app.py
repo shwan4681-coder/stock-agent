@@ -262,7 +262,7 @@ if is_re_mode:
 if is_semi_mode:
     import semiconductor.semi_app as _semi_app_mod
 
-    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s8_fullscreen_nit_poly_lab":
+    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s9_skhynix_terms_lab":
         importlib.reload(_semi_app_mod)
     _semi_app_mod.render_semiconductor_app()
     st.stop()

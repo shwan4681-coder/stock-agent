@@ -9,12 +9,12 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import semiconductor.dram_3d_viewer as _dram_3d_mod
-if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s7_fullscreen_nit_poly":
+if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s8_skhynix_terms":
     importlib.reload(_dram_3d_mod)
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s4_nit_poly_furnace_flow":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s5_skhynix_terms":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
@@ -23,10 +23,11 @@ from semiconductor.process_flow import (
     render_nextgen_roadmap_html,
     render_process_pipeline_strip_html,
     render_process_step_cards_html,
+    render_skhynix_term_compare_html,
 )
 
 import semiconductor.semi_news as _semi_news_mod
-if getattr(_semi_news_mod, "SEMI_NEWS_REV", "") != "s2_mech_friendly_trends":
+if getattr(_semi_news_mod, "SEMI_NEWS_REV", "") != "s3_skhynix_terms":
     importlib.reload(_semi_news_mod)
 from semiconductor.semi_news import (
     fetch_semi_trend_news,
@@ -49,7 +50,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s8_fullscreen_nit_poly_lab"
+SEMI_APP_REV = "s9_skhynix_terms_lab"
 
 
 def render_semiconductor_app() -> None:
@@ -62,7 +63,7 @@ def render_semiconductor_app() -> None:
           <div>
             <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#38bdf8; margin-bottom:4px;">SEMICONDUCTOR ENGINEERING TERMINAL</div>
             <div class="hero-title">DRAM 3D CAD &amp; Memory Lab</div>
-            <div class="hero-sub">6F² BCAT 3D 구조 뷰어 · Process Flow (ISO · BG · BL · SNC · LP · SN · MLC) · DRAMeXchange 현물가</div>
+            <div class="hero-sub">SK하이닉스 1cnm 6F² BG 3D 뷰어 · 공정 Flow (ISO · BG · BLC · GBL · SNC · SNLP · SN · PL · MLC · MLM) · 현물가</div>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <div class="live-pill">
@@ -129,11 +130,11 @@ def render_semiconductor_app() -> None:
                 "#### 3️⃣ 3D 뷰어 색깔별 부품 안내\n"
                 "- **회색 바닥 (`SUB`)**: 전체 기초 지반(음압 `V_BB`로 누수 억제)\n"
                 "- **파란 U자 블록 (`Saddle-Fin ACT`)**: 밸브 본체 (좌 `SNC1` · 중 `BLC` · 우 `SNC1` 3분할)\n"
-                "- **노란 4층 매립 바 (`BG / Dual-WF BCAT`)**: 땅속에 묻힌 밸브 손잡이 — **`BG 확대`** 버튼으로 바로 확인 가능\n"
-                "- **빨간 배관 (`BL`) + 시안 공기층 (`Air-Gap`)**: 메인 수도관과 간섭 차단 단열층\n"
-                "- **보라 2단 기둥 (`SNC1 → SNC2 → LP`)**: 완충관(`Poly/SiP`) → 금속관(`W/Mo`) → 벌집 받침판\n"
-                "- **초록 60층 기둥 (`SN`) + 시안 막 (`ZAZ`) + `3단 Supporter`**: 물탱크, 특수 방수막, 철골 버팀망\n"
-                "- **주황 배선 (`MLC / M0 / M1 / M2`)**: 옥상 전력·신호 송전망"
+                "- **노란 4층 매립 바 (`BG / Dual-WF`)**: 땅속에 묻힌 밸브 손잡이 — **`BG 확대`** 버튼으로 바로 확인 가능\n"
+                "- **빨간 배관 (`GBL / BL`) + 시안 공기층 (`Air-Gap`)**: 메인 수도관과 간섭 차단 단열층\n"
+                "- **보라 2단 기둥 (`SNC1 → SNC2 → SNLP`)**: 완충관(`Poly/SiP`) → 금속관(`W/Mo`) → 벌집 받침판\n"
+                "- **초록 60층 기둥 (`SN`) + 시안 막 (`Diel / ZAZ`) + `3단 Supporter` + `PL(Plate)`**: 물탱크, 특수 방수막, 철골 버팀망, 공통 지붕 전극\n"
+                "- **주황 배선 (`MLC / M0 / MLM: M1·M2`)**: 옥상 전력·신호 송전망"
             )
 
     # ==========================================================================
@@ -145,7 +146,7 @@ def render_semiconductor_app() -> None:
             <div class="glass-card" style="padding:13px 16px; margin:6px 0 10px 0; background:rgba(29,78,216,0.04); border:1px solid rgba(29,78,216,0.16);">
               <div style="font-size:0.84rem; font-weight:800; color:#1e40af; margin-bottom:4px;">🏗️ 건물 짓기로 이해하는 DRAM 전체 공정 큰 그림</div>
               <div style="font-size:0.78rem; color:#292524; line-height:1.55;">
-                <b>FEOL</b>(땅 파서 기초·방수벽·밸브 설치) → <b>MOL</b>(수도관·2단 연결 파이프 설치) → <b>CAP</b>(60층 초고층 물탱크+3단 버팀망) → <b>BEOL</b>(옥상 송전망 마감) → <b>PKG/HBM</b>(칩 8~16장을 아파트처럼 쌓고 고속 엘리베이터 TSV 연결)
+                <b>ISO·BG</b>(땅 파서 소자분리·매립 밸브) → <b>BLC·GBL·SNC·SNLP</b>(비트라인 콘택·통합 배선·2단 콘택·랜딩패드) → <b>SN·Diel·PL</b>(60층 물탱크+3단 지지망+상부전극) → <b>MLC·M0·MLM</b>(옥상 다층 금속배선) → <b>HBM·MR-MUF</b>(칩 적층·고속 TSV)
               </div>
             </div>
             """,
@@ -166,7 +167,7 @@ def render_semiconductor_app() -> None:
         with fc2:
             flow_kw = st.text_input(
                 "공정·불량 검색",
-                placeholder="🔍 키워드 검색 (예: ISO, BG, SN, GIDL, MR-MUF)",
+                placeholder="🔍 키워드 검색 (예: ISO, BG, GBL, SNC, SNLP, PL, VG, MR-MUF)",
                 label_visibility="collapsed",
                 key="semi_flow_kw",
             ).strip().lower()
@@ -189,6 +190,7 @@ def render_semiconductor_app() -> None:
             )
         ]
         st.markdown(render_process_step_cards_html(filtered_steps), unsafe_allow_html=True)
+        st.markdown(render_skhynix_term_compare_html(), unsafe_allow_html=True)
         st.markdown(render_nextgen_roadmap_html(), unsafe_allow_html=True)
         st.markdown(render_defect_matrix_html(), unsafe_allow_html=True)
 

@@ -12,26 +12,26 @@ import xml.etree.ElementTree as ET
 import requests
 import streamlit as st
 
-SEMI_NEWS_REV = "s2_mech_friendly_trends"
+SEMI_NEWS_REV = "s3_skhynix_terms"
 
 SEMI_TECH_TRENDS: list[dict] = [
     {
         "tag": "MOL · 콘택 미세화",
         "color": "#7e22ce",
-        "title": "1c nm DRAM & SNC1 / SNC2 2단 분할 콘택",
+        "title": "1cnm DRAM & SNC1 / SNC2 2단 분할 콘택",
         "summary": "배관 구멍이 11~12nm급으로 너무 좁아지자, 쇠파이프(금속) 하나만 꽂으면 실리콘이 손상돼 물(데이터)이 새고, 실리콘 파이프(Poly)만 꽂으면 마찰 저항이 너무 커졌습니다. 그래서 하부는 완충관(SNC1: Poly/SiP), 상부는 매끈한 금속관(SNC2: W/Mo)으로 나눈 2단 구조가 표준이 됐습니다.",
     },
     {
         "tag": "배선 · 소재 전환",
         "color": "#b91c1c",
-        "title": "배선 금속 교체 (W → Mo·Ru) & Air-Gap 공기 단열",
+        "title": "GBL/BL 배선 금속 교체 (W → Mo·Ru) & Air-Gap 공기 단열",
         "summary": "텅스텐(W) 배관은 벽면 녹 방지 코팅(TiN) 두께가 고정돼 있어, 관이 얇아질수록 실제 물 흐르는 구멍이 급격히 좁아집니다(저항 폭증). 방지 코팅이 거의 필요 없는 신소재 몰리브덴(Mo)·루테늄(Ru)을 쓰고, 배관 옆에 빈 공기층(Air-Gap)을 넣어 옆 배관과의 간섭까지 줄이고 있습니다.",
     },
     {
         "tag": "차세대 셀 구조",
         "color": "#15803d",
-        "title": "단층 한계 돌파 — 4F² VCT & 3D DRAM",
-        "summary": "지금까지는 단층 주택(6F²)을 억지로 쪼개 왔지만 이제 물리적 한계에 다다랐습니다. 다음 단계는 누워있던 밸브(ACT)를 수직으로 세워 면적을 33% 줄이는 ‘4F² VCT’, 더 나아가 3D NAND처럼 셀을 아파트처럼 위로 층층이 쌓는 ‘3D DRAM’ 경쟁으로 넘어가고 있습니다.",
+        "title": "단층 한계 돌파 — 4F² VG (SK하이닉스 수직 게이트 · 타사 VCT) & 3D DRAM",
+        "summary": "지금까지는 단층 주택(6F²)을 억지로 쪼개 왔지만 이제 물리적 한계에 다다랐습니다. SK하이닉스의 차세대 해법은 누워있던 밸브를 수직으로 세우는 ‘4F² VG (Vertical Gate)’ 플랫폼(Back Gate·BLS·PUC 결합, 타사명 4F² VCT)이며, 더 나아가 셀을 아파트처럼 쌓는 ‘3D DRAM’으로 진화합니다.",
     },
     {
         "tag": "AI 메모리 · HBM",
