@@ -265,7 +265,7 @@ if is_re_mode:
 if is_semi_mode:
     import semiconductor.semi_app as _semi_app_mod
 
-    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s14_fix_cutaway_layout":
+    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s15_ke_quixace_lab":
         importlib.reload(_semi_app_mod)
     _semi_app_mod.render_semiconductor_app()
     st.stop()

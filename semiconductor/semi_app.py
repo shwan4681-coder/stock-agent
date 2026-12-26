@@ -52,7 +52,18 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s14_fix_cutaway_layout"
+import semiconductor.ke_furnace_guide as _ke_guide_mod
+if getattr(_ke_guide_mod, "KE_GUIDE_REV", "") != "k1_quixace_manual_pi_lab":
+    importlib.reload(_ke_guide_mod)
+from semiconductor.ke_furnace_guide import (
+    render_ke_hardware_manual_html,
+    render_ke_kpi_strip_html,
+    render_ke_pi_cards_html,
+    render_ke_quixace_cutaway_html,
+    render_ke_recipe_sequence_html,
+)
+
+SEMI_APP_REV = "s15_ke_quixace_lab"
 
 
 def render_semiconductor_app() -> None:
@@ -65,7 +76,7 @@ def render_semiconductor_app() -> None:
           <div>
             <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#38bdf8; margin-bottom:4px;">SEMICONDUCTOR ENGINEERING TERMINAL</div>
             <div class="hero-title">DRAM 3D CAD &amp; Memory Lab</div>
-            <div class="hero-sub">SK하이닉스 1cnm 6F² BG 3D 뷰어 · 공정 Flow (ISO · BG · BLC · GBL · SNC · SNLP · SN · PL · MLC · MLM) · 현물가</div>
+            <div class="hero-sub">SK하이닉스 1cnm 6F² BG 3D 뷰어 · 공정 Flow · KE QUIXACE-II 퍼니스 매뉴얼/공정개선 · 현물가</div>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <div class="live-pill">
@@ -78,7 +89,13 @@ def render_semiconductor_app() -> None:
         unsafe_allow_html=True,
     )
 
-    tab_options = ["🧊 3D DRAM 구조 (CAD)", "⚙️ DRAM Process Flow", "💹 현물가 · 반도체 업황", "📰 최신 반도체 동향"]
+    tab_options = [
+        "🧊 3D DRAM 구조 (CAD)",
+        "⚙️ DRAM Process Flow",
+        "🔥 KE 퍼니스 · 공정개선",
+        "💹 현물가 · 반도체 업황",
+        "📰 최신 반도체 동향",
+    ]
     active_tab = st.segmented_control(
         "반도체 메뉴",
         options=tab_options,
@@ -218,6 +235,60 @@ def render_semiconductor_app() -> None:
             key="semi_glossary_kw",
         )
         st.markdown(render_glossary_html(g_kw), unsafe_allow_html=True)
+
+    # ==========================================================================
+    # TAB 2.5: Kokusai Electric (KE) QUIXACE-II / AdvancedAce Manual & PI Guide
+    # ==========================================================================
+    elif active_tab == "🔥 KE 퍼니스 · 공정개선":
+        st.caption(
+            "SK하이닉스 NIT / POLY 엔지니어 주력 장비인 **고쿠사이 일렉트릭(KE) `QUIXACE-II` / `AdvancedAce` (300mm Large-Batch 100~150매급)** "
+            "하드웨어·레시피 운전 매뉴얼과 **현업 공정개선(PI · 산포 · 막질 · 파티클 · TPT) 10대 실무 아이템**입니다."
+        )
+        st.markdown(render_ke_kpi_strip_html(), unsafe_allow_html=True)
+        st.markdown(render_ke_quixace_cutaway_html(), unsafe_allow_html=True)
+
+        ke_view = st.radio(
+            "KE 섹션 선택",
+            options=["전체 보기", "📘 하드웨어 · 9단계 Recipe 매뉴얼", "🚀 공정개선 (PI) 10대 아이템"],
+            index=0,
+            horizontal=True,
+            label_visibility="collapsed",
+            key="ke_sec_view",
+        )
+
+        if ke_view in ("전체 보기", "📘 하드웨어 · 9단계 Recipe 매뉴얼"):
+            st.markdown(render_ke_hardware_manual_html(), unsafe_allow_html=True)
+            st.markdown(render_ke_recipe_sequence_html(), unsafe_allow_html=True)
+
+        if ke_view in ("전체 보기", "🚀 공정개선 (PI) 10대 아이템"):
+            st.markdown(
+                '<div class="section-title" style="font-size:1.05rem; margin-top:10px;">🚀 NIT / POLY 공정개선 (PI) 10대 실무 아이템 — 산포 · 막질 · 파티클 · 생산성</div>',
+                unsafe_allow_html=True,
+            )
+            p1, p2 = st.columns([2.6, 1.2], gap="small")
+            with p1:
+                pi_cat = st.radio(
+                    "개선 분야 필터",
+                    options=[
+                        "전체",
+                        "🎯 산포 개선 (W2W/WIW)",
+                        "💎 막질·수율 (WER/Gap-fill/Stress)",
+                        "🛡️ 파티클·PM 연장",
+                        "⚡ 생산성 (QTAT/TPT)",
+                    ],
+                    index=0,
+                    horizontal=True,
+                    label_visibility="collapsed",
+                    key="ke_pi_cat",
+                )
+            with p2:
+                pi_kw = st.text_input(
+                    "아이템 키워드 검색",
+                    placeholder="🔍 검색 (예: WER, NH4Cl, ClF3, Injector, Seam, Rc)",
+                    label_visibility="collapsed",
+                    key="ke_pi_kw",
+                )
+            st.markdown(render_ke_pi_cards_html(category=pi_cat, keyword=pi_kw), unsafe_allow_html=True)
 
     # ==========================================================================
     # TAB 3: Live DRAMeXchange Spot Prices & Memory/WFE Peer Stocks
