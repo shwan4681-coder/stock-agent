@@ -37,7 +37,7 @@ from semiconductor.semi_news import (
 )
 
 import semiconductor.semi_market as _semi_mkt_mod
-if getattr(_semi_mkt_mod, "SEMI_MKT_REV", "") != "s3_spot_stock_chart_v1":
+if getattr(_semi_mkt_mod, "SEMI_MKT_REV", "") != "s4_numeric_date_axis":
     importlib.reload(_semi_mkt_mod)
 from semiconductor.semi_market import (
     build_main_spot_stock_chart,
@@ -51,7 +51,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s11_flow_visual_cutaways"
+SEMI_APP_REV = "s12_numeric_spot_xaxis"
 
 
 def render_semiconductor_app() -> None:

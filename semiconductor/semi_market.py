@@ -13,7 +13,7 @@ import requests
 import streamlit as st
 import yfinance as yf
 
-SEMI_MKT_REV = "s3_spot_stock_chart_v1"
+SEMI_MKT_REV = "s4_numeric_date_axis"
 SPOT_HISTORY_PATH = Path(__file__).parent / "spot_price_history.json"
 
 # Verified TrendForce / DRAMeXchange published monthly/event checkpoints (2025.08 ~ 2026.12.14).
@@ -595,7 +595,17 @@ def build_spot_history_chart(history: list[dict], live_spot: dict | None = None)
 
     fig.update_yaxes(side="right", tickprefix="$", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=1)
     fig.update_yaxes(side="right", tickformat=",.0f", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=2, col=1)
-    fig.update_xaxes(automargin=True, gridcolor="rgba(0,0,0,0.04)", tickfont=dict(color="#6e6e73", size=11))
+    fig.update_xaxes(
+        tickformat="%Y.%m",
+        hoverformat="%Y.%m.%d",
+        tickformatstops=[
+            dict(dtickrange=[None, 86400000 * 35], value="%y.%m.%d"),
+            dict(dtickrange=[86400000 * 35, None], value="%Y.%m"),
+        ],
+        automargin=True,
+        gridcolor="rgba(0,0,0,0.04)",
+        tickfont=dict(color="#6e6e73", size=11),
+    )
     fig.update_layout(
         height=470,
         margin=dict(l=28, r=68, t=68, b=28),
@@ -843,6 +853,12 @@ def build_main_spot_stock_chart(
     )
     fig.update_xaxes(
         range=[x_left, x_right],
+        tickformat="%Y.%m",
+        hoverformat="%Y.%m.%d",
+        tickformatstops=[
+            dict(dtickrange=[None, 86400000 * 35], value="%y.%m.%d"),
+            dict(dtickrange=[86400000 * 35, None], value="%Y.%m"),
+        ],
         automargin=True,
         gridcolor="rgba(0,0,0,0.04)",
         tickfont=dict(color="#6e6e73", size=11),
@@ -893,7 +909,17 @@ def build_semi_relative_chart(stocks_data: dict) -> go.Figure | None:
         )
     fig.add_hline(y=100, line_dash="dash", line_width=1, line_color="rgba(28,25,23,0.3)")
     fig.update_yaxes(side="right", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11))
-    fig.update_xaxes(automargin=True, gridcolor="rgba(0,0,0,0.04)", tickfont=dict(color="#6e6e73", size=11))
+    fig.update_xaxes(
+        tickformat="%Y.%m",
+        hoverformat="%Y.%m.%d",
+        tickformatstops=[
+            dict(dtickrange=[None, 86400000 * 35], value="%y.%m.%d"),
+            dict(dtickrange=[86400000 * 35, None], value="%Y.%m"),
+        ],
+        automargin=True,
+        gridcolor="rgba(0,0,0,0.04)",
+        tickfont=dict(color="#6e6e73", size=11),
+    )
     fig.update_layout(
         title=dict(text="글로벌 메모리 · 핵심 장비주 1년 상대 성과 (시작일 = 100)", font=dict(size=14, color="#1c1917")),
         height=430,
