@@ -43,9 +43,9 @@ from crash_history import (
     render_history_summary_cards,
 )
 import data_fetcher
-if getattr(data_fetcher, "FETCHER_REV", "") != "m3_slim_v4_70pt":
+if getattr(data_fetcher, "FETCHER_REV", "") != "m3_slim_v5_treasury":
     importlib.reload(data_fetcher)
-from data_fetcher import load_all_market_data
+from data_fetcher import fetch_treasury_chart_data, load_all_market_data
 import dca_calculator
 if getattr(dca_calculator, "DCA_REV", "") != "m3_slim_dca_v3":
     importlib.reload(dca_calculator)
@@ -118,13 +118,14 @@ if getattr(research_news, "RESEARCH_REV", "") != "r1_truefriend_pdf_v1":
     importlib.reload(research_news)
 from research_news import render_research_news_page
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v8":
+if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v9":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
     build_fear_greed_history_chart,
     build_nasdaq_chart,
     build_sp500_drawdown_chart,
+    build_treasury_chart,
     render_agent_briefing_html,
     render_drawdown_comparison_html,
     render_fear_greed_card,
@@ -488,9 +489,10 @@ if active_page == "📊 시장현황":
 
     # ---------------- 6. Detailed Interactive Charts ----------------
     st.markdown('<div class="section-title">📈 상세 차트</div>', unsafe_allow_html=True)
-    tab_nq, tab_sp, tab_fg = st.tabs([
+    tab_nq, tab_sp, tab_tr, tab_fg = st.tabs([
         f"🚀 {nasdaq['name']}",
         "🏛️ S&P 500",
+        "🏦 미국 국채",
         "😱 공포·탐욕",
     ])
 
@@ -529,6 +531,26 @@ if active_page == "📊 시장현황":
             width="stretch",
             theme=None,
         )
+
+    with tab_tr:
+        tr_ctrl1, tr_ctrl2 = st.columns([1.8, 2.2])
+        with tr_ctrl1:
+            tr_mode_lbl = st.radio(
+                "미국 국채 차트 모드",
+                options=["미국 10년물 금리 (^TNX · 월가 메인)", "20년+ 국채 ETF (TLT · 가격)"],
+                index=0,
+                horizontal=True,
+                label_visibility="collapsed",
+            )
+        with tr_ctrl2:
+            st.caption("💡 월가 핵심 벤치마크는 **10년물 금리(^TNX)**이며, 금리 베팅(채권 가격)은 **20년+ TLT**로 봅니다. 범례 클릭으로 30년물도 켤 수 있습니다.")
+        tr_data = fetch_treasury_chart_data(period="10y")
+        tr_mode = "10Y" if "10년물" in tr_mode_lbl else "TLT"
+        tr_fig = build_treasury_chart(tr_data, lookback_days=lookback_days, mode=tr_mode)
+        if tr_fig is not None:
+            st.plotly_chart(tr_fig, width="stretch", theme=None)
+        else:
+            st.info("미국 국채 데이터를 일시적으로 불러오지 못했습니다.")
 
     with tab_fg:
         fg_fig = build_fear_greed_history_chart(fg)

@@ -561,7 +561,7 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
     """)
 
 
-UI_REV = "m3_slim_ui_v8"
+UI_REV = "m3_slim_ui_v9"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:
@@ -1335,6 +1335,295 @@ def build_sp500_drawdown_chart(
     fig.update_layout(
         height=560,
         margin=dict(l=38, r=68, t=72, b=28),
+        paper_bgcolor="#faf9f6",
+        plot_bgcolor="#f5f2ec",
+        font=dict(color="#1d1d1f", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),
+        legend=dict(orientation="h", yanchor="bottom", y=1.03, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)", font=dict(color="#6e6e73", size=12)),
+        hovermode="x unified",
+        hoverlabel=dict(bgcolor="#ffffff", bordercolor="#d2d2d7", font=dict(color="#1d1d1f", size=12)),
+    )
+    return fig
+
+
+def build_treasury_chart(
+    tr: dict,
+    lookback_days: int = 252,
+    mode: str = "10Y",
+) -> go.Figure | None:
+    """Build Apple Studio Light 2-row US Treasury chart (10Y Yield + Spread OR 20Y+ TLT + 10Y Yield)."""
+    raw_df = tr.get("df") if isinstance(tr, dict) else None
+    if raw_df is None or raw_df.empty:
+        return None
+
+    sub = _slice_period(raw_df, lookback_days)
+    if sub.empty:
+        return None
+
+    x_span = max((sub.index[-1] - sub.index[0]).days, 10)
+    x_left = sub.index[0] - pd.Timedelta(days=max(3, int(x_span * 0.03)))
+    x_right = sub.index[-1] + pd.Timedelta(days=max(6, int(x_span * 0.06)))
+
+    if mode == "TLT":
+        tlt_s = sub["TLT"].dropna()
+        if tlt_s.empty:
+            return None
+        last_tlt = float(tlt_s.iloc[-1])
+        high_tlt = float(tlt_s.max())
+        last_y10 = float(sub["Y10"].dropna().iloc[-1])
+        y10_chg = float(tr.get("y10_chg_1d", 0.0))
+
+        tlt_vals = [tlt_s]
+        for ma_col in ("TLT_MA20", "TLT_MA50", "TLT_MA200"):
+            if sub[ma_col].notna().any():
+                tlt_vals.append(sub[ma_col].dropna())
+        p_min = min(float(s.min()) for s in tlt_vals)
+        p_max = max(float(s.max()) for s in tlt_vals)
+        p_pad = max((p_max - p_min) * 0.09, 1.0)
+
+        y_vals = sub["Y10"].dropna()
+        y_min, y_max = float(y_vals.min()), float(y_vals.max())
+        y_pad = max((y_max - y_min) * 0.12, 0.12)
+
+        fig = make_subplots(
+            rows=2,
+            cols=1,
+            shared_xaxes=True,
+            vertical_spacing=0.09,
+            row_heights=[0.63, 0.37],
+            subplot_titles=(
+                f"미국 20년+ 장기국채 ETF (TLT) · ${last_tlt:.2f} (기간 고점 대비 {((last_tlt / high_tlt) - 1.0) * 100:.1f}%)",
+                f"미국 10년물 국채금리 (^TNX) · 현재 {last_y10:.2f}% ({y10_chg:+.2f}%p) · 채권가격과 역관계",
+            ),
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=sub.index,
+                y=sub["TLT"],
+                name="TLT 가격($)",
+                line=dict(color="#1d4ed8", width=2.4),
+                hovertemplate="$%{y:.2f}<extra>TLT</extra>",
+            ),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(x=sub.index, y=sub["TLT_MA20"], name="20일선", line=dict(color="#86868b", width=1.2, dash="dot"), hovertemplate="$%{y:.2f}<extra>MA20</extra>"),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(x=sub.index, y=sub["TLT_MA50"], name="50일선", line=dict(color="#5856d6", width=1.3), hovertemplate="$%{y:.2f}<extra>MA50</extra>"),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(x=sub.index, y=sub["TLT_MA200"], name="200일선", line=dict(color="#ff9500", width=1.5, dash="dash"), hovertemplate="$%{y:.2f}<extra>MA200</extra>"),
+            row=1,
+            col=1,
+        )
+        fig.add_hline(
+            y=high_tlt,
+            line_dash="dash",
+            line_width=1.1,
+            line_color="rgba(29,29,31,0.32)",
+            annotation_text=f" 기간 고점 ${high_tlt:.2f}",
+            annotation_position="top left",
+            annotation_font=dict(color="#6e6e73", size=11),
+            row=1,
+            col=1,
+        )
+        fig.add_hline(
+            y=last_tlt,
+            line_dash="dot",
+            line_width=1.1,
+            line_color="rgba(29,78,216,0.55)",
+            annotation_text=f" ${last_tlt:.2f} ",
+            annotation_position="bottom right",
+            annotation_font=dict(color="#ffffff", size=11),
+            annotation_bgcolor="#1d4ed8",
+            row=1,
+            col=1,
+        )
+
+        fig.add_trace(
+            go.Scatter(
+                x=sub.index,
+                y=sub["Y10"],
+                name="10년물 금리(%)",
+                line=dict(color="#c2410c", width=2.0),
+                hovertemplate="%{y:.2f}%<extra>^TNX (10Y)</extra>",
+            ),
+            row=2,
+            col=1,
+        )
+        fig.add_hline(y=4.5, line_dash="dot", line_width=1.0, line_color="#c96a00", annotation_text=" 4.5% 경계", annotation_font=dict(color="#c96a00", size=10), row=2, col=1)
+        fig.add_hline(y=5.0, line_dash="dot", line_width=1.0, line_color="#d70015", annotation_text=" 5.0% 압박", annotation_font=dict(color="#d70015", size=10), row=2, col=1)
+
+        fig.update_yaxes(range=[p_min - p_pad, p_max + p_pad], tickprefix="$", tickformat=".0f", side="right", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=1)
+        fig.update_yaxes(range=[y_min - y_pad, y_max + y_pad], ticksuffix="%", tickformat=".2f", side="right", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=2, col=1)
+    else:
+        y10_s = sub["Y10"].dropna()
+        if y10_s.empty:
+            return None
+        last_y10 = float(y10_s.iloc[-1])
+        y10_chg = float(tr.get("y10_chg_1d", 0.0))
+
+        # Decide spread series (10Y-2Y preferred when present, else 10Y-3M)
+        use_10_2 = sub["Spread_10_2"].notna().sum() >= 5
+        sp_col = "Spread_10_2" if use_10_2 else "Spread_10_3M"
+        sp_name = "10Y - 2Y" if use_10_2 else "10Y - 3M"
+        sp_s = sub[sp_col].dropna()
+        sp_last = float(sp_s.iloc[-1]) if not sp_s.empty else 0.0
+        sp_state = "정상 (우상향)" if sp_last >= 0 else "장단기 역전 ⚠️"
+
+        y_series_list = [y10_s]
+        if sub["Y2"].notna().any():
+            y_series_list.append(sub["Y2"].dropna())
+        for ma_col in ("Y10_MA20", "Y10_MA50", "Y10_MA200"):
+            if sub[ma_col].notna().any():
+                y_series_list.append(sub[ma_col].dropna())
+        y_min = min(float(s.min()) for s in y_series_list)
+        y_max = max(float(s.max()) for s in y_series_list)
+        y_pad = max((y_max - y_min) * 0.10, 0.15)
+
+        fig = make_subplots(
+            rows=2,
+            cols=1,
+            shared_xaxes=True,
+            vertical_spacing=0.09,
+            row_heights=[0.63, 0.37],
+            subplot_titles=(
+                f"미국 10년물 국채금리 (^TNX · 월가 기준) · {last_y10:.2f}% ({y10_chg:+.2f}%p)",
+                f"장단기 금리차 ({sp_name}) · 현재 {sp_last:+.2f}%p ({sp_state})",
+            ),
+        )
+
+        # Subtle pressure band above 5.0%
+        fig.add_hrect(y0=5.0, y1=max(5.5, y_max + y_pad), fillcolor="rgba(215, 0, 21, 0.05)", line_width=0, row=1, col=1)
+        fig.add_hline(y=4.0, line_dash="dot", line_width=1.0, line_color="rgba(21,128,61,0.55)", annotation_text=" 4.0% 우호", annotation_position="top left", annotation_font=dict(color="#15803d", size=10), row=1, col=1)
+        fig.add_hline(y=4.5, line_dash="dot", line_width=1.0, line_color="rgba(201,106,0,0.60)", annotation_text=" 4.5% 경계", annotation_position="top left", annotation_font=dict(color="#c96a00", size=10), row=1, col=1)
+        fig.add_hline(y=5.0, line_dash="dot", line_width=1.0, line_color="rgba(215,0,21,0.60)", annotation_text=" 5.0% 압박", annotation_position="top left", annotation_font=dict(color="#d70015", size=10), row=1, col=1)
+
+        fig.add_trace(
+            go.Scatter(
+                x=sub.index,
+                y=sub["Y10"],
+                name="10년물 (^TNX)",
+                line=dict(color="#1d4ed8", width=2.4),
+                hovertemplate="%{y:.2f}%<extra>10년물 (^TNX)</extra>",
+            ),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(x=sub.index, y=sub["Y10_MA20"], name="20일선", line=dict(color="#86868b", width=1.1, dash="dot"), hovertemplate="%{y:.2f}%<extra>MA20</extra>"),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(x=sub.index, y=sub["Y10_MA50"], name="50일선", line=dict(color="#5856d6", width=1.3), hovertemplate="%{y:.2f}%<extra>MA50</extra>"),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(x=sub.index, y=sub["Y10_MA200"], name="200일선", line=dict(color="#ff9500", width=1.5, dash="dash"), hovertemplate="%{y:.2f}%<extra>MA200</extra>"),
+            row=1,
+            col=1,
+        )
+        if sub["Y2"].notna().any():
+            fig.add_trace(
+                go.Scatter(x=sub.index, y=sub["Y2"], name="2년물 (2YY=F)", line=dict(color="#0d9488", width=1.4, dash="dot"), hovertemplate="%{y:.2f}%<extra>2년물</extra>"),
+                row=1,
+                col=1,
+            )
+        if sub["Y30"].notna().any():
+            fig.add_trace(
+                go.Scatter(x=sub.index, y=sub["Y30"], name="30년물 (^TYX)", line=dict(color="#78716c", width=1.2, dash="dot"), visible="legendonly", hovertemplate="%{y:.2f}%<extra>30년물</extra>"),
+                row=1,
+                col=1,
+            )
+        fig.add_hline(
+            y=last_y10,
+            line_dash="dot",
+            line_width=1.1,
+            line_color="rgba(29,78,216,0.55)",
+            annotation_text=f" {last_y10:.2f}% ",
+            annotation_position="bottom right",
+            annotation_font=dict(color="#ffffff", size=11),
+            annotation_bgcolor="#1d4ed8",
+            row=1,
+            col=1,
+        )
+
+        # Row 2: Spread with positive (green) / negative (red) shading
+        sp_pos = sub[sp_col].clip(lower=0.0)
+        sp_neg = sub[sp_col].clip(upper=0.0)
+        fig.add_trace(
+            go.Scatter(
+                x=sub.index,
+                y=sp_pos,
+                showlegend=False,
+                hoverinfo="skip",
+                line=dict(width=0),
+                fill="tozeroy",
+                fillcolor="rgba(21,128,61,0.14)",
+            ),
+            row=2,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=sub.index,
+                y=sp_neg,
+                showlegend=False,
+                hoverinfo="skip",
+                line=dict(width=0),
+                fill="tozeroy",
+                fillcolor="rgba(215,0,21,0.14)",
+            ),
+            row=2,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=sub.index,
+                y=sub[sp_col],
+                name=f"금리차 ({sp_name})",
+                line=dict(color="#1c1917", width=1.8),
+                hovertemplate="%{y:+.2f}%p<extra>" + sp_name + "</extra>",
+            ),
+            row=2,
+            col=1,
+        )
+        fig.add_hline(
+            y=0.0,
+            line_dash="dash",
+            line_width=1.1,
+            line_color="rgba(215,0,21,0.55)",
+            annotation_text=" 0.0%p 역전 기준선",
+            annotation_position="top left",
+            annotation_font=dict(color="#6e6e73", size=10),
+            row=2,
+            col=1,
+        )
+
+        if not sp_s.empty:
+            sp_min = min(-0.25, float(sp_s.min()) - 0.12)
+            sp_max = max(0.25, float(sp_s.max()) + 0.12)
+        else:
+            sp_min, sp_max = -0.5, 0.5
+
+        fig.update_yaxes(range=[y_min - y_pad, y_max + y_pad], ticksuffix="%", tickformat=".2f", side="right", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=1, col=1)
+        fig.update_yaxes(range=[sp_min, sp_max], ticksuffix="%p", tickformat="+.2f", side="right", automargin=True, gridcolor="rgba(0,0,0,0.06)", tickfont=dict(color="#6e6e73", size=11), row=2, col=1)
+
+    fig.update_xaxes(range=[x_left, x_right], automargin=True, gridcolor="rgba(0,0,0,0.04)", tickfont=dict(color="#6e6e73", size=11), rangeslider_visible=False)
+    for ann in fig.layout.annotations:
+        if ann.font is None or ann.font.color is None:
+            ann.font = dict(color="#1d1d1f", size=13)
+
+    fig.update_layout(
+        height=580,
+        margin=dict(l=38, r=72, t=72, b=28),
         paper_bgcolor="#faf9f6",
         plot_bgcolor="#f5f2ec",
         font=dict(color="#1d1d1f", family="-apple-system, BlinkMacSystemFont, Pretendard, sans-serif", size=12),

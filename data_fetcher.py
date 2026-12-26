@@ -19,7 +19,7 @@ from indicators import (
     summarize_reversal_context,
 )
 
-FETCHER_REV = "m3_slim_v4_70pt"
+FETCHER_REV = "m3_slim_v5_treasury"
 
 CNN_FG_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
 CNN_HEADERS = {
@@ -312,4 +312,67 @@ def load_all_market_data(nasdaq_symbol: str = "^IXIC") -> dict:
         "vix": vix,
         "fear_greed": fg,
         "reversal": reversal,
+    }
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def fetch_treasury_chart_data(period: str = "10y") -> dict:
+    """Load US Treasury benchmark yields (^TNX 10Y, 2YY=F 2Y, ^TYX 30Y, ^IRX 3M) and 20Y+ bond ETF (TLT)."""
+    tickers = ["^TNX", "^TYX", "^IRX", "2YY=F", "TLT"]
+    try:
+        raw = yf.download(tickers, period=period, interval="1d", auto_adjust=False, progress=False)
+    except Exception:
+        return {}
+    if raw is None or raw.empty:
+        return {}
+
+    closes = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw
+    if getattr(closes.index, "tz", None) is not None:
+        closes.index = closes.index.tz_localize(None)
+
+    def _col(sym: str) -> pd.Series:
+        if sym not in closes.columns:
+            return pd.Series(dtype=float)
+        return pd.to_numeric(closes[sym], errors="coerce").dropna()
+
+    y10 = _col("^TNX")
+    if y10.empty or len(y10) < 10:
+        return {}
+
+    df = pd.DataFrame(index=y10.index)
+    df["Y10"] = y10
+    df["Y2"] = _col("2YY=F").reindex(df.index).ffill(limit=3)
+    df["Y30"] = _col("^TYX").reindex(df.index).ffill(limit=3)
+    df["Y3M"] = _col("^IRX").reindex(df.index).ffill(limit=3)
+    df["TLT"] = _col("TLT").reindex(df.index).ffill(limit=3)
+
+    df["Y10_MA20"] = df["Y10"].rolling(20).mean()
+    df["Y10_MA50"] = df["Y10"].rolling(50).mean()
+    df["Y10_MA200"] = df["Y10"].rolling(200).mean()
+
+    df["TLT_MA20"] = df["TLT"].rolling(20).mean()
+    df["TLT_MA50"] = df["TLT"].rolling(50).mean()
+    df["TLT_MA200"] = df["TLT"].rolling(200).mean()
+
+    df["Spread_10_2"] = df["Y10"] - df["Y2"]
+    df["Spread_10_3M"] = df["Y10"] - df["Y3M"]
+
+    y10_last = float(df["Y10"].iloc[-1])
+    y10_prev = float(df["Y10"].iloc[-2]) if len(df) >= 2 else y10_last
+    y2_s = df["Y2"].dropna()
+    y30_s = df["Y30"].dropna()
+    sp10_2_s = df["Spread_10_2"].dropna()
+    sp10_3m_s = df["Spread_10_3M"].dropna()
+    tlt_s = df["TLT"].dropna()
+
+    return {
+        "df": df,
+        "y10_last": y10_last,
+        "y10_chg_1d": y10_last - y10_prev,
+        "y2_last": float(y2_s.iloc[-1]) if not y2_s.empty else None,
+        "y30_last": float(y30_s.iloc[-1]) if not y30_s.empty else None,
+        "spread_10_2": float(sp10_2_s.iloc[-1]) if not sp10_2_s.empty else None,
+        "spread_10_3m": float(sp10_3m_s.iloc[-1]) if not sp10_3m_s.empty else None,
+        "tlt_last": float(tlt_s.iloc[-1]) if not tlt_s.empty else None,
+        "tlt_ath": float(tlt_s.max()) if not tlt_s.empty else None,
     }
