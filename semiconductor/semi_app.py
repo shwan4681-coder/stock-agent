@@ -9,7 +9,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import semiconductor.dram_3d_viewer as _dram_3d_mod
-if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s5_mech_friendly_explain":
+if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s6_split_all_layers":
     importlib.reload(_dram_3d_mod)
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
@@ -49,7 +49,7 @@ from semiconductor.semi_market import (
     render_spot_table_html,
 )
 
-SEMI_APP_REV = "s6_mech_friendly_lab"
+SEMI_APP_REV = "s7_split_layers_lab"
 
 
 def render_semiconductor_app() -> None:
