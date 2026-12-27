@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 
-DIAGRAM_REV = "d3_fix_legend_overlap"
+DIAGRAM_REV = "d4_beginner_6f2_explainer"
 
 _FONT = "-apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', 'Apple SD Gothic Neo', sans-serif"
 
@@ -515,3 +515,91 @@ def render_step_diagram_img_html(step_no: int) -> str:
     """Return a clean inline image block for a Process Flow step card."""
     svg = build_step_diagram_svg(step_no)
     return _svg_to_img_html(svg, f"SK하이닉스 DRAM Process Flow Step {step_no} 구조 단면도")
+
+
+def build_6f2_tile_explainer_svg() -> str:
+    """Return a 3-panel visual explainer SVG (900×255) teaching F, 1F², 6F² diagonal sharing, and 4F² VG."""
+    # Panel 2: 2x3 = 6 tiles grid (each tile 36x36) at x=336, y=68
+    p2_tiles = []
+    for r in range(3):
+        for c in range(2):
+            tx = 336 + c * 38
+            ty = 68 + r * 38
+            p2_tiles.append(
+                f'<rect x="{tx}" y="{ty}" width="36" height="36" rx="4" '
+                f'fill="rgba(245,158,11,0.22)" stroke="#fbbf24" stroke-width="1.4"/>'
+            )
+    # Panel 3: 2x2 = 4 tiles grid (each tile 36x36) at x=664, y=86
+    p3_tiles = []
+    for r in range(2):
+        for c in range(2):
+            tx = 664 + c * 38
+            ty = 86 + r * 38
+            p3_tiles.append(
+                f'<rect x="{tx}" y="{ty}" width="36" height="36" rx="4" '
+                f'fill="rgba(168,85,247,0.24)" stroke="#c084fc" stroke-width="1.4"/>'
+            )
+
+    body = f"""
+      <text x="20" y="23" fill="#38bdf8" font-size="11" font-weight="800" letter-spacing="0.8">비전공자 30초 그림 해설 · F 와 6F² · 4F² 가 대체 뭔가요? (바닥 타일 넓이 계산법)</text>
+
+      <!-- PANEL 1: What is 1F and 1F²? -->
+      <rect x="20" y="36" width="262" height="204" rx="9" fill="rgba(2,6,23,0.55)" stroke="rgba(56,189,248,0.32)"/>
+      <text x="34" y="57" fill="#7dd3fc" font-size="11" font-weight="800">① 1F = 공장에서 그리는 가장 가는 선 폭</text>
+      <!-- Single 1F x 1F tile -->
+      <rect x="105" y="84" width="64" height="64" rx="6" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="2.2"/>
+      <text x="137" y="115" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="900">1F²</text>
+      <text x="137" y="132" text-anchor="middle" fill="#bae6fd" font-size="9.2" font-weight="700">타일 1장</text>
+      <!-- Dimension arrows -->
+      <line x1="105" y1="73" x2="169" y2="73" stroke="#38bdf8" stroke-width="1.4"/>
+      <text x="137" y="69" text-anchor="middle" fill="#38bdf8" font-size="9.2" font-weight="800">가로 1F (~11nm)</text>
+      <line x1="180" y1="84" x2="180" y2="148" stroke="#38bdf8" stroke-width="1.4"/>
+      <text x="187" y="120" fill="#38bdf8" font-size="9.2" font-weight="800">세로 1F</text>
+      <text x="151" y="175" text-anchor="middle" fill="#e2e8f0" font-size="9.6" font-weight="700">F = Feature Size (최소 선폭 1칸)</text>
+      <text x="151" y="193" text-anchor="middle" fill="#94a3b8" font-size="9.0">1cnm 공정 기준 1F ≈ 약 11~12나노미터</text>
+      <text x="151" y="210" text-anchor="middle" fill="#94a3b8" font-size="9.0">(머리카락 굵기의 약 8,000분의 1)</text>
+      <text x="151" y="227" text-anchor="middle" fill="#67e8f9" font-size="9.2" font-weight="700">타일 1장 넓이 = 1F × 1F = 1F²</text>
+
+      <!-- PANEL 2: What is 6F²? -->
+      <rect x="296" y="36" width="308" height="204" rx="9" fill="rgba(2,6,23,0.55)" stroke="rgba(251,191,36,0.38)"/>
+      <text x="310" y="57" fill="#fcd34d" font-size="11" font-weight="800">② 6F² = 타일 6장 (가로 2F × 세로 3F)에 1셀!</text>
+      {"".join(p2_tiles)}
+      <!-- Diagonal ACT island sharing center BLC -->
+      <g transform="rotate(-24 374 125)">
+        <rect x="318" y="114" width="112" height="22" rx="9" fill="rgba(37,99,235,0.88)" stroke="#93c5fd" stroke-width="1.5"/>
+        <circle cx="334" cy="125" r="5.5" fill="#a855f7" stroke="#fff" stroke-width="1"/>
+        <circle cx="374" cy="125" r="6.0" fill="#fb7185" stroke="#fff" stroke-width="1"/>
+        <circle cx="414" cy="125" r="5.5" fill="#a855f7" stroke="#fff" stroke-width="1"/>
+      </g>
+      <text x="433" y="84" fill="#fde68a" font-size="9.5" font-weight="800">가로 2칸 (2F)</text>
+      <text x="433" y="101" fill="#fde68a" font-size="9.5" font-weight="800">× 세로 3칸 (3F)</text>
+      <text x="433" y="119" fill="#ffffff" font-size="10.5" font-weight="900">= 타일 6장 (6F²)</text>
+      <text x="433" y="142" fill="#fda4af" font-size="8.7" font-weight="700">● 중앙 BLC(수도관) 1개를</text>
+      <text x="433" y="156" fill="#c4b5fd" font-size="8.7" font-weight="700">● 양끝 SNC(물탱크) 2집이 공유!</text>
+      <text x="450" y="196" text-anchor="middle" fill="#fef3c7" font-size="9.1" font-weight="700">왜 대각선으로 비스듬히 눕혔나요?</text>
+      <text x="450" y="213" text-anchor="middle" fill="#cbd5e1" font-size="8.7">반듯하게 놓으면 타일 8장(8F²)이 필요한데,</text>
+      <text x="450" y="228" text-anchor="middle" fill="#cbd5e1" font-size="8.7">대각선으로 눕혀 중앙 현관(BLC)을 공유하면 6장(6F²)으로 줄어듭니다!</text>
+
+      <!-- PANEL 3: Next-Gen 4F² VG -->
+      <rect x="618" y="36" width="262" height="204" rx="9" fill="rgba(2,6,23,0.55)" stroke="rgba(192,132,252,0.38)"/>
+      <text x="632" y="57" fill="#e9d5ff" font-size="11" font-weight="800">③ 차세대 4F² VG = 타일 4장 (2F × 2F)</text>
+      {"".join(p3_tiles)}
+      <!-- Upright vertical pillar in center of 2x2 -->
+      <circle cx="702" cy="124" r="14" fill="#7c3aed" stroke="#f5d0fe" stroke-width="2"/>
+      <text x="702" y="128" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">수직</text>
+      <text x="754" y="106" fill="#e9d5ff" font-size="9.5" font-weight="800">2F × 2F</text>
+      <text x="754" y="124" fill="#ffffff" font-size="10.5" font-weight="900">= 타일 4장!</text>
+      <text x="754" y="144" fill="#86efac" font-size="8.8" font-weight="700">땅 33% 절약</text>
+      <text x="749" y="196" text-anchor="middle" fill="#e9d5ff" font-size="9.1" font-weight="700">누워있던 밸브(ACT)를 전봇대처럼 세움!</text>
+      <text x="749" y="214" text-anchor="middle" fill="#cbd5e1" font-size="8.8">SK하이닉스 4F² VG: 같은 웨이퍼에</text>
+      <text x="749" y="228" text-anchor="middle" fill="#cbd5e1" font-size="8.8">집(셀)을 약 1.5배 더 많이 짓는 기술</text>
+    """
+    return _wrap_svg(900, 252, body)
+
+
+def render_6f2_tile_explainer_img_html() -> str:
+    """Return inline base64 SVG image explaining F, 6F², and 4F² VG for complete beginners."""
+    return _svg_to_img_html(
+        build_6f2_tile_explainer_svg(),
+        "비전공자를 위한 F, 6F², 4F² 바닥 타일 넓이 그림 설명",
+    )

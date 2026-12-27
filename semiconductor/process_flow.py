@@ -5,14 +5,15 @@ from __future__ import annotations
 import importlib
 
 import semiconductor.flow_diagrams as _flow_diag_mod
-if getattr(_flow_diag_mod, "DIAGRAM_REV", "") != "d3_fix_legend_overlap":
+if getattr(_flow_diag_mod, "DIAGRAM_REV", "") != "d4_beginner_6f2_explainer":
     importlib.reload(_flow_diag_mod)
 from semiconductor.flow_diagrams import (
+    render_6f2_tile_explainer_img_html,
     render_full_dram_cutaway_html,
     render_step_diagram_img_html,
 )
 
-FLOW_REV = "s8_fix_cutaway_layout"
+FLOW_REV = "s9_non_major_layer_by_layer"
 
 DRAM_PROCESS_STEPS: list[dict] = [
     {
@@ -248,6 +249,273 @@ DRAM_GLOSSARY: list[dict] = [
 
 def _compact(html: str) -> str:
     return "\n".join(line.strip() for line in html.splitlines() if line.strip())
+
+
+def _clean_html_md(txt: str) -> str:
+    """Convert simple **bold** and `code` inside LAYER_BY_LAYER_STORY strings into clean HTML."""
+    import re
+    txt = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", txt)
+    txt = re.sub(r"`([^`]+)`", r'<code style="background:rgba(28,25,23,0.06); padding:1px 4px; border-radius:4px; font-size:0.75rem;">\1</code>', txt)
+    return txt
+
+
+def render_beginner_zero_base_guide_html() -> str:
+    """Render a zero-prerequisite guide explaining 1T1C, F / 6F², doping/ohmic, and the 4 basic fab actions."""
+    tile_img = render_6f2_tile_explainer_img_html()
+    return _compact(f"""
+    <div class="glass-card" style="padding:16px 18px; margin:8px 0 14px 0; border-left:4px solid #2563eb; background:linear-gradient(180deg, rgba(37,99,235,0.05), #faf9f6);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+        <div style="font-size:0.98rem; font-weight:800; color:#1c1917;">🐣 완전 비전공자용 0단계 기초 — DRAM · 6F² · 반도체 4대 작업부터 1분 만에 이해하기</div>
+        <span style="font-size:0.70rem; font-weight:800; color:#1d4ed8; background:rgba(37,99,235,0.10); padding:2px 9px; border-radius:999px;">전기·물리 몰라도 OK</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; margin-bottom:11px; font-size:0.79rem; line-height:1.54;">
+        <div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-radius:10px; padding:10px 12px;">
+          <b style="color:#1d4ed8;">1️⃣ DRAM 1칸(1셀) = 물탱크 1개 + 수도꼭지 1개 (1T1C)</b><br/>
+          컴퓨터는 모든 정보를 <b>0</b>과 <b>1</b>로 기억합니다. 아주 작은 <b>물탱크(커패시터 1C = SN)</b>에 물(전기 알갱이)을 가득 채우면 <b>1</b>, 비우면 <b>0</b>입니다. 그 물탱크 입구를 잠그고 여는 <b>수도꼭지 밸브(트랜지스터 1T = ACT)</b>가 딱 1개 붙어 있어서 <b>1T1C</b>라고 부릅니다. 손톱만 한 칩 안에 이 ‘물탱크+밸브 세트’가 수백억 개 들어 있습니다.
+        </div>
+        <div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-radius:10px; padding:10px 12px;">
+          <b style="color:#b45309;">2️⃣ 반도체 공장에서 매일 반복하는 딱 4가지 동작</b><br/>
+          • <b>증착(바르기)</b>: 페인트·시멘트처럼 얇은 막을 위에서 덮어 쌓기 <i>(NIT/POLY 퍼니스가 바로 여기!)</i><br/>
+          • <b>노광(밑그림)</b>: 빛(EUV 등)으로 어디를 남기고 파낼지 도장 찍기<br/>
+          • <b>식각(파내기)</b>: 밑그림대로 구멍·도랑을 플라즈마/약품으로 파내기<br/>
+          • <b>연마(CMP·갈아내기)</b>: 윗면을 사포로 갈아 거울처럼 평평하게 수평 맞추기
+        </div>
+        <div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-radius:10px; padding:10px 12px;">
+          <b style="color:#7e22ce;">3️⃣ 자주 나오는 외계어 3개만 미리 번역!</b><br/>
+          • <b>도핑(Doping)</b>: 순수 실리콘(모래 성분)은 전기가 안 통합니다. 여기에 인(P) 같은 알갱이를 살짝 섞어 전기가 통하게 만드는 작업입니다.<br/>
+          • <b>오믹(Ohmic) 층</b>: 실리콘과 금속을 그냥 붙이면 전기가 튕겨 나가서, 둘 사이에 발라주는 ‘전기 잘 통하는 접착제(TiSi₂)’입니다.<br/>
+          • <b>선택비(Selectivity)</b>: “유리(SiO₂)만 싹 녹이고 질화막(SiN)은 절대 안 깎는” 약품의 편식 능력입니다.
+        </div>
+      </div>
+
+      {tile_img}
+    </div>
+    """)
+
+
+LAYER_BY_LAYER_STORY: list[dict] = [
+    {
+        "floor": "01층 (지하 암반)",
+        "code": "P-Si 기판 (SUB)",
+        "role_tag": "기초 바닥판",
+        "furnace": [],
+        "color": "#475569",
+        "what": "동그란 300mm 실리콘 원판(웨이퍼) 그 자체입니다. 아파트 단지 전체가 올라갈 ‘단단한 암반 지반’입니다.",
+        "why_here": "맨 아래 바닥이 있어야 그 위를 파서 방수벽도 세우고 밸브도 심을 수 있습니다. 바닥에 약한 음(-) 압력을 걸어두어 위층 물이 바닥으로 새지 않게 잡아줍니다.",
+        "how": "모래에서 뽑아낸 초고순도 실리콘 기둥을 얇은 원판으로 썰어 거울처럼 매끈하게 닦아 준비합니다.",
+    },
+    {
+        "floor": "02층 (땅속 방수벽)",
+        "code": "ISO (소자분리막 & SiN Liner)",
+        "role_tag": "옆집 칸막이 벽",
+        "furnace": ["NIT"],
+        "color": "#0284c7",
+        "what": "옆집(옆 셀)과 물·전기가 절대 섞이지 않게 땅을 파고 유리 성분의 절연재(`SiO₂`)를 부어 굳힌 ‘지하 콘크리트 방수 격벽’입니다.",
+        "why_here": "이 벽을 가장 먼저 쳐서 땅을 한 집씩 구획해 놓아야, 옆집 밸브를 열 때 우리 집 데이터가 같이 새어나가는 대형 사고를 막습니다.",
+        "how": "실리콘 땅에 좁은 도랑을 판 뒤, 벽면에 **💎 퍼니스 질화막(`ISO SiN Liner` — 콘크리트가 열팽창할 때 실리콘이 찌그러지지 않게 감싸는 완충 시트)**을 먼저 바르고 유리막으로 채운 뒤 윗면을 평평하게 갑니다(CMP).",
+    },
+    {
+        "floor": "03층 (밸브 몸통)",
+        "code": "ACT (Active · 6F² 대각선 섬)",
+        "role_tag": "수도꼭지 몸통 (1T)",
+        "furnace": ["NIT"],
+        "color": "#2563eb",
+        "what": "02층 방수벽(`ISO`)을 치고 남아서 섬처럼 솟아 있는 ‘실리콘 땅덩어리’입니다. 물이 지나가는 **수도꼭지 밸브 몸통**이 됩니다.",
+        "why_here": "위 그림에서 보셨듯 땅(타일 6장 = `6F²`)을 아끼려고 **약 15~20° 대각선**으로 길쭉하게 만듭니다. 한 덩어리의 정중앙은 공동 현관(수도관 입구 `BLC`)이 되고, 양쪽 끝은 두 집의 물탱크 입구(`SNC1`)가 됩니다.",
+        "how": "선폭이 너무 가늘어 일반 빛으로는 못 그리므로, 임시 벽 옆에 **💎 질화막 자(`SPT SiN`)**를 덧대 선을 반씩 쪼개 그리는 기법으로 깎아 만든 뒤, 위쪽에 인(`P`)을 섞어(`n+` 도핑) 전기가 잘 드나들게 합니다.",
+    },
+    {
+        "floor": "04층 (땅속 밸브 손잡이)",
+        "code": "BG (Buried Gate · 워드라인 WL)",
+        "role_tag": "지하 매립 레버",
+        "furnace": ["NIT", "POLY"],
+        "color": "#d97706",
+        "what": "수도꼭지 밸브(`ACT`)를 열고 잠그는 ‘긴 가로 방향 스위치 레버(워드라인)’입니다. 특이하게 땅 위로 튀어나오지 않고 **03층 실리콘 땅속에 깊숙이 파묻혀(Buried)** 있습니다.",
+        "why_here": "레버가 땅 위에 튀어나와 있으면 바로 위에 깔릴 수도관(`GBL`)과 부딪치고 전기 간섭이 심해집니다. 땅속에 파묻으면 지상 공간이 평평해지고, 밸브 속 물길이 **U자 모양(Saddle-Fin)**으로 길어져 잠갔을 때 물이 훨씬 덜 샙니다!",
+        "how": "실리콘 섬을 가로질러 홈을 깊게 판 뒤 4층으로 채웁니다: ① 얇은 절연막 → ② 하부 고속 금속(`W/Mo`) → ③ **🟣 상부 누수 완화용 `Low-GIDL Poly`(퍼니스)** → ④ **💎 맨 위 맨홀 뚜껑 `Flush SiN Cap`(퍼니스 질화막)**으로 덮고 땅 표면과 똑같은 높이로 평평하게 갑니다.",
+    },
+    {
+        "floor": "05층 (중앙 직결 파이프)",
+        "code": "BLC (비트라인 콘택 + SiN Liner)",
+        "role_tag": "밸브 중앙 엘보 관",
+        "furnace": ["NIT", "POLY"],
+        "color": "#e11d48",
+        "what": "땅속 밸브(`ACT`)의 정중앙 입구와, 바로 위층에 지나갈 긴 수도관(`GBL`)을 수직으로 이어주는 ‘짧은 연결 기둥(엘보 피팅)’입니다.",
+        "why_here": "밸브는 땅바닥에 있고 수도관은 공중에 지나가므로, 둘을 연결해 줄 수직 파이프가 먼저 꽂혀야 합니다.",
+        "how": "중앙 땅을 뚫고 옆벽에 **💎 절연 테이프(`BLC SiN Liner`)**를 두른 뒤, 실리콘 땅과 부드럽게 잘 붙는 **🟣 도핑 폴리실리콘(`Poly/SiP`, 퍼니스)**과 금속을 채워 넣습니다.",
+    },
+    {
+        "floor": "06층 (메인 수도관 + 공기 단열벽)",
+        "code": "GBL / BL (셀 비트라인 + SAC Cap + NAN Air-Gap)",
+        "role_tag": "긴 데이터 수도관",
+        "furnace": ["NIT"],
+        "color": "#dc2626",
+        "what": "04층 스위치 선(`BG`)과 십자가(90°) 방향으로 가로지르며, 수천 개 물탱크에서 나온 물을 끝단 센서(Sense Amp)까지 실어 나르는 ‘긴 메인 수도관’입니다.",
+        "why_here": "05층 `BLC` 바로 위에 얹혀야 중앙 입구와 직결됩니다. 이때 수도관 위에는 **두꺼운 방탄 헬멧(`SAC SiN Cap`)**을 씌우고, 양옆 벽에는 **빈 공기 터널(`NAN: 질화막-공기-질화막`)**을 만듭니다.",
+        "how": "금속(`W` 또는 `Mo`) 위에 **💎 두꺼운 퍼니스 질화막 헬멧(`SiN Cap`)**을 올린 뒤 가늘게 깎습니다. 그다음 양옆에 **💎 얇은 질화막-임시유리막-질화막**을 바르고 가운데 유리막만 빼내어 ‘빈 공기 단열층(Air-Gap)’을 만든 뒤 상단을 **💎 질화막으로 밀봉(`Sealing SiN`)**합니다(옆 배관과 신호 간섭 최소화!).",
+    },
+    {
+        "floor": "07층 (물탱크 쪽 1단 완충관)",
+        "code": "SNC1 (하부 스토리지 노드 콘택)",
+        "role_tag": "실리콘 완충 어댑터",
+        "furnace": ["POLY"],
+        "color": "#7c3aed",
+        "what": "이제 밸브(`ACT`)의 양쪽 끝에서 위쪽 물탱크(`SN`)로 올라가는 기둥을 세울 차례입니다. 그중 **아랫부분 절반**을 차지하는 ‘부드러운 실리콘 완충 파이프’입니다.",
+        "why_here": "06층 수도관(`GBL`)과 수도관 사이의 좁은 골짜기 바닥(`ACT` 양끝)에 쇠파이프(금속)를 바로 꽂으면 실리콘 땅이 상처 나고 금속 가루가 스며들어 물탱크 물이 줄줄 샙니다(`tREF` 불량). 그래서 땅과 같은 성분인 폴리실리콘 완충관을 먼저 끼웁니다!",
+        "how": "수도관 위에 씌워둔 질화막 헬멧(`SiN Cap`) 덕분에 위에서 파내도 수도관은 안 다치고 사이 골짜기만 저절로 뚫립니다(자가정렬 식각 `SAC`). 이 구멍에 **🟣 인(`P`)이 섞인 폴리실리콘(`In-situ Doped Poly/SiP`)을 퍼니스 장비로 빈틈없이 채운 뒤** 절반 높이까지 깎아냅니다.",
+    },
+    {
+        "floor": "08층 (전도성 접착 링)",
+        "code": "TiSi₂ / TiN 오믹(Ohmic) 계면층",
+        "role_tag": "이종 배관 용접 링",
+        "furnace": [],
+        "color": "#c084fc",
+        "what": "07층 실리콘 관(`SNC1`)과 09층 금속 관(`SNC2`)이 만나는 허리 이음새에 아주 얇게 발라주는 ‘전기 잘 통하는 금속-실리콘 합금 접착층’입니다.",
+        "why_here": "성질이 다른 폴리실리콘과 텅스텐 금속을 그냥 맞대 놓으면 경계면에서 전기가 튕겨 나가 저항이 엄청 커집니다. 이 얇은 용접 링이 있어야 전하가 막힘없이 통과합니다.",
+        "how": "`SNC1` 윗면의 먼지(자연산화막)를 깨끗이 닦아낸 직후 티타늄(`Ti/TiN`)을 얇게 입히고 열을 가해 실리사이드(`TiSi₂`) 합금 막을 만듭니다.",
+    },
+    {
+        "floor": "09층 (2단 고속 금속관 + 칸막이 벽)",
+        "code": "SNC2 & SNC Fence / Spacer SiN",
+        "role_tag": "상부 금속관 + 옆집 칸막이",
+        "furnace": ["NIT"],
+        "color": "#9333ea",
+        "what": "08층 이음새 위로 올라가는 **저항 낮은 고속 금속 파이프(`W/Mo`)**와, 앞뒤·옆 파이프끼리 절대 붙지 않게 감싸는 **질화막 칸막이(`Fence SiN`) 및 옆벽 보호관(`Spacer SiN`)**입니다.",
+        "why_here": "기둥 전체를 폴리실리콘(`SNC1`)으로만 채우면 전기 마찰(저항)이 너무 커서 읽고 쓰는 속도가 느려집니다. 그래서 위쪽 절반(`SNC2`)은 전기가 쌩쌩 통하는 금속으로 바꾸고, 바로 옆 수도관 공기층(`Air-Gap`)이 터지지 않게 질화막으로 겹겹이 방어합니다.",
+        "how": "수도관 사이 긴 골짜기를 **💎 질화막 내력벽(`SNC Fence SiN`)**으로 칸칸이 막아 독립된 구멍으로 나누고, 구멍 옆벽에도 **💎 초박막 질화막(`SNC2 Spacer SiN`)**을 두른 뒤 텅스텐(`W`) 금속을 꽉 채웁니다.",
+    },
+    {
+        "floor": "10층 (벌집 받침판 + 방수 바닥판)",
+        "code": "SNLP (랜딩 패드) & LP Iso / ESL SiN",
+        "role_tag": "자리 옮김 베이스판",
+        "furnace": ["NIT"],
+        "color": "#a855f7",
+        "what": "09층 `SNC2` 기둥 꼭대기에 얹는 **넓은 육각형 금속 받침판(`SNLP`)**과, 받침판 사이 틈을 메우고 덮는 **질화막 방수 바닥판(`LP Iso & ESL SiN`)**입니다.",
+        "why_here": "아래쪽 콘택들은 대각선으로 삐뚤게 올라왔는데, 그 위에 세울 거대한 60층 물탱크(`SN`)들은 **벌집(Honeycomb) 모양**으로 정돈해서 세워야 가장 많이 들어가고 안 쓰러집니다. 그래서 징검다리처럼 위치를 살짝 옆으로 옮겨 넓혀주는 받침판이 필수입니다!",
+        "how": "금속판을 깔고 EUV 초정밀 빛으로 벌집 모양 패드들만 남기고 사이 홈을 깊게 파냅니다. 그 패드 사이 빈틈을 **💎 퍼니스/ALD 질화막(`LP Isolation SiN`)**으로 빈틈없이 메우고, 그 위를 **💎 식각정지 방수판(`SN ESL SiN` — 위층 60층 공사 약품이 아래로 못 새게 막는 바닥)**으로 덮습니다.",
+    },
+    {
+        "floor": "11층 (60층 임시 거푸집 + 3단 철골 지지망)",
+        "code": "Mold 산화막 & 3단 Supporter SiN",
+        "role_tag": "초고층 비계 + 3단 브레이싱",
+        "furnace": ["NIT"],
+        "color": "#0d9488",
+        "what": "60층짜리 물탱크 기둥을 세우기 위해 먼저 허공 높이 쌓아 올리는 **임시 유리 거푸집(`Mold`)**과, 나중에 거푸집을 녹여 없애도 기둥들이 안 쓰러지게 20층·40층·55층 높이에서 붙잡아 줄 **3단 질화막 철골 그물망(`Supporter SiN`)**입니다.",
+        "why_here": "허공에 바로 가느다란 60층 기둥을 세울 수는 없습니다! 먼저 두꺼운 시멘트 거푸집 사이에 ‘절대 약품에 안 녹는 철골 슬래브(`Supporter SiN`)’ 3장을 샌드위치처럼 끼워 높이 쌓아 올려야 구멍을 뚫을 수 있습니다.",
+        "how": "녹여 없앨 유리막(`Mold Oxide`)과 **💎 안 녹는 퍼니스 질화막(`하/중/상 3단 Supporter SiN` — 웨이퍼가 휘지 않고 기둥을 팽팽히 잡아주도록 응력 Stress를 정밀 조절)**을 번갈아 아파트 높이만큼 쌓은 뒤, 초고난도 수직 드릴(`HARC` 식각, 지름 대비 깊이 60배 이상)로 바늘구멍을 10층 `SNLP`까지 뻥 뚫습니다.",
+    },
+    {
+        "floor": "12층 (60층 물탱크 내벽 금속)",
+        "code": "SN (Storage Node · 하부전극 TiN)",
+        "role_tag": "물탱크 본체 (1C 내벽)",
+        "furnace": [],
+        "color": "#10b981",
+        "what": "실제로 데이터 **‘1(전하 가득)’과 ‘0(전하 빔)’을 담아두는 초고층 원통/기둥 모양 금속 그릇**입니다.",
+        "why_here": "칩이 작아져서 바닥 넓이는 한 뼘밖에 안 되는데 담아야 할 물의 양(용량 `Cs`)은 그대로여야 컴퓨터가 0과 1을 헷갈리지 않습니다. 바닥이 좁으니 위로 60층짜리 길쭉한 물통을 세워 옆면 넓이를 확보하는 것입니다!",
+        "how": "11층에서 뚫어놓은 깊은 바늘구멍 안쪽 벽에 원자 한 겹씩 코팅하는 `ALD` 장비로 얇고 튼튼한 금속(`TiN`)을 칠한 뒤, 불산(`HF`) 약품으로 바깥 유리 거푸집(`Mold`)만 싹 녹여냅니다(Wet Dip-out). 이때 **11층 3단 `Supporter SiN` 그물망이 기둥 허리를 꽉 잡고 있어서** 60층 기둥들이 쓰러지지 않고 우뚝 서 있게 됩니다!",
+    },
+    {
+        "floor": "13층 (초박막 특수 방수 고무막)",
+        "code": "Diel (ZAZ 고유전막)",
+        "role_tag": "물탱크 절연 방수막",
+        "furnace": [],
+        "color": "#06b6d4",
+        "what": "우뚝 선 12층 물탱크(`SN`) 기둥들의 겉면을 빈틈없이 감싸는 ‘나노 두께 3중 특수 절연 방수막(`ZrO₂ / Al₂O₃ / ZrO₂`)’입니다.",
+        "why_here": "배터리(커패시터)가 전기를 담으려면 **‘안쪽 금속(`SN`) – 전기가 안 통하는 얇은 막(`Diel`) – 바깥 금속(`PL`)’** 샌드위치 구조여야 합니다. 이 막이 얇고 성능(유전율)이 좋을수록 전기가 새지 않으면서 훨씬 많은 전하를 끌어당겨 저장합니다.",
+        "how": "`ALD` 장비로 기둥 사이 깊은 골짜기 표면까지 지르코니아-알루미나-지르코니아 3겹을 원자 단위로 균일하게 코팅합니다.",
+    },
+    {
+        "floor": "14층 (수억 개 물탱크를 덮는 공통 지붕)",
+        "code": "PL (Plate · 상부 공통전극 TiN + SiGe/Poly)",
+        "role_tag": "물탱크 통합 지붕 전극",
+        "furnace": ["POLY"],
+        "color": "#059669",
+        "what": "13층 방수막 바깥의 기둥 사이사이 좁은 빈틈을 전부 꽉 채우고 위를 한 장으로 덮어버리는 ‘거대한 공통 지붕 전극’입니다.",
+        "why_here": "안쪽 물탱크(`SN`)는 집마다 따로따로 0과 1을 담아야 하지만, 반대편 바깥 전극(`PL`)은 모든 집을 하나로 묶어 기준 전압(절반 수압 `VDD/2`)을 걸어주면 방수막(`ZAZ`)이 받는 압력 부담이 딱 절반으로 줄어 10년 넘게 안 터지고 버팁니다!",
+        "how": "얇은 `TiN` 금속을 먼저 바른 뒤, 60층 기둥 사이의 좁고 깊은 틈새 전체를 **🟣 퍼니스 장비(`LP-CVD`)로 실리콘게르마늄(`SiGe` / 도핑 `Poly`)을 빈틈(Void) 하나 없이 꽉 채워** 단단한 통짜 블록으로 마감합니다.",
+    },
+    {
+        "floor": "15층 (옥상 연결 수직 전선)",
+        "code": "MLC / M0C (금속 라인 콘택)",
+        "role_tag": "지붕 ↔ 옥상 수직 케이블",
+        "furnace": [],
+        "color": "#64748b",
+        "what": "14층 지붕(`PL`)과 아래층 주변 제어실(`Peri` 회로)에서 옥상 도로(`M0`)로 전기를 끌어 올리는 ‘굵은 수직 금속 기둥’입니다.",
+        "why_here": "물탱크 공사가 다 끝났으니, 이제 외부에서 들어오는 전원과 명령 신호를 아래층 제어실과 지붕 전극에 연결해 줄 수직 엘리베이터 전선이 필요합니다.",
+        "how": "두꺼운 절연막을 덮고 위에서 수직 구멍을 깊게 뚫은 뒤 저항이 낮은 텅스텐(`W`) 금속으로 꽉 채우고 윗면을 평평하게 갑니다.",
+    },
+    {
+        "floor": "16층 (옥상 1차 단지 내 도로)",
+        "code": "M0 (하부 텅스텐 로컬 배선)",
+        "role_tag": "단지 내 2차선 도로",
+        "furnace": [],
+        "color": "#94a3b8",
+        "what": "15층 수직 전선(`MLC`)들을 가로로 이어 가까운 주변 회로끼리 신호를 주고받게 하는 ‘첫 번째 옥상 금속 배선층’입니다.",
+        "why_here": "바로 위 고속도로(`M1/M2`)로 올리기 전에, 좁은 구역 안의 세밀한 신호선들을 먼저 깔끔하게 정리해 묶어주는 로컬 도로가 있어야 배선이 꼬이지 않습니다.",
+        "how": "가공이 정교하고 열에 강한 텅스텐(`W`)으로 세밀한 배선 길을 깔고 평탄화합니다.",
+    },
+    {
+        "floor": "17층 (초고속 구리 송전망 & HBM 아파트 적층)",
+        "code": "MLM (M1 · M2 구리 배선) & HBM (TSV · MR-MUF)",
+        "role_tag": "고속도로 본선 + 칩 아파트",
+        "furnace": ["NIT"],
+        "color": "#ea580c",
+        "what": "전기 저항이 가장 낮은 **구리(`Cu`)로 깐 왕복 8차선 고속도로(`M1·M2`)**이며, HBM의 경우 이렇게 완성된 칩 8~16장을 아파트처럼 쌓아 **수직 구리 엘리베이터(`TSV`)**로 관통시킨 최종 완성 단계입니다.",
+        "why_here": "칩 바깥(CPU·엔비디아 GPU)에서 들어오는 막대한 전력과 초고속 데이터가 병목이나 전압 손실 없이 칩 구석구석까지 한 번에 퍼져야 하기 때문입니다.",
+        "how": "구리 도금(`ECP`)으로 굵은 배선을 깔고 맨 위를 **💎 습기·충격 보호용 질화막(`Passivation SiN`)**으로 코팅하면 단층 DRAM 완성! HBM은 이 웨이퍼를 종이보다 얇게 갈아 8~16장 쌓고, 틈새에 SK하이닉스 비장의 무기인 **방열 액상 보호재(`MR-MUF`)**를 부어 굳혀 출하합니다.",
+    },
+]
+
+
+def render_layer_by_layer_story_html(only_furnace: bool = False) -> str:
+    """Render all 17 DRAM layers from bottom (01층) to top (17층) in plain, non-major Korean."""
+    items = [
+        it for it in LAYER_BY_LAYER_STORY
+        if (not only_furnace or bool(it["furnace"]))
+    ]
+    rows = []
+    for it in items:
+        badges = "".join(
+            (
+                '<span style="font-size:0.65rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.15); border:1px solid rgba(6,182,212,0.45); padding:2px 7px; border-radius:999px; margin-left:5px;">💎 NIT 투입</span>'
+                if b == "NIT"
+                else '<span style="font-size:0.65rem; font-weight:800; color:#be185d; background:rgba(236,72,153,0.13); border:1px solid rgba(236,72,153,0.45); padding:2px 7px; border-radius:999px; margin-left:5px;">🟣 POLY 투입</span>'
+            )
+            for b in it["furnace"]
+        )
+        rows.append(
+            f'<div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-left:4px solid {it["color"]}; border-radius:11px; padding:12px 14px; margin-bottom:9px;">'
+            f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">'
+            f'<div>'
+            f'<span style="font-size:0.70rem; font-weight:800; color:#ffffff; background:{it["color"]}; padding:2px 8px; border-radius:6px; margin-right:7px;">{it["floor"]}</span>'
+            f'<span style="font-size:0.95rem; font-weight:800; color:#1c1917;">{it["code"]}</span>'
+            f'{badges}'
+            f'</div>'
+            f'<span style="font-size:0.71rem; font-weight:700; color:#57534e; background:rgba(28,25,23,0.05); padding:2px 8px; border-radius:6px;">비유: {it["role_tag"]}</span>'
+            f'</div>'
+            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:8px; font-size:0.78rem; line-height:1.52;">'
+            f'<div style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.24); border-radius:8px; padding:8px 10px;">'
+            f'<b style="color:#92400e;">🧱 이 층은 뭔가요?</b><br/><span style="color:#292524;">{_clean_html_md(it["what"])}</span></div>'
+            f'<div style="background:rgba(37,99,235,0.05); border:1px solid rgba(37,99,235,0.16); border-radius:8px; padding:8px 10px;">'
+            f'<b style="color:#1e40af;">❓ 왜 바로 이 순서에 쌓나요?</b><br/><span style="color:#292524;">{_clean_html_md(it["why_here"])}</span></div>'
+            f'<div style="background:rgba(14,116,144,0.06); border:1px solid rgba(14,116,144,0.18); border-radius:8px; padding:8px 10px;">'
+            f'<b style="color:#0e7490;">🛠️ 어떻게 만드나요? (쉬운 풀이)</b><br/><span style="color:#292524;">{_clean_html_md(it["how"])}</span></div>'
+            f'</div>'
+            f'</div>'
+        )
+    return _compact(f"""
+    <div class="glass-card" style="padding:16px 18px; margin:12px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+        <div style="font-size:0.98rem; font-weight:800; color:#1c1917;">🪜 지하 01층(기판)부터 지상 17층(옥상 배선)까지 — 한 층 한 층 쌓아 올리는 DRAM 건축 일지</div>
+        <span style="font-size:0.71rem; font-weight:700; color:#57534e;">3D 뷰어의 17개 레이어와 1:1 동일 순서 · 아래에서 위로 읽으셔도, 1층부터 읽으셔도 됩니다</span>
+      </div>
+      <div style="font-size:0.76rem; color:#57534e; margin-bottom:10px;">
+        묶어서 설명하면 헷갈리는 공정들을 <b>실제 웨이퍼 위에 쌓이는 순서 그대로 17개 층으로 하나씩 전부 쪼개</b> 왜 그 층이 필요한지 풀었습니다.
+      </div>
+      {"".join(rows)}
+    </div>
+    """)
 
 
 def render_process_pipeline_strip_html() -> str:

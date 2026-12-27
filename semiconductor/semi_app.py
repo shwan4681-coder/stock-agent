@@ -14,13 +14,15 @@ if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s9_deep_nit_snc2_lp":
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s8_fix_cutaway_layout":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s9_non_major_layer_by_layer":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
+    render_beginner_zero_base_guide_html,
     render_defect_matrix_html,
     render_full_dram_cutaway_html,
     render_glossary_html,
+    render_layer_by_layer_story_html,
     render_nextgen_roadmap_html,
     render_nit_deep_dive_html,
     render_process_pipeline_strip_html,
@@ -63,7 +65,7 @@ from semiconductor.ke_furnace_guide import (
     render_ke_recipe_sequence_html,
 )
 
-SEMI_APP_REV = "s15_ke_quixace_lab"
+SEMI_APP_REV = "s16_non_major_flow_guide"
 
 
 def render_semiconductor_app() -> None:
@@ -183,45 +185,74 @@ def render_semiconductor_app() -> None:
             """,
             unsafe_allow_html=True,
         )
+        st.markdown(render_beginner_zero_base_guide_html(), unsafe_allow_html=True)
         st.markdown(render_process_pipeline_strip_html(), unsafe_allow_html=True)
         st.markdown(render_full_dram_cutaway_html(), unsafe_allow_html=True)
 
-        fc1, fc2 = st.columns([2.5, 1.2], gap="small")
-        with fc1:
-            phase_filter = st.radio(
-                "공정 구간 필터",
-                options=["전체", "🔥 NIT/POLY 담당만", "FEOL", "MOL", "CAP", "BEOL", "PKG"],
-                index=0,
-                horizontal=True,
-                label_visibility="collapsed",
-                key="semi_phase_filter",
-            )
-        with fc2:
-            flow_kw = st.text_input(
-                "공정·불량 검색",
-                placeholder="🔍 키워드 검색 (예: ISO, BG, GBL, SNC, SNLP, PL, VG, MR-MUF)",
-                label_visibility="collapsed",
-                key="semi_flow_kw",
-            ).strip().lower()
+        flow_mode = st.radio(
+            "설명 방식 선택",
+            options=[
+                "📚 전체 보기 (01~17층 한층씩 + STEP별 단면도)",
+                "🪜 01층→17층 한 층씩 쉽게 보기 (비전공자 추천)",
+                "🏭 STEP 1~7 공정 모듈 + 단면도 보기",
+            ],
+            index=0,
+            horizontal=True,
+            label_visibility="collapsed",
+            key="semi_flow_view_mode",
+        )
 
-        filtered_steps = [
-            s for s in DRAM_PROCESS_STEPS
-            if (
-                phase_filter == "전체"
-                or (phase_filter == "🔥 NIT/POLY 담당만" and bool(s.get("furnace_roles")))
-                or s["phase"] == phase_filter
+        if flow_mode in (
+            "📚 전체 보기 (01~17층 한층씩 + STEP별 단면도)",
+            "🪜 01층→17층 한 층씩 쉽게 보기 (비전공자 추천)",
+        ):
+            only_f = st.checkbox(
+                "🔥 17개 층 중 내 담당(NIT / POLY 퍼니스 투입 층)만 골라 보기",
+                value=False,
+                key="semi_story_only_furnace",
             )
-            and (
-                not flow_kw
-                or flow_kw in s["code"].lower()
-                or flow_kw in s["title"].lower()
-                or flow_kw in s["materials"].lower()
-                or flow_kw in s["defects"].lower()
-                or flow_kw in s.get("furnace_note", "").lower()
-                or flow_kw in " ".join(s["sub_steps"]).lower()
-            )
-        ]
-        st.markdown(render_process_step_cards_html(filtered_steps), unsafe_allow_html=True)
+            st.markdown(render_layer_by_layer_story_html(only_furnace=only_f), unsafe_allow_html=True)
+
+        if flow_mode in (
+            "📚 전체 보기 (01~17층 한층씩 + STEP별 단면도)",
+            "🏭 STEP 1~7 공정 모듈 + 단면도 보기",
+        ):
+            fc1, fc2 = st.columns([2.5, 1.2], gap="small")
+            with fc1:
+                phase_filter = st.radio(
+                    "공정 구간 필터",
+                    options=["전체", "🔥 NIT/POLY 담당만", "FEOL", "MOL", "CAP", "BEOL", "PKG"],
+                    index=0,
+                    horizontal=True,
+                    label_visibility="collapsed",
+                    key="semi_phase_filter",
+                )
+            with fc2:
+                flow_kw = st.text_input(
+                    "공정·불량 검색",
+                    placeholder="🔍 키워드 검색 (예: ISO, BG, GBL, SNC, SNLP, PL, VG, MR-MUF)",
+                    label_visibility="collapsed",
+                    key="semi_flow_kw",
+                ).strip().lower()
+
+            filtered_steps = [
+                s for s in DRAM_PROCESS_STEPS
+                if (
+                    phase_filter == "전체"
+                    or (phase_filter == "🔥 NIT/POLY 담당만" and bool(s.get("furnace_roles")))
+                    or s["phase"] == phase_filter
+                )
+                and (
+                    not flow_kw
+                    or flow_kw in s["code"].lower()
+                    or flow_kw in s["title"].lower()
+                    or flow_kw in s["materials"].lower()
+                    or flow_kw in s["defects"].lower()
+                    or flow_kw in s.get("furnace_note", "").lower()
+                    or flow_kw in " ".join(s["sub_steps"]).lower()
+                )
+            ]
+            st.markdown(render_process_step_cards_html(filtered_steps), unsafe_allow_html=True)
         st.markdown(render_nit_deep_dive_html(), unsafe_allow_html=True)
         st.markdown(render_skhynix_term_compare_html(), unsafe_allow_html=True)
         st.markdown(render_nextgen_roadmap_html(), unsafe_allow_html=True)
