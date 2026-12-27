@@ -14,7 +14,7 @@ if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s10_readable_hud":
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s10_readable_typography":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s11_17_visual_floor_cards":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
@@ -65,7 +65,7 @@ from semiconductor.ke_furnace_guide import (
     render_ke_recipe_sequence_html,
 )
 
-SEMI_APP_REV = "s17_wide_readable_ui"
+SEMI_APP_REV = "s18_unbundled_17_floor_gallery"
 
 
 def render_semiconductor_app() -> None:
@@ -224,9 +224,8 @@ def render_semiconductor_app() -> None:
         flow_mode = st.radio(
             "설명 방식 선택",
             options=[
-                "📚 전체 보기 (01~17층 한층씩 + STEP별 단면도)",
-                "🪜 01층→17층 한 층씩 쉽게 보기 (비전공자 추천)",
-                "🏭 STEP 1~7 공정 모듈 + 단면도 보기",
+                "🪜 01층→17층 한 층씩 개별 단면도 + 쉬운 설명 보기 (기본)",
+                "🏭 STEP 1~7 공정 모듈별 요약 보기 (KPI · 불량 정리)",
             ],
             index=0,
             horizontal=True,
@@ -234,21 +233,30 @@ def render_semiconductor_app() -> None:
             key="semi_flow_view_mode",
         )
 
-        if flow_mode in (
-            "📚 전체 보기 (01~17층 한층씩 + STEP별 단면도)",
-            "🪜 01층→17층 한 층씩 쉽게 보기 (비전공자 추천)",
-        ):
-            only_f = st.checkbox(
-                "🔥 17개 층 중 내 담당(NIT / POLY 퍼니스 투입 층)만 골라 보기",
-                value=False,
-                key="semi_story_only_furnace",
+        if flow_mode == "🪜 01층→17층 한 층씩 개별 단면도 + 쉬운 설명 보기 (기본)":
+            fl1, fl2 = st.columns([1.8, 1.4], gap="small", vertical_alignment="center")
+            with fl1:
+                floor_filter = st.radio(
+                    "층 필터",
+                    options=["전체 17개 층 순서대로 보기", "🔥 내 담당(NIT / POLY 퍼니스 투입 층)만 보기"],
+                    index=0,
+                    horizontal=True,
+                    label_visibility="collapsed",
+                    key="semi_story_only_furnace_radio",
+                )
+            with fl2:
+                floor_kw = st.text_input(
+                    "층별 키워드 검색",
+                    placeholder="🔍 층·약어 검색 (예: 07층, BG, SNC2, Supporter, 오믹)",
+                    label_visibility="collapsed",
+                    key="semi_floor_kw",
+                )
+            only_f = "NIT" in floor_filter
+            st.markdown(
+                render_layer_by_layer_story_html(only_furnace=only_f, keyword=floor_kw),
+                unsafe_allow_html=True,
             )
-            st.markdown(render_layer_by_layer_story_html(only_furnace=only_f), unsafe_allow_html=True)
-
-        if flow_mode in (
-            "📚 전체 보기 (01~17층 한층씩 + STEP별 단면도)",
-            "🏭 STEP 1~7 공정 모듈 + 단면도 보기",
-        ):
+        else:
             fc1, fc2 = st.columns([2.5, 1.2], gap="small")
             with fc1:
                 phase_filter = st.radio(

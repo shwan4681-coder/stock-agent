@@ -13,7 +13,12 @@ from semiconductor.flow_diagrams import (
     render_step_diagram_img_html,
 )
 
-FLOW_REV = "s10_readable_typography"
+import semiconductor.floor_cutaways as _floor_cut_mod
+if getattr(_floor_cut_mod, "FLOOR_DIAG_REV", "") != "f1_17_unbundled_floor_svgs":
+    importlib.reload(_floor_cut_mod)
+from semiconductor.floor_cutaways import render_floor_diagram_img_html
+
+FLOW_REV = "s11_17_visual_floor_cards"
 
 DRAM_PROCESS_STEPS: list[dict] = [
     {
@@ -468,14 +473,28 @@ LAYER_BY_LAYER_STORY: list[dict] = [
 ]
 
 
-def render_layer_by_layer_story_html(only_furnace: bool = False) -> str:
-    """Render all 17 DRAM layers from bottom (01층) to top (17층) in plain, non-major Korean."""
-    items = [
-        it for it in LAYER_BY_LAYER_STORY
+def render_layer_by_layer_story_html(only_furnace: bool = False, keyword: str = "") -> str:
+    """Render all 17 DRAM layers from bottom (01층) to top (17층) with unbundled progressive diagrams side-by-side."""
+    kw = keyword.strip().lower()
+    indexed_items = [
+        (idx, it)
+        for idx, it in enumerate(LAYER_BY_LAYER_STORY, start=1)
         if (not only_furnace or bool(it["furnace"]))
+        and (
+            not kw
+            or kw in it["floor"].lower()
+            or kw in it["code"].lower()
+            or kw in it["role_tag"].lower()
+            or kw in it["what"].lower()
+            or kw in it["why_here"].lower()
+            or kw in it["how"].lower()
+        )
     ]
+    if not indexed_items:
+        return '<div class="glass-card" style="padding:20px; font-size:0.95rem; color:#57534e;">검색 조건에 맞는 층이 없습니다.</div>'
+
     rows = []
-    for it in items:
+    for idx, it in indexed_items:
         badges = "".join(
             (
                 '<span style="font-size:0.80rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.15); border:1px solid rgba(6,182,212,0.45); padding:2px 9px; border-radius:999px; margin-left:6px;">💎 NIT 투입</span>'
@@ -484,34 +503,41 @@ def render_layer_by_layer_story_html(only_furnace: bool = False) -> str:
             )
             for b in it["furnace"]
         )
+        floor_img = render_floor_diagram_img_html(idx)
         rows.append(
-            f'<div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-left:5px solid {it["color"]}; border-radius:12px; padding:15px 18px; margin-bottom:12px;">'
-            f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">'
+            f'<div style="background:#ffffff; border:1px solid rgba(28,25,23,0.10); border-left:5px solid {it["color"]}; border-radius:13px; padding:18px 20px; margin-bottom:14px; box-shadow:0 2px 10px rgba(28,25,23,0.03);">'
+            f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">'
             f'<div>'
-            f'<span style="font-size:0.84rem; font-weight:800; color:#ffffff; background:{it["color"]}; padding:3px 10px; border-radius:6px; margin-right:8px;">{it["floor"]}</span>'
-            f'<span style="font-size:1.10rem; font-weight:800; color:#1c1917;">{it["code"]}</span>'
+            f'<span style="font-size:0.86rem; font-weight:800; color:#ffffff; background:{it["color"]}; padding:3px 11px; border-radius:7px; margin-right:9px;">{it["floor"]}</span>'
+            f'<span style="font-size:1.15rem; font-weight:800; color:#1c1917;">{it["code"]}</span>'
             f'{badges}'
             f'</div>'
-            f'<span style="font-size:0.85rem; font-weight:700; color:#44403c; background:rgba(28,25,23,0.06); padding:3px 10px; border-radius:6px;">비유: {it["role_tag"]}</span>'
+            f'<span style="font-size:0.86rem; font-weight:700; color:#44403c; background:rgba(28,25,23,0.06); padding:3px 11px; border-radius:7px;">비유: {it["role_tag"]}</span>'
             f'</div>'
-            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:11px; font-size:0.95rem; line-height:1.64;">'
-            f'<div style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.26); border-radius:9px; padding:11px 13px;">'
-            f'<b style="color:#92400e; font-size:0.98rem;">🧱 이 층은 뭔가요?</b><br/><span style="color:#1c1917;">{_clean_html_md(it["what"])}</span></div>'
-            f'<div style="background:rgba(37,99,235,0.05); border:1px solid rgba(37,99,235,0.18); border-radius:9px; padding:11px 13px;">'
-            f'<b style="color:#1e40af; font-size:0.98rem;">❓ 왜 바로 이 순서에 쌓나요?</b><br/><span style="color:#1c1917;">{_clean_html_md(it["why_here"])}</span></div>'
-            f'<div style="background:rgba(14,116,144,0.06); border:1px solid rgba(14,116,144,0.20); border-radius:9px; padding:11px 13px;">'
-            f'<b style="color:#0e7490; font-size:0.98rem;">🛠️ 어떻게 만드나요? (쉬운 풀이)</b><br/><span style="color:#1c1917;">{_clean_html_md(it["how"])}</span></div>'
+            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(390px, 1fr)); gap:18px; align-items:center;">'
+            f'<div>'
+            f'{floor_img}'
+            f'<div style="font-size:0.83rem; color:#57534e; margin-top:6px; text-align:center;">📐 {it["floor"]} 단독 적층 단면도 · 이전 층은 흐리게, <b>이번 층만 밝게</b> 표시 (우클릭 확대/저장)</div>'
+            f'</div>'
+            f'<div style="display:flex; flex-direction:column; gap:10px; font-size:0.96rem; line-height:1.65;">'
+            f'<div style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.26); border-radius:9px; padding:11px 14px;">'
+            f'<b style="color:#92400e; font-size:0.99rem;">🧱 이 층은 뭔가요?</b><br/><span style="color:#1c1917;">{_clean_html_md(it["what"])}</span></div>'
+            f'<div style="background:rgba(37,99,235,0.05); border:1px solid rgba(37,99,235,0.18); border-radius:9px; padding:11px 14px;">'
+            f'<b style="color:#1e40af; font-size:0.99rem;">❓ 왜 바로 이 순서에 쌓나요?</b><br/><span style="color:#1c1917;">{_clean_html_md(it["why_here"])}</span></div>'
+            f'<div style="background:rgba(14,116,144,0.06); border:1px solid rgba(14,116,144,0.20); border-radius:9px; padding:11px 14px;">'
+            f'<b style="color:#0e7490; font-size:0.99rem;">🛠️ 어떻게 만드나요? (쉬운 풀이)</b><br/><span style="color:#1c1917;">{_clean_html_md(it["how"])}</span></div>'
+            f'</div>'
             f'</div>'
             f'</div>'
         )
     return _compact(f"""
     <div class="glass-card" style="padding:20px 22px; margin:14px 0;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-        <div style="font-size:1.18rem; font-weight:800; color:#1c1917;">🪜 지하 01층(기판)부터 지상 17층(옥상 배선)까지 — 한 층 한 층 쌓아 올리는 DRAM 건축 일지</div>
-        <span style="font-size:0.86rem; font-weight:700; color:#57534e;">3D 뷰어의 17개 레이어와 1:1 동일 순서 · 01층부터 차례대로 읽어보세요</span>
+        <div style="font-size:1.18rem; font-weight:800; color:#1c1917;">🪜 지하 01층(기판)부터 지상 17층(옥상 배선)까지 — 한 층 한 층 그림으로 쌓아 올리는 DRAM 건축 일지</div>
+        <span style="font-size:0.86rem; font-weight:700; color:#57534e;">3D 뷰어의 17개 레이어와 1:1 동일 순서 · 층마다 전용 단면도 탑재</span>
       </div>
-      <div style="font-size:0.93rem; color:#44403c; margin-bottom:13px;">
-        묶어서 설명하면 헷갈리는 공정들을 <b>실제 웨이퍼 위에 쌓이는 순서 그대로 17개 층으로 하나씩 전부 쪼개</b> 왜 그 층이 필요한지 풀었습니다.
+      <div style="font-size:0.94rem; color:#44403c; margin-bottom:14px;">
+        여러 층을 묶어 놓았던 그림들을 <b>01층부터 17층까지 17장의 개별 적층 단면도로 완전히 분리</b>해 설명 바로 옆에 붙였습니다. 위에서 아래로 내리면서 웨이퍼가 한 층씩 높아지는 과정을 그대로 따라가 보세요!
       </div>
       {"".join(rows)}
     </div>
