@@ -122,7 +122,7 @@ if getattr(research_news, "RESEARCH_REV", "") != "r1_truefriend_pdf_v1":
     importlib.reload(research_news)
 from research_news import render_research_news_page
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v9":
+if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v10":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
@@ -265,7 +265,7 @@ if is_re_mode:
 if is_semi_mode:
     import semiconductor.semi_app as _semi_app_mod
 
-    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s16_non_major_flow_guide":
+    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s17_wide_readable_ui":
         importlib.reload(_semi_app_mod)
     _semi_app_mod.render_semiconductor_app()
     st.stop()

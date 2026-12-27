@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-VIEWER_3D_REV = "s9_deep_nit_snc2_lp"
+VIEWER_3D_REV = "s10_readable_hud"
 
 
 def build_dram_3d_cad_html(height_px: int = 760) -> str:
@@ -51,14 +51,14 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   }
   .hud-brand {
-    font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #38bdf8;
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; color: #38bdf8;
     padding: 0 6px; text-transform: uppercase;
   }
   .btn {
-    border: 1px solid rgba(148,163,184,0.22);
-    background: rgba(30,41,59,0.85); color: #e2e8f0;
-    font-size: 11px; font-weight: 600;
-    padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    border: 1px solid rgba(148,163,184,0.24);
+    background: rgba(30,41,59,0.88); color: #e2e8f0;
+    font-size: 12.5px; font-weight: 600;
+    padding: 5px 10px; border-radius: 6px; cursor: pointer;
     transition: all 0.14s ease;
   }
   .btn:hover { background: rgba(56,189,248,0.22); border-color: rgba(56,189,248,0.55); color: #fff; }
@@ -74,17 +74,17 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 
   /* Left Control Dock */
   .hud-left {
-    position: absolute; top: 58px; left: 10px; width: 238px;
+    position: absolute; top: 62px; left: 10px; width: 264px;
     max-height: calc(100vh - 118px); overflow-y: auto;
-    background: rgba(15, 23, 42, 0.80);
+    background: rgba(15, 23, 42, 0.84);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 12px; padding: 10px 11px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 12px; padding: 12px 13px;
     z-index: 20; box-shadow: 0 10px 28px rgba(0,0,0,0.40);
   }
   .sec-title {
-    font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
-    color: #94a3b8; text-transform: uppercase; margin: 8px 0 5px 0;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em;
+    color: #cbd5e1; text-transform: uppercase; margin: 8px 0 5px 0;
     display: flex; justify-content: space-between; align-items: center;
   }
   .sec-title:first-child { margin-top: 0; }
@@ -99,8 +99,8 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   .clip-row .btn { padding: 3px 2px; font-size: 10px; text-align: center; }
   .layer-list { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; }
   .layer-item {
-    display: flex; align-items: center; gap: 6px; font-size: 11px; color: #cbd5e1;
-    padding: 3px 4px; border-radius: 5px;
+    display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #e2e8f0;
+    padding: 4px 5px; border-radius: 5px;
   }
   .layer-item:hover { background: rgba(148,163,184,0.14); }
   .layer-item.selected { background: rgba(56,189,248,0.22); color: #f8fafc; }
@@ -117,7 +117,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 
   /* Right Circuit + Engineering Inspector */
   .hud-right {
-    position: absolute; top: 58px; right: 10px; width: 320px;
+    position: absolute; top: 62px; right: 10px; width: 364px;
     max-height: calc(100vh - 108px); overflow-y: auto;
     background: rgba(15, 23, 42, 0.88);
     backdrop-filter: blur(12px);
@@ -145,41 +145,41 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   }
   .c-node.active-node { animation: pulseNode 1.8s ease-in-out infinite; }
 
-  .ins-kicker { font-size: 10px; font-weight: 800; color: #38bdf8; letter-spacing: 0.06em; text-transform: uppercase; }
-  .ins-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; margin-top: 2px; line-height: 1.3; }
-  .ins-sub { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+  .ins-kicker { font-size: 11px; font-weight: 800; color: #38bdf8; letter-spacing: 0.06em; text-transform: uppercase; }
+  .ins-title { font-size: 15.5px; font-weight: 800; color: #f8fafc; margin-top: 2px; line-height: 1.32; }
+  .ins-sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
   .ins-analogy-box {
-    margin-top: 8px; padding: 7px 9px; border-radius: 8px;
+    margin-top: 8px; padding: 9px 11px; border-radius: 8px;
     background: rgba(245, 158, 11, 0.14);
     border: 1px solid rgba(251, 191, 36, 0.38);
-    font-size: 11px; line-height: 1.5; color: #fef3c7;
+    font-size: 12.6px; line-height: 1.56; color: #fef3c7;
   }
   .ins-analogy-box b { color: #fcd34d; }
   .ins-circuit-box {
-    margin-top: 7px; padding: 7px 9px; border-radius: 8px;
+    margin-top: 7px; padding: 9px 11px; border-radius: 8px;
     background: rgba(14, 165, 233, 0.12);
     border: 1px solid rgba(56, 189, 248, 0.34);
-    font-size: 11px; line-height: 1.52; color: #e0f2fe;
+    font-size: 12.6px; line-height: 1.58; color: #e0f2fe;
   }
   .ins-circuit-box b { color: #7dd3fc; }
   .ins-param-box {
-    margin-top: 6px; padding: 6px 9px; border-radius: 8px;
+    margin-top: 6px; padding: 7px 10px; border-radius: 8px;
     background: rgba(16, 185, 129, 0.10);
     border: 1px solid rgba(52, 211, 153, 0.28);
-    font-size: 10.5px; line-height: 1.45; color: #d1fae5;
+    font-size: 12px; line-height: 1.5; color: #d1fae5;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   .ins-row {
-    margin-top: 7px; padding-top: 6px; border-top: 1px dashed rgba(148,163,184,0.2);
-    font-size: 10.8px; line-height: 1.46; color: #cbd5e1;
+    margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgba(148,163,184,0.2);
+    font-size: 12.4px; line-height: 1.54; color: #e2e8f0;
   }
-  .ins-row b { color: #f1f5f9; }
+  .ins-row b { color: #f8fafc; }
   .ins-defect { color: #fda4af; }
   .ins-furnace-box {
-    margin-top: 7px; padding: 7px 9px; border-radius: 8px;
-    background: linear-gradient(135deg, rgba(6,182,212,0.14), rgba(236,72,153,0.14));
-    border: 1px solid rgba(34,211,238,0.40);
-    font-size: 10.8px; line-height: 1.5; color: #f1f5f9;
+    margin-top: 7px; padding: 9px 11px; border-radius: 8px;
+    background: linear-gradient(135deg, rgba(6,182,212,0.16), rgba(236,72,153,0.16));
+    border: 1px solid rgba(34,211,238,0.42);
+    font-size: 12.4px; line-height: 1.56; color: #f8fafc;
   }
   .ins-furnace-box b { color: #67e8f9; }
   .fchip-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }

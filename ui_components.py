@@ -9,6 +9,7 @@ from plotly.subplots import make_subplots
 
 from agent_analyzer import classify_drawdown, classify_mfi, classify_rsi
 
+UI_REV = "m3_slim_ui_v10"
 
 CUSTOM_CSS = """
 <style>
@@ -43,9 +44,11 @@ html, body, [class*="css"] {
 }
 
 .block-container {
-  padding-top: 3.6rem !important;
+  padding-top: 3.4rem !important;
   padding-bottom: 3rem !important;
-  max-width: 1220px !important;
+  padding-left: 1.8rem !important;
+  padding-right: 1.8rem !important;
+  max-width: min(1760px, 95vw) !important;
 }
 
 /* Hide default streamlit chrome */
@@ -73,12 +76,12 @@ div[data-testid="stButtonGroup"] > div {
 div[data-testid="stButtonGroup"] button {
   flex: 1 1 0% !important;
   border-radius: 999px !important;
-  height: 40px !important;
+  height: 42px !important;
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
-  font-weight: 600 !important;
-  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  font-size: 0.96rem !important;
   white-space: nowrap !important;
   background: transparent !important;
   color: #57534e !important;
@@ -559,9 +562,6 @@ def render_hero_html(updated_kst: str, vix_price: float | None, vix_chg: float) 
       </div>
     </div>
     """)
-
-
-UI_REV = "m3_slim_ui_v9"
 
 
 def render_market_buy_index_card(buy_idx: dict) -> str:

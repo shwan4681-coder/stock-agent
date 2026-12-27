@@ -9,12 +9,12 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import semiconductor.dram_3d_viewer as _dram_3d_mod
-if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s9_deep_nit_snc2_lp":
+if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s10_readable_hud":
     importlib.reload(_dram_3d_mod)
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s9_non_major_layer_by_layer":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s10_readable_typography":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
@@ -31,7 +31,7 @@ from semiconductor.process_flow import (
 )
 
 import semiconductor.semi_news as _semi_news_mod
-if getattr(_semi_news_mod, "SEMI_NEWS_REV", "") != "s3_skhynix_terms":
+if getattr(_semi_news_mod, "SEMI_NEWS_REV", "") != "s4_readable_typography":
     importlib.reload(_semi_news_mod)
 from semiconductor.semi_news import (
     fetch_semi_trend_news,
@@ -40,7 +40,7 @@ from semiconductor.semi_news import (
 )
 
 import semiconductor.semi_market as _semi_mkt_mod
-if getattr(_semi_mkt_mod, "SEMI_MKT_REV", "") != "s4_numeric_date_axis":
+if getattr(_semi_mkt_mod, "SEMI_MKT_REV", "") != "s5_readable_typography":
     importlib.reload(_semi_mkt_mod)
 from semiconductor.semi_market import (
     build_main_spot_stock_chart,
@@ -55,7 +55,7 @@ from semiconductor.semi_market import (
 )
 
 import semiconductor.ke_furnace_guide as _ke_guide_mod
-if getattr(_ke_guide_mod, "KE_GUIDE_REV", "") != "k1_quixace_manual_pi_lab":
+if getattr(_ke_guide_mod, "KE_GUIDE_REV", "") != "k2_readable_typography":
     importlib.reload(_ke_guide_mod)
 from semiconductor.ke_furnace_guide import (
     render_ke_hardware_manual_html,
@@ -65,12 +65,44 @@ from semiconductor.ke_furnace_guide import (
     render_ke_recipe_sequence_html,
 )
 
-SEMI_APP_REV = "s16_non_major_flow_guide"
+SEMI_APP_REV = "s17_wide_readable_ui"
 
 
 def render_semiconductor_app() -> None:
     """Render the dedicated DRAM 3D CAD, Process Flow, and Live Memory Spot Market workbench."""
     kst_now = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST")
+
+    # Wide desktop container + boosted readable typography across ALL Semiconductor tabs
+    st.markdown(
+        """
+        <style>
+        .block-container {
+          max-width: min(1880px, 96vw) !important;
+          padding-left: 1.6rem !important;
+          padding-right: 1.6rem !important;
+        }
+        div[data-testid="stCaptionContainer"] p {
+          font-size: 0.92rem !important;
+          line-height: 1.55 !important;
+          color: #44403c !important;
+        }
+        div[data-testid="stRadio"] label p,
+        div[data-testid="stCheckbox"] label p {
+          font-size: 0.95rem !important;
+          font-weight: 600 !important;
+        }
+        div[data-testid="stTextInput"] input {
+          font-size: 0.94rem !important;
+        }
+        div[data-testid="stMarkdownContainer"] span:has(> img),
+        div[data-testid="stImage"] {
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
     st.markdown(
         f"""
@@ -176,9 +208,9 @@ def render_semiconductor_app() -> None:
     elif active_tab == "⚙️ DRAM Process Flow":
         st.markdown(
             """
-            <div class="glass-card" style="padding:13px 16px; margin:6px 0 10px 0; background:rgba(29,78,216,0.04); border:1px solid rgba(29,78,216,0.16);">
-              <div style="font-size:0.84rem; font-weight:800; color:#1e40af; margin-bottom:4px;">🏗️ 건물 짓기로 이해하는 DRAM 전체 공정 큰 그림</div>
-              <div style="font-size:0.78rem; color:#292524; line-height:1.55;">
+            <div class="glass-card" style="padding:15px 18px; margin:6px 0 12px 0; background:rgba(29,78,216,0.05); border:1px solid rgba(29,78,216,0.18);">
+              <div style="font-size:1.04rem; font-weight:800; color:#1e40af; margin-bottom:5px;">🏗️ 건물 짓기로 이해하는 DRAM 전체 공정 큰 그림</div>
+              <div style="font-size:0.95rem; color:#1c1917; line-height:1.62;">
                 <b>ISO·BG</b>(땅 파서 소자분리·매립 밸브) → <b>BLC·GBL·SNC·SNLP</b>(비트라인 콘택·통합 배선·2단 콘택·랜딩패드) → <b>SN·Diel·PL</b>(60층 물탱크+3단 지지망+상부전극) → <b>MLC·M0·MLM</b>(옥상 다층 금속배선) → <b>HBM·MR-MUF</b>(칩 적층·고속 TSV)
               </div>
             </div>

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 
-DIAGRAM_REV = "d4_beginner_6f2_explainer"
+DIAGRAM_REV = "d5_hidpi_readable_svgs"
 
 _FONT = "-apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', 'Apple SD Gothic Neo', sans-serif"
 
@@ -58,11 +58,11 @@ def _compact(html: str) -> str:
     return "\n".join(line.strip() for line in html.splitlines() if line.strip())
 
 
-def _svg_to_img_html(svg: str, alt: str) -> str:
+def _svg_to_img_html(svg: str, alt: str, max_w: str = "100%") -> str:
     b64 = base64.b64encode(svg.encode("utf-8")).decode("ascii")
     return (
         f'<img src="data:image/svg+xml;base64,{b64}" alt="{alt}" '
-        f'style="width:100%; height:auto; display:block; border-radius:10px; '
+        f'style="width:100%; max-width:{max_w}; margin:0 auto; height:auto; display:block; border-radius:10px; '
         f'border:1px solid rgba(56,189,248,0.28); box-shadow:0 8px 22px rgba(2,6,23,0.18);"/>'
     )
 
@@ -70,7 +70,7 @@ def _svg_to_img_html(svg: str, alt: str) -> str:
 def _wrap_svg(width: int, height: int, body: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
-        f'width="{width}" height="{height}" font-family="{_FONT}">'
+        f'width="{width * 2}" height="{height * 2}" font-family="{_FONT}">'
         f'{_BG_DEFS}'
         f'<rect width="{width}" height="{height}" fill="url(#cadBg)"/>'
         f'<rect width="{width}" height="{height}" fill="url(#cadGrid)"/>'
@@ -247,12 +247,13 @@ def render_full_dram_cutaway_html() -> str:
     img = _svg_to_img_html(
         build_full_dram_cutaway_svg(),
         "SK하이닉스 1cnm 6F² DRAM 전체 수직 단면 구조도",
+        max_w="1480px",
     )
     return _compact(f"""
-    <div class="glass-card" style="padding:14px 16px; margin:10px 0 14px 0;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:9px;">
-        <div style="font-size:0.94rem; font-weight:800; color:#1c1917;">📐 SK하이닉스 1cnm 6F² DRAM 전체 수직 단면 구조도 (컬러 하이라이트)</div>
-        <div style="font-size:0.72rem; color:#57534e; font-weight:600;">💎 청록 = NIT (SiN) · 🟣 자홍 = POLY (Poly·SiP·SiGe) · 우클릭 → 이미지 저장/새 탭 확대 가능</div>
+    <div class="glass-card" style="padding:16px 20px; margin:12px 0 16px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:11px;">
+        <div style="font-size:1.14rem; font-weight:800; color:#1c1917;">📐 SK하이닉스 1cnm 6F² DRAM 전체 수직 단면 구조도 (컬러 하이라이트)</div>
+        <div style="font-size:0.88rem; color:#57534e; font-weight:600;">💎 청록 = NIT (SiN) · 🟣 자홍 = POLY (Poly·SiP·SiGe) · 우클릭 → 이미지 저장/새 탭 확대 가능</div>
       </div>
       {img}
     </div>
@@ -602,4 +603,5 @@ def render_6f2_tile_explainer_img_html() -> str:
     return _svg_to_img_html(
         build_6f2_tile_explainer_svg(),
         "비전공자를 위한 F, 6F², 4F² 바닥 타일 넓이 그림 설명",
+        max_w="1560px",
     )

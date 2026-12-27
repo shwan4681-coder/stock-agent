@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 import requests
 import streamlit as st
 
-SEMI_NEWS_REV = "s3_skhynix_terms"
+SEMI_NEWS_REV = "s4_readable_typography"
 
 SEMI_TECH_TRENDS: list[dict] = [
     {
@@ -132,17 +132,17 @@ def fetch_semi_trend_news() -> list[dict]:
 
 def render_tech_trend_cards_html() -> str:
     cards = [
-        f'<div style="background:#ffffff; border:1px solid {t["color"]}2a; border-left:3.5px solid {t["color"]}; border-radius:11px; padding:11px 13px;">'
-        f'<span style="font-size:0.65rem; font-weight:800; color:{t["color"]}; background:{t["color"]}14; padding:2px 7px; border-radius:999px;">{t["tag"]}</span>'
-        f'<div style="font-size:0.88rem; font-weight:800; color:#1c1917; margin:5px 0 4px 0; line-height:1.35;">{t["title"]}</div>'
-        f'<div style="font-size:0.75rem; color:#57534e; line-height:1.5;">{t["summary"]}</div>'
+        f'<div style="background:#ffffff; border:1px solid {t["color"]}2a; border-left:4px solid {t["color"]}; border-radius:12px; padding:14px 16px;">'
+        f'<span style="font-size:0.80rem; font-weight:800; color:{t["color"]}; background:{t["color"]}14; padding:3px 9px; border-radius:999px;">{t["tag"]}</span>'
+        f'<div style="font-size:1.04rem; font-weight:800; color:#1c1917; margin:7px 0 6px 0; line-height:1.4;">{t["title"]}</div>'
+        f'<div style="font-size:0.93rem; color:#44403c; line-height:1.62;">{t["summary"]}</div>'
         f'</div>'
         for t in SEMI_TECH_TRENDS
     ]
     return _compact(f"""
-    <div class="glass-card" style="padding:16px 18px; margin:6px 0 14px 0;">
-      <div style="font-weight:800; font-size:0.96rem; color:#1c1917; margin-bottom:10px;">🧠 2026 DRAM · HBM 핵심 기술 트렌드 브리핑</div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;">
+    <div class="glass-card" style="padding:20px 22px; margin:8px 0 16px 0;">
+      <div style="font-weight:800; font-size:1.14rem; color:#1c1917; margin-bottom:12px;">🧠 2026 DRAM · HBM 핵심 기술 트렌드 브리핑</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:13px;">
         {"".join(cards)}
       </div>
     </div>
@@ -151,18 +151,18 @@ def render_tech_trend_cards_html() -> str:
 
 def render_semi_news_cards_html(articles: list[dict]) -> str:
     if not articles:
-        return '<div class="glass-card" style="padding:18px; color:#57534e;">표시할 최신 기사가 없습니다.</div>'
+        return '<div class="glass-card" style="padding:18px; font-size:0.95rem; color:#57534e;">표시할 최신 기사가 없습니다.</div>'
 
     rows = []
     for a in articles:
         col = a["cat_color"]
         rows.append(
-            f'<a href="{a["link"]}" target="_blank" rel="noopener noreferrer" style="display:block; text-decoration:none; padding:11px 13px; border-bottom:1px solid rgba(28,25,23,0.07); color:inherit;">'
-            f'<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:3px;">'
-            f'<span style="font-size:0.67rem; font-weight:800; color:{col}; background:{col}14; padding:1px 7px; border-radius:999px;">{a["category"]}</span>'
-            f'<span style="font-size:0.71rem; color:#78716c; font-variant-numeric:tabular-nums;">{a["publisher"]} · {a["pub_kst"]}</span>'
+            f'<a href="{a["link"]}" target="_blank" rel="noopener noreferrer" style="display:block; text-decoration:none; padding:13px 16px; border-bottom:1px solid rgba(28,25,23,0.08); color:inherit;">'
+            f'<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">'
+            f'<span style="font-size:0.80rem; font-weight:800; color:{col}; background:{col}14; padding:2px 9px; border-radius:999px;">{a["category"]}</span>'
+            f'<span style="font-size:0.84rem; color:#78716c; font-variant-numeric:tabular-nums;">{a["publisher"]} · {a["pub_kst"]}</span>'
             f'</div>'
-            f'<div style="font-size:0.88rem; font-weight:700; color:#1c1917; line-height:1.42;">{a["title"]} <span style="color:#1e40af; font-size:0.75rem;">↗</span></div>'
+            f'<div style="font-size:1.00rem; font-weight:700; color:#1c1917; line-height:1.48;">{a["title"]} <span style="color:#1e40af; font-size:0.88rem;">↗</span></div>'
             f'</a>'
         )
     return _compact(f"""

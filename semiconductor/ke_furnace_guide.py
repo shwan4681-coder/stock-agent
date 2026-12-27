@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 
-KE_GUIDE_REV = "k1_quixace_manual_pi_lab"
+KE_GUIDE_REV = "k2_readable_typography"
 
 _FONT = "-apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', 'Apple SD Gothic Neo', sans-serif"
 
@@ -66,7 +66,7 @@ def build_ke_quixace_cutaway_svg() -> str:
             f'<polygon points="362,{fy - 2.5} 368,{fy} 362,{fy + 2.5}" fill="#67e8f9" opacity="0.8"/>'
         )
 
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" width="940" height="520" font-family="{_FONT}">
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" width="1880" height="1040" font-family="{_FONT}">
       <defs>
         <linearGradient id="keBg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#0b1220"/>
@@ -167,16 +167,16 @@ def build_ke_quixace_cutaway_svg() -> str:
 def render_ke_quixace_cutaway_html() -> str:
     b64 = base64.b64encode(build_ke_quixace_cutaway_svg().encode("utf-8")).decode("ascii")
     return _compact(f"""
-    <div class="glass-card" style="padding:15px 18px; margin:8px 0 14px 0;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:9px;">
+    <div class="glass-card" style="padding:18px 20px; margin:10px 0 16px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:11px;">
         <div>
-          <span style="font-size:0.70rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.14); border:1px solid rgba(6,182,212,0.38); padding:2px 8px; border-radius:999px; margin-right:6px;">KE LARGE-BATCH MANUAL</span>
-          <span style="font-size:0.96rem; font-weight:800; color:#1c1917;">🏭 Kokusai Electric QUIXACE-II / AdvancedAce 내부 하드웨어 단면도</span>
+          <span style="font-size:0.80rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.14); border:1px solid rgba(6,182,212,0.38); padding:3px 10px; border-radius:999px; margin-right:8px;">KE LARGE-BATCH MANUAL</span>
+          <span style="font-size:1.14rem; font-weight:800; color:#1c1917;">🏭 Kokusai Electric QUIXACE-II / AdvancedAce 내부 하드웨어 단면도</span>
         </div>
-        <span style="font-size:0.72rem; color:#57534e; font-weight:600;">300mm 100~150매급 · LP-CVD &amp; Batch ALD 겸용 (우클릭 → 이미지 확대/저장)</span>
+        <span style="font-size:0.88rem; color:#57534e; font-weight:600;">300mm 100~150매급 · LP-CVD &amp; Batch ALD 겸용 (우클릭 → 이미지 확대/저장)</span>
       </div>
       <img src="data:image/svg+xml;base64,{b64}" alt="KE QUIXACE-II Vertical Furnace Cutaway"
-           style="width:100%; height:auto; display:block; border-radius:10px; border:1px solid rgba(56,189,248,0.28); box-shadow:0 8px 22px rgba(2,6,23,0.18);"/>
+           style="width:100%; max-width:1480px; margin:0 auto; height:auto; display:block; border-radius:10px; border:1px solid rgba(56,189,248,0.28); box-shadow:0 8px 22px rgba(2,6,23,0.18);"/>
     </div>
     """)
 
@@ -342,15 +342,15 @@ def render_ke_kpi_strip_html() -> str:
         ("핵심 공정개선 4대 축", "산포 · 막질 · 파티클 · TPT", "Injector 분할 · WER · NH₄Cl · QTAT", "#b45309"),
     ]
     cards = [
-        f'<div class="glass-card" style="padding:13px 15px; border-top:3px solid {col};">'
-        f'<div style="font-size:0.70rem; font-weight:700; color:#57534e;">{k}</div>'
-        f'<div style="font-size:1.06rem; font-weight:800; color:{col}; margin:4px 0 2px 0;">{v}</div>'
-        f'<div style="font-size:0.73rem; color:#78716c;">{s}</div>'
+        f'<div class="glass-card" style="padding:15px 18px; border-top:3.5px solid {col};">'
+        f'<div style="font-size:0.84rem; font-weight:700; color:#57534e;">{k}</div>'
+        f'<div style="font-size:1.22rem; font-weight:800; color:{col}; margin:5px 0 3px 0;">{v}</div>'
+        f'<div style="font-size:0.86rem; color:#57534e;">{s}</div>'
         f'</div>'
         for k, v, s, col in items
     ]
     return _compact(f"""
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:11px; margin:8px 0 12px 0;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:13px; margin:8px 0 14px 0;">
       {"".join(cards)}
     </div>
     """)
@@ -359,23 +359,23 @@ def render_ke_kpi_strip_html() -> str:
 def render_ke_hardware_manual_html() -> str:
     rows = [
         f'<tr style="border-bottom:1px solid rgba(28,25,23,0.08); vertical-align:top;">'
-        f'<td style="padding:9px 10px; font-weight:800; color:#0e7490; min-width:170px;">{m["module"]}'
-        f'<div style="font-size:0.69rem; color:#57534e; font-weight:600; margin-top:3px;">{m["spec"]}</div></td>'
-        f'<td style="padding:9px 10px; color:#292524; line-height:1.48;">{m["role"]}</td>'
-        f'<td style="padding:9px 10px; color:#b91c1c; font-weight:600; line-height:1.46;">{m["fdc"]}</td>'
+        f'<td style="padding:11px 12px; font-weight:800; color:#0e7490; min-width:210px;">{m["module"]}'
+        f'<div style="font-size:0.82rem; color:#57534e; font-weight:600; margin-top:3px;">{m["spec"]}</div></td>'
+        f'<td style="padding:11px 12px; color:#1c1917; line-height:1.6;">{m["role"]}</td>'
+        f'<td style="padding:11px 12px; color:#b91c1c; font-weight:600; line-height:1.58;">{m["fdc"]}</td>'
         f'</tr>'
         for m in KE_SUBSYSTEM_MANUAL
     ]
     return _compact(f"""
-    <div class="glass-card" style="padding:16px 18px; margin:12px 0; overflow-x:auto;">
-      <div style="font-weight:800; font-size:0.95rem; color:#1c1917; margin-bottom:4px;">📘 QUIXACE-II / AdvancedAce 7대 하드웨어 모듈 매뉴얼 &amp; FDC 감시 포인트</div>
-      <div style="font-size:0.75rem; color:#57534e; margin-bottom:10px;">기계·열·유체 설계 원리와 현업 인터락/FDC(Fault Detection &amp; Classification) 핵심 관리 항목</div>
-      <table style="width:100%; border-collapse:collapse; font-size:0.79rem;">
+    <div class="glass-card" style="padding:20px 22px; margin:14px 0; overflow-x:auto;">
+      <div style="font-weight:800; font-size:1.14rem; color:#1c1917; margin-bottom:5px;">📘 QUIXACE-II / AdvancedAce 7대 하드웨어 모듈 매뉴얼 &amp; FDC 감시 포인트</div>
+      <div style="font-size:0.92rem; color:#57534e; margin-bottom:12px;">기계·열·유체 설계 원리와 현업 인터락/FDC(Fault Detection &amp; Classification) 핵심 관리 항목</div>
+      <table style="width:100%; border-collapse:collapse; font-size:0.93rem;">
         <thead>
-          <tr style="border-bottom:1px solid rgba(28,25,23,0.15); color:#57534e; font-size:0.72rem;">
-            <th style="padding:7px 10px; text-align:left;">하드웨어 모듈 · 기본 스펙</th>
-            <th style="padding:7px 10px; text-align:left;">기계·유체적 동작 원리</th>
-            <th style="padding:7px 10px; text-align:left;">현장 FDC 감시 · PM 체크포인트</th>
+          <tr style="border-bottom:1px solid rgba(28,25,23,0.15); color:#44403c; font-size:0.85rem;">
+            <th style="padding:9px 12px; text-align:left;">하드웨어 모듈 · 기본 스펙</th>
+            <th style="padding:9px 12px; text-align:left;">기계·유체적 동작 원리</th>
+            <th style="padding:9px 12px; text-align:left;">현장 FDC 감시 · PM 체크포인트</th>
           </tr>
         </thead>
         <tbody>{"".join(rows)}</tbody>
@@ -386,20 +386,20 @@ def render_ke_hardware_manual_html() -> str:
 
 def render_ke_recipe_sequence_html() -> str:
     rows = [
-        f'<div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-left:4px solid #0284c7; border-radius:10px; padding:10px 12px;">'
-        f'<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">'
-        f'<span style="font-size:0.82rem; font-weight:800; color:#1c1917;"><span style="color:#0284c7; margin-right:6px;">{st_no}</span>{name}</span>'
+        f'<div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-left:4.5px solid #0284c7; border-radius:11px; padding:13px 15px;">'
+        f'<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">'
+        f'<span style="font-size:0.98rem; font-weight:800; color:#1c1917;"><span style="color:#0284c7; margin-right:7px;">{st_no}</span>{name}</span>'
         f'</div>'
-        f'<div style="font-size:0.76rem; color:#292524; line-height:1.46; margin-bottom:5px;">{desc}</div>'
-        f'<div style="font-size:0.72rem; color:#b45309; background:rgba(245,158,11,0.09); padding:4px 8px; border-radius:6px;">⚠️ <b>실무 주의:</b> {warn}</div>'
+        f'<div style="font-size:0.92rem; color:#1c1917; line-height:1.58; margin-bottom:7px;">{desc}</div>'
+        f'<div style="font-size:0.86rem; color:#92400e; background:rgba(245,158,11,0.11); padding:6px 10px; border-radius:7px; line-height:1.5;">⚠️ <b>실무 주의:</b> {warn}</div>'
         f'</div>'
         for st_no, name, desc, warn in KE_RECIPE_STEPS
     ]
     return _compact(f"""
-    <div class="glass-card" style="padding:16px 18px; margin:12px 0;">
-      <div style="font-weight:800; font-size:0.95rem; color:#1c1917; margin-bottom:4px;">⏱️ 표준 Recipe 9단계 운전 시퀀스 매뉴얼 (Boat-In → 증착 → Dry Clean)</div>
-      <div style="font-size:0.75rem; color:#57534e; margin-bottom:10px;">NIT(시간분할 Batch ALD)와 POLY(연속/스텝 LP-CVD) 공통 런 시퀀스 및 단계별 사고 포인트</div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(275px, 1fr)); gap:9px;">
+    <div class="glass-card" style="padding:20px 22px; margin:14px 0;">
+      <div style="font-weight:800; font-size:1.14rem; color:#1c1917; margin-bottom:5px;">⏱️ 표준 Recipe 9단계 운전 시퀀스 매뉴얼 (Boat-In → 증착 → Dry Clean)</div>
+      <div style="font-size:0.92rem; color:#57534e; margin-bottom:12px;">NIT(시간분할 Batch ALD)와 POLY(연속/스텝 LP-CVD) 공통 런 시퀀스 및 단계별 사고 포인트</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:12px;">
         {"".join(rows)}
       </div>
     </div>
@@ -433,20 +433,20 @@ def render_ke_pi_cards_html(category: str = "전체", keyword: str = "") -> str:
     for it in filtered:
         col = cat_colors.get(it["cat"], "#1d4ed8")
         cards.append(
-            f'<div class="glass-card" style="padding:15px 17px; border-left:4px solid {col}; margin-bottom:11px;">'
-            f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">'
+            f'<div class="glass-card" style="padding:18px 20px; border-left:5px solid {col}; margin-bottom:13px;">'
+            f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">'
             f'<div>'
-            f'<span style="font-size:0.68rem; font-weight:800; color:{col}; background:{col}14; padding:2px 8px; border-radius:999px; margin-right:6px;">{it["id"]} · {it["cat"]}</span>'
-            f'<span style="font-size:0.95rem; font-weight:800; color:#1c1917;">{it["title"]}</span>'
+            f'<span style="font-size:0.82rem; font-weight:800; color:{col}; background:{col}14; padding:3px 10px; border-radius:999px; margin-right:8px;">{it["id"]} · {it["cat"]}</span>'
+            f'<span style="font-size:1.08rem; font-weight:800; color:#1c1917;">{it["title"]}</span>'
             f'</div>'
-            f'<span style="font-size:0.70rem; font-weight:700; color:#57534e; background:rgba(28,25,23,0.06); padding:2px 8px; border-radius:6px;">적용: {it["target"]}</span>'
+            f'<span style="font-size:0.84rem; font-weight:700; color:#44403c; background:rgba(28,25,23,0.06); padding:3px 10px; border-radius:6px;">적용: {it["target"]}</span>'
             f'</div>'
-            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:9px; font-size:0.78rem; line-height:1.5;">'
-            f'<div style="background:rgba(185,28,28,0.05); border:1px solid rgba(185,28,28,0.15); border-radius:8px; padding:8px 10px;">'
-            f'<b style="color:#b91c1c;">🔍 현상 · 원인 (Pain Point)</b><br/><span style="color:#292524;">{it["problem"]}</span></div>'
-            f'<div style="background:rgba(14,116,144,0.06); border:1px solid rgba(14,116,144,0.18); border-radius:8px; padding:8px 10px;">'
-            f'<b style="color:#0e7490;">🛠️ 개선 레시피 · 하드웨어 솔루션</b><br/><span style="color:#292524;">{it["action"]}</span></div>'
-            f'<div style="background:rgba(21,128,61,0.06); border:1px solid rgba(21,128,61,0.18); border-radius:8px; padding:8px 10px;">'
+            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:11px; font-size:0.94rem; line-height:1.62;">'
+            f'<div style="background:rgba(185,28,28,0.05); border:1px solid rgba(185,28,28,0.16); border-radius:9px; padding:11px 13px;">'
+            f'<b style="color:#b91c1c;">🔍 현상 · 원인 (Pain Point)</b><br/><span style="color:#1c1917;">{it["problem"]}</span></div>'
+            f'<div style="background:rgba(14,116,144,0.06); border:1px solid rgba(14,116,144,0.18); border-radius:9px; padding:11px 13px;">'
+            f'<b style="color:#0e7490;">🛠️ 개선 레시피 · 하드웨어 솔루션</b><br/><span style="color:#1c1917;">{it["action"]}</span></div>'
+            f'<div style="background:rgba(21,128,61,0.06); border:1px solid rgba(21,128,61,0.18); border-radius:9px; padding:11px 13px;">'
             f'<b style="color:#15803d;">📈 기대 효과 (KPI 개선)</b><br/><span style="color:#1c1917; font-weight:600;">{it["effect"]}</span></div>'
             f'</div>'
             f'</div>'

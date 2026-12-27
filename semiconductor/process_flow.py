@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib
 
 import semiconductor.flow_diagrams as _flow_diag_mod
-if getattr(_flow_diag_mod, "DIAGRAM_REV", "") != "d4_beginner_6f2_explainer":
+if getattr(_flow_diag_mod, "DIAGRAM_REV", "") != "d5_hidpi_readable_svgs":
     importlib.reload(_flow_diag_mod)
 from semiconductor.flow_diagrams import (
     render_6f2_tile_explainer_img_html,
@@ -13,7 +13,7 @@ from semiconductor.flow_diagrams import (
     render_step_diagram_img_html,
 )
 
-FLOW_REV = "s9_non_major_layer_by_layer"
+FLOW_REV = "s10_readable_typography"
 
 DRAM_PROCESS_STEPS: list[dict] = [
     {
@@ -255,7 +255,7 @@ def _clean_html_md(txt: str) -> str:
     """Convert simple **bold** and `code` inside LAYER_BY_LAYER_STORY strings into clean HTML."""
     import re
     txt = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", txt)
-    txt = re.sub(r"`([^`]+)`", r'<code style="background:rgba(28,25,23,0.06); padding:1px 4px; border-radius:4px; font-size:0.75rem;">\1</code>', txt)
+    txt = re.sub(r"`([^`]+)`", r'<code style="background:rgba(28,25,23,0.07); padding:1px 5px; border-radius:4px; font-size:0.90rem; font-weight:700;">\1</code>', txt)
     return txt
 
 
@@ -263,26 +263,26 @@ def render_beginner_zero_base_guide_html() -> str:
     """Render a zero-prerequisite guide explaining 1T1C, F / 6F², doping/ohmic, and the 4 basic fab actions."""
     tile_img = render_6f2_tile_explainer_img_html()
     return _compact(f"""
-    <div class="glass-card" style="padding:16px 18px; margin:8px 0 14px 0; border-left:4px solid #2563eb; background:linear-gradient(180deg, rgba(37,99,235,0.05), #faf9f6);">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-        <div style="font-size:0.98rem; font-weight:800; color:#1c1917;">🐣 완전 비전공자용 0단계 기초 — DRAM · 6F² · 반도체 4대 작업부터 1분 만에 이해하기</div>
-        <span style="font-size:0.70rem; font-weight:800; color:#1d4ed8; background:rgba(37,99,235,0.10); padding:2px 9px; border-radius:999px;">전기·물리 몰라도 OK</span>
+    <div class="glass-card" style="padding:20px 22px; margin:10px 0 16px 0; border-left:5px solid #2563eb; background:linear-gradient(180deg, rgba(37,99,235,0.05), #faf9f6);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div style="font-size:1.18rem; font-weight:800; color:#1c1917;">🐣 완전 비전공자용 0단계 기초 — DRAM · 6F² · 반도체 4대 작업부터 1분 만에 이해하기</div>
+        <span style="font-size:0.84rem; font-weight:800; color:#1d4ed8; background:rgba(37,99,235,0.11); padding:3px 11px; border-radius:999px;">전기·물리 몰라도 OK</span>
       </div>
 
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; margin-bottom:11px; font-size:0.79rem; line-height:1.54;">
-        <div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-radius:10px; padding:10px 12px;">
-          <b style="color:#1d4ed8;">1️⃣ DRAM 1칸(1셀) = 물탱크 1개 + 수도꼭지 1개 (1T1C)</b><br/>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:13px; margin-bottom:14px; font-size:0.95rem; line-height:1.65;">
+        <div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-radius:11px; padding:14px 16px;">
+          <b style="color:#1d4ed8; font-size:1.02rem;">1️⃣ DRAM 1칸(1셀) = 물탱크 1개 + 수도꼭지 1개 (1T1C)</b><br/>
           컴퓨터는 모든 정보를 <b>0</b>과 <b>1</b>로 기억합니다. 아주 작은 <b>물탱크(커패시터 1C = SN)</b>에 물(전기 알갱이)을 가득 채우면 <b>1</b>, 비우면 <b>0</b>입니다. 그 물탱크 입구를 잠그고 여는 <b>수도꼭지 밸브(트랜지스터 1T = ACT)</b>가 딱 1개 붙어 있어서 <b>1T1C</b>라고 부릅니다. 손톱만 한 칩 안에 이 ‘물탱크+밸브 세트’가 수백억 개 들어 있습니다.
         </div>
-        <div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-radius:10px; padding:10px 12px;">
-          <b style="color:#b45309;">2️⃣ 반도체 공장에서 매일 반복하는 딱 4가지 동작</b><br/>
+        <div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-radius:11px; padding:14px 16px;">
+          <b style="color:#b45309; font-size:1.02rem;">2️⃣ 반도체 공장에서 매일 반복하는 딱 4가지 동작</b><br/>
           • <b>증착(바르기)</b>: 페인트·시멘트처럼 얇은 막을 위에서 덮어 쌓기 <i>(NIT/POLY 퍼니스가 바로 여기!)</i><br/>
           • <b>노광(밑그림)</b>: 빛(EUV 등)으로 어디를 남기고 파낼지 도장 찍기<br/>
           • <b>식각(파내기)</b>: 밑그림대로 구멍·도랑을 플라즈마/약품으로 파내기<br/>
           • <b>연마(CMP·갈아내기)</b>: 윗면을 사포로 갈아 거울처럼 평평하게 수평 맞추기
         </div>
-        <div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-radius:10px; padding:10px 12px;">
-          <b style="color:#7e22ce;">3️⃣ 자주 나오는 외계어 3개만 미리 번역!</b><br/>
+        <div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-radius:11px; padding:14px 16px;">
+          <b style="color:#7e22ce; font-size:1.02rem;">3️⃣ 자주 나오는 외계어 3개만 미리 번역!</b><br/>
           • <b>도핑(Doping)</b>: 순수 실리콘(모래 성분)은 전기가 안 통합니다. 여기에 인(P) 같은 알갱이를 살짝 섞어 전기가 통하게 만드는 작업입니다.<br/>
           • <b>오믹(Ohmic) 층</b>: 실리콘과 금속을 그냥 붙이면 전기가 튕겨 나가서, 둘 사이에 발라주는 ‘전기 잘 통하는 접착제(TiSi₂)’입니다.<br/>
           • <b>선택비(Selectivity)</b>: “유리(SiO₂)만 싹 녹이고 질화막(SiN)은 절대 안 깎는” 약품의 편식 능력입니다.
@@ -478,39 +478,39 @@ def render_layer_by_layer_story_html(only_furnace: bool = False) -> str:
     for it in items:
         badges = "".join(
             (
-                '<span style="font-size:0.65rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.15); border:1px solid rgba(6,182,212,0.45); padding:2px 7px; border-radius:999px; margin-left:5px;">💎 NIT 투입</span>'
+                '<span style="font-size:0.80rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.15); border:1px solid rgba(6,182,212,0.45); padding:2px 9px; border-radius:999px; margin-left:6px;">💎 NIT 투입</span>'
                 if b == "NIT"
-                else '<span style="font-size:0.65rem; font-weight:800; color:#be185d; background:rgba(236,72,153,0.13); border:1px solid rgba(236,72,153,0.45); padding:2px 7px; border-radius:999px; margin-left:5px;">🟣 POLY 투입</span>'
+                else '<span style="font-size:0.80rem; font-weight:800; color:#be185d; background:rgba(236,72,153,0.13); border:1px solid rgba(236,72,153,0.45); padding:2px 9px; border-radius:999px; margin-left:6px;">🟣 POLY 투입</span>'
             )
             for b in it["furnace"]
         )
         rows.append(
-            f'<div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-left:4px solid {it["color"]}; border-radius:11px; padding:12px 14px; margin-bottom:9px;">'
-            f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">'
+            f'<div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-left:5px solid {it["color"]}; border-radius:12px; padding:15px 18px; margin-bottom:12px;">'
+            f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">'
             f'<div>'
-            f'<span style="font-size:0.70rem; font-weight:800; color:#ffffff; background:{it["color"]}; padding:2px 8px; border-radius:6px; margin-right:7px;">{it["floor"]}</span>'
-            f'<span style="font-size:0.95rem; font-weight:800; color:#1c1917;">{it["code"]}</span>'
+            f'<span style="font-size:0.84rem; font-weight:800; color:#ffffff; background:{it["color"]}; padding:3px 10px; border-radius:6px; margin-right:8px;">{it["floor"]}</span>'
+            f'<span style="font-size:1.10rem; font-weight:800; color:#1c1917;">{it["code"]}</span>'
             f'{badges}'
             f'</div>'
-            f'<span style="font-size:0.71rem; font-weight:700; color:#57534e; background:rgba(28,25,23,0.05); padding:2px 8px; border-radius:6px;">비유: {it["role_tag"]}</span>'
+            f'<span style="font-size:0.85rem; font-weight:700; color:#44403c; background:rgba(28,25,23,0.06); padding:3px 10px; border-radius:6px;">비유: {it["role_tag"]}</span>'
             f'</div>'
-            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:8px; font-size:0.78rem; line-height:1.52;">'
-            f'<div style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.24); border-radius:8px; padding:8px 10px;">'
-            f'<b style="color:#92400e;">🧱 이 층은 뭔가요?</b><br/><span style="color:#292524;">{_clean_html_md(it["what"])}</span></div>'
-            f'<div style="background:rgba(37,99,235,0.05); border:1px solid rgba(37,99,235,0.16); border-radius:8px; padding:8px 10px;">'
-            f'<b style="color:#1e40af;">❓ 왜 바로 이 순서에 쌓나요?</b><br/><span style="color:#292524;">{_clean_html_md(it["why_here"])}</span></div>'
-            f'<div style="background:rgba(14,116,144,0.06); border:1px solid rgba(14,116,144,0.18); border-radius:8px; padding:8px 10px;">'
-            f'<b style="color:#0e7490;">🛠️ 어떻게 만드나요? (쉬운 풀이)</b><br/><span style="color:#292524;">{_clean_html_md(it["how"])}</span></div>'
+            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:11px; font-size:0.95rem; line-height:1.64;">'
+            f'<div style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.26); border-radius:9px; padding:11px 13px;">'
+            f'<b style="color:#92400e; font-size:0.98rem;">🧱 이 층은 뭔가요?</b><br/><span style="color:#1c1917;">{_clean_html_md(it["what"])}</span></div>'
+            f'<div style="background:rgba(37,99,235,0.05); border:1px solid rgba(37,99,235,0.18); border-radius:9px; padding:11px 13px;">'
+            f'<b style="color:#1e40af; font-size:0.98rem;">❓ 왜 바로 이 순서에 쌓나요?</b><br/><span style="color:#1c1917;">{_clean_html_md(it["why_here"])}</span></div>'
+            f'<div style="background:rgba(14,116,144,0.06); border:1px solid rgba(14,116,144,0.20); border-radius:9px; padding:11px 13px;">'
+            f'<b style="color:#0e7490; font-size:0.98rem;">🛠️ 어떻게 만드나요? (쉬운 풀이)</b><br/><span style="color:#1c1917;">{_clean_html_md(it["how"])}</span></div>'
             f'</div>'
             f'</div>'
         )
     return _compact(f"""
-    <div class="glass-card" style="padding:16px 18px; margin:12px 0;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
-        <div style="font-size:0.98rem; font-weight:800; color:#1c1917;">🪜 지하 01층(기판)부터 지상 17층(옥상 배선)까지 — 한 층 한 층 쌓아 올리는 DRAM 건축 일지</div>
-        <span style="font-size:0.71rem; font-weight:700; color:#57534e;">3D 뷰어의 17개 레이어와 1:1 동일 순서 · 아래에서 위로 읽으셔도, 1층부터 읽으셔도 됩니다</span>
+    <div class="glass-card" style="padding:20px 22px; margin:14px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <div style="font-size:1.18rem; font-weight:800; color:#1c1917;">🪜 지하 01층(기판)부터 지상 17층(옥상 배선)까지 — 한 층 한 층 쌓아 올리는 DRAM 건축 일지</div>
+        <span style="font-size:0.86rem; font-weight:700; color:#57534e;">3D 뷰어의 17개 레이어와 1:1 동일 순서 · 01층부터 차례대로 읽어보세요</span>
       </div>
-      <div style="font-size:0.76rem; color:#57534e; margin-bottom:10px;">
+      <div style="font-size:0.93rem; color:#44403c; margin-bottom:13px;">
         묶어서 설명하면 헷갈리는 공정들을 <b>실제 웨이퍼 위에 쌓이는 순서 그대로 17개 층으로 하나씩 전부 쪼개</b> 왜 그 층이 필요한지 풀었습니다.
       </div>
       {"".join(rows)}
@@ -521,17 +521,17 @@ def render_layer_by_layer_story_html(only_furnace: bool = False) -> str:
 def render_process_pipeline_strip_html() -> str:
     pills = []
     for i, s in enumerate(DRAM_PROCESS_STEPS):
-        arrow = '<span style="color:#a8a29e; font-size:0.95rem; font-weight:700;">→</span>' if i < len(DRAM_PROCESS_STEPS) - 1 else ""
+        arrow = '<span style="color:#a8a29e; font-size:1.15rem; font-weight:800;">→</span>' if i < len(DRAM_PROCESS_STEPS) - 1 else ""
         pills.append(
-            f'<div style="background:#ffffff; border:1px solid {s["color"]}38; border-top:3px solid {s["color"]}; border-radius:10px; padding:8px 11px; min-width:112px; text-align:center;">'
-            f'<div style="font-size:0.64rem; font-weight:800; color:{s["color"]}; letter-spacing:0.06em;">STEP {s["step_no"]} · {s["phase"]}</div>'
-            f'<div style="font-size:0.84rem; font-weight:800; color:#1c1917; margin-top:2px;">{s["code"]}</div>'
+            f'<div style="flex:1 1 135px; background:#ffffff; border:1px solid {s["color"]}38; border-top:3.5px solid {s["color"]}; border-radius:10px; padding:10px 12px; min-width:130px; text-align:center;">'
+            f'<div style="font-size:0.78rem; font-weight:800; color:{s["color"]}; letter-spacing:0.05em;">STEP {s["step_no"]} · {s["phase"]}</div>'
+            f'<div style="font-size:0.98rem; font-weight:800; color:#1c1917; margin-top:3px;">{s["code"]}</div>'
             f'</div>{arrow}'
         )
     return _compact(f"""
-    <div class="glass-card" style="padding:14px 16px; margin:8px 0 14px 0; overflow-x:auto;">
-      <div style="font-size:0.74rem; font-weight:700; color:#57534e; margin-bottom:8px;">🔄 DRAM 웨이퍼 제조 전체 흐름 (기초·밸브 → 배관·콘택 → 물탱크 → 옥상 송전망 → 아파트 적층)</div>
-      <div style="display:flex; align-items:center; gap:7px; flex-wrap:nowrap; min-width:max-content;">
+    <div class="glass-card" style="padding:16px 20px; margin:10px 0 16px 0; overflow-x:auto;">
+      <div style="font-size:0.92rem; font-weight:800; color:#44403c; margin-bottom:10px;">🔄 DRAM 웨이퍼 제조 전체 흐름 (기초·밸브 → 배관·콘택 → 물탱크 → 옥상 송전망 → 아파트 적층)</div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap; width:100%;">
         {"".join(pills)}
       </div>
     </div>
@@ -540,58 +540,58 @@ def render_process_pipeline_strip_html() -> str:
 
 def render_process_step_cards_html(steps: list[dict]) -> str:
     if not steps:
-        return '<div class="glass-card" style="padding:18px; color:#57534e;">검색 조건에 맞는 공정 단계가 없습니다.</div>'
+        return '<div class="glass-card" style="padding:20px; font-size:0.95rem; color:#57534e;">검색 조건에 맞는 공정 단계가 없습니다.</div>'
 
     cards = []
     for s in steps:
         li_html = "".join(
-            f'<li style="margin-bottom:4px;">{sub}</li>' for sub in s["sub_steps"]
+            f'<li style="margin-bottom:6px;">{sub}</li>' for sub in s["sub_steps"]
         )
         f_roles = s.get("furnace_roles") or []
         f_pills = "".join(
             (
-                '<span style="font-size:0.65rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.14); border:1px solid rgba(6,182,212,0.42); padding:2px 7px; border-radius:999px; margin-left:5px;">💎 NIT</span>'
+                '<span style="font-size:0.80rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.14); border:1px solid rgba(6,182,212,0.42); padding:2px 9px; border-radius:999px; margin-left:6px;">💎 NIT</span>'
                 if r == "NIT"
-                else '<span style="font-size:0.65rem; font-weight:800; color:#be185d; background:rgba(236,72,153,0.12); border:1px solid rgba(236,72,153,0.42); padding:2px 7px; border-radius:999px; margin-left:5px;">🟣 POLY</span>'
+                else '<span style="font-size:0.80rem; font-weight:800; color:#be185d; background:rgba(236,72,153,0.12); border:1px solid rgba(236,72,153,0.42); padding:2px 9px; border-radius:999px; margin-left:6px;">🟣 POLY</span>'
             )
             for r in f_roles
         )
         f_note_html = (
-            f'<div style="font-size:0.79rem; color:#0f172a; margin-bottom:10px; padding:8px 11px; '
+            f'<div style="font-size:0.94rem; color:#0f172a; margin-bottom:11px; padding:10px 13px; '
             f'background:linear-gradient(90deg, rgba(6,182,212,0.10), rgba(236,72,153,0.10)); '
-            f'border:1px solid rgba(8,145,178,0.34); border-radius:8px; line-height:1.5;">'
+            f'border:1px solid rgba(8,145,178,0.34); border-radius:9px; line-height:1.6;">'
             f'🔥 <b style="color:#0e7490;">Furnace NIT/POLY 담당 포인트:</b> {s["furnace_note"]}</div>'
             if s.get("furnace_note")
             else ""
         )
         cards.append(
-            f'<div class="glass-card" style="padding:16px 18px; border-left:4px solid {s["color"]}; margin-bottom:12px;">'
-            f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">'
+            f'<div class="glass-card" style="padding:20px 22px; border-left:5px solid {s["color"]}; margin-bottom:14px;">'
+            f'<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">'
             f'<div>'
-            f'<span style="font-size:0.68rem; font-weight:800; color:{s["color"]}; background:{s["color"]}14; padding:2px 8px; border-radius:999px; margin-right:6px;">STEP {s["step_no"]} · {s["phase"]}</span>'
-            f'<span style="font-size:1.00rem; font-weight:800; color:#1c1917;">{s["code"]} — {s["title"]}</span>'
+            f'<span style="font-size:0.82rem; font-weight:800; color:{s["color"]}; background:{s["color"]}14; padding:3px 10px; border-radius:999px; margin-right:8px;">STEP {s["step_no"]} · {s["phase"]}</span>'
+            f'<span style="font-size:1.15rem; font-weight:800; color:#1c1917;">{s["code"]} — {s["title"]}</span>'
             f'{f_pills}'
             f'</div>'
-            f'<span style="font-size:0.71rem; font-weight:600; color:#57534e; background:rgba(28,25,23,0.05); padding:2px 9px; border-radius:6px;">{s["materials"]}</span>'
+            f'<span style="font-size:0.84rem; font-weight:700; color:#44403c; background:rgba(28,25,23,0.06); padding:3px 11px; border-radius:6px;">{s["materials"]}</span>'
             f'</div>'
             f'{f_note_html}'
-            f'<div style="font-size:0.80rem; color:#78350f; margin-bottom:7px; padding:8px 11px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.28); border-radius:8px; line-height:1.5;">🔧 <b>기계·생활 비유:</b> {s["analogy"]}</div>'
-            f'<div style="font-size:0.80rem; color:#292524; margin-bottom:10px; padding:7px 11px; background:rgba(28,25,23,0.03); border-radius:8px; line-height:1.5;">💡 <b>왜 중요한가요?:</b> {s["why_it_matters"]}</div>'
-            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px; align-items:start;">'
+            f'<div style="font-size:0.95rem; color:#78350f; margin-bottom:8px; padding:10px 13px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.28); border-radius:9px; line-height:1.6;">🔧 <b>기계·생활 비유:</b> {s["analogy"]}</div>'
+            f'<div style="font-size:0.95rem; color:#1c1917; margin-bottom:12px; padding:10px 13px; background:rgba(28,25,23,0.04); border-radius:9px; line-height:1.6;">💡 <b>왜 중요한가요?:</b> {s["why_it_matters"]}</div>'
+            f'<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(380px, 1fr)); gap:18px; align-items:start;">'
             f'<div>'
             f'{render_step_diagram_img_html(s["step_no"])}'
-            f'<div style="font-size:0.69rem; color:#57534e; margin-top:5px; text-align:center;">📐 STEP {s["step_no"]} 구조 단면도 · 컬러 하이라이트 (우클릭으로 확대/저장 가능)</div>'
+            f'<div style="font-size:0.83rem; color:#57534e; margin-top:6px; text-align:center;">📐 STEP {s["step_no"]} 구조 단면도 · 컬러 하이라이트 (우클릭으로 확대/저장 가능)</div>'
             f'</div>'
-            f'<div style="display:flex; flex-direction:column; gap:8px;">'
+            f'<div style="display:flex; flex-direction:column; gap:10px;">'
             f'<div>'
-            f'<div style="font-size:0.72rem; font-weight:800; color:#57534e; margin-bottom:4px;">세부 작업 순서 (쉬운 풀이)</div>'
-            f'<ol style="margin:0 0 0 16px; padding:0; font-size:0.79rem; color:#292524; line-height:1.54;">{li_html}</ol>'
+            f'<div style="font-size:0.88rem; font-weight:800; color:#44403c; margin-bottom:6px;">세부 작업 순서 (쉬운 풀이)</div>'
+            f'<ol style="margin:0 0 0 20px; padding:0; font-size:0.95rem; color:#1c1917; line-height:1.65;">{li_html}</ol>'
             f'</div>'
-            f'<div style="background:rgba(29,78,216,0.05); border:1px solid rgba(29,78,216,0.14); border-radius:8px; padding:8px 10px; font-size:0.78rem; line-height:1.48;">'
-            f'<b style="color:#1e40af;">📏 핵심 관리 목표 (KPI)</b><br/><span style="color:#292524;">{s["key_metrics"]}</span>'
+            f'<div style="background:rgba(29,78,216,0.05); border:1px solid rgba(29,78,216,0.16); border-radius:9px; padding:10px 13px; font-size:0.93rem; line-height:1.58;">'
+            f'<b style="color:#1e40af;">📏 핵심 관리 목표 (KPI)</b><br/><span style="color:#1c1917;">{s["key_metrics"]}</span>'
             f'</div>'
-            f'<div style="background:rgba(185,28,28,0.05); border:1px solid rgba(185,28,28,0.14); border-radius:8px; padding:8px 10px; font-size:0.78rem; line-height:1.48;">'
-            f'<b style="color:#b91c1c;">⚠️ 자주 나는 불량</b><br/><span style="color:#292524;">{s["defects"]}</span>'
+            f'<div style="background:rgba(185,28,28,0.05); border:1px solid rgba(185,28,28,0.16); border-radius:9px; padding:10px 13px; font-size:0.93rem; line-height:1.58;">'
+            f'<b style="color:#b91c1c;">⚠️ 자주 나는 불량</b><br/><span style="color:#1c1917;">{s["defects"]}</span>'
             f'</div>'
             f'</div>'
             f'</div>'
@@ -662,29 +662,29 @@ def render_nit_deep_dive_html() -> str:
     ]
     rows = [
         f'<tr style="border-bottom:1px solid rgba(28,25,23,0.08); vertical-align:top;">'
-        f'<td style="padding:8px 9px; font-weight:800; color:#0e7490; white-space:nowrap;">{mod}</td>'
-        f'<td style="padding:8px 9px; font-weight:700; color:#1c1917;">{film}<div style="font-size:0.69rem; color:#0891b2; font-weight:600; margin-top:2px;">{dep}</div></td>'
-        f'<td style="padding:8px 9px; color:#292524; line-height:1.46;">{role}</td>'
-        f'<td style="padding:8px 9px; color:#1e40af; font-weight:600; line-height:1.46;">{kpi}</td>'
+        f'<td style="padding:10px 11px; font-weight:800; color:#0e7490; white-space:nowrap;">{mod}</td>'
+        f'<td style="padding:10px 11px; font-weight:700; color:#1c1917;">{film}<div style="font-size:0.82rem; color:#0891b2; font-weight:600; margin-top:2px;">{dep}</div></td>'
+        f'<td style="padding:10px 11px; color:#1c1917; line-height:1.58;">{role}</td>'
+        f'<td style="padding:10px 11px; color:#1e40af; font-weight:600; line-height:1.58;">{kpi}</td>'
         f'</tr>'
         for mod, film, dep, role, kpi in nit_stages
     ]
     return _compact(f"""
-    <div class="glass-card" style="padding:16px 18px; margin:14px 0; overflow-x:auto; border-left:4px solid #06b6d4; background:linear-gradient(180deg, rgba(6,182,212,0.05), #faf9f6);">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
-        <div style="font-weight:800; font-size:0.96rem; color:#1c1917;">💎 SK하이닉스 DRAM 전 공정 NIT (SiN · SiCN · SiBN) 8단계 심층 해부표</div>
-        <span style="font-size:0.70rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.14); border:1px solid rgba(6,182,212,0.4); padding:2px 8px; border-radius:999px;">NIT Furnace / Batch ALD 엔지니어 실무 요약</span>
+    <div class="glass-card" style="padding:20px 22px; margin:16px 0; overflow-x:auto; border-left:5px solid #06b6d4; background:linear-gradient(180deg, rgba(6,182,212,0.05), #faf9f6);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <div style="font-weight:800; font-size:1.14rem; color:#1c1917;">💎 SK하이닉스 DRAM 전 공정 NIT (SiN · SiCN · SiBN) 8단계 심층 해부표</div>
+        <span style="font-size:0.82rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.14); border:1px solid rgba(6,182,212,0.4); padding:3px 10px; border-radius:999px;">NIT Furnace / Batch ALD 엔지니어 실무 요약</span>
       </div>
-      <div style="font-size:0.76rem; color:#57534e; margin-bottom:10px;">
+      <div style="font-size:0.93rem; color:#44403c; margin-bottom:12px;">
         단순 절연막이 아니라 <b>식각 방패(SAC/ESL) · 셀 칸막이(SNC Fence) · 공기층 밀봉(NAN Sealing) · 60층 구조 버팀목(Supporter)</b>까지 DRAM 수율을 좌우하는 핵심 NIT 공정입니다.
       </div>
-      <table style="width:100%; border-collapse:collapse; font-size:0.78rem;">
+      <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">
         <thead>
-          <tr style="border-bottom:1px solid rgba(28,25,23,0.15); color:#57534e; font-size:0.72rem;">
-            <th style="padding:7px 9px; text-align:left;">모듈</th>
-            <th style="padding:7px 9px; text-align:left;">투입 NIT 막질 · 증착 방식</th>
-            <th style="padding:7px 9px; text-align:left;">왜 들어가나요? (기계·구조 비유)</th>
-            <th style="padding:7px 9px; text-align:left;">NIT 엔지니어 핵심 관리 스펙 (KPI &amp; 불량 방어)</th>
+          <tr style="border-bottom:1px solid rgba(28,25,23,0.15); color:#44403c; font-size:0.84rem;">
+            <th style="padding:9px 11px; text-align:left;">모듈</th>
+            <th style="padding:9px 11px; text-align:left;">투입 NIT 막질 · 증착 방식</th>
+            <th style="padding:9px 11px; text-align:left;">왜 들어가나요? (기계·구조 비유)</th>
+            <th style="padding:9px 11px; text-align:left;">NIT 엔지니어 핵심 관리 스펙 (KPI &amp; 불량 방어)</th>
           </tr>
         </thead>
         <tbody>{"".join(rows)}</tbody>
@@ -710,22 +710,22 @@ def render_skhynix_term_compare_html() -> str:
     ]
     rows = [
         f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);">'
-        f'<td style="padding:7px 10px; font-weight:800; color:#0e7490; white-space:nowrap;">{hx}</td>'
-        f'<td style="padding:7px 10px; color:#57534e; white-space:nowrap;">{other}</td>'
-        f'<td style="padding:7px 10px; color:#292524;">{desc}</td>'
+        f'<td style="padding:9px 11px; font-weight:800; color:#0e7490; white-space:nowrap;">{hx}</td>'
+        f'<td style="padding:9px 11px; color:#57534e; white-space:nowrap;">{other}</td>'
+        f'<td style="padding:9px 11px; color:#1c1917;">{desc}</td>'
         f'</tr>'
         for hx, other, desc in pairs
     ]
     return _compact(f"""
-    <div class="glass-card" style="padding:16px 18px; margin:14px 0; overflow-x:auto; border-left:4px solid #0891b2;">
-      <div style="font-weight:800; font-size:0.95rem; color:#1c1917; margin-bottom:4px;">🏢 SK하이닉스 Fab 표준 용어 ↔ 타사/교과서 용어 대조표</div>
-      <div style="font-size:0.75rem; color:#57534e; margin-bottom:9px;">이천·청주 Fab 현장 공식 모듈명 기준 (타사·학회 발표 자료 볼 때도 바로 매칭 가능)</div>
-      <table style="width:100%; border-collapse:collapse; font-size:0.79rem;">
+    <div class="glass-card" style="padding:20px 22px; margin:16px 0; overflow-x:auto; border-left:5px solid #0891b2;">
+      <div style="font-weight:800; font-size:1.12rem; color:#1c1917; margin-bottom:5px;">🏢 SK하이닉스 Fab 표준 용어 ↔ 타사/교과서 용어 대조표</div>
+      <div style="font-size:0.91rem; color:#57534e; margin-bottom:11px;">이천·청주 Fab 현장 공식 모듈명 기준 (타사·학회 발표 자료 볼 때도 바로 매칭 가능)</div>
+      <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">
         <thead>
-          <tr style="border-bottom:1px solid rgba(28,25,23,0.14); color:#78716c; font-size:0.72rem;">
-            <th style="padding:7px 10px; text-align:left;">SK하이닉스 공식 용어</th>
-            <th style="padding:7px 10px; text-align:left;">타사(삼성 등) / 교과서</th>
-            <th style="padding:7px 10px; text-align:left;">쉬운 설명</th>
+          <tr style="border-bottom:1px solid rgba(28,25,23,0.14); color:#57534e; font-size:0.84rem;">
+            <th style="padding:8px 11px; text-align:left;">SK하이닉스 공식 용어</th>
+            <th style="padding:8px 11px; text-align:left;">타사(삼성 등) / 교과서</th>
+            <th style="padding:8px 11px; text-align:left;">쉬운 설명</th>
           </tr>
         </thead>
         <tbody>{"".join(rows)}</tbody>
@@ -743,17 +743,17 @@ def render_nextgen_roadmap_html() -> str:
         ("HBM4 · 16H+ (패키징)", "#b45309", "2048-bit · Advanced MR-MUF · Hybrid Bonding", "데이터 고속도로 폭을 2배(1024→2048차선)로 넓히고, Advanced MR-MUF와 구리 직접 접합(Hybrid Bonding)을 세대별로 적용합니다."),
     ]
     cards = [
-        f'<div style="background:#ffffff; border:1px solid {col}2e; border-top:3px solid {col}; border-radius:12px; padding:12px 13px;">'
-        f'<div style="font-size:0.68rem; font-weight:800; color:{col}; letter-spacing:0.04em;">{era}</div>'
-        f'<div style="font-size:0.90rem; font-weight:800; color:#1c1917; margin:3px 0 5px 0;">{title}</div>'
-        f'<div style="font-size:0.76rem; color:#57534e; line-height:1.5;">{desc}</div>'
+        f'<div style="background:#ffffff; border:1px solid {col}2e; border-top:3.5px solid {col}; border-radius:12px; padding:14px 16px;">'
+        f'<div style="font-size:0.82rem; font-weight:800; color:{col}; letter-spacing:0.04em;">{era}</div>'
+        f'<div style="font-size:1.05rem; font-weight:800; color:#1c1917; margin:4px 0 6px 0;">{title}</div>'
+        f'<div style="font-size:0.92rem; color:#44403c; line-height:1.6;">{desc}</div>'
         f'</div>'
         for era, col, title, desc in cards_data
     ]
     return _compact(f"""
-    <div class="glass-card" style="padding:16px 18px; margin:14px 0;">
-      <div style="font-weight:800; font-size:0.95rem; color:#1c1917; margin-bottom:10px;">🚀 차세대 DRAM · HBM 공정 로드맵 (쉽게 이해하기)</div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+    <div class="glass-card" style="padding:20px 22px; margin:16px 0;">
+      <div style="font-weight:800; font-size:1.12rem; color:#1c1917; margin-bottom:12px;">🚀 차세대 DRAM · HBM 공정 로드맵 (쉽게 이해하기)</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
         {"".join(cards)}
       </div>
     </div>
@@ -765,24 +765,24 @@ def render_defect_matrix_html() -> str:
     for d in DRAM_DEFECT_MATRIX:
         rows.append(
             f'<tr style="border-bottom:1px solid rgba(28,25,23,0.07);">'
-            f'<td style="padding:9px 10px; font-weight:800; color:#1c1917; white-space:nowrap;">{d["defect"]}</td>'
-            f'<td style="padding:9px 8px; text-align:center;"><span style="font-size:0.70rem; font-weight:700; color:#1e40af; background:rgba(30,64,175,0.08); padding:2px 7px; border-radius:5px; white-space:nowrap;">{d["stage"]}</span></td>'
-            f'<td style="padding:9px 10px; color:#292524; line-height:1.45;">{d["cause"]}</td>'
-            f'<td style="padding:9px 10px; color:#15803d; font-weight:600; line-height:1.45;">{d["fix"]}</td>'
-            f'<td style="padding:9px 8px; color:#b91c1c; font-weight:700; white-space:nowrap;">{d["impact"]}</td>'
+            f'<td style="padding:10px 11px; font-weight:800; color:#1c1917; white-space:nowrap;">{d["defect"]}</td>'
+            f'<td style="padding:10px 9px; text-align:center;"><span style="font-size:0.82rem; font-weight:700; color:#1e40af; background:rgba(30,64,175,0.08); padding:3px 9px; border-radius:6px; white-space:nowrap;">{d["stage"]}</span></td>'
+            f'<td style="padding:10px 11px; color:#1c1917; line-height:1.58;">{d["cause"]}</td>'
+            f'<td style="padding:10px 11px; color:#15803d; font-weight:600; line-height:1.58;">{d["fix"]}</td>'
+            f'<td style="padding:10px 9px; color:#b91c1c; font-weight:700; white-space:nowrap;">{d["impact"]}</td>'
             f'</tr>'
         )
     return _compact(f"""
-    <div class="glass-card" style="padding:18px 20px; margin:14px 0; overflow-x:auto;">
-      <div style="font-weight:800; font-size:0.96rem; color:#1c1917; margin-bottom:10px;">⚠️ DRAM 수율 킬러 불량 · 대책 요약표 (쉬운 원인 설명)</div>
-      <table style="width:100%; border-collapse:collapse; font-size:0.80rem;">
+    <div class="glass-card" style="padding:20px 22px; margin:16px 0; overflow-x:auto;">
+      <div style="font-weight:800; font-size:1.12rem; color:#1c1917; margin-bottom:11px;">⚠️ DRAM 수율 킬러 불량 · 대책 요약표 (쉬운 원인 설명)</div>
+      <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">
         <thead>
-          <tr style="border-bottom:1px solid rgba(28,25,23,0.14); color:#78716c; font-size:0.73rem;">
-            <th style="padding:8px 10px; text-align:left;">불량명</th>
-            <th style="padding:8px 8px; text-align:center;">발생 단계</th>
-            <th style="padding:8px 10px; text-align:left;">왜 생기나요? (물리적 원인)</th>
-            <th style="padding:8px 10px; text-align:left;">어떻게 고치나요? (대책)</th>
-            <th style="padding:8px 8px; text-align:left;">영향</th>
+          <tr style="border-bottom:1px solid rgba(28,25,23,0.14); color:#57534e; font-size:0.84rem;">
+            <th style="padding:9px 11px; text-align:left;">불량명</th>
+            <th style="padding:9px 9px; text-align:center;">발생 단계</th>
+            <th style="padding:9px 11px; text-align:left;">왜 생기나요? (물리적 원인)</th>
+            <th style="padding:9px 11px; text-align:left;">어떻게 고치나요? (대책)</th>
+            <th style="padding:9px 9px; text-align:left;">영향</th>
           </tr>
         </thead>
         <tbody>{"".join(rows)}</tbody>
@@ -798,18 +798,18 @@ def render_glossary_html(query: str = "") -> str:
         if not q or q in g["term"].lower() or q in g["full"].lower() or q in g["desc"].lower()
     ]
     if not items:
-        return '<div class="glass-card" style="padding:16px; color:#57534e;">일치하는 용어가 없습니다.</div>'
+        return '<div class="glass-card" style="padding:18px; font-size:0.94rem; color:#57534e;">일치하는 용어가 없습니다.</div>'
 
     cards = [
-        f'<div style="background:#ffffff; border:1px solid rgba(28,25,23,0.08); border-radius:10px; padding:10px 12px;">'
-        f'<div style="font-size:0.86rem; font-weight:800; color:#1c1917;">{g["term"]}</div>'
-        f'<div style="font-size:0.69rem; font-weight:600; color:#1d4ed8; margin:1px 0 4px 0;">{g["full"]}</div>'
-        f'<div style="font-size:0.76rem; color:#57534e; line-height:1.48;">{g["desc"]}</div>'
+        f'<div style="background:#ffffff; border:1px solid rgba(28,25,23,0.09); border-radius:11px; padding:13px 15px;">'
+        f'<div style="font-size:1.02rem; font-weight:800; color:#1c1917;">{g["term"]}</div>'
+        f'<div style="font-size:0.83rem; font-weight:700; color:#1d4ed8; margin:2px 0 5px 0;">{g["full"]}</div>'
+        f'<div style="font-size:0.91rem; color:#44403c; line-height:1.58;">{g["desc"]}</div>'
         f'</div>'
         for g in items
     ]
     return _compact(f"""
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:9px; margin-top:8px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:11px; margin-top:10px;">
       {"".join(cards)}
     </div>
     """)

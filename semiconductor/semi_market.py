@@ -13,7 +13,7 @@ import requests
 import streamlit as st
 import yfinance as yf
 
-SEMI_MKT_REV = "s4_numeric_date_axis"
+SEMI_MKT_REV = "s5_readable_typography"
 SPOT_HISTORY_PATH = Path(__file__).parent / "spot_price_history.json"
 
 # Verified TrendForce / DRAMeXchange published monthly/event checkpoints (2025.08 ~ 2026.12.14).
@@ -268,10 +268,10 @@ def render_spot_kpi_cards_html(spot: dict) -> str:
 
     def _card(title: str, badge: str, val: str, sub: str, color: str) -> str:
         return (
-            f'<div class="glass-card" style="padding:16px 18px;">'
-            f'<div class="card-kicker"><span>{title}</span><span class="ticker-badge">{badge}</span></div>'
-            f'<div style="font-size:1.58rem; font-weight:800; color:{color}; margin:6px 0 3px 0; font-variant-numeric:tabular-nums;">{val}</div>'
-            f'<div style="font-size:0.75rem; color:#57534e; font-variant-numeric:tabular-nums;">{sub}</div>'
+            f'<div class="glass-card" style="padding:18px 20px;">'
+            f'<div class="card-kicker"><span style="font-size:0.88rem;">{title}</span><span class="ticker-badge" style="font-size:0.80rem;">{badge}</span></div>'
+            f'<div style="font-size:1.72rem; font-weight:800; color:{color}; margin:7px 0 4px 0; font-variant-numeric:tabular-nums;">{val}</div>'
+            f'<div style="font-size:0.88rem; color:#57534e; font-variant-numeric:tabular-nums;">{sub}</div>'
             f'</div>'
         )
 
@@ -317,9 +317,9 @@ def render_spot_table_html(title: str, rows: list[dict], subtitle: str = "") -> 
         <span style="font-weight:800; font-size:0.94rem; color:#1c1917;">{title}</span>
         {sub_html}
       </div>
-      <table style="width:100%; border-collapse:collapse; font-size:0.81rem;">
+      <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">
         <thead>
-          <tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.72rem;">
+          <tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#57534e; font-size:0.84rem;">
             <th style="padding:7px 10px; text-align:left;">품목 (USD)</th>
             <th style="padding:7px 8px; text-align:right;">저가 ~ 고가</th>
             <th style="padding:7px 8px; text-align:right;">평균 현물가</th>
@@ -358,9 +358,9 @@ def render_semi_stocks_table_html(rows: list[dict]) -> str:
         <span style="font-weight:800; font-size:0.96rem; color:#1c1917;">📈 메모리 · 파운드리 · DRAM 핵심 장비주 실시간 현황</span>
         <span style="font-size:0.73rem; color:#78716c;">Yahoo Finance LIVE (5분 캐시)</span>
       </div>
-      <table style="width:100%; border-collapse:collapse; font-size:0.81rem;">
+      <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">
         <thead>
-          <tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#78716c; font-size:0.72rem;">
+          <tr style="border-bottom:1px solid rgba(28,25,23,0.12); color:#57534e; font-size:0.84rem;">
             <th style="padding:7px 10px; text-align:left;">종목</th>
             <th style="padding:7px 8px; text-align:center;">분류</th>
             <th style="padding:7px 8px; text-align:right;">현재가</th>
