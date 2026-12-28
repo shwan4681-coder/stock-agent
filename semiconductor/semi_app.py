@@ -14,7 +14,7 @@ if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s10_readable_hud":
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s11_17_visual_floor_cards":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s12_arrow_annotated_17_floors":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
@@ -65,7 +65,7 @@ from semiconductor.ke_furnace_guide import (
     render_ke_recipe_sequence_html,
 )
 
-SEMI_APP_REV = "s18_unbundled_17_floor_gallery"
+SEMI_APP_REV = "s19_arrow_annotated_17_floors"
 
 
 def render_semiconductor_app() -> None:

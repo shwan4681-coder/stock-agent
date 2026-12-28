@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 
-DIAGRAM_REV = "d5_hidpi_readable_svgs"
+DIAGRAM_REV = "d6_arrow_explained_cutaway"
 
 _FONT = "-apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', 'Apple SD Gothic Neo', sans-serif"
 
@@ -80,180 +80,193 @@ def _wrap_svg(width: int, height: int, body: str) -> str:
 
 
 def build_full_dram_cutaway_svg() -> str:
-    """Return full-stack vertical cutaway SVG of SK Hynix 1cnm 6F² DRAM (BG · GBL · SNC1/2 · SN · PL · MLM)."""
+    """Return full-stack vertical cutaway SVG of SK Hynix 1cnm 6F² DRAM with side-by-side arrow explanations."""
+    from xml.sax.saxutils import escape as _esc
+
+    dy = 44  # vertical shift of left cross-section scene inside expanded 1180x584 blueprint
     callouts = [
-        (48,  "#fb923c", "M2 (MLM 상부 구리 전원선)", 540, 47),
-        (77,  "#f97316", "M1 (MLM 1차 구리 배선)", 506, 75),
-        (106, "#cbd5e1", "M0 (로컬 W) · MLC (M0C)", 508, 102),
-        (135, "#f472b6", "PL (Plate) · SiGe/Poly Gap-fill", 548, 136),
-        (164, "#22d3ee", "Supporter · 3단 SiN 지지망", 548, 159),
-        (196, "#34d399", "SN (TiN) · Diel (ZAZ) 고종횡비", 470, 196),
-        (228, "#22d3ee", "SNLP · LP Iso / SN ESL SiN", 482, 246),
-        (258, "#22d3ee", "SNC2 · Fence / Spacer SiN", 462, 271),
-        (288, "#f472b6", "SNC1 · In-situ Doped Poly/SiP", 458, 315),
-        (318, "#22d3ee", "GBL · SAC Cap · NAN Seal SiN", 338, 312),
-        (348, "#f472b6", "BLC · Poly/SiP + SiN Liner", 313, 338),
-        (378, "#fbbf24", "BG (매립 WL) · Dual-WF · SiN Cap", 402, 364),
-        (408, "#22d3ee", "ISO (SiN Liner) · ACT · P-Si Sub", 548, 408),
+        ("#fb923c", "17층 M2 · MLM 상부 메인 구리 송전선", "외부 전력과 초고속 데이터를 칩 끝까지 뿌리는 왕복 8차선 구리 도로", 540, 47 + dy),
+        ("#f97316", "17층 M1 · 1차 구리 고속도로 & Passivation SiN", "로컬 신호를 모아 고속 전송하는 구리 배선 + 최상층 방수 질화막 코팅", 506, 75 + dy),
+        ("#cbd5e1", "15~16층 M0 로컬 도로(W) & MLC 수직 전선 기둥", "물탱크 지붕과 지하 제어실에서 옥상으로 뽑아 올린 1차 텅스텐 배선", 508, 102 + dy),
+        ("#f472b6", "14층 PL 공통 지붕 · 🟣 퍼니스 SiGe / Poly 매립", "60층 물탱크 사이 빈틈을 100% 메우고 절반 전압(VDD/2)을 거는 지붕", 548, 136 + dy),
+        ("#22d3ee", "11층 Supporter · 💎 3단 퍼니스 질화막 철골 버팀망", "거푸집을 녹여 없애도 60층 물탱크가 도미노처럼 안 쓰러지게 지지", 548, 159 + dy),
+        ("#34d399", "12~13층 SN (60층 물탱크 TiN) & Diel (ZAZ 방수막)", "0·1 전하를 담는 초고층 금속 물통과 전기가 안 새는 3중 나노 고무막", 470, 196 + dy),
+        ("#22d3ee", "10층 SNLP 벌집 받침판 & 💎 LP Iso · SN ESL SiN", "물탱크 자리를 벌집으로 넓혀주는 금속 패드 + 60층 약품 방수 바닥판", 482, 246 + dy),
+        ("#22d3ee", "08~09층 SNC2 고속 금속관 & 💎 Fence · Spacer SiN", "오믹 용접 링(TiSi₂) 위 저저항 금속관 + 앞뒤·옆집 차단 질화막 격벽", 462, 271 + dy),
+        ("#f472b6", "07층 SNC1 1단 완충관 · 🟣 퍼니스 도핑 Poly / SiP", "실리콘 땅이 다쳐 물이 새지 않도록 아랫절반을 채운 폴리실리콘 쿠션", 458, 315 + dy),
+        ("#22d3ee", "06층 GBL 메인 수도관 & 💎 SAC 헬멧 · NAN 공기벽", "데이터를 나르는 비트라인 + 식각 방탄헬멧 + 빈 공기 진공 단열벽", 338, 312 + dy),
+        ("#f472b6", "05층 BLC 중앙 직결 파이프 · 🟣 Poly + 💎 SiN Liner", "두 집이 공유하는 밸브 중앙 입구와 수도관을 잇는 완충 연결 기둥", 313, 338 + dy),
+        ("#fbbf24", "04층 BG 땅속 스위치(WL) · 🟣 Poly + 💎 SiN Cap", "실리콘 땅속에 파묻어 U자 물길로 누수를 막는 4층 매립 게이트 레버", 402, 364 + dy),
+        ("#22d3ee", "01~03층 P-Si 기판 · 💎 ISO 방수벽 · ACT 밸브 몸통", "음전압 기초 암반 위에 방수벽을 치고 대각선(6F²)으로 깎은 밸브 섬", 548, 408 + dy),
     ]
     leader_xml = []
-    for ly, col, txt, sx, sy in callouts:
+    for idx, (col, title, desc, sx, sy) in enumerate(callouts):
+        y0 = 36 + idx * 37
+        ly = y0 + 17
+        elbow_x = 572 + (idx % 3) * 6
         leader_xml.append(
-            f'<polyline points="{sx},{sy} 584,{sy} 600,{ly} 612,{ly}" fill="none" stroke="{col}" stroke-width="1.2" stroke-opacity="0.82"/>'
-            f'<circle cx="{sx}" cy="{sy}" r="3" fill="{col}"/>'
-            f'<rect x="615" y="{ly - 10}" width="10" height="10" rx="2.5" fill="{col}"/>'
-            f'<text x="631" y="{ly - 1}" fill="#e2e8f0" font-size="11.3" font-weight="700">{txt}</text>'
+            f'<polyline points="{sx},{sy} {elbow_x},{sy} 602,{ly:.1f} 611,{ly:.1f}" '
+            f'fill="none" stroke="{col}" stroke-width="1.8" stroke-opacity="0.92" stroke-linejoin="round"/>'
+            f'<circle cx="{sx}" cy="{sy}" r="4.2" fill="#0f172a" stroke="{col}" stroke-width="2"/>'
+            f'<polygon points="620,{ly:.1f} 610,{ly - 4.8:.1f} 610,{ly + 4.8:.1f}" fill="{col}"/>'
+            f'<rect x="622" y="{y0}" width="534" height="33.5" rx="6" fill="rgba(15,23,42,0.90)" stroke="{col}" stroke-opacity="0.50" stroke-width="1.1"/>'
+            f'<rect x="622" y="{y0}" width="5" height="33.5" rx="2.5" fill="{col}"/>'
+            f'<text x="636" y="{y0 + 13.5:.1f}" fill="#ffffff" font-size="11.5" font-weight="900">{_esc(title)}</text>'
+            f'<text x="636" y="{y0 + 27.5:.1f}" fill="#cbd5e1" font-size="10.2" font-weight="600">{_esc(desc)}</text>'
         )
 
     body = f"""
       <!-- Header -->
-      <text x="24" y="24" fill="#38bdf8" font-size="11" font-weight="800" letter-spacing="1.1">SK HYNIX 1cnm 6F² DRAM · VERTICAL CROSS-SECTION</text>
-      <text x="896" y="24" text-anchor="end" fill="#94a3b8" font-size="10.5" font-weight="600">컬러 매칭 = 3D CAD 뷰어 동일</text>
+      <text x="24" y="24" fill="#38bdf8" font-size="13.2" font-weight="900" letter-spacing="0.6">SK HYNIX 1cnm 6F² DRAM · 전체 17층 수직 단면도 &amp; 화살표 쉬운 해설</text>
+      <text x="1156" y="24" text-anchor="end" fill="#94a3b8" font-size="11" font-weight="700">좌측 단면 부위 ──▶ 우측 화살표 쉬운 풀이 (컬러 = 3D CAD 뷰어 동일)</text>
 
       <!-- Cross-section viewport frame -->
-      <rect x="24" y="34" width="538" height="394" rx="8" fill="rgba(2,6,23,0.45)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+      <rect x="24" y="36" width="538" height="478" rx="9" fill="rgba(2,6,23,0.48)" stroke="rgba(148,163,184,0.22)" stroke-width="1.2"/>
+      <text x="293" y="62" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="800">지상 17층(옥상 구리배선) ⬆ 60층 물탱크(CAP) ⬆ 지하 01층(실리콘 암반)</text>
 
-      <!-- P-Si Substrate -->
-      <rect x="34" y="396" width="518" height="24" rx="2" fill="#334155"/>
-      <text x="293" y="412" text-anchor="middle" fill="#cbd5e1" font-size="10.2" font-weight="700">P-type Si Substrate (V_BB 음전압 인가)</text>
+      <g transform="translate(0, {dy})">
+        <!-- P-Si Substrate -->
+        <rect x="34" y="396" width="518" height="24" rx="2" fill="#334155"/>
+        <text x="293" y="412" text-anchor="middle" fill="#cbd5e1" font-size="10.2" font-weight="700">01층 · P-type Si 기판 (V_BB 음전압 인가)</text>
 
-      <!-- ISO Oxide Trenches (left / right outer) -->
-      <rect x="34" y="348" width="66" height="48" fill="#0369a1" opacity="0.65"/>
-      <rect x="486" y="348" width="66" height="48" fill="#0369a1" opacity="0.65"/>
-      <!-- Glowing ISO SiN Liner -->
-      <path d="M 98 348 L 98 395 L 36 395" fill="none" stroke="#22d3ee" stroke-width="3.2" filter="url(#glowCyan)"/>
-      <path d="M 488 348 L 488 395 L 550 395" fill="none" stroke="#22d3ee" stroke-width="3.2" filter="url(#glowCyan)"/>
+        <!-- ISO Oxide Trenches (left / right outer) -->
+        <rect x="34" y="348" width="66" height="48" fill="#0369a1" opacity="0.65"/>
+        <rect x="486" y="348" width="66" height="48" fill="#0369a1" opacity="0.65"/>
+        <!-- Glowing ISO SiN Liner -->
+        <path d="M 98 348 L 98 395 L 36 395" fill="none" stroke="#22d3ee" stroke-width="3.2" filter="url(#glowCyan)"/>
+        <path d="M 488 348 L 488 395 L 550 395" fill="none" stroke="#22d3ee" stroke-width="3.2" filter="url(#glowCyan)"/>
 
-      <!-- Continuous Saddle-Fin ACT p-Body + 3 upper n+ segments -->
-      <rect x="100" y="366" width="386" height="30" fill="#1d4ed8"/>
-      <rect x="100" y="348" width="84" height="22" fill="#3b82f6"/>
-      <rect x="232" y="348" width="122" height="22" fill="#3b82f6"/>
-      <rect x="402" y="348" width="84" height="22" fill="#3b82f6"/>
-      <text x="142" y="362" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="800">n+</text>
-      <text x="293" y="362" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="800">n+ (BLC)</text>
-      <text x="444" y="362" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="800">n+</text>
-      <text x="293" y="391" text-anchor="middle" fill="#bfdbfe" font-size="8.6" font-weight="700">ACT · Saddle-Fin U-Channel (p-Body)</text>
+        <!-- Continuous Saddle-Fin ACT p-Body + 3 upper n+ segments -->
+        <rect x="100" y="366" width="386" height="30" fill="#1d4ed8"/>
+        <rect x="100" y="348" width="84" height="22" fill="#3b82f6"/>
+        <rect x="232" y="348" width="122" height="22" fill="#3b82f6"/>
+        <rect x="402" y="348" width="84" height="22" fill="#3b82f6"/>
+        <text x="142" y="362" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="800">n+</text>
+        <text x="293" y="362" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="800">n+ (BLC)</text>
+        <text x="444" y="362" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="800">n+</text>
+        <text x="293" y="391" text-anchor="middle" fill="#bfdbfe" font-size="8.6" font-weight="700">03층 ACT · U자 물길 (Saddle-Fin 밸브 몸통)</text>
 
-      <!-- 2 Recessed Buried Gate (BG) Trenches (bottom y=378 cleanly above p-Body label y=391) -->
-      <!-- Left BG -->
-      <rect x="184" y="348" width="48" height="30" fill="#fef08a" opacity="0.55"/>
-      <rect x="190" y="361" width="36" height="13" fill="url(#metalW)"/>
-      <rect x="190" y="354" width="36" height="7" fill="url(#polyGrad)"/>
-      <rect x="186" y="347" width="44" height="7" fill="url(#nitGrad)"/>
-      <text x="208" y="371" text-anchor="middle" fill="#1c1917" font-size="7.5" font-weight="800">BG</text>
-      <!-- Right BG -->
-      <rect x="354" y="348" width="48" height="30" fill="#fef08a" opacity="0.55"/>
-      <rect x="360" y="361" width="36" height="13" fill="url(#metalW)"/>
-      <rect x="360" y="354" width="36" height="7" fill="url(#polyGrad)"/>
-      <rect x="356" y="347" width="44" height="7" fill="url(#nitGrad)"/>
-      <text x="378" y="371" text-anchor="middle" fill="#1c1917" font-size="7.5" font-weight="800">BG</text>
+        <!-- 2 Recessed Buried Gate (BG) Trenches -->
+        <!-- Left BG -->
+        <rect x="184" y="348" width="48" height="30" fill="#fef08a" opacity="0.55"/>
+        <rect x="190" y="361" width="36" height="13" fill="url(#metalW)"/>
+        <rect x="190" y="354" width="36" height="7" fill="url(#polyGrad)"/>
+        <rect x="186" y="347" width="44" height="7" fill="url(#nitGrad)"/>
+        <text x="208" y="371" text-anchor="middle" fill="#1c1917" font-size="7.5" font-weight="800">BG</text>
+        <!-- Right BG -->
+        <rect x="354" y="348" width="48" height="30" fill="#fef08a" opacity="0.55"/>
+        <rect x="360" y="361" width="36" height="13" fill="url(#metalW)"/>
+        <rect x="360" y="354" width="36" height="7" fill="url(#polyGrad)"/>
+        <rect x="356" y="347" width="44" height="7" fill="url(#nitGrad)"/>
+        <text x="378" y="371" text-anchor="middle" fill="#1c1917" font-size="7.5" font-weight="800">BG</text>
 
-      <!-- BLC (Center Bit Line Contact + Sidewall SiN Liner) -->
-      <rect x="275" y="324" width="36" height="25" fill="url(#polyGrad)"/>
-      <line x1="274" y1="324" x2="274" y2="349" stroke="#22d3ee" stroke-width="2.6" filter="url(#glowCyan)"/>
-      <line x1="312" y1="324" x2="312" y2="349" stroke="#22d3ee" stroke-width="2.6" filter="url(#glowCyan)"/>
-      <rect x="275" y="322" width="36" height="4" fill="#f5d0fe"/>
+        <!-- BLC (Center Bit Line Contact + Sidewall SiN Liner) -->
+        <rect x="275" y="324" width="36" height="25" fill="url(#polyGrad)"/>
+        <line x1="274" y1="324" x2="274" y2="349" stroke="#22d3ee" stroke-width="2.6" filter="url(#glowCyan)"/>
+        <line x1="312" y1="324" x2="312" y2="349" stroke="#22d3ee" stroke-width="2.6" filter="url(#glowCyan)"/>
+        <rect x="275" y="322" width="36" height="4" fill="#f5d0fe"/>
 
-      <!-- GBL (BL) + NAN(SiN-Air-SiN) + Air-Gap Sealing SiN + SiN SAC Cap -->
-      <rect x="249" y="294" width="16" height="36" rx="3" fill="rgba(103,232,249,0.16)" stroke="#22d3ee" stroke-width="2.2" filter="url(#glowCyan)"/>
-      <rect x="321" y="294" width="16" height="36" rx="3" fill="rgba(103,232,249,0.16)" stroke="#22d3ee" stroke-width="2.2" filter="url(#glowCyan)"/>
-      <rect x="267" y="308" width="52" height="18" rx="2" fill="#ef4444"/>
-      <rect x="267" y="294" width="52" height="14" rx="2" fill="url(#nitGrad)"/>
-      <text x="293" y="321" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">GBL</text>
-      <text x="293" y="304" text-anchor="middle" fill="#083344" font-size="7.5" font-weight="800">SiN Cap</text>
+        <!-- GBL (BL) + NAN(SiN-Air-SiN) + Air-Gap Sealing SiN + SiN SAC Cap -->
+        <rect x="249" y="294" width="16" height="36" rx="3" fill="rgba(103,232,249,0.16)" stroke="#22d3ee" stroke-width="2.2" filter="url(#glowCyan)"/>
+        <rect x="321" y="294" width="16" height="36" rx="3" fill="rgba(103,232,249,0.16)" stroke="#22d3ee" stroke-width="2.2" filter="url(#glowCyan)"/>
+        <rect x="267" y="308" width="52" height="18" rx="2" fill="#ef4444"/>
+        <rect x="267" y="294" width="52" height="14" rx="2" fill="url(#nitGrad)"/>
+        <text x="293" y="321" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">GBL</text>
+        <text x="293" y="304" text-anchor="middle" fill="#083344" font-size="7.5" font-weight="800">SiN Cap</text>
 
-      <!-- SNLP Isolation & SN ESL SiN layer across y=240..256 -->
-      <rect x="38" y="240" width="510" height="16" fill="url(#nitGrad)" opacity="0.58"/>
+        <!-- SNLP Isolation & SN ESL SiN layer across y=240..256 -->
+        <rect x="38" y="240" width="510" height="16" fill="url(#nitGrad)" opacity="0.58"/>
 
-      <!-- Left & Right Split Contacts: SNC1 -> TiSi2 -> SNC2 (+ Spacer/Fence SiN) -> SNLP(LP) -->
-      <!-- Left -->
-      <rect x="128" y="290" width="32" height="58" fill="url(#polyGrad)"/>
-      <rect x="126" y="286" width="36" height="5" fill="#f5d0fe"/>
-      <rect x="128" y="256" width="32" height="30" fill="#a855f7"/>
-      <line x1="126" y1="256" x2="126" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
-      <line x1="162" y1="256" x2="162" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
-      <polygon points="108,240 180,240 172,256 116,256" fill="#d8b4fe"/>
-      <text x="144" y="322" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC1</text>
-      <text x="144" y="274" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC2</text>
-      <text x="144" y="251" text-anchor="middle" fill="#3b0764" font-size="8.2" font-weight="800">SNLP</text>
-      <!-- Right -->
-      <rect x="426" y="290" width="32" height="58" fill="url(#polyGrad)"/>
-      <rect x="424" y="286" width="36" height="5" fill="#f5d0fe"/>
-      <rect x="426" y="256" width="32" height="30" fill="#a855f7"/>
-      <line x1="424" y1="256" x2="424" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
-      <line x1="460" y1="256" x2="460" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
-      <polygon points="406,240 478,240 470,256 414,256" fill="#d8b4fe"/>
-      <text x="442" y="322" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC1</text>
-      <text x="442" y="274" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC2</text>
-      <text x="442" y="251" text-anchor="middle" fill="#3b0764" font-size="8.2" font-weight="800">SNLP</text>
+        <!-- Left & Right Split Contacts: SNC1 -> TiSi2 -> SNC2 (+ Spacer/Fence SiN) -> SNLP(LP) -->
+        <!-- Left -->
+        <rect x="128" y="290" width="32" height="58" fill="url(#polyGrad)"/>
+        <rect x="126" y="286" width="36" height="5" fill="#f5d0fe"/>
+        <rect x="128" y="256" width="32" height="30" fill="#a855f7"/>
+        <line x1="126" y1="256" x2="126" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
+        <line x1="162" y1="256" x2="162" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
+        <polygon points="108,240 180,240 172,256 116,256" fill="#d8b4fe"/>
+        <text x="144" y="322" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC1</text>
+        <text x="144" y="274" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC2</text>
+        <text x="144" y="251" text-anchor="middle" fill="#3b0764" font-size="8.2" font-weight="800">SNLP</text>
+        <!-- Right -->
+        <rect x="426" y="290" width="32" height="58" fill="url(#polyGrad)"/>
+        <rect x="424" y="286" width="36" height="5" fill="#f5d0fe"/>
+        <rect x="426" y="256" width="32" height="30" fill="#a855f7"/>
+        <line x1="424" y1="256" x2="424" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
+        <line x1="460" y1="256" x2="460" y2="286" stroke="#22d3ee" stroke-width="3.0" filter="url(#glowCyan)"/>
+        <polygon points="406,240 478,240 470,256 414,256" fill="#d8b4fe"/>
+        <text x="442" y="322" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC1</text>
+        <text x="442" y="274" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="800">SNC2</text>
+        <text x="442" y="251" text-anchor="middle" fill="#3b0764" font-size="8.2" font-weight="800">SNLP</text>
 
-      <!-- Capacitor Array Region (PL SiGe/Poly fill background) -->
-      <rect x="38" y="128" width="510" height="112" rx="4" fill="rgba(236,72,153,0.16)" stroke="rgba(244,114,182,0.55)" stroke-width="1.2"/>
-      <!-- Top PL(Plate) Roof -->
-      <rect x="38" y="128" width="510" height="18" rx="3" fill="#10b981" opacity="0.45"/>
-      <rect x="38" y="128" width="510" height="6" rx="2" fill="url(#polyGrad)"/>
+        <!-- Capacitor Array Region (PL SiGe/Poly fill background) -->
+        <rect x="38" y="128" width="510" height="112" rx="4" fill="rgba(236,72,153,0.16)" stroke="rgba(244,114,182,0.55)" stroke-width="1.2"/>
+        <!-- Top PL(Plate) Roof -->
+        <rect x="38" y="128" width="510" height="18" rx="3" fill="#10b981" opacity="0.45"/>
+        <rect x="38" y="128" width="510" height="6" rx="2" fill="url(#polyGrad)"/>
 
-      <!-- 3-Tier SiN Supporter Mesh -->
-      <rect x="38" y="156" width="510" height="6" fill="url(#nitGrad)" opacity="0.92"/>
-      <rect x="38" y="186" width="510" height="6" fill="url(#nitGrad)" opacity="0.92"/>
-      <rect x="38" y="216" width="510" height="6" fill="url(#nitGrad)" opacity="0.92"/>
+        <!-- 3-Tier SiN Supporter Mesh -->
+        <rect x="38" y="156" width="510" height="6" fill="url(#nitGrad)" opacity="0.92"/>
+        <rect x="38" y="186" width="510" height="6" fill="url(#nitGrad)" opacity="0.92"/>
+        <rect x="38" y="216" width="510" height="6" fill="url(#nitGrad)" opacity="0.92"/>
 
-      <!-- Twin High-AR SN Pillars + Diel(ZAZ) Wrap -->
-      <!-- Left SN -->
-      <rect x="116" y="146" width="56" height="94" rx="4" fill="none" stroke="#22d3ee" stroke-width="3.5"/>
-      <rect x="122" y="150" width="44" height="90" rx="2" fill="url(#snGrad)"/>
-      <text x="144" y="198" text-anchor="middle" fill="#022c22" font-size="11" font-weight="900">SN</text>
-      <!-- Center Dummy/Neighbor SN -->
-      <rect x="265" y="146" width="56" height="94" rx="4" fill="none" stroke="#22d3ee" stroke-width="3.5" opacity="0.55"/>
-      <rect x="271" y="150" width="44" height="90" rx="2" fill="url(#snGrad)" opacity="0.55"/>
-      <!-- Right SN -->
-      <rect x="414" y="146" width="56" height="94" rx="4" fill="none" stroke="#22d3ee" stroke-width="3.5"/>
-      <rect x="420" y="150" width="44" height="90" rx="2" fill="url(#snGrad)"/>
-      <text x="442" y="198" text-anchor="middle" fill="#022c22" font-size="11" font-weight="900">SN</text>
+        <!-- Twin High-AR SN Pillars + Diel(ZAZ) Wrap -->
+        <!-- Left SN -->
+        <rect x="116" y="146" width="56" height="94" rx="4" fill="none" stroke="#22d3ee" stroke-width="3.5"/>
+        <rect x="122" y="150" width="44" height="90" rx="2" fill="url(#snGrad)"/>
+        <text x="144" y="198" text-anchor="middle" fill="#022c22" font-size="11" font-weight="900">SN</text>
+        <!-- Center Dummy/Neighbor SN -->
+        <rect x="265" y="146" width="56" height="94" rx="4" fill="none" stroke="#22d3ee" stroke-width="3.5" opacity="0.55"/>
+        <rect x="271" y="150" width="44" height="90" rx="2" fill="url(#snGrad)" opacity="0.55"/>
+        <!-- Right SN -->
+        <rect x="414" y="146" width="56" height="94" rx="4" fill="none" stroke="#22d3ee" stroke-width="3.5"/>
+        <rect x="420" y="150" width="44" height="90" rx="2" fill="url(#snGrad)"/>
+        <text x="442" y="198" text-anchor="middle" fill="#022c22" font-size="11" font-weight="900">SN</text>
 
-      <!-- MLC(M0C) + M0 + V0 + M1(MLM) + V1 + M2(MLM) -->
-      <rect x="136" y="106" width="16" height="22" fill="#94a3b8"/>
-      <rect x="434" y="106" width="16" height="22" fill="#94a3b8"/>
-      <rect x="78" y="96" width="430" height="12" rx="2" fill="#cbd5e1"/>
-      <text x="293" y="105" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="800">M0 (W)</text>
+        <!-- MLC(M0C) + M0 + V0 + M1(MLM) + V1 + M2(MLM) -->
+        <rect x="136" y="106" width="16" height="22" fill="#94a3b8"/>
+        <rect x="434" y="106" width="16" height="22" fill="#94a3b8"/>
+        <rect x="78" y="96" width="430" height="12" rx="2" fill="#cbd5e1"/>
+        <text x="293" y="105" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="800">M0 (W)</text>
 
-      <rect x="190" y="80" width="14" height="17" fill="#f97316"/>
-      <rect x="380" y="80" width="14" height="17" fill="#f97316"/>
-      <rect x="82" y="68" width="424" height="14" rx="2" fill="url(#metalCu)"/>
-      <text x="293" y="78" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">M1 (MLM · Cu)</text>
+        <rect x="190" y="80" width="14" height="17" fill="#f97316"/>
+        <rect x="380" y="80" width="14" height="17" fill="#f97316"/>
+        <rect x="82" y="68" width="424" height="14" rx="2" fill="url(#metalCu)"/>
+        <text x="293" y="78" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">M1 (MLM · Cu)</text>
 
-      <rect x="284" y="54" width="18" height="15" fill="#fb923c"/>
-      <rect x="48" y="39" width="492" height="16" rx="3" fill="url(#metalCu)"/>
-      <text x="293" y="50" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">M2 (MLM · Power Bus Cu)</text>
+        <rect x="284" y="54" width="18" height="15" fill="#fb923c"/>
+        <rect x="48" y="39" width="492" height="16" rx="3" fill="url(#metalCu)"/>
+        <text x="293" y="50" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">M2 (MLM · Power Bus Cu)</text>
+      </g>
 
       {"".join(leader_xml)}
 
-      <!-- Dedicated Bottom Legend Strip (cleanly below y=428, ZERO overlap with callouts!) -->
-      <rect x="24" y="436" width="874" height="44" rx="8" fill="rgba(15,23,42,0.88)" stroke="rgba(56,189,248,0.34)" stroke-width="1"/>
-      <text x="40" y="454" fill="#f8fafc" font-size="10.2" font-weight="800">🔥 Furnace (LP-CVD / Batch ALD) 하이라이트 범례</text>
-      <text x="40" y="471" fill="#94a3b8" font-size="9.4" font-weight="600">전류 경로: GBL ↔ BLC ↔ ACT(BG) ↔ SNC1·SNC2·SNLP ↔ SN·Diel·PL</text>
-      <rect x="456" y="443" width="12" height="12" rx="3" fill="#22d3ee" filter="url(#glowCyan)"/>
-      <text x="474" y="453" fill="#67e8f9" font-size="10.0" font-weight="800">NIT (SiN)</text>
-      <text x="530" y="453" fill="#e2e8f0" font-size="9.3">ISO · BG/BL Cap · NAN · SNC2 Fence/Spacer · LP ESL · Supporter</text>
-      <rect x="456" y="461" width="12" height="12" rx="3" fill="#f472b6" filter="url(#glowMag)"/>
-      <text x="474" y="471" fill="#f9a8d4" font-size="10.0" font-weight="800">POLY</text>
-      <text x="530" y="471" fill="#e2e8f0" font-size="9.3">BG Low-GIDL Poly · BLC Poly/SiP · SNC1 Poly/SiP · PL SiGe/Poly</text>
+      <!-- Dedicated Bottom Legend Strip (cleanly below y=514, ZERO overlap with callouts!) -->
+      <rect x="24" y="524" width="1132" height="48" rx="8" fill="rgba(15,23,42,0.90)" stroke="rgba(56,189,248,0.34)" stroke-width="1"/>
+      <text x="40" y="543" fill="#f8fafc" font-size="11" font-weight="800">🔥 KE 퍼니스 (LP-CVD / Batch ALD) 하이라이트 색상 범례</text>
+      <text x="40" y="562" fill="#94a3b8" font-size="10.2" font-weight="600">전하 이동 경로: GBL(수도관) ↔ BLC ↔ ACT(BG 스위치) ↔ SNC1·SNC2·SNLP ↔ SN·Diel·PL(60층 물탱크)</text>
+      <rect x="590" y="531" width="13" height="13" rx="3" fill="#22d3ee" filter="url(#glowCyan)"/>
+      <text x="609" y="542" fill="#67e8f9" font-size="10.8" font-weight="800">💎 NIT (SiN)</text>
+      <text x="692" y="542" fill="#e2e8f0" font-size="10.2">ISO Liner · BG/GBL Cap · NAN 공기벽 · SNC2 Fence/Spacer · LP ESL · 3단 Supporter</text>
+      <rect x="590" y="551" width="13" height="13" rx="3" fill="#f472b6" filter="url(#glowMag)"/>
+      <text x="609" y="562" fill="#f9a8d4" font-size="10.8" font-weight="800">🟣 POLY</text>
+      <text x="692" y="562" fill="#e2e8f0" font-size="10.2">BG Low-GIDL Poly · BLC 도핑 Poly/SiP · SNC1 도핑 Poly/SiP · PL 저온 SiGe/Poly</text>
     """
-    return _wrap_svg(920, 492, body)
+    return _wrap_svg(1180, 582, body)
 
 
 def render_full_dram_cutaway_html() -> str:
     """Render the full-stack SK Hynix DRAM vertical cutaway card for the Process Flow tab."""
     img = _svg_to_img_html(
         build_full_dram_cutaway_svg(),
-        "SK하이닉스 1cnm 6F² DRAM 전체 수직 단면 구조도",
-        max_w="1480px",
+        "SK하이닉스 1cnm 6F² DRAM 전체 수직 단면 구조도 (화살표 상세 해설)",
+        max_w="100%",
     )
     return _compact(f"""
     <div class="glass-card" style="padding:16px 20px; margin:12px 0 16px 0;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:11px;">
-        <div style="font-size:1.14rem; font-weight:800; color:#1c1917;">📐 SK하이닉스 1cnm 6F² DRAM 전체 수직 단면 구조도 (컬러 하이라이트)</div>
-        <div style="font-size:0.88rem; color:#57534e; font-weight:600;">💎 청록 = NIT (SiN) · 🟣 자홍 = POLY (Poly·SiP·SiGe) · 우클릭 → 이미지 저장/새 탭 확대 가능</div>
+        <div style="font-size:1.14rem; font-weight:800; color:#1c1917;">📐 SK하이닉스 1cnm 6F² DRAM 전체 17층 수직 단면도 (부위별 화살표 해설)</div>
+        <div style="font-size:0.88rem; color:#57534e; font-weight:600;">💎 청록 = NIT (SiN) · 🟣 자홍 = POLY (Poly·SiP·SiGe) · 우클릭 → 새 탭에서 원본 크게 보기 가능</div>
       </div>
       {img}
     </div>
