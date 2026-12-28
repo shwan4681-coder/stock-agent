@@ -1,6 +1,6 @@
 {
   "schema_rev": "r1_truefriend_pdf_v1",
-  "updated_at_kst": "2026-12-28 12:15 KST",
+  "updated_at_kst": "2026-12-28 23:09 KST",
   "source_url": "https://www.truefriend.com/main/bond/research/_static/TF03cc030300.jsp",
   "ai_enabled": true,
   "reports": [
@@ -23,7 +23,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:13 KST",
+      "summarized_at_kst": "2026-12-28 23:07 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -85,7 +85,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:13 KST",
+      "summarized_at_kst": "2026-12-28 23:07 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -141,7 +141,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:13 KST",
+      "summarized_at_kst": "2026-12-28 23:07 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -217,21 +217,14 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:13 KST",
+      "summarized_at_kst": "2026-12-28 23:07 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
       "headline": "굴삭기 등 건설기계와 발전/에너지 설비를 생산하는 미국 기계 업체",
       "sentiment": "중립",
       "category": "개별종목",
-      "key_metrics": [
-        "S&P 500 (12/24)",
-        "목표주가 컨센서스: $764.83",
-        "달러(YoY +17%",
-        "달러(YoY +45%",
-        "달러(YoY +18%",
-        "달러(YoY +15%"
-      ],
+      "key_metrics": [],
       "tickers": [
         "CAT"
       ],
@@ -242,25 +235,6 @@
             "굴삭기 등 건설기계와 발전/에너지 설비를 생산하는 미국 기계 업체",
             "FY2026 매출 +13.4%, 영업이익 +38.5%, 조정 EPS +42.4% 성장 전망",
             "건설장비 시장 성장과 발전용 터빈&엔진 수요 확대에 기반한 성장세 지속 기대"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "키 움증권 리서치센터 | 미국기업분석 조선/기계/방산/항공우주 Analyst 이한결",
-            "캐터필러 (CAT.US) 프로젝트 일정 지연 우려에 대한 해소가 필요",
-            "현재주가 / 목표주가 컨센서스 현재주가(‘26.12.24): $588.78 목표주가 컨센서스: $764.83",
-            "3Q26 전 사업부의 고른 성장세 유지 3Q26 실적은 매출액 207억 달러(YoY +17%), 영업이익 42억 달러(YoY +38%, OPM 20.4%), EPS 7.20달러(YoY +45%)을 기록했다. 전 사업부의 판매량 증가와 판가 인상이 외형 성장 및 수익성 개선을 견인한 것으로 파악된다. 사업부별 매출액은 Power&Energy(P&E) 88 억달러(YoY +18%), Construction Industries(CI) 80 억달러(YoY +18%), Resource Industries(RI) 46 억달러(YoY +15%)로 고르게 성장세가 나타났다.",
-            "수주잔고는 780 억달러(YoY +96%)로 역대 최대치를 경신한 점이 긍정적이었다. P&E 사업부의 구조적 성장 지속, 프로젝트 지연 여부가 관건 동사의 대형 엔진과 가스터빈은 올해 하반기 각각 29 년, 30 년 인도 슬롯까지 수주가 이뤄지고 있다. 이러한 장기 공급 계약을 기반으로 동사는 대형 엔진 생산능력을 24 년 대비 3 배로 확대할 계획이다. 다만, 최근 미국 웨스트버지니아주 Monarch Compute Campus 의 건설이 자금 조달 문제로 일시 중단된 것으로 보도되며 약 2GW 규모의 천연가스 발전기 공급 지연 가능성이 제기되고 있다. 동사의 엔진 및 가스터빈 생산 능력과 글로벌 발전기 수요를 감안할 때 생산…",
-            "건설기계 성장에도 주목이 필요 건설장비의 리테일 판매가 7 개 분기 연속으로 성장세를 이어가고 있다. 특히, 북미 지역에서 인프라 투자, 제조 설비 및 데이터센터 건설 확대에 따른 장비 수요가 지속적으로 증가하고 있다. 또한, 동사는 소형 건설장비 시장 내에서도 대규모 생산 설비 투자를 통해 입지를 확대해 나갈 계획이다. 광산용 건설장비 역시 광물 가격이 높은 수준으로 유지되며 3 개 분기 연속 양호한 수주 실적을 기록하고 있다. 26 년말 딜러 재고는 4Q26 계절성의 영향으로 전년 말 대비 약 7 억달러 증가할 것으로 전망한다. 1H27 건설 및 광산용 장비의 수요가 견조할 것으로 전망하고 있어 판매량 증가에 따른 실적 개선이…",
-            "매수 38% 보유 42% 매도 19% '24/12 '25/6 '25/12 '26/6 '26/12 캐터필러 S&P500('24.12.24=100",
-            "키움증권리서치센터 | 미국기업분석 캐터필러 (CAT.US)",
-            "향후 실적 전망 구분 분기 컨센서스 연간 컨센서스 (백만 USD) FY26Q4 YoY 성장률 FY27Q1 YoY 성장률 FY26 YoY 성장률 FY27 YoY 성장률 매출액 20,574 7.5% 19,524 12.1% 76,678 13.4% 85,802 11.9%",
-            "영업이익 3,645 37.0% 3,392 9.9% 15,447 38.5% 18,335 18.7% 영업이익률(%) 17.7% 3.8%p 17.4% -0.3%p 20.1% 3.6%p 21.4% 1.2%p 순이익 2,930 22.0% 2,935 15.1% 12,432 39.9% 14,462 16.3%",
-            "자료: Bloomberg, 키움증권 리서치 주: 컨센서스는 2026-12-24 블룸버그 기준, US-GAAP 기준",
-            "1,000 1,200 주가 X30 X25 X20 X15 X10(USD) 1,000 2,000 3,000 4,000 5,000 6,000 5,000 10,000 15,000 20,000 25,000 1Q24 1Q25 1Q26 1Q27E 매출액 영업이익(우)(백만달러) (백만달러)",
-            "당사는 12월 24일 현재 보고서에 언급된 종목의 발행주식을 1% 이상 보유하고 있지 않습니다.",
-            "동 자료의 금융투자분석사는 자료 작성일 현재 본 자료에 언급된 기업의 금융투자상품 및 권리를 보유하고 있지 않습니다."
           ]
         }
       ],
@@ -360,7 +334,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:13 KST",
+      "summarized_at_kst": "2026-12-28 23:07 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -495,7 +469,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:13 KST",
+      "summarized_at_kst": "2026-12-28 23:07 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -652,7 +626,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:13 KST",
+      "summarized_at_kst": "2026-12-28 23:07 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -790,7 +764,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:13 KST",
+      "summarized_at_kst": "2026-12-28 23:07 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -947,7 +921,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:14 KST",
+      "summarized_at_kst": "2026-12-28 23:08 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -1073,7 +1047,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:14 KST",
+      "summarized_at_kst": "2026-12-28 23:08 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -1232,7 +1206,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:14 KST",
+      "summarized_at_kst": "2026-12-28 23:08 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -1379,7 +1353,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:14 KST",
+      "summarized_at_kst": "2026-12-28 23:08 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -1519,7 +1493,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:14 KST",
+      "summarized_at_kst": "2026-12-28 23:08 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -1645,7 +1619,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:14 KST",
+      "summarized_at_kst": "2026-12-28 23:08 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -1810,7 +1784,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:15 KST",
+      "summarized_at_kst": "2026-12-28 23:08 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -1958,7 +1932,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:15 KST",
+      "summarized_at_kst": "2026-12-28 23:08 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -2030,7 +2004,7 @@
         "usa_all",
         "usa_economy"
       ],
-      "summarized_at_kst": "2026-12-28 12:15 KST",
+      "summarized_at_kst": "2026-12-28 23:09 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -2046,6 +2020,19 @@
             "뉴욕 연은 RDE -0.427로 통계적으로 0과 구별 불가해 지급준비금 여전히 풍부 판단, 다만 GDP 대비 8.93%로 10% 하회",
             "11월부터 SOFR가 IORB를 현저히 상회해 뉴욕 연은이 4개월 중단했던 RMP 재개 결정, 12월 14일~1월 14일 월 약 100억달러 예정",
             "샌프란시스코 연은 Proxy Funds Rate와 EFFR 격차 확대, RMP로 단기자금시장 긴장 해소 안 되면 1월 인상 제약 요인"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "Fed 지급준비금은 풍부(abundant)하다는데 RMP 재개? Key Point 주: RMP(Reserve Management Purchase)는 지급준비금 관리 목적의 매입으로 2025년 12월 FOMC 회의에서 결정 자료: New York Fed, CEIC, LS증권 리서치센터 대한 법적 책임소재의 증빙자료로 사용될 수없습니다. 본자료는 당사의 저작물로서 모든 저작권은 당사에게 있으며 어떠한 경우에도 당사의 동의 없이 복제, 배포, 전송, 변형될 수없습니다.",
+            "_ 동자료는 제공시점 현재 기관투자가 또는 제3자에게 사전 제공한 사실이 없습니다. _ 동자료의 추천종목은 전일 기준 현재당사에서 1% 이상 보유하고 있지 않습니다. _ 동자료의 추천종목은 전일 기준 현재 당사의 조사분석 담당자 및그배우자 등관련자가 보유하고 있지 않습니다 _ 동자료의 추천종목에 해당하는 회사는 당사와 계열회사 관계에 있지 않습니다.",
+            "채권 우혜영 whydele@ls-sec.co.kr Proxy Funds Rate와 EFFR 금리간스프레드 확대진행중 ●최근뉴욕연은 RDE는 -0.427로, 지준변동에 따른탄력성매우 낮으며 통계적으로 0과 구별불가하다 평가됨 = 여전히 지준이풍부하다 판단",
+            "다만, 최근 4주 평균 GDP대비 지급준비금은 8.93%로 10% 하회 ●뉴욕연은은 4개월간 중단했던지급준비금 관리매입(RMP) 재개결정",
+            "11월부터 SOFR 금리가 IORB 금리를 현저히 상회. 12월 중에도 상회 지속 → 지급준비금 규모를 늘릴 필요가 있다는 것 ●샌프란시스코연은 Proxy Funds Rate는 EFFR와의 격차계속확대중",
+            "Proxy Funds Rate는 정책금리 외에 대차대조표 정책, 커뮤니케이션 등의 영향까지 반영한 수준. 연준 위원의 매파적인 발언 지속된다면 추가 상승 가능",
+            "RMP로도 타이트한 단기자금시장 상황 해소 안된다면 1월 인상 제약 요인 50분위 RDE(%) 재정증권 재투자 RMP (십억달러) 기간 RMP 규모(월간) 2025.12.12~2026.4.13 $ 약 400억 2026.4.14~2026.5.13 $ 약 250억 2026.5.14~2026.8.13 $ 약 100억 2026.8.14~2026.12.11 - 2026.12.14 ~2027.1.14 $ 약 100억(예정)",
+            "단기자금시장의유동성은다소타이트한가? RDE(좌)와 연준 RMP 실행규모 두 금리간 격차(우) 장기평균(2008년 ~ 현재, 좌) Proxy Funds Rate(우) Effective Funds Rate(우) (%p) (%) 정책금리 상단 정책금리 하단 EFFR RRP IORB SOFR (%)"
           ]
         }
       ],
@@ -2071,7 +2058,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:15 KST",
+      "summarized_at_kst": "2026-12-28 23:09 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -2133,7 +2120,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:15 KST",
+      "summarized_at_kst": "2026-12-28 23:09 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -2200,7 +2187,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-28 12:15 KST",
+      "summarized_at_kst": "2026-12-28 23:09 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
