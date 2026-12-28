@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-VIEWER_3D_REV = "s10_readable_hud"
+VIEWER_3D_REV = "s11_skhynix_8step_m0"
 
 
 def build_dram_3d_cad_html(height_px: int = 760) -> str:
@@ -254,9 +254,9 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 
 <!-- Left Control Dock -->
 <div class="hud-left">
-  <div class="sec-title"><span>공정 적층 단계</span><span class="sec-val" id="step-val">7 / 7</span></div>
-  <input type="range" id="step-slider" min="1" max="7" step="1" value="7"/>
-  <div class="step-badge" id="step-badge">Step 7 · MLC / BEOL 배선</div>
+  <div class="sec-title"><span>공정 적층 단계 (Front→Middle→End)</span><span class="sec-val" id="step-val">8 / 8</span></div>
+  <input type="range" id="step-slider" min="1" max="8" step="1" value="8"/>
+  <div class="step-badge" id="step-badge">Step 8 [End] · MLM 다층 금속배선</div>
 
   <div class="divider"></div>
   <div class="sec-title"><span>분해도 (Explode View)</span><span class="sec-val" id="exp-val">0%</span></div>
@@ -291,11 +291,11 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       <span style="color:#38bdf8;">클릭 시 3D 연동</span>
     </div>
     <svg id="dram-svg" viewBox="0 0 256 128" width="100%" height="122">
-      <!-- BEOL / Plate Supply -->
+      <!-- MLM / External Power & Internal Wiring -->
       <g class="c-node" id="n-beol" data-part="mlc">
         <rect class="hl-bg" x="198" y="6" width="52" height="22" rx="4" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="1.2"/>
-        <text x="224" y="16" text-anchor="middle" fill="#fdba74" font-size="7.1" font-weight="800">MLC·M0·MLM</text>
-        <text x="224" y="24" text-anchor="middle" fill="#cbd5e1" font-size="6.2">V_CP / I/O</text>
+        <text x="224" y="16" text-anchor="middle" fill="#fdba74" font-size="7.1" font-weight="800">MLM(M1·M2)</text>
+        <text x="224" y="24" text-anchor="middle" fill="#cbd5e1" font-size="6.0">외부전원·내부배선</text>
         <line class="hl-stroke" x1="224" y1="28" x2="224" y2="48" stroke="#f97316" stroke-width="1.8"/>
       </g>
 
@@ -339,7 +339,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       <g class="c-node" id="n-snc2" data-part="snc2">
         <line class="hl-stroke" x1="140" y1="53" x2="162" y2="53" stroke="#c084fc" stroke-width="2.4"/>
         <circle class="hl-fill" cx="149" cy="53" r="3.4" fill="#c084fc"/>
-        <text x="149" y="66" text-anchor="middle" fill="#e9d5ff" font-size="5.6" font-weight="800">SNC2·SNLP</text>
+        <text x="149" y="66" text-anchor="middle" fill="#fde047" font-size="5.5" font-weight="800">SNC2·M0(LP)</text>
       </g>
 
       <!-- Capacitor SN + Diel(ZAZ) -->
@@ -398,7 +398,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 <!-- Bottom Hint Bar -->
 <div class="hud-bottom">
   <div class="hint-pill">🖱 좌드래그: 회전 · 휠: 확대/축소 · 우드래그: 이동 · 클릭: 3D ↔ 1T1C 회로 설명 연동</div>
-  <div class="hint-pill" id="fps-pill">WebGL CAD · SK하이닉스 DRAM (ISO · BG · BLC · GBL · SNC · SNLP · SN · PL · MLC · MLM)</div>
+  <div class="hint-pill" id="fps-pill">WebGL CAD · SK하이닉스 8대 공정 (Front: ISO·BG·BLC → Middle: GBL·SNC·M0 → End: SN·MLM)</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -458,10 +458,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   // Full Engineering + Circuit Metadata Catalog (Mechanical-Engineering Friendly!)
   const PART_INFO = {
     sub: {
-      kicker: "STEP 1 · FEOL WAFER",
+      kicker: "STEP 1 [FRONT] · SI WAFER",
       short: "P-Si 기판 (바닥 지반)",
       title: "P-type Si Substrate (실리콘 기판)",
-      sub: "단결정 실리콘 웨이퍼 · 모든 소자의 기초 지반",
+      sub: "셀(Cell)과 페리(Peri)가 함께 올라가는 단결정 실리콘 웨이퍼",
       circuitNode: "n-sub",
       layerKey: "sub",
       analogy: "건물로 치면 ‘암반 기초 지반’, 유체 배관으로 치면 ‘기준 수압(음압) 탱크’입니다. 바닥 압력을 살짝 낮게(-0.5V) 잡아두어 밸브 주변에서 물이 엉뚱한 곳으로 새지 않게 눌러줍니다.",
@@ -473,10 +473,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "모든 DRAM 셀이 올라가는 단결정 실리콘 바닥 웨이퍼입니다."
     },
     iso: {
-      kicker: "STEP 2 · ISO (ISOLATION)",
+      kicker: "STEP 1 [FRONT] · ISO (ISOLATION)",
       short: "ISO (소자분리막)",
-      title: "ISO (소자분리막)",
-      sub: "Isolation · Active 구획 격벽 (타사 STI)",
+      title: "ISO (Isolation · 소자분리 공정)",
+      sub: "실리콘(Si)을 식각해 셀 액티브 영역을 생성하는 격벽",
       circuitNode: "n-iso",
       layerKey: "iso",
       analogy: "옆집 배관과 물이 섞이지 않게 땅을 파고 콘크리트 방수벽을 세운 것과 같습니다. 벽 두께는 나노미터급으로 얇지만, 옆 셀과의 간섭을 완벽히 막아야 합니다.",
@@ -489,10 +489,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "옆 셀과 전기적으로 섞이지 않도록 파서 채운 방수 격벽입니다."
     },
     act: {
-      kicker: "STEP 2 · FEOL SADDLE-FIN ACTIVE",
-      short: "ACT (밸브 본체 · 1T)",
-      title: "ACT (6F² 대각선 Saddle-Fin Active)",
-      sub: "스위치 밸브 본체 (유입구 · 통로 · 배출구)",
+      kicker: "STEP 1 [FRONT] · CELL ACTIVE (S/D)",
+      short: "Cell Active (셀 액티브 · 1T)",
+      title: "Cell Active (6F² 대각선 셀 액티브 영역 · S/D)",
+      sub: "ISO 식각으로 생성된 알약 모양 액티브 & S/D(Source/Drain)",
       circuitNode: "n-tr",
       layerKey: "act",
       analogy: "배관 한가운데 달린 ‘U자형 체크밸브 몸통’입니다. 위에서 매립 게이트(BG)가 U자 홈을 파고 들어와 물길이 아래로 길게 꺾였기 때문에, 밸브를 잠갔을 때 물이 훨씬 덜 샙니다. 대각선 한 덩어리에 중앙(BLC) 1개와 양끝(SNC1) 2개를 붙여 공간을 2배로 아낍니다.",
@@ -504,10 +504,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "Buried Gate 트렌치로 U자 채널이 형성된 최신 1b/1c nm Active 섬입니다."
     },
     bg: {
-      kicker: "STEP 3 · BG (BURIED GATE)",
+      kicker: "STEP 2 [FRONT] · BG (BURIED GATE)",
       short: "BG (매립 게이트 · WL)",
-      title: "BG (1cnm Dual-WF 매립 게이트 · WL)",
-      sub: "Buried Gate · 실리콘 표면 아래 완전 매립 (타사 BCAT)",
+      title: "BG (Buried Gate · 워드라인 Word Line)",
+      sub: "워드라인과 전자 이동 채널(U자)을 구현하는 땅속 매립 게이트",
       circuitNode: "n-wl",
       layerKey: "bg",
       analogy: "밸브 손잡이(전기 스위치 선)를 지상에 두지 않고 도로(실리콘) 땅속에 아예 파묻은 ‘지하 매립 배관 밸브’입니다. 지상의 수도관(BL)과 거리가 멀어져 서로 전기적 노이즈 간섭을 주지 않고, 아랫부분은 저항이 낮은 구리급 금속(W/Mo), 윗부분은 누수를 막는 특수 층(Low-GIDL Poly)으로 이중 설계했습니다.",
@@ -520,10 +520,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "Active 실리콘 표면 아래 완전히 매립된 최신 4층 Dual-WF 게이트입니다."
     },
     blc: {
-      kicker: "STEP 4 · BLC (BIT LINE CONTACT)",
+      kicker: "STEP 3 [FRONT] · BLC (BIT LINE CONTACT)",
       short: "BLC (비트라인 콘택)",
-      title: "BLC (비트라인 콘택 · BLC1/2)",
-      sub: "Bit Line Contact · ACT 중앙 ↔ GBL 연결 플러그",
+      title: "BLC (Bit Line Contact · 액티브–BL 연결점)",
+      sub: "Front Etch 3단계 · 셀 액티브 중앙 ↔ 비트라인 연결점",
       circuitNode: "n-blc",
       layerKey: "blc",
       analogy: "땅속 밸브(ACT 중앙)와 지상의 긴 수도관(BL)을 수직으로 바로 꽂아주는 ‘엘보 피팅(직결 파이프)’입니다. 최신 1b/1c nm에서는 아랫부분은 실리콘과 부드럽게 붙는 재질(BLC1), 윗부분은 흐름이 빠른 금속(BLC2)으로 2단 구성해 손상과 마찰을 모두 줄입니다.",
@@ -536,10 +536,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "Active 중앙과 Bit Line을 수직으로 직결하는 첫 번째 콘택입니다."
     },
     bl: {
-      kicker: "STEP 4 · GBL (CELL BIT LINE)",
-      short: "GBL/BL (비트라인)",
-      title: "GBL / BL (셀 비트라인 + Air-Gap)",
-      sub: "Cell Bit Line · Peri Gate 통합 모듈 (W → Mo/Ru)",
+      kicker: "STEP 4 [MIDDLE] · GBL (PERI GATE + CELL BL)",
+      short: "GBL (Peri Gate + Cell BL)",
+      title: "GBL (Peri Gate + Cell Bit Line)",
+      sub: "Middle Etch 1단계 · 셀 비트라인과 페리(Peri) 게이트 동시 형성",
       circuitNode: "n-bl",
       layerKey: "bl",
       analogy: "아파트 복도처럼 길게 뻗어 수천 개 물탱크(셀)가 같이 연결된 ‘메인 수도관’입니다. 관 양옆에 절연벽 대신 빈 공기층(Air-Gap)을 넣어 옆 수도관과 간섭(진동·전자기 결합)이 생기지 않게 띄워놓습니다.",
@@ -552,10 +552,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "셀의 미세 전하를 Sense Amp로 전달하는 핵심 신호 배관입니다."
     },
     snc1: {
-      kicker: "STEP 5 · MOL SPLIT CONTACT 1",
-      short: "SNC1 (하부 완충 연결관)",
-      title: "SNC1 (하부 스토리지 노드 콘택)",
-      sub: "Active 저손상 접합 · Poly-Si / SiP 플러그",
+      kicker: "STEP 5 [MIDDLE] · SNC 1단 (STORAGE NODE CONTACT)",
+      short: "SNC1 (하부 완충 연결점)",
+      title: "SNC1 (하부 Storage Node Contact)",
+      sub: "Middle Etch 2단계 · 셀 액티브–스토리지 노드 하부 Poly/SiP",
       circuitNode: "n-snc1",
       layerKey: "snc1",
       analogy: "실리콘 파이프(ACT)에 쇠파이프(금속)를 바로 용접하면 녹·열변형(누수)이 생기기 때문에, 중간에 실리콘과 성질이 똑같은 ‘연질 완충 어댑터(Poly-Si/SiP)’를 먼저 끼워 넣은 구조입니다.",
@@ -568,10 +568,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "Active 양끝에 부드럽게 붙어 누설·금속 확산을 막는 1단 콘택입니다."
     },
     snc2: {
-      kicker: "STEP 5 · MOL SPLIT CONTACT 2",
-      short: "SNC2 (상부 금속 연결관)",
-      title: "SNC2 (상부 스토리지 노드 콘택)",
-      sub: "TiSi₂/TiN 오믹 계면 + W/Mo 저저항 플러그",
+      kicker: "STEP 5 [MIDDLE] · SNC 2단 & FENCE SiN",
+      short: "SNC2 (상부 금속 연결점)",
+      title: "SNC2 (상부 Storage Node Contact)",
+      sub: "TiSi₂/TiN 오믹 계면 + W/Mo 저저항 플러그 + Fence/Spacer SiN",
       circuitNode: "n-snc2",
       layerKey: "snc2",
       analogy: "완충 어댑터(SNC1) 위로 끼우는 ‘매끈한 대구경 스테인리스 직관(금속)’입니다. 두 파이프가 만나는 이음새에 전기가 잘 통하게 하는 특수 용접층(TiSi₂ 실리사이드)을 얇게 발라 마찰 저항을 확 낮춥니다.",
@@ -584,10 +584,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "SNC1과 랜딩패드(LP)를 저저항 금속으로 잇는 2단 콘택입니다."
     },
     lp: {
-      kicker: "STEP 5 · SNLP (LANDING PAD)",
-      short: "SNLP/LP (랜딩 패드)",
-      title: "SNLP / LP (스토리지 노드 랜딩 패드)",
-      sub: "벌집(Honeycomb) 배열 재배치 금속 패드",
+      kicker: "STEP 6 [MIDDLE] · M0 (셀 SN 연결점 · SNLP)",
+      short: "SNLP (셀 SN 연결 패드)",
+      title: "SNLP (M0 단계 셀 스토리지 노드 연결점)",
+      sub: "Middle Etch 3단계 · 벌집(Honeycomb) 배열 재배치 패드",
       circuitNode: "n-snc2",
       layerKey: "lp",
       analogy: "좁고 비스듬하게 올라온 파이프(SNC2) 위에 넓고 평평한 ‘철골 받침판(베이스 플레이트)’을 조금씩 엇갈리게 얹어, 그 위에 굵은 원통 물탱크(SN)들을 벌집처럼 가장 빽빽하게 세울 수 있게 해주는 변환 플레이트입니다.",
@@ -600,10 +600,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "좁은 SNC2 간격을 벌집형 커패시터 배열로 넓혀주는 금속 받침판입니다."
     },
     sn: {
-      kicker: "STEP 6 · CAPACITOR",
-      short: "SN (물탱크 본체 · 1C)",
-      title: "SN (스토리지 노드 하부 전극)",
-      sub: "전하(0/1) 저장 초고종횡비 기둥 (AR > 60:1)",
+      kicker: "STEP 7 [END] · SN (STORAGE NODE)",
+      short: "SN (스토리지 노드 · 하부전극)",
+      title: "SN (Storage Node · 유전체의 하부 전극)",
+      sub: "End Etch 1단계 · 셀 캐퍼시티(Capacity) 저장 기둥 (AR > 60:1)",
       circuitNode: "n-cap",
       layerKey: "sn",
       analogy: "좁은 아파트 한 평 땅에 물을 최대한 많이 담으려고, 바닥 넓이는 그대로 둔 채 하늘로 **60층짜리 초고층 원통 물탱크**를 세운 것과 같습니다(높이÷지름 비율 = 60:1 이상). 기계적으로 바람·장력에 쓰러지기 직전의 극한 구조물입니다.",
@@ -615,10 +615,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "실제 0과 1의 전하를 저장하는 초고층 원통/기둥 하부 전극입니다."
     },
     sup: {
-      kicker: "STEP 6 · CAPACITOR SUPPORT",
-      short: "Supporter (3단 철골 버팀망)",
-      title: "Supporter Mesh (하/중/상 3단 지지대)",
-      sub: "Multi-Tier SiN Mechanical Support",
+      kicker: "STEP 7 [END] · SN SUPPORTER",
+      short: "Supporter (3단 질화막 지지대)",
+      title: "Supporter (상·중·하 3단 SiN 수평 지지망)",
+      sub: "뉴스룸 SN 단면 SEM 속 수평 지지 띠 · Leaning/Bridge 방지",
       circuitNode: "n-cap",
       layerKey: "sup",
       analogy: "60층짜리 얇은 기둥들이 바람(세정액 표면장력)에 도미노처럼 쓰러지지 않도록, **20층·40층·55층마다 콘크리트 슬래브(수평 버팀망)로 단단히 묶어놓은 건축 구조 브레이싱**입니다.",
@@ -631,10 +631,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "거푸집 제거 시 높은 SN 기둥이 쓰러지지 않게 묶어주는 3단 버팀망입니다."
     },
     zaz: {
-      kicker: "STEP 6 · DIEL (HIGH-K)",
-      short: "Diel/ZAZ (고유전막)",
-      title: "Diel · High-k 유전막 (ZAZ)",
-      sub: "ZrO₂ / Al₂O₃ / ZrO₂ 3층 나노 절연 샌드위치",
+      kicker: "STEP 7 [END] · SN 유전체 (DIELECTRIC)",
+      short: "유전체/ZAZ (고유전막)",
+      title: "유전체 · High-k Dielectric (ZAZ)",
+      sub: "스토리지 노드 위 데이터 저장용 ZrO₂/Al₂O₃/ZrO₂ 3층 막",
       circuitNode: "n-cap",
       layerKey: "zaz",
       analogy: "물탱크(SN) 바깥벽을 ‘물 한 방울 안 새면서 에너지는 엄청 많이 담는 초박막 특수 고무막’으로 감싼 층입니다. 두 전극(SN과 Plate)이 서로 닿지 않게 막으면서 전기 저장량(유전율 k)을 극대화합니다.",
@@ -646,10 +646,10 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "SN 외벽을 감싼 나노 두께 고유전율 3층 절연막입니다."
     },
     plate: {
-      kicker: "STEP 6 · PL (CAP TOP ELECTRODE)",
+      kicker: "STEP 7 [END] · PL (CAP 상부전극)",
       short: "PL/Plate (상부 공통전극)",
-      title: "PL · Plate (상부 공통전극)",
-      sub: "Top Common Plate Electrode (V_CP = VDD/2)",
+      title: "PL · Plate (커패시터 상부 공통전극)",
+      sub: "셀 캐퍼시티(Capacity) 최종 완성 전극 (V_CP = VDD/2)",
       circuitNode: "n-plate",
       layerKey: "plate",
       analogy: "수억 개의 60층 원통 물탱크 전체 위를 하나의 거대한 금속 지붕으로 한꺼번에 덮어씌운 구조입니다.",
@@ -662,64 +662,64 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       desc: "모든 SN 커패시터 위를 하나로 덮는 공통 상부 전극입니다."
     },
     mlc: {
-      kicker: "STEP 7 · MLC / M0C CONTACT",
-      short: "MLC/M0C (금속 콘택)",
-      title: "MLC / M0C · 금속 라인 콘택",
-      sub: "PL / Peri ↔ M0 연결 수직 콘택",
+      kicker: "STEP 8 [END] · MLM (MC / MLC 수직 콘택)",
+      short: "MC/MLC (MLM 수직 콘택)",
+      title: "MC / MLC · MLM 상부 수직 메탈 콘택",
+      sub: "커패시터 상부(PL) 및 하부 페리 M0 배선 ↔ M1 연결 콘택",
       circuitNode: "n-beol",
       layerKey: "mlc",
-      analogy: "옥상 발전실(M0 배선)에서 아래층 금속 지붕(Plate)과 제어실로 내려보내는 굵은 수직 케이블입니다.",
-      circuitRole: "공통 Plate 전압(V_CP)과 주변 회로(Sense Amp·디코더)의 전류·신호를 M0 배선층으로 올려보내거나 내려보내는 첫 번째 BEOL 수직 통로입니다.",
-      elecParams: "접촉 저항(R_MLC) 최소화 · Void-Free 충진",
+      analogy: "높은 60층 물탱크 지붕(PL)과 저 아래 6단계에서 미리 깔아둔 페리 M0 배선에서 옥상 구리 고속도로(M1)로 동시에 뽑아 올리는 수직 엘리베이터 케이블입니다.",
+      circuitRole: "셀 커패시터 상부전극(PL)의 기준 전압(V_CP) 통로와, 하부 페리(Peri) 영역 M0 배선의 제어 신호를 상부 MLM(M1/M2) 다층 배선으로 끌어올립니다.",
+      elecParams: "깊은 페리 MC 홀 Not Open 방지 · 접촉 저항(R_c) 최소화",
       material: "TiN 배리어 + 텅스텐(W) 수직 플러그",
-      process: "절연막에 깊은 콘택 홀 식각 → TiN 코팅 → W 채움 → CMP 연마",
-      defect: "홀이 바닥까지 안 뚫리거나(Not-Open) 빈 공간이 생기면 전력 공급 끊김(Open) 불량이 납니다.",
-      desc: "Plate 및 주변 회로를 M0 배선으로 연결하는 수직 금속 콘택입니다."
+      process: "두꺼운 층간 절연막 CMP 평탄화 → 셀 PL 및 페리 M0까지 수직 홀 식각 → W 매립",
+      defect: "깊이가 깊은 페리 콘택이 바닥 M0까지 안 뚫리면(Not Open) 회로 연결 끊김(Open) 불량이 납니다.",
+      desc: "셀 PL 지붕과 하부 페리 M0 배선을 옥상 MLM으로 연결하는 수직 콘택입니다."
     },
     m0: {
-      kicker: "STEP 7 · BEOL METAL 0",
-      short: "M0 (하부 텅스텐 배선)",
-      title: "M0 · 하부 텅스텐 로컬 배선",
-      sub: "Local Interconnect (Tungsten)",
-      circuitNode: "n-beol",
+      kicker: "STEP 6 [MIDDLE] · M0 (METAL 0)",
+      short: "M0 (페리 S/D·BL 최하단 배선)",
+      title: "M0 (Metal 0 · 페리 S/D & BL·SN 연결점)",
+      sub: "★SN 커패시터 시공 직전(Middle 3단계)에 형성하는 최하단 W 배선",
+      circuitNode: "n-snc2",
       layerKey: "m0",
-      analogy: "각 층의 작은 구역끼리 빠르게 연결하는 ‘단지 내 이면도로(로컬 배선)’입니다.",
-      circuitRole: "MLC 콘택들을 가로로 묶어 가까운 주변 회로와 1차 연결합니다. 열에 강하고 미세 가공이 유리한 텅스텐(W)을 사용합니다.",
-      elecParams: "로컬 배선 저항 ↓ · 인접 선 간 기생용량(RC Delay) ↓",
-      material: "텅스텐(W) + TiN 배리어 + Low-k 절연막",
-      process: "배선 홈 식각 → W 증착 → CMP 평탄화",
-      defect: "선폭 편차나 연마 과다(Dishing)로 저항이 커지면 신호 전달 속도가 느려집니다.",
-      desc: "MLC를 받아 1차 연결하는 하부 텅스텐 배선층입니다."
+      analogy: "60층짜리 거대한 물탱크(SN) 아파트를 올리기 전에, 옆에 있는 관리사무소(페리 Peri 주변회로) 바닥의 수도·전기 배관(페리 S/D 및 비트라인 연결선)을 낮은 높이에서 먼저 깔끔하게 깔아두는 선행 배선 공사입니다!",
+      circuitRole: "SK하이닉스 공식 공정 순서(ISO–BG–BLC–GBL–SNC–M0–SN–MLM)의 핵심입니다! 옥상이 아니라 SN 커패시터 직전에 ① 페리 영역 S/D(Source/Drain) 연결점, ② 비트라인(BL) 연결점, ③ 스토리지 노드(SN) 연결점을 형성합니다. 60층 커패시터를 먼저 지으면 페리 바닥까지 구멍이 너무 깊어져 Not Open이 나기 때문에 지금 미리 깔아둡니다.",
+      elecParams: "페리 S/D 저저항 연결 · 미세 피치 Bridge 방지 · 열에 강한 텅스텐(W) 채택",
+      material: "텅스텐(W) + Ti/TiN 오믹 배리어 + 상부 SN ESL SiN 보호막",
+      process: "페리 S/D·BL 콘택 식각 → M0 텅스텐 증착 및 미세 배선 식각 → 절연 매립 및 SN ESL SiN 코팅",
+      defect: "미세 선폭에서 홀이 덜 뚫리면 Not Open, 배선 간격이 좁아 붙으면 Bridge 불량이 발생합니다.",
+      desc: "SN 커패시터 시공 직전에 페리 S/D와 비트라인 연결점을 만드는 최하단 금속배선입니다."
     },
     m1: {
-      kicker: "STEP 7 · MLM (METAL 1)",
-      short: "M1 (MLM 1차 배선)",
-      title: "M1 · MLM 1차 구리 배선",
-      sub: "Multi-Layer Metal · Dual Damascene Cu",
+      kicker: "STEP 8 [END] · MLM (M1 내부 배선)",
+      short: "M1 (MLM 내부 구리 배선)",
+      title: "M1 · MLM 내부 다층 구리 배선",
+      sub: "Multi Layer Metal · 칩 내부 고속 신호 배선 (Cu)",
       circuitNode: "n-beol",
       layerKey: "m1",
-      analogy: "단지 안 도로(M0)를 받아 구역을 가로질러 빠르게 연결하는 ‘왕복 4차선 간선도로’입니다. 구리(Cu)라 전기가 훨씬 시원하게 흐릅니다.",
-      circuitRole: "M0와 수직 비아(V0)로 연결되어 칩 내부의 제어 신호와 데이터를 고속으로 나릅니다. 텅스텐보다 저항이 훨씬 낮은 구리(Cu)를 써서 발열과 신호 지연을 줄입니다.",
-      elecParams: "Cu 저저항 · V0 접촉 저항 ↓ · RC Delay 최소화",
-      material: "구리(Cu) + TaN 확산 방지벽 + Low-k 절연막",
-      process: "Dual Damascene(비아+홈 동시 식각) → TaN/Seed → 전해 도금(ECP) → Cu CMP",
-      defect: "구리 도금 속 기포(Void)나 연마 과다(Erosion)로 전류가 밀려 끊어지는 EM 불량이 발생합니다.",
-      desc: "V0를 거쳐 고속 신호를 전달하는 중간 구리 배선층입니다."
+      analogy: "셀과 페리 관리사무소에서 올라온 수직 케이블(MC/MLC)들을 받아 칩 내부 구역들을 고속으로 엮어주는 ‘왕복 4차선 구리 간선도로’입니다.",
+      circuitRole: "SK하이닉스 End Etch 마지막 MLM(Multi Layer Metal) 단계 중 '내부 배선'을 담당합니다. 텅스텐보다 전기 저항이 훨씬 낮은 구리(Cu)를 써서 신호 지연(RC Delay)을 최소화합니다.",
+      elecParams: "Cu 저저항 · 저온 SiCN 확산방지 · RC Delay 최소화",
+      material: "구리(Cu) + TaN 확산 방지벽 + Low-k 절연막 + PE-SiCN 캡",
+      process: "Dual Damascene 식각 → TaN/Seed → 구리 전해도금(ECP) → Cu CMP",
+      defect: "구리 도금 속 기포(Void)나 연마 과다(Dishing/Erosion)로 저항 산포 및 EM 단선 위험이 생깁니다.",
+      desc: "칩 내부 회로 신호를 고속 전달하는 MLM 1차 구리 배선층입니다."
     },
     m2: {
-      kicker: "STEP 7 · MLM (METAL 2)",
-      short: "M2 (MLM 상부 전원선)",
-      title: "M2 · MLM 상부 구리 전원 버스",
-      sub: "Multi-Layer Metal · Global Power / Clock",
+      kicker: "STEP 8 [END] · MLM (M2+ 외부 공급 전원)",
+      short: "M2+ (MLM 외부 공급 전원선)",
+      title: "M2+ · MLM 외부 공급 전원 버스",
+      sub: "Multi Layer Metal · 외부 공급 전원 분배 및 전공정 마무리",
       circuitNode: "n-beol",
       layerKey: "m2",
-      analogy: "옥상 맨 위에 깔린 ‘고압 메인 송전선(고속도로 본선)’입니다. 선이 가장 굵어 전압 손실 없이 칩 전체에 전기를 공급합니다.",
-      circuitRole: "외부에서 들어온 전원(VDD/VSS)과 기준 클럭을 칩 전역으로 배분합니다. 배선이 두껍고 넓어야 전압 강하(IR Drop)와 전류 병목을 막을 수 있습니다.",
+      analogy: "옥상 맨 위에 깔린 ‘왕복 8차선 초고압 메인 송전선’입니다. 외부에서 들어오는 전력을 전압 손실 없이 칩 구석구석 공급하며 웨이퍼 전공정을 최종 마무리합니다.",
+      circuitRole: "SK하이닉스 뉴스룸 정의 그대로 '외부 공급 전원과 내부 배선을 형성하는 것을 끝으로 전체 공정을 마무리'하는 최상부 구리 버스입니다. 위에 방수 보호막(Passivation SiN)을 덮으면 단층 DRAM 완성!",
       elecParams: "IR Drop(전압 강하) ↓ · 고전류 허용량(EM 수명) ↑",
-      material: "두꺼운 구리(Cu) + TaN 방지벽 + 최상단 보호막(Passivation)",
-      process: "V1 Via 및 넓은 트렌치 식각 → 구리 도금(ECP) → Cu CMP",
-      defect: "고전류가 장시간 흐르면 전자 바람에 구리 원자가 밀려나가 빈틈(Void)이 생기는 EM 불량 위험이 큽니다.",
-      desc: "전원과 클럭을 칩 전역에 공급하는 최상부 구리 메인 버스입니다."
+      material: "두꺼운 구리(Cu) + TaN 방지벽 + 최상단 보호막(Passivation SiN)",
+      process: "상부 비아 및 넓은 전원 트렌치 식각 → 구리 도금(ECP) → Cu CMP → Passivation SiN",
+      defect: "고전류가 장시간 흐르면 전자 바람에 구리 원자가 밀려 빈틈(Void)이 생기는 EM 불량 위험이 있습니다.",
+      desc: "외부 공급 전원을 칩 전역에 분배하며 전공정을 마무리하는 최상부 구리 배선입니다."
     }
   };
 
@@ -783,23 +783,23 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   }
 
   const layers = [
-    { key: "sub",   name: "SUB · P-Si 기판",       color: "#475569", step: 1, explodeY: -1.80, defaultPart: "sub",   ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "iso",   name: "ISO · 소자분리막",      color: "#38bdf8", step: 2, explodeY: -1.00, defaultPart: "iso",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "act",   name: "ACT · 6F² Saddle-Fin", color: "#2563eb", step: 2, explodeY: -0.50, defaultPart: "act",   ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "bg",    name: "BG · 매립 게이트(WL)",  color: "#f59e0b", step: 3, explodeY:  0.35, defaultPart: "bg",    ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
-    { key: "blc",   name: "BLC · 비트라인 콘택",   color: "#fb7185", step: 4, explodeY:  1.15, defaultPart: "blc",   ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
-    { key: "bl",    name: "GBL(BL) · 셀 비트라인", color: "#ef4444", step: 4, explodeY:  1.85, defaultPart: "bl",    ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "snc1",  name: "SNC1 · 하부 Poly 콘택", color: "#7c3aed", step: 5, explodeY:  2.55, defaultPart: "snc1",  ftags: ["poly"],       group: new THREE.Group(), visible: true },
-    { key: "snc2",  name: "SNC2 · 상부 금속 콘택", color: "#a855f7", step: 5, explodeY:  3.25, defaultPart: "snc2",  ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "lp",    name: "SNLP(LP) · 랜딩 패드",  color: "#d8b4fe", step: 5, explodeY:  3.95, defaultPart: "lp",    ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "sn",    name: "SN · CAP 하부전극",     color: "#10b981", step: 6, explodeY:  4.85, defaultPart: "sn",    ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "zaz",   name: "Diel(ZAZ) · 고유전막",  color: "#22d3ee", step: 6, explodeY:  5.35, defaultPart: "zaz",   ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "sup",   name: "Supporter · 3단 지지망",color: "#2dd4bf", step: 6, explodeY: 5.85, defaultPart: "sup",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "plate", name: "PL(Plate) · 상부전극",  color: "#34d399", step: 6, explodeY:  6.65, defaultPart: "plate", ftags: ["poly"],       group: new THREE.Group(), visible: true },
-    { key: "mlc",   name: "MLC(M0C) · 금속 콘택",  color: "#94a3b8", step: 7, explodeY:  7.35, defaultPart: "mlc",   ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "m0",    name: "M0 · 하부 W 배선",      color: "#cbd5e1", step: 7, explodeY:  7.95, defaultPart: "m0",    ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "m1",    name: "M1 · MLM 구리 배선",    color: "#f97316", step: 7, explodeY:  8.55, defaultPart: "m1",    ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "m2",    name: "M2 · MLM 상부 전원선",  color: "#fb923c", step: 7, explodeY:  9.15, defaultPart: "m2",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "sub",   name: "SUB · P-Si 기판",          color: "#475569", step: 1, explodeY: -1.80, defaultPart: "sub",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "iso",   name: "ISO · 소자분리막",         color: "#38bdf8", step: 1, explodeY: -1.00, defaultPart: "iso",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "act",   name: "ACT · 셀 액티브(S/D)",     color: "#2563eb", step: 1, explodeY: -0.45, defaultPart: "act",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "bg",    name: "BG · 매립 게이트(WL)",     color: "#f59e0b", step: 2, explodeY:  0.35, defaultPart: "bg",    ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
+    { key: "blc",   name: "BLC · 비트라인 콘택",      color: "#fb7185", step: 3, explodeY:  1.15, defaultPart: "blc",   ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
+    { key: "bl",    name: "GBL · Peri Gate+Cell BL",  color: "#ef4444", step: 4, explodeY:  1.85, defaultPart: "bl",    ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "snc1",  name: "SNC1 · 하부 Poly 연결점",  color: "#7c3aed", step: 5, explodeY:  2.55, defaultPart: "snc1",  ftags: ["poly"],       group: new THREE.Group(), visible: true },
+    { key: "snc2",  name: "SNC2 · 상부 금속 연결점",  color: "#a855f7", step: 5, explodeY:  3.25, defaultPart: "snc2",  ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "lp",    name: "SNLP · 셀 SN 연결 패드",   color: "#d8b4fe", step: 6, explodeY:  3.90, defaultPart: "lp",    ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "m0",    name: "M0 · 페리 S/D·BL 배선 ★",  color: "#fde047", step: 6, explodeY:  4.35, defaultPart: "m0",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "sup",   name: "Supporter · 3단 지지망",   color: "#2dd4bf", step: 7, explodeY:  5.10, defaultPart: "sup",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "sn",    name: "SN · 스토리지 노드",       color: "#10b981", step: 7, explodeY:  5.65, defaultPart: "sn",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "zaz",   name: "유전체(ZAZ) · 고유전막",   color: "#22d3ee", step: 7, explodeY:  6.15, defaultPart: "zaz",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "plate", name: "PL(Plate) · 상부전극",     color: "#34d399", step: 7, explodeY:  6.85, defaultPart: "plate", ftags: ["poly"],       group: new THREE.Group(), visible: true },
+    { key: "mlc",   name: "MC/MLC · MLM 수직 콘택",   color: "#94a3b8", step: 8, explodeY:  7.60, defaultPart: "mlc",   ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "m1",    name: "M1 · MLM 내부 구리배선",   color: "#f97316", step: 8, explodeY:  8.35, defaultPart: "m1",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "m2",    name: "M2 · MLM 외부 공급전원",   color: "#fb923c", step: 8, explodeY:  9.10, defaultPart: "m2",    ftags: [],             group: new THREE.Group(), visible: true },
   ];
   const layerMap = {};
   layers.forEach(l => { layerMap[l.key] = l; scene.add(l.group); });
@@ -1021,43 +1021,65 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   layerMap.sup.group.add(makeLabel("Supporter (3단)", 3.9, 5.0, 3.5, "#2dd4bf"));
   layerMap.plate.group.add(makeLabel("PL (Plate)", 3.9, 6.85, 3.5, "#34d399"));
 
-  // 7. MLC, M0, M1, M2 (each in its own layer)
+  // 7. M0 (Step 6 Middle: Peri S/D & BL Tungsten lines at y=2.28 BEFORE SN!) + Step 8 End MLM (MC/MLC, M1, M2)
   const mlcMat = makeMat(0x94a3b8, { roughness: 0.26, metalness: 0.86 });
-  const m0Mat = makeMat(0xcbd5e1, { roughness: 0.24, metalness: 0.86 });
+  const m0Mat = makeMat(0xfde047, { roughness: 0.24, metalness: 0.88, emissive: 0xca8a04, emissiveIntensity: 0.14 });
   const m1Mat = makeMat(0xf97316, { roughness: 0.24, metalness: 0.88 });
   const m2Mat = makeMat(0xfb923c, { roughness: 0.22, metalness: 0.88 });
   const mlcBaseY = snBaseY + snHeight + 0.42;
 
-  [[-3.2, -1.8], [-1.0, 1.8], [1.2, -1.8], [3.2, 1.8]].forEach(([mx, mz]) => {
-    const cPlug = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.95, 16), mlcMat), "mlc");
-    cPlug.position.set(mx, mlcBaseY + 0.47, mz);
+  // Step 6 [Middle]: M0 (Metal 0) in outer Peri perimeter (z = ±3.82) + Peri S/D & BL vertical contacts!
+  [-3.82, 3.82].forEach(pz => {
+    const m0Bar = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.22, 0.42), m0Mat), "m0");
+    m0Bar.position.set(0, 2.28, pz);
+    layerMap.m0.group.add(m0Bar);
+    [-3.6, -1.2, 1.2, 3.6].forEach(px => {
+      const pVia = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 1.62, 12), m0Mat), "m0");
+      pVia.position.set(px, 1.38, pz);
+      layerMap.m0.group.add(pVia);
+    });
+  });
+  [-2.0, 2.0].forEach(bz => {
+    const blStrap = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.72, 12), m0Mat), "m0");
+    blStrap.position.set(4.95, 1.92, bz);
+    layerMap.m0.group.add(blStrap);
+    const m0Side = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.22, 8.1), m0Mat), "m0");
+    m0Side.position.set(4.95, 2.28, 0);
+    layerMap.m0.group.add(m0Side);
+  });
+  layerMap.m0.group.add(makeLabel("M0 (Peri S/D·BL)", 4.6, 2.55, 3.9, "#fde047"));
+
+  // Step 8 [End · MLM]: Shallow MLC plugs from Plate + Deep MC plugs rising from Step 6 Peri M0 up to M1!
+  [[-2.6, -1.8], [0.0, 1.8], [2.6, -1.8]].forEach(([mx, mz]) => {
+    const cPlug = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 1.22, 16), mlcMat), "mlc");
+    cPlug.position.set(mx, mlcBaseY + 0.61, mz);
     layerMap.mlc.group.add(cPlug);
   });
-  [-1.8, 1.8].forEach(mz => {
-    const m0 = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.20, 0.36), m0Mat), "m0");
-    m0.position.set(0, mlcBaseY + 1.02, mz);
-    layerMap.m0.group.add(m0);
+  [[-2.6, -3.82], [0.0, 3.82], [2.6, 3.82]].forEach(([mx, pz]) => {
+    const deepH = (mlcBaseY + 1.22) - 2.38;
+    const deepMc = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.14, deepH, 16), mlcMat), "mlc");
+    deepMc.position.set(mx, 2.38 + deepH / 2, pz);
+    layerMap.mlc.group.add(deepMc);
   });
+
+  // M1 (MLM internal Copper lines running along Z across Cell & Peri MC/MLC!)
   [-2.6, 0.0, 2.6].forEach(mx => {
-    const v0a = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.46, 12), m1Mat), "m1");
-    v0a.position.set(mx, mlcBaseY + 1.32, mx < 0 ? -1.8 : 1.8);
-    layerMap.m1.group.add(v0a);
-    const m1 = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 6.2), m1Mat), "m1");
-    m1.position.set(mx, mlcBaseY + 1.62, 0);
+    const m1 = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.26, 8.2), m1Mat), "m1");
+    m1.position.set(mx, mlcBaseY + 1.34, 0);
     layerMap.m1.group.add(m1);
   });
-  [-2.6, 2.6].forEach(mx => {
-    const v1 = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.45, 12), m2Mat), "m2");
-    v1.position.set(mx, mlcBaseY + 1.92, 0);
+  // V1 + M2 (MLM external power supply Copper bus)
+  [-2.6, 0.0, 2.6].forEach(mx => {
+    const v1 = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.48, 12), m2Mat), "m2");
+    v1.position.set(mx, mlcBaseY + 1.70, 0);
     layerMap.m2.group.add(v1);
   });
-  const m2 = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.32, 0.68), m2Mat), "m2");
-  m2.position.set(0, mlcBaseY + 2.24, 0);
+  const m2 = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.34, 0.76), m2Mat), "m2");
+  m2.position.set(0, mlcBaseY + 2.08, 0);
   layerMap.m2.group.add(m2);
-  layerMap.mlc.group.add(makeLabel("MLC", -4.4, mlcBaseY + 0.55, 2.4, "#94a3b8"));
-  layerMap.m0.group.add(makeLabel("M0", -4.4, mlcBaseY + 1.12, 2.4, "#cbd5e1"));
-  layerMap.m1.group.add(makeLabel("M1 (MLM)", 4.1, mlcBaseY + 1.72, 2.4, "#f97316"));
-  layerMap.m2.group.add(makeLabel("M2 (MLM)", 0.0, mlcBaseY + 2.85, 0.0, "#fb923c"));
+  layerMap.mlc.group.add(makeLabel("MC/MLC", -4.4, mlcBaseY + 0.65, 2.4, "#94a3b8"));
+  layerMap.m1.group.add(makeLabel("M1 (MLM 내부)", 4.1, mlcBaseY + 1.44, 2.4, "#f97316"));
+  layerMap.m2.group.add(makeLabel("M2 (MLM 전원)", 0.0, mlcBaseY + 2.68, 0.0, "#fb923c"));
 
   // Build 17 Individual Layer Checkboxes (with NIT/POLY mini badges + clickable label -> inspect circuit)
   const layerListEl = document.getElementById("layer-list");
@@ -1096,17 +1118,18 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     });
   });
 
-  // State controls
+  // State controls (SK Hynix Official 8-Step Front -> Middle -> End Process Flow)
   const STEP_NAMES = {
-    1: "Step 1 · P-Si 기판 (SUB)",
-    2: "Step 2 · ISO & 6F² ACT",
-    3: "Step 3 · BG (매립 게이트 · WL)",
-    4: "Step 4 · BLC & GBL (비트라인)",
-    5: "Step 5 · SNC1 / SNC2 / SNLP",
-    6: "Step 6 · SN / Diel / Supporter / PL",
-    7: "Step 7 · MLC / M0 / MLM (완성)"
+    1: "Step 1 [Front] · ISO (기판 · 소자분리 · 액티브 생성)",
+    2: "Step 2 [Front] · BG (Buried Gate · 워드라인)",
+    3: "Step 3 [Front] · BLC (Bit Line Contact 연결점)",
+    4: "Step 4 [Middle] · GBL (Peri Gate + Cell Bit Line)",
+    5: "Step 5 [Middle] · SNC (SNC1 · SNC2 연결점)",
+    6: "Step 6 [Middle] · M0 (페리 S/D·BL & 셀 SN 연결점)",
+    7: "Step 7 [End] · SN (Storage Node · 유전체 · PL)",
+    8: "Step 8 [End] · MLM (Multi Layer Metal · 전공정 완성)"
   };
-  let curStep = 7;
+  let curStep = 8;
   let explodeRatio = 0;
   let wireOn = false;
   let xrayOn = false;
@@ -1125,7 +1148,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   const clipVal = document.getElementById("clip-val");
 
   function applyState() {
-    stepVal.textContent = `${curStep} / 7`;
+    stepVal.textContent = `${curStep} / 8`;
     stepBadge.textContent = STEP_NAMES[curStep];
     expVal.textContent = `${Math.round(explodeRatio * 100)}%`;
 
@@ -1251,8 +1274,8 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       furnaceMode = "off";
     } else {
       furnaceMode = mode;
-      curStep = 7;
-      stepSlider.value = "7";
+      curStep = 8;
+      stepSlider.value = "8";
       layers.forEach(l => { l.visible = true; });
       layerListEl.querySelectorAll("input").forEach(cb => { cb.checked = true; });
       selectedPartId = null;
@@ -1326,7 +1349,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     curStep = 1; stepSlider.value = "1"; applyState();
     e.target.textContent = "⏸ 정지";
     playTimer = setInterval(() => {
-      curStep = (curStep >= 7) ? 1 : curStep + 1;
+      curStep = (curStep >= 8) ? 1 : curStep + 1;
       stepSlider.value = String(curStep);
       applyState();
     }, 1150);
@@ -1352,7 +1375,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   });
   document.getElementById("btn-reset").addEventListener("click", () => {
     if (playTimer) { clearInterval(playTimer); playTimer = null; document.getElementById("btn-play").textContent = "▶ 자동 적층"; }
-    curStep = 7; stepSlider.value = "7";
+    curStep = 8; stepSlider.value = "8";
     explodeRatio = 0; expSlider.value = "0";
     wireOn = false; xrayOn = false; labelsOn = true; clipAxis = "none";
     furnaceMode = "off"; selectedPartId = null;

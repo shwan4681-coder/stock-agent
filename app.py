@@ -265,7 +265,7 @@ if is_re_mode:
 if is_semi_mode:
     import semiconductor.semi_app as _semi_app_mod
 
-    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s19_arrow_annotated_17_floors":
+    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s20_skhynix_newsroom_terms":
         importlib.reload(_semi_app_mod)
     _semi_app_mod.render_semiconductor_app()
     st.stop()

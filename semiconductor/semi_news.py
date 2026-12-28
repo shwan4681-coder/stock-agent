@@ -12,19 +12,19 @@ import xml.etree.ElementTree as ET
 import requests
 import streamlit as st
 
-SEMI_NEWS_REV = "s4_readable_typography"
+SEMI_NEWS_REV = "s5_skhynix_newsroom_terms"
 
 SEMI_TECH_TRENDS: list[dict] = [
     {
-        "tag": "MOL · 콘택 미세화",
+        "tag": "Middle · SNC 미세화",
         "color": "#7e22ce",
         "title": "1cnm DRAM & SNC1 / SNC2 2단 분할 콘택",
         "summary": "배관 구멍이 11~12nm급으로 너무 좁아지자, 쇠파이프(금속) 하나만 꽂으면 실리콘이 손상돼 물(데이터)이 새고, 실리콘 파이프(Poly)만 꽂으면 마찰 저항이 너무 커졌습니다. 그래서 하부는 완충관(SNC1: Poly/SiP), 상부는 매끈한 금속관(SNC2: W/Mo)으로 나눈 2단 구조가 표준이 됐습니다.",
     },
     {
-        "tag": "배선 · 소재 전환",
+        "tag": "Middle · GBL 소재 전환",
         "color": "#b91c1c",
-        "title": "GBL/BL 배선 금속 교체 (W → Mo·Ru) & Air-Gap 공기 단열",
+        "title": "GBL(Peri Gate + Cell BL) 금속 교체 (W → Mo·Ru) & NAN Air-Gap",
         "summary": "텅스텐(W) 배관은 벽면 녹 방지 코팅(TiN) 두께가 고정돼 있어, 관이 얇아질수록 실제 물 흐르는 구멍이 급격히 좁아집니다(저항 폭증). 방지 코팅이 거의 필요 없는 신소재 몰리브덴(Mo)·루테늄(Ru)을 쓰고, 배관 옆에 빈 공기층(Air-Gap)을 넣어 옆 배관과의 간섭까지 줄이고 있습니다.",
     },
     {
