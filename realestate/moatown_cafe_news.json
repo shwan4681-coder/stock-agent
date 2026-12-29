@@ -2,7 +2,7 @@
   "schema_rev": "m_cafe_v1",
   "cafe_id": 31143115,
   "cafe_url": "https://cafe.naver.com/dunchonmoatown2",
-  "updated_at_kst": "2026-12-29 15:58 KST",
+  "updated_at_kst": "2026-12-30 02:56 KST",
   "ai_enabled": true,
   "latest_summary": {
     "ai_mode": "fallback",
@@ -59,7 +59,7 @@
       "action_schedule": [],
       "pdf_attaches": [],
       "image_count": 2,
-      "summarized_at_kst": "2026-12-29 15:58 KST"
+      "summarized_at_kst": "2026-12-30 02:56 KST"
     },
     {
       "article_id": 154,
@@ -695,7 +695,7 @@
       "action_schedule": [],
       "pdf_attaches": [],
       "image_count": 2,
-      "summarized_at_kst": "2026-12-29 15:58 KST"
+      "summarized_at_kst": "2026-12-30 02:56 KST"
     },
     {
       "article_id": 143,
@@ -728,7 +728,7 @@
       "action_schedule": [],
       "pdf_attaches": [],
       "image_count": 1,
-      "summarized_at_kst": "2026-12-29 15:58 KST"
+      "summarized_at_kst": "2026-12-30 02:56 KST"
     },
     {
       "article_id": 142,
@@ -786,7 +786,7 @@
         }
       ],
       "image_count": 0,
-      "summarized_at_kst": "2026-12-29 15:58 KST"
+      "summarized_at_kst": "2026-12-30 02:56 KST"
     },
     {
       "article_id": 141,
@@ -819,7 +819,7 @@
       "action_schedule": [],
       "pdf_attaches": [],
       "image_count": 1,
-      "summarized_at_kst": "2026-12-29 15:58 KST"
+      "summarized_at_kst": "2026-12-30 02:56 KST"
     },
     {
       "article_id": 140,
