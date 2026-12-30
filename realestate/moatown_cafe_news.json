@@ -2,7 +2,7 @@
   "schema_rev": "m_cafe_v1",
   "cafe_id": 31143115,
   "cafe_url": "https://cafe.naver.com/dunchonmoatown2",
-  "updated_at_kst": "2026-12-30 02:56 KST",
+  "updated_at_kst": "2026-12-30 15:08 KST",
   "ai_enabled": true,
   "latest_summary": {
     "ai_mode": "fallback",
@@ -28,6 +28,32 @@
     ]
   },
   "articles": [
+    {
+      "article_id": 156,
+      "menu_id": 22,
+      "menu_name": "용역업체선정계약",
+      "subject": "26.12.29. (주)가나씨엠씨-27년 임시총회 대행용역계약서",
+      "writer": "카페스탭5",
+      "write_date": "2026/12/30",
+      "write_time": "09:53",
+      "is_open": false,
+      "has_file": false,
+      "has_image": true,
+      "cafe_url": "https://cafe.naver.com/dunchonmoatown2/156",
+      "doc_type": "회의자료·의사록",
+      "ai_mode": "member_only",
+      "ai_model": "",
+      "ai_error": "",
+      "importance": "참고",
+      "headline": "조합원(카페 멤버) 전용 게시글 — 카페 로그인 후 원문 확인",
+      "key_figures": [],
+      "detailed_sections": [],
+      "owner_checkpoints": [],
+      "action_schedule": [],
+      "pdf_attaches": [],
+      "image_count": 0,
+      "summarized_at_kst": "2026-12-30 15:08 KST"
+    },
     {
       "article_id": 155,
       "menu_id": 16,
@@ -59,7 +85,7 @@
       "action_schedule": [],
       "pdf_attaches": [],
       "image_count": 2,
-      "summarized_at_kst": "2026-12-30 02:56 KST"
+      "summarized_at_kst": "2026-12-30 15:08 KST"
     },
     {
       "article_id": 154,
@@ -695,7 +721,7 @@
       "action_schedule": [],
       "pdf_attaches": [],
       "image_count": 2,
-      "summarized_at_kst": "2026-12-30 02:56 KST"
+      "summarized_at_kst": "2026-12-30 15:08 KST"
     },
     {
       "article_id": 143,
@@ -728,7 +754,7 @@
       "action_schedule": [],
       "pdf_attaches": [],
       "image_count": 1,
-      "summarized_at_kst": "2026-12-30 02:56 KST"
+      "summarized_at_kst": "2026-12-30 15:08 KST"
     },
     {
       "article_id": 142,
@@ -786,7 +812,7 @@
         }
       ],
       "image_count": 0,
-      "summarized_at_kst": "2026-12-30 02:56 KST"
+      "summarized_at_kst": "2026-12-30 15:08 KST"
     },
     {
       "article_id": 141,
