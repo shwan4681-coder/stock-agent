@@ -1,6 +1,6 @@
 {
   "schema_rev": "r1_truefriend_pdf_v1",
-  "updated_at_kst": "2026-12-30 12:44 KST",
+  "updated_at_kst": "2026-12-30 21:47 KST",
   "source_url": "https://www.truefriend.com/main/bond/research/_static/TF03cc030300.jsp",
   "ai_enabled": true,
   "reports": [
@@ -23,7 +23,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:42 KST",
+      "summarized_at_kst": "2026-12-30 21:44 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -66,7 +66,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:42 KST",
+      "summarized_at_kst": "2026-12-30 21:45 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -109,7 +109,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:42 KST",
+      "summarized_at_kst": "2026-12-30 21:45 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -158,7 +158,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "summarized_at_kst": "2026-12-30 21:45 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -201,7 +201,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "summarized_at_kst": "2026-12-30 21:45 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -244,7 +244,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "summarized_at_kst": "2026-12-30 21:45 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -293,7 +293,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "summarized_at_kst": "2026-12-30 21:45 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -342,7 +342,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "summarized_at_kst": "2026-12-30 21:45 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -360,12 +360,6 @@
             "상장 이후 높은 수요로 락업 개시에도 주가 방어",
             "주요 모델 할인 경쟁으로 4분기 전분기대비 성장률 다소 둔화 가능",
             "고객 확장 속도와 컴퓨트 및 인프라 확장을 통한 성장 지속"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "상장 후 빠르게 밸류 회복, 할인 경쟁에도 불구하고 안정적인 성장"
           ]
         }
       ],
@@ -391,7 +385,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "summarized_at_kst": "2026-12-30 21:45 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -437,7 +431,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "summarized_at_kst": "2026-12-30 21:45 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -480,7 +474,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "summarized_at_kst": "2026-12-30 21:45 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -546,7 +540,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "summarized_at_kst": "2026-12-30 21:46 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -562,20 +556,6 @@
             "미국 증시는 미국의 반도체 수출 통제에 따른 중국 기업들의 서버 구매 계획 축소와 미 하원의 AI 주요 기업 CEO 청문회 개최 소식에 하락 마감",
             "유럽 증시는 미국의 쿠바 공습으로 지정학적 긴장이 고조됐으나 크게 동요하지 않으며 상승 유지",
             "WTI 유가는 쿠바 공습 이후 추가 군사 충돌이 없고 확전 가능성도 제한되며 전일대비 배럴당 $0.96(-1.20%) 하락한 $78.93에 마감"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "Ⅱ. 주요 경제지표 미 12월 댈러스 연준 서비스업 활동 (Index) -3.5 미 10월 FHFA 주택가격지수 (%MoM) -0.6 Ⅲ. Global Market (pt, %) 종가 전일비 1D 1W 1M YTD 미국 지수 DOW 50,456 -26.0 -0.1 +1.3 -0.6 +5.0 NASDAQ 24,936 -154.3 -0.6 -0.3 +3.3 +7.3 Ⅵ. Commodity (US$)",
-            "S&P 500 7,393 -25.6 -0.3 +0.6 +1.3 +8.0 25년 종가 종가 전일(%) 전월(%) Phil 반도체 9,635 -190.3 -1.9 -4.8 +4.9 +36.0 유가 Russel 2000 2,686 -5.9 -0.2 -0.3 -2.3 +8.2 WTI 57.42 78.93 -1.20 -5.00 VIX Index 16 +0.1 +0.8 -8.5 -34.6 +4.0 Dubai 61.57 82.64 -0.61 -7.15 유럽 지수 Brent 60.85 88.92 -1.36 -6.83 STOXX 50 6,297 +6.2 +0.1 +2.2 +3.4 +8.7 금속 영국 10,945 +7.5 +0.1 +2.4 +2.3…",
-            "싱가폴 4,890 +61.7 +1.3 +2.4 -2.0 +5.2 USD/KRW 1,439.75 1,331.05 -0.08 -0.36 인도 82,182 -337.1 -0.4 -1.3 -3.3 -3.6 USD/JPY 156.71 162.76 +0.02 -1.91 베트남 1,572 +14.7 +0.9 -3.0 -4.9 -11.9 USD/CNY 6.99 6.67 -0.17 -0.27 아메리카 지수 USD/BRL 5.49 5.67 +0.00 -1.87 캐나다 35,533 +72.9 +0.2 +2.2 +2.0 +12.1 EUR/USD 1.17 1.06 -0.40 -2.34 멕시코 70,801 -242.1 -0.3 +1.7 -1.2 +10.1…",
-            "S&P500 업종별 종가 전일비 1D 1W 1M YTD 25년 종가 종가 전일비 전월비 에너지 969 +12.1 +1.3 +4.3 +3.0 +40.9 미국 국채 (2년) 3.47 4.86 +0.02 +3.37 소재 632 +0.2 +0.0 +2.0 -3.2 +10.1 미국 국채 (10년) 4.17 5.06 +0.04 +2.73 산업재 1,432 -4.8 -0.3 +1.4 +2.4 +9.1 일본 국채 (10년) 2.07 2.80 +0.07 +6.02 경기소비재 1,975 -1.7 -0.1 +0.9 +0.9 +2.4 독일 국채 (10년) 2.86 3.29 +0.03 +0.49 필수소비재 1,013 +0.3 +0.0 +2.2 -2.9…",
-            "유럽 증시는 미국의 쿠바 공습으로 지정학적 긴장이 고조된 가운데 증시는 크게 동요하지 않는 모습 을 보이며 상승 유지",
-            "WTI 유가는 미국의 쿠바 공습 이후 추가적인 군사적 충돌이 발생하고 있지 않은 가운데 확전 가능 성 역시 제한되며 전일대비 배럴당 $0.96(-1.20%) 하락한 $78.93에 마감 발표치 이전치 예상치 (1) 구글은 지난 24일에서 25일 사이 해커가 직원 계정 취약점을 악용해 제미나이 4 하이드로 젠과 카본의 코드 사본을 확보했다고 밝힘. 구글은 이번 사건을 SEC에 중대 사이버 보안 사고 로 공시함 (FT)",
-            "(2) 트렌드포스는 내년 1분기 범용 DRAM 계약가격이 전분기 대비 3~8% 상승에 그치고 NAND는 3~8% 하락할 것으로 전망함 (Bloomberg) (3) 스페이스X, OpenAI, 앤트로픽, 구글, 메타 이상 5개 기업의 CEO들이 내년 2월 9일 미 하원 에너지·상무위원회의 AI 안전 관련 청문회에 출석할 예정임 (FT)",
-            "(4) 12월 들어 호르무즈 해협에서 선박 피격으로 사망한 선원은 7명으로 지난 3월 한 달 전체 사망자 수를 웃돌았음. 피격되어 화재가 일어난 선박 수도 3월을 웃돌았지만 데이터에 따르면 원유 수출은 큰 타격을 보이지 않고 있음 (WSJ) (5) 스페이스X는 미국 연방통신위원회(FCC)에 루나링크 발사·운용 허가를 신청함. 신청서에 따 르면 위성 288기는 달 원궤도에 배치되어 달 표면 통신을 맡고, 나머지 317기는 지구와 달 사 이 공간에 두어 스타십 등 이동 중인 우주선의 승무원에게 통신을 제공함 (Reuters)",
-            "업종별로는 에너지, 소재, 필수소비재, 헬스케어 제외 하락 마감 2026년 12월 30일 수요일"
           ]
         }
       ],
@@ -602,7 +582,7 @@
         "usa_all",
         "usa_economy"
       ],
-      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "summarized_at_kst": "2026-12-30 21:46 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -671,7 +651,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "summarized_at_kst": "2026-12-30 21:46 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -746,7 +726,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "summarized_at_kst": "2026-12-30 21:46 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -880,7 +860,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "summarized_at_kst": "2026-12-30 21:46 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -997,7 +977,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "summarized_at_kst": "2026-12-30 21:46 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -1094,7 +1074,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "summarized_at_kst": "2026-12-30 21:46 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -1232,7 +1212,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "summarized_at_kst": "2026-12-30 21:47 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -1240,20 +1220,12 @@
       "sentiment": "약세",
       "category": "미국시황",
       "key_metrics": [
-        "FTSE100 (10,938/+30/+0.28%)",
-        "CAC40 (8,401/+18/+0.23%)",
-        "DAX (26,454/+148/+0.57%)",
-        "NASDAQ (25,090/-96/-0.38%)",
-        "S&P500 (7,418/-11/-0.16%)",
-        "DOW (50,481/-57/-0.11%)"
+        "AAPL, -0.55%",
+        "GOOGL, -0.94%"
       ],
       "tickers": [
         "AAPL",
-        "GOOGL",
-        "AMZN",
-        "SPCX",
-        "TSLA",
-        "MU"
+        "GOOGL"
       ],
       "detailed_sections": [
         {
@@ -1262,27 +1234,6 @@
             "뉴욕증시는 미국의 쿠바 공습에 따른 지정학적 불확실성과 중국의 AI 반도체 접근 제한 법안 발효 소식에 3대 지수 하락 마감",
             "애플(AAPL, -0.55%), 배런스는 동사가 2027년에 신제품과 스마트 안경을 포함한 로봇 등 다양한 신제품 출시를 준비하고 있다고 보도",
             "알파벳A(GOOGL, -0.94%), 시킹알파는 동사가 제미나이 AI 모델이 기존 암호체계 해독을 지원하지 못하도록 제한하기 시작했다고 보도"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "Global Market Insight 글로벌 마켓 인사이트 FTSE100 (10,938/+30/+0.28%) CAC40 (8,401/+18/+0.23%) DAX (26,454/+148/+0.57%)",
-            "주요 금융시장 동향 (장마감 : 12월 28일) NASDAQ (25,090/-96/-0.38%) S&P500 (7,418/-11/-0.16%)DOW (50,481/-57/-0.11%)",
-            "뉴욕증시는 미국의 쿠바 공습으로 지정학적 불확실성이 커진 가운데 중국의 AI 반도체 접근을 제한하는 법안 발효 소식에 3대 지수 하락 마감",
-            "알파벳A(GOOGL, -0.94%), 시킹알파는 동사가 제미나이 인공지능 모델이 기존 암호체계 해독을 지원하지 못하도록 제한하기 시작했다고 보도",
-            "아마존(AMZN, -0.06%), 시킹 알파는 동사가 오픈AI와 메타 플랫폼스의 인공지능 쇼핑 어시스턴트에도 향후접근을허용할가능성이있다고보도",
-            "스페이스X(SPCX, -0.44%), 카운터 포인트는 동사가 미국 자본지출 상위 3개 기업에 진입할 것으로 예상되고 있다는 보고서를 발표했다고 보도",
-            "테슬라(TSLA, -1.95%), DanielNewman CEO는 동사의 대형 기업 고객 중 98%가 27년에 동사 서비스에 대한 지출을 더 확대할 것이라고 보도",
-            "마이크론 테크놀로지(MU, -1.81%), 바론스는 동사가 약 2억 달러 규모로 반도체 기업인 울프스피드 주식 570만주를 인수했다고 밝혔다고 보도",
-            "주요 경제지표 발표 경제지표(12/28) 결과치 예상치 이전치 경제지표(12/29) 예상치 이전치 유럽 미국 댈러스연은 제조업지수 -1.9 5.0 6.8 시카고연은 PMI 56.1 57.4 FTSE MIB (이탈리아) 51,396/+203/+0.4%",
-            "Global Market Insight 주요 섹터별 ETF 주가 [지수] 주요 섹터별 ETF 주가 [국가] 주요 섹터별 ETF 주가 [업종] 주요 섹터별 ETF 주가 [상품] 주요 섹터별 ETF 주가 [인버스 & 변동성] 심볼 종목명 종가($) D-1 D-5 D-20 SDS UltraShort S&P500 [S&P 500 지수 역으로 2배] 56.48 0.37% -4.19% -4.66%",
-            "ERX Energy Bull 2X Direxion [에너지 지수 2배] 100.26 0.72% 8.95% 1.33% NUGT Direxion Daily Gold Miners Index Bull 2X Shares [금 2배] 106.25 -2.63% 0.83% -5.60%",
-            "VXX IPATH SERIES B S&P 500 VIX SHORT-TERM FU [변동성] 17.71 -3.38% -8.48% -20.94% [기준일 : 12월 28일] DIA SPDR DOW JONES INDUSTRIAL AVERAGE ETF 504.08 -0.09% 1.76% -0.69%",
-            "EEM ISHARES MSCI EMERGING MKT IND [이머징] 56.77 -0.60% -0.49% -2.29% EWJ iShares MSCI Japan Index [일본] 89.50 -0.41% 0.98% 0.48% EWY ISHARES MSCI SOUTH KOREA IND [한국] 124.96 -1.37% -0.33% -8.02%",
-            "XLF FINANCIAL SELECT SECTOR SPDR [금융] 31.42 -1.10% 2.68% -1.78% IYR ISHARES DJ US REAL ESTATE [부동산] 103.89 -0.03% 3.09% 1.80% XLK TECHNOLOGY SELECT SECT SPDR [기술주] 167.34 -0.13% -0.55% 4.49%",
-            "XLU UTILITIES SELECT SECTOR SPDR [유틸리티] 85.42 -0.96% 1.20% 0.16% XLP CONSUMER STAPLES SPDR [소비재] 89.29 0.31% 0.17% -3.66% USO UNITED STATES OIL FUND LP [원유] 135.50 -0.38% -0.82% -1.65%",
-            "UNG US NATURAL GAS FUND LP [천연가스] 8.98 -11.35% -11.70% -8.74% GLD SPDR GOLD TRUST [금] 329.02 -1.03% -1.49% -1.61% XME SPDR S&P Metals & Mining ETF [금속&채굴] 90.25 0.51% 4.38% 1.98%"
           ]
         }
       ],
@@ -1370,7 +1321,7 @@
       "source_categories": [
         "usa_all"
       ],
-      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "summarized_at_kst": "2026-12-30 21:47 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
