@@ -1,9 +1,805 @@
 {
   "schema_rev": "r1_truefriend_pdf_v1",
-  "updated_at_kst": "2026-12-29 22:29 KST",
+  "updated_at_kst": "2026-12-30 12:44 KST",
   "source_url": "https://www.truefriend.com/main/bond/research/_static/TF03cc030300.jsp",
   "ai_enabled": true,
   "reports": [
+    {
+      "secure_id": "eqmlzlmlcgikmxggcgxegic",
+      "rpt_id": "179858980234962",
+      "write_date": "2026/12/30",
+      "write_time": "09:16",
+      "raw_time": "091642",
+      "broker": "신한투자증권",
+      "writer": "심지현",
+      "title": "[쇼피파이 (NAS:SHOP)] AI 에이전트 수혜주",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlmlcgikmxggcgxegic.pdf",
+      "official_summary_bullets": [
+        "AI 경유 주문 전년대비 3분기 3.3배, 연말 행사 6.6배 증가",
+        "신규 구매자 주문 비율은 다른 채널의 약 2배",
+        "AI 쇼핑 방식 변화에 대비하는 대형 브랜드 유입 지속"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:42 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "AI 경유 주문 전년대비 3분기 3.3배, 연말 행사 6.6배 증가",
+      "sentiment": "중립",
+      "category": "개별종목",
+      "key_metrics": [],
+      "tickers": [
+        "SHOP"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "AI 경유 주문 전년대비 3분기 3.3배, 연말 행사 6.6배 증가",
+            "신규 구매자 주문 비율은 다른 채널의 약 2배",
+            "AI 쇼핑 방식 변화에 대비하는 대형 브랜드 유입 지속"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlmxqqxxizggcgxegic",
+      "rpt_id": "179858967766352",
+      "write_date": "2026/12/30",
+      "write_time": "09:14",
+      "raw_time": "091437",
+      "broker": "신한투자증권",
+      "writer": "하헌호",
+      "title": "[템퍼스 AI (NAS:TEM)] 모더나 항암 백신 수혜 가시화",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlmxqqxxizggcgxegic.pdf",
+      "official_summary_bullets": [
+        "퍼스널리스 인수 완료, 모더나와 머크의 항암 백신 승인 가시화",
+        "유전체 분석 및 데이터 사업부의 견조한 성장세",
+        "적응증 확장과 추가 제품 출시 가능성, 호실적 지속 예상"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:42 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "퍼스널리스 인수 완료, 모더나와 머크의 항암 백신 승인 가시화",
+      "sentiment": "중립",
+      "category": "개별종목",
+      "key_metrics": [],
+      "tickers": [
+        "TEM"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "퍼스널리스 인수 완료, 모더나와 머크의 항암 백신 승인 가시화",
+            "유전체 분석 및 데이터 사업부의 견조한 성장세",
+            "적응증 확장과 추가 제품 출시 가능성, 호실적 지속 예상"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlmzmmmegeegcgxegic",
+      "rpt_id": "179858959991211",
+      "write_date": "2026/12/30",
+      "write_time": "09:13",
+      "raw_time": "091319",
+      "broker": "신한투자증권",
+      "writer": "함형도",
+      "title": "[블룸 에너지 (NYS:BE)] SpaceX와 4.3GW 계약, 4분기 수주잔고 발표 기대",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlmzmmmegeegcgxegic.pdf",
+      "official_summary_bullets": [
+        "3개월 내 설치 가능한 연료전지로 데이터센터 전력난 수혜",
+        "SpaceX와 4.3GW 공급 계약 진행 중",
+        "2026년 수주잔고 15GW 이상 추정, 생산 Capa 연말 2GW로 확대"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:42 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "3개월 내 설치 가능한 연료전지로 데이터센터 전력난 수혜",
+      "sentiment": "강세",
+      "category": "개별종목",
+      "key_metrics": [],
+      "tickers": [
+        "BE"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "3개월 내 설치 가능한 연료전지로 데이터센터 전력난 수혜",
+            "SpaceX와 4.3GW 공급 계약 진행 중",
+            "2026년 수주잔고 15GW 이상 추정, 생산 Capa 연말 2GW로 확대"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "SpaceX와 4.3GW 계약, 4분기 수주잔고 발표 기대"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlmzgkmkkkzgcgxegic",
+      "rpt_id": "179858952494445",
+      "write_date": "2026/12/30",
+      "write_time": "09:12",
+      "raw_time": "091204",
+      "broker": "신한투자증권",
+      "writer": "박광래",
+      "title": "[ATI (NYS:ATI)] 항공엔진에서 미사일, 발사체에서 모두 사용",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlmzgkmkkkzgcgxegic.pdf",
+      "official_summary_bullets": [
+        "보잉과 에어버스 증산, 미사일 생산 확대로 항공우주 및 방산 수요 증가",
+        "항공엔진, 항공기체, 미사일, 로켓의 고온 및 고압 환경에서 특수 소재 채택 확대",
+        "2029년까지 연평균 매출 10~12% 성장 목표 제시"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "보잉과 에어버스 증산, 미사일 생산 확대로 항공우주 및 방산 수요 증가",
+      "sentiment": "강세",
+      "category": "개별종목",
+      "key_metrics": [],
+      "tickers": [
+        "ATI"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "보잉과 에어버스 증산, 미사일 생산 확대로 항공우주 및 방산 수요 증가",
+            "항공엔진, 항공기체, 미사일, 로켓의 고온 및 고압 환경에서 특수 소재 채택 확대",
+            "2029년까지 연평균 매출 10~12% 성장 목표 제시"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlmkxkceeqggcgxegic",
+      "rpt_id": "179858946401172",
+      "write_date": "2026/12/30",
+      "write_time": "09:11",
+      "raw_time": "091104",
+      "broker": "신한투자증권",
+      "writer": "이주은",
+      "title": "[스페이스X (NAS:SPCX)] 스타십의 상용화와 Vera Rubin 본격 도입",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlmkxkceeqggcgxegic.pdf",
+      "official_summary_bullets": [
+        "513억달러 규모 GPU 임대 금융 리스 계약으로 AI 데이터센터 건설 확대",
+        "2027년 스타십과 스타링크 V3 서비스 개시 계획",
+        "D2D와 AI 위성 배치로 우주 사업 확대"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "513억달러 규모 GPU 임대 금융 리스 계약으로 AI 데이터센터 건설 확대",
+      "sentiment": "강세",
+      "category": "개별종목",
+      "key_metrics": [],
+      "tickers": [
+        "SPCX"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "513억달러 규모 GPU 임대 금융 리스 계약으로 AI 데이터센터 건설 확대",
+            "2027년 스타십과 스타링크 V3 서비스 개시 계획",
+            "D2D와 AI 위성 배치로 우주 사업 확대"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlmglmlizkegcgxegic",
+      "rpt_id": "179858928983541",
+      "write_date": "2026/12/30",
+      "write_time": "09:08",
+      "raw_time": "090809",
+      "broker": "신한투자증권",
+      "writer": "심지현",
+      "title": "[클라우드플레어 (NYS:NET)] 네트워크, 엣지 인프라, 보안, 이제는 CPU 계약 테마까지",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlmglmlizkegcgxegic.pdf",
+      "official_summary_bullets": [
+        "미국 비공개 대형 AI 기업과 7년 86억달러 계약 발표",
+        "CPU 인프라 계약 모멘텀으로 사업 영역 확대",
+        "양자내성암호 전환 가속에 따른 보안 수요 관심 증폭"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "미국 비공개 대형 AI 기업과 7년 86억달러 계약 발표",
+      "sentiment": "강세",
+      "category": "개별종목",
+      "key_metrics": [],
+      "tickers": [
+        "NET"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "미국 비공개 대형 AI 기업과 7년 86억달러 계약 발표",
+            "CPU 인프라 계약 모멘텀으로 사업 영역 확대",
+            "양자내성암호 전환 가속에 따른 보안 수요 관심 증폭"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "네트워크, 엣지 인프라, 보안, 이제는 CPU 계약 테마까지"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlmgceckeklgcgxegic",
+      "rpt_id": "179858920104148",
+      "write_date": "2026/12/30",
+      "write_time": "09:06",
+      "raw_time": "090641",
+      "broker": "신한투자증권",
+      "writer": "심지현",
+      "title": "[크라우드스트라이크 홀딩스 (NAS:CRWD)] 빈번해지는 보안 위험, 사이버보안 AI 동행이 가속될 필요",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlmgceckeklgcgxegic.pdf",
+      "official_summary_bullets": [
+        "AI와 에이전트를 활용한 침해 빈도 증가로 사이버보안 전반 강한 수요 지속",
+        "지스케일러 인수 결정, 네트워크 보안 대응 확대",
+        "플랫폼화 전략을 통한 엔드포인트 및 네트워크 보안 통합"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "AI와 에이전트를 활용한 침해 빈도 증가로 사이버보안 전반 강한 수요 지속",
+      "sentiment": "강세",
+      "category": "개별종목",
+      "key_metrics": [],
+      "tickers": [
+        "CRWD"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "AI와 에이전트를 활용한 침해 빈도 증가로 사이버보안 전반 강한 수요 지속",
+            "지스케일러 인수 결정, 네트워크 보안 대응 확대",
+            "플랫폼화 전략을 통한 엔드포인트 및 네트워크 보안 통합"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "빈번해지는 보안 위험, 사이버보안 AI 동행이 가속될 필요"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlmeigikimigcgxegic",
+      "rpt_id": "179858913234393",
+      "write_date": "2026/12/30",
+      "write_time": "09:05",
+      "raw_time": "090532",
+      "broker": "신한투자증권",
+      "writer": "심지현",
+      "title": "[앤트로픽 (NAS:ANT)] 상장 후 빠르게 밸류 회복, 할인 경쟁에도 불구하고 안정적인 성장",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlmeigikimigcgxegic.pdf",
+      "official_summary_bullets": [
+        "상장 이후 높은 수요로 락업 개시에도 주가 방어",
+        "주요 모델 할인 경쟁으로 4분기 전분기대비 성장률 다소 둔화 가능",
+        "고객 확장 속도와 컴퓨트 및 인프라 확장을 통한 성장 지속"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "상장 이후 높은 수요로 락업 개시에도 주가 방어",
+      "sentiment": "중립",
+      "category": "개별종목",
+      "key_metrics": [],
+      "tickers": [
+        "ANT"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "상장 이후 높은 수요로 락업 개시에도 주가 방어",
+            "주요 모델 할인 경쟁으로 4분기 전분기대비 성장률 다소 둔화 가능",
+            "고객 확장 속도와 컴퓨트 및 인프라 확장을 통한 성장 지속"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "상장 후 빠르게 밸류 회복, 할인 경쟁에도 불구하고 안정적인 성장"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlmccizxxicgcgxegic",
+      "rpt_id": "179858900356630",
+      "write_date": "2026/12/30",
+      "write_time": "09:03",
+      "raw_time": "090323",
+      "broker": "신한투자증권",
+      "writer": "함형도",
+      "title": "[브로드컴 (NAS:AVGO)] 미중 반도체 분쟁에서 자유로움",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlmccizxxicgcgxegic.pdf",
+      "official_summary_bullets": [
+        "ASIC 주요 고객사 6개사 확보, AI 반도체 부문 FY27 1,250억달러 매출 전망",
+        "AI 매출의 30~40%를 차지하는 네트워킹 부문 수요 확대",
+        "FY27 주주환원 340억달러로 전년 대비 50% 증가 전망"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "ASIC 주요 고객사 6개사 확보, AI 반도체 부문 FY27 1,250억달러 매출 전망",
+      "sentiment": "강세",
+      "category": "개별종목",
+      "key_metrics": [
+        "달러 매출 전망 AI 매출의 30~40%",
+        "달러로 전년 대비 50%"
+      ],
+      "tickers": [
+        "AVGO"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "ASIC 주요 고객사 6개사 확보, AI 반도체 부문 FY27 1,250억달러 매출 전망",
+            "AI 매출의 30~40%를 차지하는 네트워킹 부문 수요 확대",
+            "FY27 주주환원 340억달러로 전년 대비 50% 증가 전망"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzllxgxilkiigcgxegic",
+      "rpt_id": "179858862638433",
+      "write_date": "2026/12/30",
+      "write_time": "08:57",
+      "raw_time": "085706",
+      "broker": "신한투자증권",
+      "writer": "함형도",
+      "title": "[AMD (NAS:AMD)] AI 시장이 성장하려면 AMD가 필요하다",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzllxgxilkiigcgxegic.pdf",
+      "official_summary_bullets": [
+        "에이전트 AI에서 CPU:GPU 비중이 기존 1:8에서 1:1로 확대, CPU 시장 규모 상향 예상",
+        "앤트로픽, 오픈AI, 메타 등 주요 AI 모델 업체와 GW급 계약 체결",
+        "데이터센터 매출 비중 2025년 48%에서 2028년 85%로 확대 전망"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "에이전트 AI에서 CPU:GPU 비중이 기존 1:8에서 1:1로 확대, CPU 시장 규모 상향 예상",
+      "sentiment": "강세",
+      "category": "개별종목",
+      "key_metrics": [],
+      "tickers": [
+        "AMD"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "에이전트 AI에서 CPU:GPU 비중이 기존 1:8에서 1:1로 확대, CPU 시장 규모 상향 예상",
+            "앤트로픽, 오픈AI, 메타 등 주요 AI 모델 업체와 GW급 계약 체결",
+            "데이터센터 매출 비중 2025년 48%에서 2028년 85%로 확대 전망"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlxezimmilxgcgxegic",
+      "rpt_id": "179858615399386",
+      "write_date": "2026/12/30",
+      "write_time": "08:15",
+      "raw_time": "081553",
+      "broker": "한화증권",
+      "writer": "신승윤",
+      "title": "[해외전략] 쿠바는 지나가고 남은건 수출통제법",
+      "page_count": 6,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlxezimmilxgcgxegic.pdf",
+      "official_summary_bullets": [
+        "쿠바 공습은 원유 생산 비중이 미미하고 카리브해 항로도 열려 있어 유가와 지수 방향에 미치는 영향 제한적",
+        "반도체 수출통제법이 지속될 변수, 중국은 희토류 전면 금수보다 농산물 구매 중단과 기업 제재로 대응할 가능성 높음",
+        "유동성은 기대가 앞선 상태, 물가 둔화와 재무부 현금 소진이 겹치는 2분기가 증시에 가장 우호적인 시기"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:43 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "쿠바 공습은 원유 생산 비중이 미미하고 카리브해 항로도 열려 있어 유가와 지수 방향에 미치는 영향 제한적",
+      "sentiment": "약세",
+      "category": "미국시황",
+      "key_metrics": [
+        "WTI는 소폭 상승 후 -1.3%",
+        "국채 매입은 월 100억 달러로 총자산의 0.15%",
+        "금리는 4.85%"
+      ],
+      "tickers": [],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "쿠바 공습은 원유 생산 비중이 미미하고 카리브해 항로도 열려 있어 유가와 지수 방향에 미치는 영향 제한적",
+            "반도체 수출통제법이 지속될 변수, 중국은 희토류 전면 금수보다 농산물 구매 중단과 기업 제재로 대응할 가능성 높음",
+            "유동성은 기대가 앞선 상태, 물가 둔화와 재무부 현금 소진이 겹치는 2분기가 증시에 가장 우호적인 시기"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "해외전략/자산배분 신승윤 seungyun.shin@hanwha.com",
+            "쿠바 공습은 지수의 방향을 바꿀 사건이 아닙니다. 쿠바의 원유 생산 비중이 미미하고 카리브해 항로도 막히지 않아 유가가 급등할 가능성은 낮습니다. 오래 남을 변수는 반 도체 수출통제법입니다. 우리는 중국의 대응이 희토류 전면 금수로 나아갈 가능성을 낮게 평가합니다. 중국은 내수 부진 국면에서 수출까지 위협할 유인이 작고, 희토류 전면 금수보다 농산물 구매 중단, 기업 제재로 대응할 공산이 큽니다. 정치국 회의에 서 제시한 내수 중심 정책 기조도 이를 지지합니다. 유동성은 아직 기대가 앞서 있지 만, 물가 둔화에 따른 긴축 우려 완화와 재무부 현금 소진이 겹치는 2분기에 실질적 개선이 나타날 전망입니다. 부채한도 협상 타결 이후의…",
+            "쿠바 공습, 유가 영향은 제한적 미국이 현지시간 12월 28일 쿠바 아바나의 군사시설과 조선소를 공습했다. S&P500은 장중 0.7% 밀렸다가 0.16% 하락으로 마감했고, WTI는 소폭 상승 후 -1.3% 내린 79.89달러로 마감했다. 쿠바가 글로벌 원유 수급에서 차지하는 비중은 미미하다. 쿠바 의 원유 생산은 일평균 2만 배럴로 호르무즈 해협 통과 물량(하루 2,070만 배럴)의 0.1% 수준이다. 올해 유가를 113달러까지 끌어올린 것도 쿠바가 아니라 호르무즈였 다.",
+            "카리브해 항로가 봉쇄될 가능성도 낮다. 미국은 연초부터 쿠바행 유조선을 막아왔지 만, 이는 쿠바만 겨냥한 연료 봉쇄이지 카리브해 항로의 봉쇄가 아니다. 공습 이후에 도 플로리다 해협의 상선 운항은 대체로 정상이고, 쿠바 대통령도 확전을 막겠다고 밝 혔다. 호르무즈 해협 대비 길목이 넓어 우회 운송도 가능하다. 쿠바발 유가 급등 가능 성은 낮으며, 이번 공습은 지수의 방향을 바꿀 변수가 아니다. 트럼프 대통령이 추가 공습을 시사한 만큼 멕시코만 항로에 실제 차질이 생기는지는 확인해야 한다.",
+            "반도체 수출통제법의 충격은 중국의 대응이 정한다 지속될 변수는 반도체 수출통제법(수출통제 현대화법)이다. 하원 331대 0, 상원 만장 일치로 통과한 만큼 법안 자체를 되돌리기는 어렵다. 트럼프 대통령이 서명 및 거부권 행사도 하지 않겠다고 밝히면서 법안은 1월 1일 발효될 것으로 예상된다. 첨단 AI 칩 의 대중 수출을 금지하고, 칩 원격접속 규칙은 60일 내 제정하도록 했다. 동맹국이 150일 안에 장비 통제를 하지 않으면 미국이 직접 규제할 수 있으나, 한 차례 90일 연장이 가능하다.",
+            "시장은 이미 피해 업종을 가려냈다. 법안이 의회를 통과한 뒤 28일까지 중국 매출 비 중이 23~35%인 장비 4사는 평균 5.6% 하락한 반면 하이퍼스케일러 4사는 2.8% 상 승했다. 남은 변수는 중국의 희토류 대응이나, 우리는 전면 금수 가능성이 낮다고 평 가한다. (뒤에 계속)",
+            "해외전략 | 쿠바는 지나가고 남은건 수출통제법 [한화리서치]",
+            "법안 통과 3일 뒤인 24일 중국은 7월 10일까지의 무역 휴전 연장을 확인했고, 11월 대미 희 토류 자석 수출은 2025년 1월 이후 최대치를 기록했다. 중국의 11월 수출(+30.2%YoY)과 달리 소매판매 증가율(+0.5%YoY)과 1~11월 고정투자(-8.9%YoY)가 부진한 만큼, 내수 부 진 국면에서 수출까지 위험에 노출시킬 유인은 작다. 정치국 회의에서 강조한 내수 중심의 정책 기조 역시 이를 지지한다. 희토류 수출의 전면 금수는 중국 수출 및 내수 위축과 글로벌 탈중국을 앞당기는 선택지이며, 중국의 대응은 농산물 구매 중단 및 기업 제재로 좁혀질 가 능성이 더 높다고 판단한다.",
+            "지정학과 규제를 걷어내면 남는 문제는 유동성이다. 12월 반등은 실제 유동성 공급보다 기대 가 만들었다. 연준이 재개한 단기국채 매입은 월 100억 달러로 총자산의 0.15%에 불과하다. 순유동성과 S&P500의 6개월 변화율 상관계수도 2021~22년 0.91에서 2023년 이후 -0.21 로 낮아졌다. 실제 유동성이 아니라 유동성이 늘어날 가능성에 무게를 둔 것으로 판단한다.",
+            "시장은 물가 둔화를 보면서도 긴축을 믿고 있다. 5년 기대인플레이션은 9월 말 2.36%에서 2.17%로 완화됐지만, 2년물 금리는 4.85%로 연준 점도표를 따라 계산한 2년 평균 정책금리 4.42%보다 0.43%p 높다. 간극은 2분기에 좁혀질 전망이다. 연초 급등한 유가의 기저효과로 전년비 증가율은 마이너스(-)가 예상되며, 연율화 물가도 빠르게 둔화되고 있다. 금리를 동결 해도 실질 정책금리가 오르므로 연준이 금리를 더 올릴 이유는 줄어든다.",
+            "실제 유동성은 연준이 아니라 재무부에서 나온다. 2~3월 부채한도 도달로 재무부의 국채 순 발행이 제한되면 재무부는 TGA 잔고(12월 23일 기준 8,725억 달러)를 소진해 지출을 충당 하게 된다. 과거 세 차례의 평균 속도를 적용하면 재무부 현금은 1월 말부터 6월 말까지 약 3,300억 달러 줄어들어 민간 현금 완충 여력이 발생한다. 협상이 타결되면 재무부가 국채를 대량 발행해 현금을 다시 채우므로 부담으로 바뀔 수 있다. 유동성과 수급 여건이 우호적으 로 맞물리는 구간은 2분기로 판단한다.",
+            "[그림1] 카리브해 합산 비중도 0.1%에 불과 [그림2] 쿠바: 전 세계 석유 생산의 0.03%",
+            "자료: EIA, 한화투자증권 리서치센터 자료: EIA, 한화투자증권 리서치센터",
+            "쿠바 카리브해 섬나라 남미 북부 포함 콜롬비아까지 포함 (%) (%) 쿠바 수급/글로벌",
+            "[그림3] 기대 인플레이션 수준 대비 매파적인 연준 위원 발언 강도",
+            "자료: Factset, Bloomberg, 한화투자증권 리서치센터"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlzlkkzceixgcgxegic",
+      "rpt_id": "179858584450136",
+      "write_date": "2026/12/30",
+      "write_time": "08:10",
+      "raw_time": "081044",
+      "broker": "DB증권",
+      "writer": "김수한",
+      "title": "DB Morning Express",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlzlkkzceixgcgxegic.pdf",
+      "official_summary_bullets": [
+        "미국 증시는 미국의 반도체 수출 통제에 따른 중국 기업들의 서버 구매 계획 축소와 미 하원의 AI 주요 기업 CEO 청문회 개최 소식에 하락 마감",
+        "유럽 증시는 미국의 쿠바 공습으로 지정학적 긴장이 고조됐으나 크게 동요하지 않으며 상승 유지",
+        "WTI 유가는 쿠바 공습 이후 추가 군사 충돌이 없고 확전 가능성도 제한되며 전일대비 배럴당 $0.96(-1.20%) 하락한 $78.93에 마감"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "미국 증시는 미국의 반도체 수출 통제에 따른 중국 기업들의 서버 구매 계획 축소와 미 하원의 AI 주요 기업 CEO 청문회 개최 소식에 하락 마감",
+      "sentiment": "약세",
+      "category": "미국시황",
+      "key_metrics": [],
+      "tickers": [],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "미국 증시는 미국의 반도체 수출 통제에 따른 중국 기업들의 서버 구매 계획 축소와 미 하원의 AI 주요 기업 CEO 청문회 개최 소식에 하락 마감",
+            "유럽 증시는 미국의 쿠바 공습으로 지정학적 긴장이 고조됐으나 크게 동요하지 않으며 상승 유지",
+            "WTI 유가는 쿠바 공습 이후 추가 군사 충돌이 없고 확전 가능성도 제한되며 전일대비 배럴당 $0.96(-1.20%) 하락한 $78.93에 마감"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "Ⅱ. 주요 경제지표 미 12월 댈러스 연준 서비스업 활동 (Index) -3.5 미 10월 FHFA 주택가격지수 (%MoM) -0.6 Ⅲ. Global Market (pt, %) 종가 전일비 1D 1W 1M YTD 미국 지수 DOW 50,456 -26.0 -0.1 +1.3 -0.6 +5.0 NASDAQ 24,936 -154.3 -0.6 -0.3 +3.3 +7.3 Ⅵ. Commodity (US$)",
+            "S&P 500 7,393 -25.6 -0.3 +0.6 +1.3 +8.0 25년 종가 종가 전일(%) 전월(%) Phil 반도체 9,635 -190.3 -1.9 -4.8 +4.9 +36.0 유가 Russel 2000 2,686 -5.9 -0.2 -0.3 -2.3 +8.2 WTI 57.42 78.93 -1.20 -5.00 VIX Index 16 +0.1 +0.8 -8.5 -34.6 +4.0 Dubai 61.57 82.64 -0.61 -7.15 유럽 지수 Brent 60.85 88.92 -1.36 -6.83 STOXX 50 6,297 +6.2 +0.1 +2.2 +3.4 +8.7 금속 영국 10,945 +7.5 +0.1 +2.4 +2.3…",
+            "싱가폴 4,890 +61.7 +1.3 +2.4 -2.0 +5.2 USD/KRW 1,439.75 1,331.05 -0.08 -0.36 인도 82,182 -337.1 -0.4 -1.3 -3.3 -3.6 USD/JPY 156.71 162.76 +0.02 -1.91 베트남 1,572 +14.7 +0.9 -3.0 -4.9 -11.9 USD/CNY 6.99 6.67 -0.17 -0.27 아메리카 지수 USD/BRL 5.49 5.67 +0.00 -1.87 캐나다 35,533 +72.9 +0.2 +2.2 +2.0 +12.1 EUR/USD 1.17 1.06 -0.40 -2.34 멕시코 70,801 -242.1 -0.3 +1.7 -1.2 +10.1…",
+            "S&P500 업종별 종가 전일비 1D 1W 1M YTD 25년 종가 종가 전일비 전월비 에너지 969 +12.1 +1.3 +4.3 +3.0 +40.9 미국 국채 (2년) 3.47 4.86 +0.02 +3.37 소재 632 +0.2 +0.0 +2.0 -3.2 +10.1 미국 국채 (10년) 4.17 5.06 +0.04 +2.73 산업재 1,432 -4.8 -0.3 +1.4 +2.4 +9.1 일본 국채 (10년) 2.07 2.80 +0.07 +6.02 경기소비재 1,975 -1.7 -0.1 +0.9 +0.9 +2.4 독일 국채 (10년) 2.86 3.29 +0.03 +0.49 필수소비재 1,013 +0.3 +0.0 +2.2 -2.9…",
+            "유럽 증시는 미국의 쿠바 공습으로 지정학적 긴장이 고조된 가운데 증시는 크게 동요하지 않는 모습 을 보이며 상승 유지",
+            "WTI 유가는 미국의 쿠바 공습 이후 추가적인 군사적 충돌이 발생하고 있지 않은 가운데 확전 가능 성 역시 제한되며 전일대비 배럴당 $0.96(-1.20%) 하락한 $78.93에 마감 발표치 이전치 예상치 (1) 구글은 지난 24일에서 25일 사이 해커가 직원 계정 취약점을 악용해 제미나이 4 하이드로 젠과 카본의 코드 사본을 확보했다고 밝힘. 구글은 이번 사건을 SEC에 중대 사이버 보안 사고 로 공시함 (FT)",
+            "(2) 트렌드포스는 내년 1분기 범용 DRAM 계약가격이 전분기 대비 3~8% 상승에 그치고 NAND는 3~8% 하락할 것으로 전망함 (Bloomberg) (3) 스페이스X, OpenAI, 앤트로픽, 구글, 메타 이상 5개 기업의 CEO들이 내년 2월 9일 미 하원 에너지·상무위원회의 AI 안전 관련 청문회에 출석할 예정임 (FT)",
+            "(4) 12월 들어 호르무즈 해협에서 선박 피격으로 사망한 선원은 7명으로 지난 3월 한 달 전체 사망자 수를 웃돌았음. 피격되어 화재가 일어난 선박 수도 3월을 웃돌았지만 데이터에 따르면 원유 수출은 큰 타격을 보이지 않고 있음 (WSJ) (5) 스페이스X는 미국 연방통신위원회(FCC)에 루나링크 발사·운용 허가를 신청함. 신청서에 따 르면 위성 288기는 달 원궤도에 배치되어 달 표면 통신을 맡고, 나머지 317기는 지구와 달 사 이 공간에 두어 스타십 등 이동 중인 우주선의 승무원에게 통신을 제공함 (Reuters)",
+            "업종별로는 에너지, 소재, 필수소비재, 헬스케어 제외 하락 마감 2026년 12월 30일 수요일"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlzkigezmmmgcgxegic",
+      "rpt_id": "179858543215999",
+      "write_date": "2026/12/30",
+      "write_time": "08:03",
+      "raw_time": "080352",
+      "broker": "신한투자증권",
+      "writer": "하건형, 문서현",
+      "title": "경제분석; 유가 하락, 긴축을 연장할까?",
+      "page_count": 8,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlzkigezmmmgcgxegic.pdf",
+      "official_summary_bullets": [
+        "당사는 연준이 2027년 정책금리를 1회 인상 후 동결 전망, 시장·점도표의 2~3회 인상과 차별화, 정책금리 상단 4.50%",
+        "유가 하락에 따른 절감액은 가계 소비지출의 0.14%에 그치고 실질임금 감소·고용 둔화로 소비 진작 효과 미약",
+        "핵심물가 상승폭 확대분의 73%가 숙박·여가·비영리기관에 집중, 2027년 1월 물가부터 정상화 여부 확인 전망"
+      ],
+      "source_categories": [
+        "usa_all",
+        "usa_economy"
+      ],
+      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "당사는 연준이 2027년 정책금리를 1회 인상 후 동결 전망, 시장·점도표의 2~3회 인상과 차별화, 정책금리 상단 4.50%",
+      "sentiment": "혼조",
+      "category": "매크로·경제",
+      "key_metrics": [
+        "금리 상단 4.50%",
+        "유가 하락에 따른 절감액은 가계 소비지출의 0.14%",
+        "금리 중간값은 4.1%",
+        "달러선으로 20%",
+        "달러대로 20%",
+        "달러로 2025년 평균을 30%"
+      ],
+      "tickers": [],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "당사는 연준이 2027년 정책금리를 1회 인상 후 동결 전망, 시장·점도표의 2~3회 인상과 차별화, 정책금리 상단 4.50%",
+            "유가 하락에 따른 절감액은 가계 소비지출의 0.14%에 그치고 실질임금 감소·고용 둔화로 소비 진작 효과 미약",
+            "핵심물가 상승폭 확대분의 73%가 숙박·여가·비영리기관에 집중, 2027년 1월 물가부터 정상화 여부 확인 전망"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "2027년 시장 컨센서스(2~3회)와 달리 연준 1회 인상 전망 당사는 연준이 2027년 기준금리를 한 차례 올린 뒤 동결을 전망한다. 정책금리 상단은 4.50%다. 시장은 내년 초 두 차례 인상을 반영하고 있고 점도표 역시 2~3회 인상에 몰려 있다. 1회 인상을 제시한 연준 위원은 없다. 첫 번째 인상은 현재 물가로 설명된다. 11월 핵심 PCE 물가 상승률은 유가 급락에도 전년대비 상승폭이 확대됐다. 두 번째 인상은 다르다. 서비스 물가의 상승세가 이어지고 연준 예상보다 높은 물가가 확인돼야 정당화된다. 연초 기저효과와 2분기 이후의 비용 완화를 감안하면 해당 가능성은 높지 않다고 판단된다.",
+            "유가 하락에도 소비 진작에 따른 물가 상승 효과 미약 주유비를 아낀 가계가 기타 재화 및 서비스 소비를 늘리면 핵심물가가 재차 오 를 수 있다. 다만 절감액이 작다. 11월 에너지 가격 하락에 따른 절감액은 가계 소비지출의 0.14%로 추산된다. 이 가운데 다른 소비로 이어질 몫은 0.1% 내외 로 계산된다. 소득의 뒷받침 역시 약하다. 1인당 실질임금은 1년 전보다 0.2% 줄 었다. 월간으로 환산한 ADP 민간고용 증가폭도 10월말 10만명 내외에서 12월 초 2만명으로 내려왔다. 유가 하락은 기존 소비를 유지하는 데 쓰일 전망이다.",
+            "세 항목에 집중된 물가 가속화. 내년 초부터 정상화 기대 최근 핵심물가 상승폭 확대분의 73%는 숙박과 여가, 비영리기관에서 비롯됐다. 핵심 소비지출의 9%에 불과한 항목이다. 숙박과 여가는 가격이 상승하는 구간 실질소비가 줄어 수요가 강했다고 보기 어렵다. 세 가지 부문이 안정을 가정 시, 나머지 품목이 월평균 0.23%p 상승폭을 하회할 경우 연준 예상보다 물가 경로 가 하향된다. 2027년 1월 물가 지표부터 해당 여부를 가늠할 수 있을 전망이다.",
+            "2027년 정책금리 전망: 연준 점도표 분포와 당사 전망",
+            "자료: FRB, 신한투자증권 Economist 하건형 ☎ (02) 3772-1946  keonhyeong.ha@shinhan.com",
+            "2회 인하 동결 1회 인상 (당사 전망) 2회 인상 3회 인상 (명)",
+            "유가 하락, 긴축을 연장할까? 유가 하락에도 지속되는 연준의 금리 인상 경계 연준은 12월 FOMC에서 정책금리를 4.00~4.25%로 25bp 올렸다. 금융시장은 인상이 끝나지 않았다고 본다. 내년 초 두 차례 추가 인상을 반영하고 있다. 점 도표 역시 같은 방향이다. 18명 중 9명이 내년 2회, 8명이 3회 인상을 예상했다.",
+            "1회를 제시한 위원은 없다. 2027년 말 금리 중간값은 4.1%에서 4.6%로 높아졌 다. 근거는 두 가지다. 3.4%로 높아진 핵심 PCE 물가, 그리고 3분기 전기대비연 율 4%를 넘은 경제성장률이다. 국제유가는 정점에서 내려왔다. WTI 가격은 10월 배럴당 100달러 초반에서 12 월말 80달러선으로 20% 넘게 하락했다. 미국 휘발유 소매가격 역시 10월 갤런 당 4.3달러대에서 12월 3.3달러대로 20% 넘게 빠졌다. 다만 생산자물가에 영향 을 미치는 경유는 갤런당 4.79달러로 2025년 평균을 30% 상회해 기업이 연초 가격 인상에 나설 유인은 남아있다.",
+            "유가 하락이 연준에 호재만은 아니다. 11월 PCE 물가 상승률은 3.8%로 낮아졌 지만 핵심 PCE는 3.4%로 오히려 높아졌다. 주유비를 아낀 가계가 외식과 여행 을 늘리면 서비스 물가가 다시 오른다. 헤드라인 물가는 내려가는데 연준은 금리 를 더 올려야 하는 역설이다. 유가 하락이 긴축을 연장하는 경로다.",
+            "이 경로가 현실화될지 점검한다. 결론부터 말하면 첫 번째 인상의 명분은 분명하 지만 두 번째 인상의 근거는 약하다. 소비를 자극할 절감액이 작고 고용시장은 식었다. 핵심물가의 최근 가속도 숙박과 여가, 비영리기관에 몰려 있다. 연준의 추가 인상은 한 차례에 그칠 전망이다. 구매력과 소비, 고용, 서비스 물가를 차례 로 살펴본다.",
+            "WTI와 휘발유 가격 PCE와 근원 PCE 물가 상승률",
+            "유가 하락에도 연준과 시장은 2~3회 인상 시사 WTI 휘발유 (2015.1=100) PCE 핵심 PCE (% YoY) 유가 절감 효과 작고 고용 과열 진정되며 연준 긴축 연장 제한될 전망",
+            "2014년보다 약한 가계 구매력 수요가 양호한 구간에서 유가가 급락한 대표 사례는 2014년 하반기다. 셰일오일 증산에 OPEC의 감산 유보가 겹치며 WTI는 6월 고점 이후 6개월 만에 44% 하 락했다. 올해는 5월 고점 이후 같은 기간 12% 내리는 데 그쳤다. 10월에 전고점 수준으로 되돌아간 탓이다. 휘발유 가격 하락폭도 당시 31%, 올해 15%로 절반 에 못 미친다. 공급발 하락이라는 점은 같지만 폭과 속도가 모두 약하다.",
+            "가계가 체감하는 차이는 더 크다. 2014년 12월 휘발유 가격은 1년 전보다 22.4% 낮았다. 올해 11월은 25.3% 높다. 에너지 상품 지출액도 당시 18.3% 줄었지만 지금은 22.1% 늘었다. 휘발유가 12월 가격에 머물러도 전년 대비 하락은 내년 3 월에야 나타난다. 최근의 급락은 부담이 줄어드는 과정의 시작일 뿐이다.",
+            "소득의 뒷받침이 다르다. 민간 명목임금 총액 증가율은 2014년 12월 6.5%, 올해 11월 4.2%로 2.3%p 차이다. 물가를 빼면 5.8%와 0.4%로 벌어진다. PCE 물가 상승률이 0.7%에서 3.8%로 높아진 결과다. 1인당 실질임금은 당시 3.2% 늘었고 지금은 0.2% 줄었다. 실질가처분소득 증가율도 5.4%에서 1.7%로 낮다. 1인당 임금은 물가 상승을 따라가지 못하고 있다.",
+            "일자리도 소득을 늘리기 어렵다. 민간고용 증가폭은 월평균 25.0만명에서 5.6만 명으로 줄었다. 당시 실업률은 5.6%로 고용이 더 늘어날 여지가 있었다. 지금은 4.0%다. 신규 취업으로 가계소득이 늘어날 공간이 좁다. 완충장치도 얇다. 가계 저축률은 6.0%에서 4.2%로 낮아졌다. 아낀 주유비를 미뤄둔 필수 지출이나 저 축에 돌릴 유인이 크다. 유가 고점에서 에너지 상품이 가계 소비지출에서 차지한 비중은 3.5%에서 2.4%로 줄었다. 가격이 같은 폭으로 내려도 아끼는 금액이 당 시의 3분의 2 수준이다."
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlklqcxziqmgcgxegic",
+      "rpt_id": "179858487065379",
+      "write_date": "2026/12/30",
+      "write_time": "07:54",
+      "raw_time": "075430",
+      "broker": "키움증권",
+      "writer": "리테일파생팀",
+      "title": "Global Market Insight",
+      "page_count": 2,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlklqcxziqmgcgxegic.pdf",
+      "official_summary_bullets": [
+        "뉴욕증시는 AI 산업 불확실성과 미국 국채금리 상승, 쿠바 공습發 지정학적 긴장에 투심이 위축되며 하락 마감",
+        "알파벳A(GOOGL, -1.59%), 바론스는 동사가 글로벌 검색엔진과 AI 플랫폼, 클라우드 등을 보유해 기술 복합기업에 가장 가깝다고 보도",
+        "마이크로소프트(MSFT, +0.42%), 시킹알파는 동사의 사티아 나델라 CEO가 AI 위험 관리를 위해 국가 간 협력이 필요하다고 강조했다고 보도"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "뉴욕증시는 AI 산업 불확실성과 미국 국채금리 상승, 쿠바 공습發 지정학적 긴장에 투심이 위축되며 하락 마감",
+      "sentiment": "약세",
+      "category": "미국시황",
+      "key_metrics": [
+        "FTSE100 (10,945/+7/+0.07%)",
+        "CAC40 (8,396/-5/-0.06%)",
+        "DAX (26,493/+39/+0.15%)",
+        "NASDAQ (24,936/-154/-0.62%)",
+        "S&P500 (7,393/-25/-0.34%)",
+        "DOW (50,455/-25/-0.05%)"
+      ],
+      "tickers": [
+        "GOOGL",
+        "MSFT",
+        "TSLA",
+        "ANT",
+        "DIS"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "뉴욕증시는 AI 산업 불확실성과 미국 국채금리 상승, 쿠바 공습發 지정학적 긴장에 투심이 위축되며 하락 마감",
+            "알파벳A(GOOGL, -1.59%), 바론스는 동사가 글로벌 검색엔진과 AI 플랫폼, 클라우드 등을 보유해 기술 복합기업에 가장 가깝다고 보도",
+            "마이크로소프트(MSFT, +0.42%), 시킹알파는 동사의 사티아 나델라 CEO가 AI 위험 관리를 위해 국가 간 협력이 필요하다고 강조했다고 보도"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "Global Market Insight 글로벌 마켓 인사이트 FTSE100 (10,945/+7/+0.07%) CAC40 (8,396/-5/-0.06%) DAX (26,493/+39/+0.15%)",
+            "주요 금융시장 동향 (장마감 : 12월 29일) NASDAQ (24,936/-154/-0.62%) S&P500 (7,393/-25/-0.34%)DOW (50,455/-25/-0.05%)",
+            "뉴욕증시는 AI 산업을 둘러싼 불확실성이 커진 가운데 미국 국채금리 상승과 쿠바 공습으로 인한 지정학적 긴장이 투심을 위축시키며 하락 마감",
+            "알파벳A(GOOGL, -1.59%), 바론스는 동사에 대해 글로벌 검색엔진과 AI 플랫폼 및 클라우드 등을 보유해 기술 복합기업에 가장 가깝다고 보도",
+            "테슬라(TSLA, -0.41%), 바이낸스는 미국 법원이 동사의 18년 상장폐지 추진 발언과 관련해 조성된 투자자 보상기금의 청산을 명령했다고 보도",
+            "앤트로픽(ANT, -0.02%), 벤징가는 동사가 서비스 악용을 테스트 하는 과정에서 과한 정보를 수집했다는 주장에 사과하는 글을 게재했다고 보도",
+            "월트디즈니(DIS, +1.79%), 배런스는 동사가 핵심 흥행작인 어벤져스: 둠스데이의 흥행에 힘입어 26년 글로벌 박스오피스 1위에 올랐다고 보도",
+            "코인베이스(COIN, %), 배런스는 동사 해킹 사건으로 가상화폐 거래소 보안 우려가 재점화 됐다며 동사 CEO는 해당 취약점을 해결했다고 보도",
+            "주요 경제지표 발표 경제지표(12/29) 결과치 예상치 이전치 경제지표(12/30) 예상치 이전치 유럽 미국 EIA 원유재고(전주비,배럴) 0.5M 0.8M 신규실업수당청구건수(전주비) 188K 181K FOMC 의사록 - - FTSE MIB (이탈리아)",
+            "Global Market Insight 주요 섹터별 ETF 주가 [지수] 주요 섹터별 ETF 주가 [국가] 주요 섹터별 ETF 주가 [업종] 주요 섹터별 ETF 주가 [상품] 주요 섹터별 ETF 주가 [인버스 & 변동성] 심볼 종목명 종가($) D-1 D-5 D-20 SDS UltraShort S&P500 [S&P 500 지수 역으로 2배] 56.90 0.74% -2.35% -3.07%",
+            "ERX Energy Bull 2X Direxion [에너지 지수 2배] 102.50 2.23% 8.23% 1.91% NUGT Direxion Daily Gold Miners Index Bull 2X Shares [금 2배] 101.79 -4.20% -3.60% -6.91%",
+            "VXX IPATH SERIES B S&P 500 VIX SHORT-TERM FU [변동성] 17.87 0.90% -5.70% -15.75% [기준일 : 12월 29일] DIA SPDR DOW JONES INDUSTRIAL AVERAGE ETF 503.80 -0.06% 1.29% -0.72%",
+            "EEM ISHARES MSCI EMERGING MKT IND [이머징] 56.73 -0.07% -1.41% -5.07% EWJ iShares MSCI Japan Index [일본] 89.66 0.18% 0.25% -0.30% EWY ISHARES MSCI SOUTH KOREA IND [한국] 124.86 -0.08% -2.00% -13.74%",
+            "XLF FINANCIAL SELECT SECTOR SPDR [금융] 55.97 -0.02% 1.86% -1.58% IYR ISHARES DJ US REAL ESTATE [부동산] 103.18 -0.68% 2.04% 2.23% XLK TECHNOLOGY SELECT SECT SPDR [기술주] 166.30 -0.62% -1.36% 2.75%",
+            "XLU UTILITIES SELECT SECTOR SPDR [유틸리티] 43.59 -0.09% 1.75% 0.07% XLP CONSUMER STAPLES SPDR [소비재] 89.24 -0.06% 2.27% -2.16% USO UNITED STATES OIL FUND LP [원유] 133.13 -1.75% -3.49% -3.16%",
+            "UNG US NATURAL GAS FUND LP [천연가스] 9.06 1.00% -10.91% -4.83% GLD SPDR GOLD TRUST [금] 324.24 -1.45% -2.13% -2.38% XME SPDR S&P Metals & Mining ETF [금속&채굴] 90.10 -0.17% 3.42% 1.18%"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzlimlglgeqggcgxegic",
+      "rpt_id": "179858398282172",
+      "write_date": "2026/12/30",
+      "write_time": "07:39",
+      "raw_time": "073942",
+      "broker": "신한투자증권",
+      "writer": "리서치본부",
+      "title": "1월 해외주식 탑픽 10선",
+      "page_count": 21,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzlimlglgeqggcgxegic.pdf",
+      "official_summary_bullets": [
+        "AMD·브로드컴 등 AI 반도체 2종과 앤트로픽 등 AI 관련주를 포함한 1월 해외주식 탑픽 10선 제시",
+        "크라우드스트라이크·클라우드플레어·스페이스X·ATI·블룸에너지·템퍼스 AI·쇼피파이를 실적·정책·이벤트 모멘텀으로 선정",
+        "AMD는 CPU 시장 전망 2,200억달러 상향, 브로드컴은 FY27 AI 반도체 매출 1,250억달러 전망"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "AMD·브로드컴 등 AI 반도체 2종과 앤트로픽 등 AI 관련주를 포함한 1월 해외주식 탑픽 10선 제시",
+      "sentiment": "중립",
+      "category": "미국시황",
+      "key_metrics": [
+        "달러로 전년비 50%"
+      ],
+      "tickers": [
+        "AMD",
+        "AVGO",
+        "ANT",
+        "CRWD",
+        "NET",
+        "SPCX",
+        "ATI",
+        "BE"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "AMD·브로드컴 등 AI 반도체 2종과 앤트로픽 등 AI 관련주를 포함한 1월 해외주식 탑픽 10선 제시",
+            "크라우드스트라이크·클라우드플레어·스페이스X·ATI·블룸에너지·템퍼스 AI·쇼피파이를 실적·정책·이벤트 모멘텀으로 선정",
+            "AMD는 CPU 시장 전망 2,200억달러 상향, 브로드컴은 FY27 AI 반도체 매출 1,250억달러 전망"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "1월 해외주식 탑픽 10선 국가 테마 기업명 Ticker 시가 총액 주가 수익률 (%) 밸류에이션 (배) 투자 성향 주가 모멘텀 (십억달러) 1M 3M PER PBR 안정추구 위험선호 실적 정책 이벤트 AI 반도체 AMD AMD.US 789 18.5 (23.7) 27.3 8.6 ✓ ✓ AI 반도체 브로드컴 AVGO.US 1,906 32.4 12.9 18.7 10.0 ✓ ✓ AI 앤트로픽 ANT.US 2,099 89.7 - - 17.4 ✓ ✓ 사이버보안 크라우드스트라이크 CRWD.US 268 24.1 3.0 160.1 35.9 ✓ ✓ ✓ CDN 클라우드플레어 NET.US 142 40.1 13.7 197.9 60.6 ✓ ✓ ✓…",
+            "(55) BM 대비 상대성과 (우축) 신한 리서치 포트폴리오: ②글로벌 주식형 벤치마크 (2020.03.05 = 100, Index) (%p)",
+            "AMD (AMD.US) I AI 시장이 성장하려면 AMD가 필요하다",
+            " 에이전트 AI로 CPU:GPU 비중이 1:8에서 1:1로 확대. 30년 CPU 시장 전망은 2,200억달러로 상향  앤트로픽, 오픈AI, 메타와 GW급 계약 체결. 데이터센터 매출 비중은 25년 48%에서 28년 85% 전망",
+            "브로드컴 (AVGO.US) I 미중 반도체 분쟁에서 자유로움  ASIC 고객사 6곳 확보, AI 반도체 매출은 FY26 582억달러에서 FY27 1,250억달러로 성장 전망  AI 매출의 30~40%인 네트워킹도 수요 확대. FY27 주주환원은 340억달러로 전년비 50% 증가 예상",
+            "앤트로픽 (ANT.US) I 상장 후 빠르게 밸류 회복, 할인 경쟁에도 불구하고 안정적인 성장  상장 전에는 상단이 눌린 밸류로 IPO가 진행되었으나 현재 높은 수요로 락업 개시에도 불구하고 주가 방어  4분기에 주요 모델들이 할인 경쟁에 들어갔기에 전분기대비 성장률이 다소 눌릴 수 있으나 여전히 안정적 성장",
+            "크라우드스트라이크 (CRWD.US) I 빈번해지는 보안 위험, 사이버보안 AI 동행이 가속될 필요  최신 AI 및 에이전트를 활용한 침해 빈도가 크게 증가하며 사이버보안 전반에 강한 수요 형성 지속  팔로알토와 함께 양대 플랫폼형 보안주로서 인수를 활발히 이어가고 있어 통합 수요에 대한 대응도 적극적",
+            "클라우드플레어 (NET.US) I 네트워크, 엣지 인프라, 보안, 이제는 CPU 계약 테마까지  12월 말 미국 비공개 대형 AI 기업과 7년 86억달러 계약 발표. 연평균 계약가치 12억달러 이상  최근 양자내성암호 전환 가속에 따라 보안 측면에서도 관심도 증폭",
+            "스페이스X (SPCX.US) I 스타십의 상용화와 Vera Rubin 본격 도입  513억달러규모의 베라 루빈 GPU와 장비 임대 금융 리스 계약으로 AI 데이터센터 건설 확대  27년 스타십과 스타링크 V3 서비스 개시, D2D와 AI 위성 배치로 우주 사업 부각 ATI (ATI.US) I 항공엔진에서 미사일, 발사체에 모두 공급",
+            " 보잉/에어버스 증산과 미사일 생산 확대로 매출 비중 70%인 항공우주와 방산 수요 장기 증가",
+            " 항공엔진, 항공기체, 미사일, 로켓이 운용되는 온도와 압력이 높아지면서 특수 소재 채택 확대",
+            "블룸에너지 (BE.US) I SpaceX와 4.3GW 계약, 4분기 수주잔고 발표 기대  3개월 내 설치 가능한 연료전지로 데이터센터 전력난 수혜. SpaceX와 4.3GW 공급 계약 진행 중  수주잔고는 25년 1.9GW에서 26년 15GW 이상으로 추정. 생산 Capa는 26년 말 2GW로 2배 확대",
+            "템퍼스 AI (TEM.US) I 모더나 항암 백신 수혜 가시화  퍼스널리스 인수 완료 및 모더나/머크의 항암 백신 흑색종 승인 가시화로 수혜 본격화. 매출 레벨업 전망  유전체 분석 및 데이터/인사이트 사업부 견조한 성장세. 적응증 확장, 추가 제품 출시 가능성 높아 호실적 지속 예상 쇼피파이 (SHOP.US) I AI 에이전트 수혜주  AI 경유 주문은 전년대비 3분기 3.3배, 연말 행사 6.6배로 가속. 신규 구매자 주문 비율도 다른 채널의 약 2배  AI가 쇼핑 방식을 바꾸면서 이에 대비하려는 대형 브랜드 유입 지속. 3분기 발망, 지방시 등이 쇼피파이 선택",
+            " 세계 증시는 전월대비 1.3% 상승. 글로벌 증시는 옵션만기일에 기반한 지수 상승폭 확대하며 마감  미국 증시는 전월대비 1.8% 상승. 기술주에 기반한 긍정적인 투심 확대되며 상승 마감  중국 증시는 전월대비 1.3% 하락. 글로벌 증시 반등에도 불구하고 중국 증시는 약세 지속  유럽 증시는 전월대비 2.8% 상승. 유럽 증시는 산업재 업종과 기술주 업종이 지수상승 견인",
+            "국가별 주식시장 상승률: 12월 글로벌 시장은 IT업종에 대한 저가매수세 발생하며 기술주 기반 상승",
+            "S&P 500 주가와 12MF EPS 12MF PER은 낮아지는 국면"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
     {
       "secure_id": "eqmlzcmieeqcxexgcgxeggm",
       "rpt_id": "179850931170616",
@@ -24,6 +820,67 @@
         "usa_all"
       ],
       "summarized_at_kst": "2026-12-29 22:27 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "미국의 쿠바 아바나 공습, 중동 이탈과 서반구 영향력 강화라는 안보전략 변화의 일환",
+      "sentiment": "중립",
+      "category": "미국시황",
+      "key_metrics": [],
+      "tickers": [],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "미국의 쿠바 아바나 공습, 중동 이탈과 서반구 영향력 강화라는 안보전략 변화의 일환",
+            "2025년 NSS의 먼로 독트린·트럼프 코롤러리 명시, 중국·러시아 영향력 제거 목표",
+            "남미 분쟁 추가 가능성은 높으나 이란 사태식 장기전 가능성은 낮다는 전망"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "LS Edge Investment Strategy | 투자코멘트 | 2026. 12. 29 미국의 쿠바 침공, 미국 안보전략 변화와 예견된 사태",
+            "경제/환율 | 최광혁 | whydele@ls-sec.co.kr",
+            "미국의 쿠바 아바나 공습, 점점 강해지는 서반구 군사행동 미국이 현지시각 12월 28일 쿠바 이바나를 공습했다. 우크라이나와 이란에 이어서 쿠바까지 지정학적인 리스크 확대에 대한 시장의 우려가 강해질 수 있는 사건이다. 하지만 이란과 쿠바 사태를 판단할 때는 상당히 다른 기준을 적용해야 한다는 판단이다. 이란 사태 의 확대는 중동에서 손을 떼기 시작한 미국의 영향력 약화가 원인이라면, 쿠바 사태는 서반구(남미)에서 영향력을 강화하려는 미국의 적극적인 행동의 일환으로 미국의 전략적인 접근은 반대 방향이다. 이미 미국은 2025년 카타르, 2026년 사우디 아라비아 사태를 통 해 중동에 대한 개입 의지가 크지 않음을 보여주고 있다.…",
+            "1933년 루스벨트의 ‘좋은 이웃’ 선언 이후 근 100년 만의 변화 미국의 서반구에 대한 영향력 확대 정책은 상당한 시간을 두고 진행되어 왔다. 오바마 대통령 시기 ‘Pivot to Asia’정책 천명 이후 대 서양에 주둔하던 루스벨트 호가 태평양으로 이동한 것을 시작으로 태평양 바다에서 중국의 영향력을 견제하기 시작한다. 이후 그린란 드와 캐나다, 호주를 잇는 희토류 생산, 정제, 가공 라인과 셰일 오일의 생산, 베네수엘라와 아르헨티나에서의 원유와 LNG 투자 시작 까지 자원 확보 라인을 강화했다. 2025년 11월 NSS에서는 서반구에 대한 미국의 우위 회복을 명확히 하고, 역외 경쟁국(중국)의 침 투, 핵심자산 소유, 전략…",
+            "자료: NSS, NDS, Datamaps world topology(Natural Earth 110m), LS증권 리서치센터",
+            "서반구 + 호주(벨트 핵심) 미 동맹(벨트 외곽) 전략 벨트 제1도련선 제2도련선 노퍽(대서양) 샌디에이고 (태평양) 요코스카 (기존항모 주둔) 그린란드 (희토류 광산) 캐나다 (희토류 가공) 베네수엘라 (석유) 아르헨티나 (LNG) 호주 (희토류 정제)",
+            "LS Securities Research 2 쿠바 사태는 시작이지만, 중동사태보다는 명확하다 미국의 군사적인 행동이 단순히 쿠바 사태에서 멈춘다는 보장은 없다. 미국은 역외경쟁국의 모든 침투에 대해서 강제력을 행사할 가능성이 높다. 과거 먼로 독트린이 유럽의 영향력을 남미에서 제거했다면, 트 럼프 코롤러리는 중국과 러시아의 영향력을 완전히 제거하기 위한 정책이다.",
+            "특히 룰라 대통령의 당선으로 남미에 미국에 대항하는 구심점이 생겨난 만큼 미국의 간섭과 남미의 항의 는 상당기간 지속될 가능성이 높다. 물론 일부 국가의 경우 파나마의 CK허치슨의 발보아∙크리스토발 항 만 운영권 회수와 같이 미국의 눈치를 보면서 선제적으로 대응할 가능성도 있다. 미국이 단순히 중국과 의 관계만이 아닌 카르텔과 마약을 핵심적인 명제로 제시한 만큼 멕시코, 콜롬비아 등도 미국의 군사적 인 시선에서 자유롭기는 어렵다. 블루웨이브로 인해서 미국의 군사력 투입이 억제되는 부분은 있지만 미 국과 직접적으로 국경을 맞대고 있는 멕시코 역시 완전히 안전한 상황은 아니라는 판단이다.",
+            "다만 이란 사태와 비교해 근본적인 차이는 남미는 미국의 사정권 안에 있는 국가라는 점이고, 쿠바 사태 에서도 확인했듯이 군사력 투입에 있어서 항모 운용이 필요 없고, 공군과 지상군의 투입이 자유롭다는 점이다. 미국이 칼을 빼어 든 이상 남미에 대한 영향력 확보에 실패한다면 그 동안 지켜오던 미국의 리 더쉽은 중동사태와 달리 상당히 강하게 흔들릴 것이다. 다만 미국 역시 이를 알고 있고, 중동과 달리 충 분한 군사력 투입이 가능하다. 따라서 향후 쿠바를 시작으로 남미에서의 분쟁 혹은 군사력 투입 소식이 추가적으로 나올 가능성은 상당히 높지만 이란 사태와 같은 장기전으로 흐를 가능성은 낮다는 판단이다.",
+            "중국의 대응 가능성과 글로벌 분쟁 확대 미국의 전략 판단 변화에 따른 중국의 대응은 아직은 명확하지 않다. Pivot to Asia 전략에 대응한 중국 의 솔로몬 제도 침투 작전은 미국의 방어로 일부의 성공만을 남긴 채 소강 상태에 들어섰다는 판단이다.",
+            "동아시아에 대한 중국의 영향력 강화는 미국의 안보 우위 변화로 원활히 진행되고 있다. 향후 중국이 미 국의 군사적인 행동을 강하게 견제할 가능성이 높지는 않다. 다만 남미에 대한 영향력 지속 차원에서 룰라 대통령과의 관계는 브릭스라는 틀 안에서 더욱 강화될 가능성이 높다. 특히 미국의 행보에 실망한 사우디아라비아의 적극적인 브릭스 활동 역시 가능성이 높아 보인다.",
+            "이번 쿠바 사태를 통해서 미국은 본인들의 향후 행보를 명확하게 보여줬다. 남미에 대한 영향력 강화를 적극적으로 시행하고, 중동 등 글로벌 공조 보다는 아메리카 대륙에서의 영향력 행사를 우선시 할 가능 성이 높다. 에너지 벨트의 구성도 100년만에 중동 중심의 페트로 달러에서 아메리카 대륙을 중심으로 재편할 가능성을 높이고 있다. 이 과정에서 영향력이 감소한 유럽과 중동에서는 국지적 무력 분쟁 확대 가 아메리카에서는 미국의 행패와 항의가 증가할 가능성이 높다.",
+            "본 자료는 고객의 증권투자를 돕기 위한 정보제공을 목적으로 제작되었습니다. 본 자료에 수록된 내용은 당사 리서치본부가 신뢰할 만한 자료 및 정보를 바탕으로 작성한 것이나, 따라서 본 자료는 어떠한 경우에도 고객의 증권투자 결과에 대한 법적 책임소재의 증빙자료로 사용될 수 없습니다.",
+            "본 자료는 당사의 저작물로서 모든 저작권은 당사에게 있으며 어떠한 경우에도 당사의 동의 없이 복제, 배포, 전송, 변형될 수 없습니다. _ 동 자료는 제공시점 현재 기관투자가 또는 제 3 자에게 사전 제공한 사실이 없습니다. _ 동 자료의 추천종목은 전일 기준 현재당사에서 1% 이상 보유하고 있지 않습니다.",
+            "_ 동 자료의 추천종목은 전일 기준 현재 당사의 조사분석 담당자 및 그 배우자 등 관련자가 보유하고 있지 않습니다. _ 동 자료의 추천종목에 해당하는 회사는 당사와 계열회사 관계에 있지 않습니다."
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlzcmieeqcxexgcgxegic",
+      "rpt_id": "179850931170616",
+      "write_date": "2026/12/29",
+      "write_time": "10:55",
+      "raw_time": "105511",
+      "broker": "LS증권",
+      "writer": "최광혁",
+      "title": "[LS Edge] 미국의 쿠바 침공, 미국 안보전략 변화와 예견된 사태",
+      "page_count": 3,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzcmieeqcxexgcgxegic.pdf",
+      "official_summary_bullets": [
+        "미국의 쿠바 아바나 공습, 중동 이탈과 서반구 영향력 강화라는 안보전략 변화의 일환",
+        "2025년 NSS의 먼로 독트린·트럼프 코롤러리 명시, 중국·러시아 영향력 제거 목표",
+        "남미 분쟁 추가 가능성은 높으나 이란 사태식 장기전 가능성은 낮다는 전망"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:44 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -122,6 +979,62 @@
       "risks": []
     },
     {
+      "secure_id": "eqmlzccqmigkxilgcgxegic",
+      "rpt_id": "179850079324638",
+      "write_date": "2026/12/29",
+      "write_time": "08:33",
+      "raw_time": "083313",
+      "broker": "DB증권",
+      "writer": "이정호",
+      "title": "DB Morning Express",
+      "page_count": 1,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlzccqmigkxilgcgxegic.pdf",
+      "official_summary_bullets": [
+        "미국 증시는 미국의 쿠바 공습에 따른 지정학적 불안과 대중국 반도체 수출규제 법안 영향에 하락 출발했으나 반발 매수세에 소폭 하락 마감",
+        "유럽 증시는 미국의 쿠바 공습으로 지정학적 불확실성이 커졌지만 방어주와 에너지주 강세에 상승 마감",
+        "WTI 유가는 쿠바 공습에도 확전 신호가 없자 전일대비 배럴당 $1.04(-1.29%) 하락한 $79.89에 마감"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "미국 증시는 미국의 쿠바 공습에 따른 지정학적 불안과 대중국 반도체 수출규제 법안 영향에 하락 출발했으나 반발 매수세에 소폭 하락 마감",
+      "sentiment": "혼조",
+      "category": "미국시황",
+      "key_metrics": [],
+      "tickers": [],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "미국 증시는 미국의 쿠바 공습에 따른 지정학적 불안과 대중국 반도체 수출규제 법안 영향에 하락 출발했으나 반발 매수세에 소폭 하락 마감",
+            "유럽 증시는 미국의 쿠바 공습으로 지정학적 불확실성이 커졌지만 방어주와 에너지주 강세에 상승 마감",
+            "WTI 유가는 쿠바 공습에도 확전 신호가 없자 전일대비 배럴당 $1.04(-1.29%) 하락한 $79.89에 마감"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "Ⅱ. 주요 경제지표 미 11월 도매재고 (%MoM) 0.2 미 12월 댈러스 연준 제조업지수 (Index) -1.9 Ⅲ. Global Market (pt, %) 종가 전일비 1D 1W 1M YTD 미국 지수 DOW 50,482 -57.2 -0.1 +1.8 -0.6 +5.0 NASDAQ 25,091 -96.5 -0.4 +0.8 +4.0 +8.0 Ⅵ. Commodity (US$)",
+            "S&P 500 7,419 -12.0 -0.2 +1.6 +1.7 +8.4 25년 종가 종가 전일(%) 전월(%) Phil 반도체 9,825 +81.8 +0.8 -3.6 +6.9 +38.7 유가 Russel 2000 2,692 -9.2 -0.3 +0.2 -2.1 +8.5 WTI 57.42 79.89 -1.29 -3.84 VIX Index 15 +0.6 +4.1 -11.3 -35.1 +3.2 Dubai 61.57 83.15 +1.65 -6.57 유럽 지수 Brent 60.85 90.24 -0.62 -5.45 STOXX 50 6,291 +33.5 +0.5 +2.8 +3.3 +8.6 금속 영국 10,938 +30.6 +0.3 +3.2…",
+            "싱가폴 4,828 +2.1 +0.0 +2.6 -3.4 +3.9 USD/KRW 1,439.75 1,339.55 +0.00 -0.99 인도 82,519 +339.9 +0.4 -1.4 -1.0 -3.2 USD/JPY 156.71 162.73 +0.52 -1.91 베트남 1,557 -16.2 -1.0 -3.8 -5.9 -12.8 USD/CNY 6.99 6.68 +0.02 -0.44 아메리카 지수 USD/BRL 5.49 5.67 +0.46 -1.99 캐나다 35,460 +185.4 +0.5 +2.7 +1.8 +11.8 EUR/USD 1.17 1.07 -0.40 -1.93 멕시코 71,043 +222.6 +0.3 +1.7 -0.9 +10.5…",
+            "S&P500 업종별 종가 전일비 1D 1W 1M YTD 25년 종가 종가 전일비 전월비 에너지 956 +4.8 +0.5 +4.5 +1.7 +39.2 미국 국채 (2년) 3.47 4.84 -0.01 +3.00 소재 632 +1.5 +0.2 +2.6 -3.2 +10.1 미국 국채 (10년) 4.17 5.02 0.00 +1.91 산업재 1,437 +0.3 +0.0 +2.6 +2.7 +9.4 일본 국채 (10년) 2.07 2.73 +0.00 +3.22 경기소비재 1,977 -8.2 -0.4 +1.5 +1.0 +2.5 독일 국채 (10년) 2.86 3.26 -0.01 -0.43 필수소비재 1,013 +1.5 +0.2 +1.3 -3.0…",
+            "미국 증시는 미국의 쿠바 공습에 따른 지정학적 불안 확대 및 대중국 반도체 수출규제 법안의 영향 으로 하락 출발. 쿠바의 대화 가능성이 부각되며 반발 매수세가 유입되며 소폭 하락 마감",
+            "유럽 증시는 미국의 쿠바 공습으로 지정학적 불확실성이 커지고 미국 반도체주가 흔들렸지만, 방어 주와 에너지주가 이를 상쇄하며 상승 마감",
+            "WTI 유가는 미국의 전격적인 쿠바 공습에도 확전 신호가 등장하지 않자 장중 하락 반전하여 전일대 비 배럴당 $1.04(-1.29%) 하락한 $79.89에 마감 발표치 이전치 예상치 (1) 미 국방부는 중국군을 지원하는 것으로 판단한 기업들의 명단에서 CXMT를 제외함. 다만 이번 조치가 향후 재지정 가능성을 배제하지 않는다며 추가 또는 보완 근거를 토대로 CXMT를 다시 명단에 올릴 권리를 유보한다고 밝힘 (FT)",
+            "(2) 트럼프가 드론·미사일 제거를 명분으로 쿠바 아바나항 군사시설을 기습 공습하자, 쿠바는 11년 만에 미국과의 단교를 선언함 (Bloomberg) (3) 오픈AI의 4분기 매출이 내부 목표에 미달하지 못함. 올여름 연환산 매출이 500억달러에 이 른 뒤 성장세가 둔화했고, 가장 최근 분기에는 현금이 큰 폭으로 빠져나간 것으로 전해짐 (FT)",
+            "(4) AI의 대부라 불리는 노벨 물리학상 수상자 제프리 힌턴 캐나다 토론토대 명예교수는 내년 AI 분야에 대형 참사를 경고하며 AI 개발에도 FDA와 같은 안정성 승인 제도가 필요하다고 덧 붙임 (NYT) (5) 주가 하락으로 코어위브 가치가 같은 규모 데이터센터를 새로 짓는 비용과 비슷해지며 마 이크로소프트 및 사모펀드들의 M&A 대상에 오를 수 있다고 보도됨 (The Information)",
+            "업종별로는 혼조세 마감 2026년 12월 29일 화요일 휴장 휴장"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
       "secure_id": "eqmlkmlqlziikkzgcgxeggm",
       "rpt_id": "179849878533445",
       "write_date": "2026/12/29",
@@ -156,6 +1069,68 @@
             "AI Capex는 과매도, 민감주 변동성 확대, 방어주 과매수로 업종 포지션 극단화, 연초는 지수보다 업종·테마 접근 유리",
             "소비 관련 업종은 투자자 쏠림과 극단적 주가 위치가 없고 유가 하락 수혜, AI 논쟁에서도 자유로운 구도",
             "전통 소비재는 매력이 낮아 SHOP·ABNB·META·APP 등 소비 관련 기술주·플랫폼에서 소비 플레이 구현 제시"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlkmlqlziikkzgcgxegic",
+      "rpt_id": "179849878533445",
+      "write_date": "2026/12/29",
+      "write_time": "07:59",
+      "raw_time": "075945",
+      "broker": "신한투자증권",
+      "writer": "김성환",
+      "title": "글로벌 주식전략; 지금 시황에서 소비 관련 기술주와 플랫폼의 가치",
+      "page_count": 4,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlkmlqlziikkzgcgxegic.pdf",
+      "official_summary_bullets": [
+        "AI Capex는 과매도, 민감주 변동성 확대, 방어주 과매수로 업종 포지션 극단화, 연초는 지수보다 업종·테마 접근 유리",
+        "소비 관련 업종은 투자자 쏠림과 극단적 주가 위치가 없고 유가 하락 수혜, AI 논쟁에서도 자유로운 구도",
+        "전통 소비재는 매력이 낮아 SHOP·ABNB·META·APP 등 소비 관련 기술주·플랫폼에서 소비 플레이 구현 제시"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "AI Capex는 과매도, 민감주 변동성 확대, 방어주 과매수로 업종 포지션 극단화, 연초는 지수보다 업종·테마 접근 유리",
+      "sentiment": "강세",
+      "category": "미국시황",
+      "key_metrics": [],
+      "tickers": [],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "AI Capex는 과매도, 민감주 변동성 확대, 방어주 과매수로 업종 포지션 극단화, 연초는 지수보다 업종·테마 접근 유리",
+            "소비 관련 업종은 투자자 쏠림과 극단적 주가 위치가 없고 유가 하락 수혜, AI 논쟁에서도 자유로운 구도",
+            "전통 소비재는 매력이 낮아 SHOP·ABNB·META·APP 등 소비 관련 기술주·플랫폼에서 소비 플레이 구현 제시"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "AI를 두고 극단화된 시황, 논쟁을 피한 ‘소비’ 테마를 꺼내들기 유리한 위치 연초 구간은 지수보다 업종/테마로 실마리를 풀어나가는 것이 수월해보인다. 현재 미국 주식시장은 크게 다섯 가지 범주로 요약될 수 있다. 1) 반도체와 하드 웨어, 전력기기 등 AI Capex 업종군, 2) 빅테크와 소프트웨어 등 AI Capex를 비 용으로 지불하는 주체들, 3) 에너지와 금융같이 경기에 민감한 주식들, 4) 헬스케 어나 필수소비재 등 퀄리티 베이스의 방어주들, 5) 소비 관련 컬러의 업종들이다.",
+            "하반기를 지나오면서 대부분의 업종군들의 포지션이 극단화된 상태다. AI Capex 업종군들의 주가는 붕괴하다시피 했음에도 아직 위험이 완전히 통제됐다고 볼 수 없고, 퀄리티 방어주들은 별다른 펀더멘탈 우위가 있지 않음에도 변동성 회피 수요로 극단적인 밸류에이션을 적용받고 있다. 경기민감주들은 신용경색이 불거 지면서 변동성이 확대되는 중이며, 보안을 필두로 한 소프트웨어 종목군들의 내 러티브는 견고해보이지만 절대주가와 밸류에이션 부담이 있다.",
+            "1분기 중 가장 주목하는 영역은 포지셔닝이 극단화되지 않고, AI 관련 갑론을박 에서 자유로운 종목들이다. 기술적으로 극단적인 자리에 위치한 종목들은 향후 변동성이 확대되거나 시황이 급반전할 때 예상치 못한 주가 움직임을 보일 위험 을 배제할 수 없다. 소비 관련 컬러 업종들은 투자자들이 몰려있지 않고 극단적 주가 위치에 있지 않아 시황 급반전 리스크에서 자유롭다. 최근의 유가 하락이 소비 관련주에 유리한 구도를 형성하고 있는데다 AI 관련 논쟁도 빗겨갈 수 있 다는 차원에서 내러티브나 펀더멘탈 개선도 편안하게 누릴 수 있다.",
+            "소비 플레이를 지금 시황에서 구현하는 방법 = 소비 관련 기술주와 플랫폼 한 가지 고민은 전통적인 업종 분류로 보면 소비재들이 애매하다는 점이다. 필수 소비재는 퀄리티 방어주로 엮이면서 이미 많이 상승한 상태다. 경기소비재는 아 마존과 테슬라의 비중이 큰데다 구조적 성장 둔화 사이클에 진입한 세부 업종이 많다. 전통적인 소비재 업종 비중확대 전략은 그닥 매력적인 선택지는 아니다.",
+            "소비 관련 컬러의 플레이를 전통적인 소비재 안에서만 찾지 않는 것이 핵심이다. 소비를 전방으로 하지만 소비재 업종에 포함되지 않는 종목들 중 개별적으로 모 멘텀이 형성되는 업종들을 연말 미국 주식시장에서 다수 발견할 수 있다. 기술주 내에선 소비 관련 플랫폼(SHOP, ABNB, SPOT, CHWY)과 광고 플랫폼(META, APP, U), 게임(RBLX, TTWO), 미디어(DIS, TKO) 등이 각기 모멘텀을 형성하고 있는데 소비를 전방으로 둘 뿐만 아니라 AI가 B2C로 확산되는 과정에서 수혜를 기대할 수 있는 종목들이다. 최근 이들의 주가가 동조화되는 섹터 액션 조짐이 관찰된다. AI 관련 갑론을박이 해소되는 과정에서…",
+            "신한생각 I 글로벌 주식전략 2026년 12월 29일",
+            "극단화된 시황: AI Capex는 과매도, 민감주 변동성 확대, 방어주는 과매수",
+            "자료: LSEG, 신한투자증권 / 주: 민감주 = 에너지 + 소재 + 금융, 방어주 = 필수소비재 + 헬스케어",
+            "소비를 전방으로 둔 컬러들의 세부 업종들, 비교적 온건한 기술적 위치",
+            "유가 하락, 소비 관련 컬러에 긍정적으로 해석할 수 있음",
+            "자료: LSEG, 신한투자증권 / 주: 소비재 = 경기소비재 + 필수소비재 필라델피아 반도체 200일선 (p, LogScale) 민감업종 평균 주가 (좌축) 2개월 일간 변동성 (우축) (2025=100) (%) (30) (20) (10) 시장대비 프리미엄 (우축)",
+            "방어주 12MF PER (좌축) (x) (%) 과매도 변동성 확대 프리미엄 부여 경기소비재 섹터 (좌축) 나스닥 인터넷 (플랫폼 대변, 좌축) 미디어 업종 (우축) (01/25=100) (01/25=100) (40) (20) WTI (좌축) 민감주/소비재 1년 상대수익률 (우축)",
+            "혹여 모를 AI Capex의 약화 가능성을 헷지할 수 있다는 이점도 존재",
+            "다만 지금 시대는 소비를 겨냥해 소비재 업종을 사는 것은 상당히 애매한 시대",
+            "현 시황에서 소비 플레이를 구현하는 방법: 1) 소비 관련 기술주와 플랫폼, 섹터 액션을 시작하는 중",
+            "(40) 소비재의 S&P 500 대비 3년 상대수익률 (좌축) 소비/설비투자 비율 (우축) (%) (배) 경기소비재 주가 (좌축) 아마존+테슬라 비중 (우축) (2021=100) (%) (4) 필수소비재 12MF EPS (좌축) 필수소비재 12MF PER (우축)"
           ]
         }
       ],
@@ -239,6 +1214,82 @@
       "risks": []
     },
     {
+      "secure_id": "eqmlkmlqqgziglzgcgxegic",
+      "rpt_id": "179849877253285",
+      "write_date": "2026/12/29",
+      "write_time": "07:59",
+      "raw_time": "075932",
+      "broker": "키움증권",
+      "writer": "리테일파생팀",
+      "title": "Global Market Insight",
+      "page_count": 2,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlkmlqqgziglzgcgxegic.pdf",
+      "official_summary_bullets": [
+        "뉴욕증시는 미국의 쿠바 공습에 따른 지정학적 불확실성과 중국의 AI 반도체 접근 제한 법안 발효 소식에 3대 지수 하락 마감",
+        "애플(AAPL, -0.55%), 배런스는 동사가 2027년에 신제품과 스마트 안경을 포함한 로봇 등 다양한 신제품 출시를 준비하고 있다고 보도",
+        "알파벳A(GOOGL, -0.94%), 시킹알파는 동사가 제미나이 AI 모델이 기존 암호체계 해독을 지원하지 못하도록 제한하기 시작했다고 보도"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:44 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "뉴욕증시는 미국의 쿠바 공습에 따른 지정학적 불확실성과 중국의 AI 반도체 접근 제한 법안 발효 소식에 3대 지수 하락 마감",
+      "sentiment": "약세",
+      "category": "미국시황",
+      "key_metrics": [
+        "FTSE100 (10,938/+30/+0.28%)",
+        "CAC40 (8,401/+18/+0.23%)",
+        "DAX (26,454/+148/+0.57%)",
+        "NASDAQ (25,090/-96/-0.38%)",
+        "S&P500 (7,418/-11/-0.16%)",
+        "DOW (50,481/-57/-0.11%)"
+      ],
+      "tickers": [
+        "AAPL",
+        "GOOGL",
+        "AMZN",
+        "SPCX",
+        "TSLA",
+        "MU"
+      ],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "뉴욕증시는 미국의 쿠바 공습에 따른 지정학적 불확실성과 중국의 AI 반도체 접근 제한 법안 발효 소식에 3대 지수 하락 마감",
+            "애플(AAPL, -0.55%), 배런스는 동사가 2027년에 신제품과 스마트 안경을 포함한 로봇 등 다양한 신제품 출시를 준비하고 있다고 보도",
+            "알파벳A(GOOGL, -0.94%), 시킹알파는 동사가 제미나이 AI 모델이 기존 암호체계 해독을 지원하지 못하도록 제한하기 시작했다고 보도"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "Global Market Insight 글로벌 마켓 인사이트 FTSE100 (10,938/+30/+0.28%) CAC40 (8,401/+18/+0.23%) DAX (26,454/+148/+0.57%)",
+            "주요 금융시장 동향 (장마감 : 12월 28일) NASDAQ (25,090/-96/-0.38%) S&P500 (7,418/-11/-0.16%)DOW (50,481/-57/-0.11%)",
+            "뉴욕증시는 미국의 쿠바 공습으로 지정학적 불확실성이 커진 가운데 중국의 AI 반도체 접근을 제한하는 법안 발효 소식에 3대 지수 하락 마감",
+            "알파벳A(GOOGL, -0.94%), 시킹알파는 동사가 제미나이 인공지능 모델이 기존 암호체계 해독을 지원하지 못하도록 제한하기 시작했다고 보도",
+            "아마존(AMZN, -0.06%), 시킹 알파는 동사가 오픈AI와 메타 플랫폼스의 인공지능 쇼핑 어시스턴트에도 향후접근을허용할가능성이있다고보도",
+            "스페이스X(SPCX, -0.44%), 카운터 포인트는 동사가 미국 자본지출 상위 3개 기업에 진입할 것으로 예상되고 있다는 보고서를 발표했다고 보도",
+            "테슬라(TSLA, -1.95%), DanielNewman CEO는 동사의 대형 기업 고객 중 98%가 27년에 동사 서비스에 대한 지출을 더 확대할 것이라고 보도",
+            "마이크론 테크놀로지(MU, -1.81%), 바론스는 동사가 약 2억 달러 규모로 반도체 기업인 울프스피드 주식 570만주를 인수했다고 밝혔다고 보도",
+            "주요 경제지표 발표 경제지표(12/28) 결과치 예상치 이전치 경제지표(12/29) 예상치 이전치 유럽 미국 댈러스연은 제조업지수 -1.9 5.0 6.8 시카고연은 PMI 56.1 57.4 FTSE MIB (이탈리아) 51,396/+203/+0.4%",
+            "Global Market Insight 주요 섹터별 ETF 주가 [지수] 주요 섹터별 ETF 주가 [국가] 주요 섹터별 ETF 주가 [업종] 주요 섹터별 ETF 주가 [상품] 주요 섹터별 ETF 주가 [인버스 & 변동성] 심볼 종목명 종가($) D-1 D-5 D-20 SDS UltraShort S&P500 [S&P 500 지수 역으로 2배] 56.48 0.37% -4.19% -4.66%",
+            "ERX Energy Bull 2X Direxion [에너지 지수 2배] 100.26 0.72% 8.95% 1.33% NUGT Direxion Daily Gold Miners Index Bull 2X Shares [금 2배] 106.25 -2.63% 0.83% -5.60%",
+            "VXX IPATH SERIES B S&P 500 VIX SHORT-TERM FU [변동성] 17.71 -3.38% -8.48% -20.94% [기준일 : 12월 28일] DIA SPDR DOW JONES INDUSTRIAL AVERAGE ETF 504.08 -0.09% 1.76% -0.69%",
+            "EEM ISHARES MSCI EMERGING MKT IND [이머징] 56.77 -0.60% -0.49% -2.29% EWJ iShares MSCI Japan Index [일본] 89.50 -0.41% 0.98% 0.48% EWY ISHARES MSCI SOUTH KOREA IND [한국] 124.96 -1.37% -0.33% -8.02%",
+            "XLF FINANCIAL SELECT SECTOR SPDR [금융] 31.42 -1.10% 2.68% -1.78% IYR ISHARES DJ US REAL ESTATE [부동산] 103.89 -0.03% 3.09% 1.80% XLK TECHNOLOGY SELECT SECT SPDR [기술주] 167.34 -0.13% -0.55% 4.49%",
+            "XLU UTILITIES SELECT SECTOR SPDR [유틸리티] 85.42 -0.96% 1.20% 0.16% XLP CONSUMER STAPLES SPDR [소비재] 89.29 0.31% 0.17% -3.66% USO UNITED STATES OIL FUND LP [원유] 135.50 -0.38% -0.82% -1.65%",
+            "UNG US NATURAL GAS FUND LP [천연가스] 8.98 -11.35% -11.70% -8.74% GLD SPDR GOLD TRUST [금] 329.02 -1.03% -1.49% -1.61% XME SPDR S&P Metals & Mining ETF [금속&채굴] 90.25 0.51% 4.38% 1.98%"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
       "secure_id": "eqmlkmqzggxxmqmgcgxeggm",
       "rpt_id": "179849752266979",
       "write_date": "2026/12/29",
@@ -258,6 +1309,68 @@
         "usa_all"
       ],
       "summarized_at_kst": "2026-12-29 22:28 KST",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "headline": "12월 14일 OpenAI 공개 Skydive, 화면 실시간 확인과 즉각 지시 반영으로 사용자·에이전트 실시간 협업 구현",
+      "sentiment": "강세",
+      "category": "미국시황",
+      "key_metrics": [],
+      "tickers": [],
+      "detailed_sections": [
+        {
+          "heading": "증권사 공식 핵심 요약",
+          "bullets": [
+            "12월 14일 OpenAI 공개 Skydive, 화면 실시간 확인과 즉각 지시 반영으로 사용자·에이전트 실시간 협업 구현",
+            "GUI Grounding 향상과 영상·음성 처리의 추론 교차(Interleaving)로 로봇·자율주행 등 실시간 멀티모달 경제적 가치 확대 전망",
+            "에이전트 시대 차세대 인터페이스 스마트글래스 가치 상승, 저지연 추론용 ASIC 수요 확대 견인 전망"
+          ]
+        },
+        {
+          "heading": "PDF 본문 주요 내용 발췌",
+          "bullets": [
+            "스카이다이브가 보여준 실시간 멀티모달의 가능성 에이전트의 활용 범위 확대와 스마트글래스, ASIC에 주목하는 이유 12월 14일 OpenAI는 사용자의 음성이나 텍스트 지시에 따라 ChatGPT가 컴 퓨터 화면을 실시간으로 보며 마우스와 키보드를 조작하는 컴퓨터 제어 인터 페이스 ‘스카이다이브(Skydive)’를 공개했다. 기존 컴퓨터 유즈(Computer Use)는 사용자와 에이전트가 동일한 컴퓨터에서 독립적으로 업무를 수행하 는 방향으로 발전해 왔다. 반면 스카이다이브는 사용자가 에이전트의 작업 과 정을 실시간으로 확인하며 내리는 추가 지시를 즉각 반영해 컴퓨터 화면을 매 개로 실시간 협업이 가능해졌다는 점에서 의미가 있다.",
+            "스카이다이브에서 확인한 실시간 멀티모달 기술의 발전과 현실 세계로의 확 장 가능성에 주목한다. 스카이다이브를 가능케한 기술적 배경은 1) 사용자의 언어적 지시와 화면상의 조작 대상을 연결하는 능력(GUI Grounding)의의 향 상과 2) 실시간 영상과 음성정보의 처리를 모델의 추론 과정과 교차해 진행 (Interleaving)함으로써 추론 도중에도 상황의 변화를 반영할 수 있게된 것이 다. 이러한 기술 발전을 계기로 에이전트는 시각정보와 청각정보를 종합해 주 변 환경을 보다 정확하게 인식하고 변화에 맞춰 행동을 조정할 수 있게 되었 다. 이는 특히 로봇, 자율주행 등 주변 환경이 빠르게 변하는 분야에서는 관찰 과 행동 간의…",
+            "실시간 멀티모달 기술의 발전은 에이전트 시대의 차세대 인터페이스로서 스 마트글래스의 가치를 높이고 저지연 추론에 특화된 ASIC의 수요 확대를 견 인할 전망이다. 에이전트가 주변 상황을 관찰하며 요청받은 업무의 착수 시 점까지 스스로 판단할 수 있게 될수록 사용자와 시야를 공유하는 스마트글래 스의 이점이 커지기 때문이다. 또한 스마트글래스와 로봇은 반응속도가 각각 서비스의 활용 가치와 작업 성공률을 좌우하는 만큼 일정 수준의 반응속도를 유지하면서 추론비용을 절감하는 것이 중요하다. 이 과정에서 발생하는 저지 연 추론 수요는 주요 클라우드 사업자들의 자체 반도체 도입을 중심으로 성 장해 온 ASIC 시장의 추가적인 성장 동력으로…",
+            "이규원 해외주식/ETF kw.lee@ds-sec.co.kr DS 글로벌 주식",
+            "Global Issue Analysis 스카이다이브가 보여준 실시간 멀티모달의 가능성 2026.12.29",
+            "DS INVESTMENT & SECURITIES Skydive가 보여준 미래의 컴퓨터 사용 방식 스카이다이브는 기존 에이전트와 어떻게 다를까? 12월 14일 OpenAI는 사용자가 음성이나 텍스트로 작업을 요청하면 ChatGPT가 컴퓨터 화면을 보며 마우스와 키보드를 직접 조작하는 실시간 컴퓨터 제어 인터 페이스 ‘스카이다이브(Skydive)’를 공개했다. 가령 사진의 배경 밝기를 낮추는 작업의 경우 기존에는 사용자가 사진 편집 툴에서 밝기를 조절하거나 ChatGPT 등 대화형 AI 서비스에 사진을 첨부해 편집을 요청하는 것이 일반적이었다. 반면 스카이다이브를 활용하면 편집 툴에 사진을 띄워 놓고 원하는 편집 방향을 음성 으로…",
+            "OpenAI는 스카이다이브를 공개하면서 ‘사용자의 아이디어를 곧바로 화면에 구 현하고 그 결과에 따라 작업 방향을 조정할 수 있다는 점’을 강조했다. 기존에는 사용자가 직접 아이디어를 구현하는 데 소요되는 시간이 소프트웨어 숙련도에 상당 부분 좌우됐으며, 대화형 서비스에 작업을 맡겨 이러한 제약을 완화하더라 도 중간 결과물을 기다리는 동안 후속 작업에 대한 의사결정이 지연될 수 있었 다. 특히 추가로 시간을 투입하더라도 보다 만족스러운 결과물을 얻을 수 있을지 는 불확실한 만큼 새로운 아이디어가 떠오르더라도 이를 시도하지 않고 작업을 마무리할 가능성이 높았다. 반면 스카이다이브를 활용하면 소프트웨어 조작을 에이전트에 맡기면서도…",
+            "그림1 Skydive: Use the computer at the speed of your thinking 그림2 스카이다이브의 특징",
+            "구분 Skydive 특징 작업 환경 사용자가 작업 중인 컴퓨터에서 기존 프로그램을 직접 조작 화면 인식 방식 실시간 영상 스트리밍을 통해 작업 중에도 화면 변화를 지속 적으로 인식 작업 착수 시점 음성으로 요청을 설명하는 도중에도 작업 착수 가능 사용자 개입 방식 작업 과정을 실시간으로 확인하며 음성 지시 및 마우스 직접 조작을 통해 즉각적인 개입 가능 주요 활용 영역 사진, 영상 편집 등 사용자의 지속적인 판단과 피드백이 필요",
+            "한 업무로 확대 사용자와의 관계 작업 과정 공유를 통한 실시간 협업",
+            "자료: OpenAI, DS투자증권 리서치센터 자료: DS투자증권 리서치센터 OpenAI, 음성 및 텍스트로 작업 요청 시 실시간으로 컴퓨터를 제어할 수 있는 Skydive 공개 부족한 SW 조작 능력에도 에이전트 작업을 확인하며 아이디어 구체화 가능",
+            "스카이다이브가 보여준 실시간 멀티모달의 가능성 2026.12.29",
+            "DS INVESTMENT & SECURITIES 스카이다이브로 이어진 Computer Use 발전의 역사 스카이다이브의 기술적 의미를 이해하기 위해서는 사용자를 대신해 컴퓨터를 직 접 조작하는 기술인 컴퓨터 유즈(Computer Use)가 어떠한 방향으로 발전해 왔 는지 살펴볼 필요가 있다. 2024년 10월 Anthropic은 프론티어 모델 중 최초로 Claude 3.5 Sonnet에 컴퓨터 유즈 기능을 공개 베타 형태로 도입했는데, 소프트 웨어별 API 연동 없이도 인간과 동일한 방식으로 화면을 보며 마우스와 키보드 로 소프트웨어를 조작할 수 있었다는 점이 특징이다. 이때 Claude는 이미지를 수 시로 캡처하여 화면의 변화를…",
+            "이후 컴퓨터 유즈는 사용자와 에이전트가 동일한 컴퓨터에서 서로의 작업을 방 해하지 않고 독립적으로 업무를 수행하는 방향으로 발전해 왔다. 올해 4월 OpenAI는 Codex가 별도의 커서를 활용해 프로그램을 조작하는 기능을 도입했 으며, 7월 공개한 ChatGPT Work에서는 에이전트가 백그라운드에서 작업을 수 행하는 도중에도 사용자의 추가 지시를 반영할 수 있도록 했다. Anthropic 역시 올해 9월 사용자의 마우스와 키보드를 점유하지 않고 프로그램을 조작할 수 있 는 백그라운드 모드를 공개했는데, 이는 에이전트의 업무 수행 속도가 개선되지 않더라도 사용자가 타 업무를 병행할 수 있어 실질적인 대기시간은 감축되는 방…",
+            "스카이다이브는 컴퓨터 화면을 실시간 영상으로 입력받아 작업 도중에도 사용 자의 수정 요청을 즉각적으로 반영할 수 있다는 점에서 기존 컴퓨터 유즈보다 한 단계 발전한 기술로 평가된다. 기존에는 에이전트가 조작을 마친 이후 새롭게 캡 처한 화면을 바탕으로 다음 행동을 결정했으나, 스카이다이브는 화면 인식과 소 프트웨어 조작을 동시에 수행할 수 있어 화면의 변화를 인식하고 다음 조작을 수 행하기까지 소요되는 시간을 대폭 단축했다. 그 결과로 스카이다이브의 반응 속 도는 ChatGPT의 Fast 모드보다 수십배 빠른 반응 속도를 기록했다. 속도 뿐 아 니라 사용자가 음성이나 마우스 조작을 통해 작업의 방향을 제시하고, 에이전트 역시 화면…",
+            "표1 AI에이전트 Computer Use의 주요 발전 단계 모델 / 서비스 작동원리 발전방향 및 의의 Claude 3.5 Sonnet 스크린샷을 순차적으로 캡처하고 인식하여 화면의 변화를 인식하고 마우스와 키보드 조작 별도 API 연동 없이 소프트웨어 직접 조작 OpenAI Operator 스크린샷으로 화면 변화를 인식하고 조작 Claude 3.5 Sonnet 과 동일한 화면인식 방식 Codex 별도 커서로 프로그램을 조작 사용자와 에이전트의 병렬 작업 가능 ChatGPT Work 백그라운드 작업 중 추가 지시 반영 작업 중 사용자 개입 및 작업 방향 수정 가능 Claude 백그라운드 사용자의 마우스와 키보드를 점유하지 않고…"
+          ]
+        }
+      ],
+      "investment_implications": [],
+      "risks": []
+    },
+    {
+      "secure_id": "eqmlkmqzggxxmqmgcgxegic",
+      "rpt_id": "179849752266979",
+      "write_date": "2026/12/29",
+      "write_time": "07:38",
+      "raw_time": "073842",
+      "broker": "DS투자증권",
+      "writer": "이규원",
+      "title": "[DS 글로벌 주식] 스카이다이브가 보여준 실시간 멀티모달의 가능성",
+      "page_count": 14,
+      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlkmqzggxxmqmgcgxegic.pdf",
+      "official_summary_bullets": [
+        "12월 14일 OpenAI 공개 Skydive, 화면 실시간 확인과 즉각 지시 반영으로 사용자·에이전트 실시간 협업 구현",
+        "GUI Grounding 향상과 영상·음성 처리의 추론 교차(Interleaving)로 로봇·자율주행 등 실시간 멀티모달 경제적 가치 확대 전망",
+        "에이전트 시대 차세대 인터페이스 스마트글래스 가치 상승, 저지연 추론용 ASIC 수요 확대 견인 전망"
+      ],
+      "source_categories": [
+        "usa_all"
+      ],
+      "summarized_at_kst": "2026-12-30 12:44 KST",
       "ai_mode": "fallback",
       "ai_model": "",
       "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
@@ -1606,1408 +2719,65 @@
         "보호예수 물량 순차 해제에 따른 일부 성장주 및 AI 관련주(예: 앤트로픽)의 수급 악화 가능성",
         "소비자신뢰지수 급락에 따른 매크로 경기 침체 우려 고조"
       ]
-    },
-    {
-      "secure_id": "eqmqmlclkzkmzglgcgxeggl",
-      "rpt_id": "179798084549528",
-      "write_date": "2026/12/23",
-      "write_time": "08:07",
-      "raw_time": "080725",
-      "broker": "키움증권",
-      "writer": "리테일파생팀",
-      "title": "Global Market Insight",
-      "page_count": 2,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqmlclkzkmzglgcgxeggl.pdf",
-      "official_summary_bullets": [
-        "뉴욕증시는 미 의회의 대중국 반도체 수출규제 강화 법안 통과와 엔비디아 신용등급 강등 속에 주요 지수 일제 하락 마감",
-        "알파벳C(GOOG, +0.05%), 알파는 동사의 AI 해석 가능성 연구를 이끈 닐 난다가 개발 속도와 안전성 우려로 퇴사했다고 보도",
-        "엔비디아(NVDA, -4.60%), CNBC는 젠슨 황 CEO가 임직원에게 연말 서한을 보내 신뢰를 되찾기 위해 노력하겠다고 밝혔다고 보도"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-28 23:07 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "뉴욕증시는 미 의회의 대중국 반도체 수출규제 강화 법안 통과와 엔비디아 신용등급 강등 속에 주요 지수 일제 하락 마감",
-      "sentiment": "약세",
-      "category": "미국시황",
-      "key_metrics": [
-        "FTSE100 (10,802/+48/+0.45%)",
-        "CAC40 (8,267/+45/+0.55%)",
-        "DAX (25,939/+152/+0.59%)",
-        "NASDAQ (24,745/-271/-1.08%)",
-        "S&P500 (7,318/-31/-0.42%)",
-        "DOW (49,781/-18/-0.04%)"
-      ],
-      "tickers": [
-        "GOOG",
-        "NVDA",
-        "MSFT",
-        "AMZN",
-        "ANT",
-        "TSLA"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "뉴욕증시는 미 의회의 대중국 반도체 수출규제 강화 법안 통과와 엔비디아 신용등급 강등 속에 주요 지수 일제 하락 마감",
-            "알파벳C(GOOG, +0.05%), 알파는 동사의 AI 해석 가능성 연구를 이끈 닐 난다가 개발 속도와 안전성 우려로 퇴사했다고 보도",
-            "엔비디아(NVDA, -4.60%), CNBC는 젠슨 황 CEO가 임직원에게 연말 서한을 보내 신뢰를 되찾기 위해 노력하겠다고 밝혔다고 보도"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "Global Market Insight 글로벌 마켓 인사이트 FTSE100 (10,802/+48/+0.45%) CAC40 (8,267/+45/+0.55%) DAX (25,939/+152/+0.59%)",
-            "주요 금융시장 동향 (장마감 : 12월 22일) NASDAQ (24,745/-271/-1.08%) S&P500 (7,318/-31/-0.42%)DOW (49,781/-18/-0.04%)",
-            "뉴욕증시는 미 의회가 대중국 반도체 수출규제를 강화하는 법안을 통과시킨 가운데 엔비디아의 신용등급마저 강등되며 주요 지수 일제하락 마감",
-            "알파벳C(GOOG, +0.05%), 알파는 구글의 인공지능 해석 가능성 연구를 이끌었던 닐 난다가 개발 속도와 안전성 문제를 우려하며 퇴사했다 보도",
-            "마이크로소프트(MSFT, +0.03%), 알파는 동사가 인공지능 데이터센터에 필요한 전력을 확보하기 위해서 에너지 전문인력을 충원하고 있다 보도",
-            "엔비디아(NVDA, -4.60%), CNBC는 동사의 젠슨 황 CEO가 임직원들에 연말 서한을 보내 신뢰를 되찾기 위해 끊임없이 노력하겠다 밝혔다 보도",
-            "아마존(AMZN, +1.19%), CNBC는 동사가 개인용 인공지능 비서 서비스 인스팅트와 제휴해 외부 AI 에이전트에 자사 상품 추천을 시작했다 보도",
-            "앤트로픽(ANT, -7.17%), 알파는 동사가 상장 후 상승세가 가팔랐지만 보호 예수 기간이 순차적으로 종료되며 매도 물량이 증가할 수 있다 보도",
-            "테슬라(TSLA, +0.16%), 바론스는 동사의 11월 유럽 및 영국 시장 판매량이 전년 동기 대비 71% 증가하며 유럽 판매량 증가세가 뚜렷하다 보도",
-            "주요 경제지표 발표 경제지표(12/22) 결과치 예상치 이전치 경제지표(12/23) 예상치 이전치 유럽 미국 컨퍼런스보드 소비자신뢰지수 92.2 101.6 102.4 근원 PCE 가격지수(전월비) 0.2% 0.3% 실질 GDP 성장률(전분기비) 4.3% 4.3%",
-            "EIA 원유재고(전주비, 배럴) -0.9M -2.1M FTSE MIB (이탈리아) 50,635/+299/+0.59% IBEX 35 (스페인) 19,300/+161/+0.84% Gold 3,607.3/-28.6/-0.79% Crude Oil 84.34/+2.67/+3.27%",
-            "Global Market Insight 주요 섹터별 ETF 주가 [지수] 주요 섹터별 ETF 주가 [국가] 주요 섹터별 ETF 주가 [업종] 주요 섹터별 ETF 주가 [상품] 주요 섹터별 ETF 주가 [인버스 & 변동성] 심볼 종목명 종가($) D-1 D-5 D-20 SDS UltraShort S&P500 [S&P 500 지수 역으로 2배] 58.75 0.82% -11.49% -2.44%",
-            "ERX Energy Bull 2X Direxion [에너지 지수 2배] 97.46 2.90% 17.38% 4.89% NUGT Direxion Daily Gold Miners Index Bull 2X Shares [금 2배] 104.81 -0.74% 0.97% 9.26%",
-            "VXX IPATH SERIES B S&P 500 VIX SHORT-TERM FU [변동성] 19.20 1.32% -18.02% -18.64% [기준일 : 12월 22일] DIA SPDR DOW JONES INDUSTRIAL AVERAGE ETF 497.12 -0.05% 4.10% 0.27%",
-            "EEM ISHARES MSCI EMERGING MKT IND [이머징] 56.69 -1.48% 3.47% -1.97% EWJ iShares MSCI Japan Index [일본] 89.46 0.02% 5.25% 2.95% EWY ISHARES MSCI SOUTH KOREA IND [한국] 124.61 -2.20% 4.43% -8.19%",
-            "XLF FINANCIAL SELECT SECTOR SPDR [금융] 55.25 0.55% 4.62% -0.72% IYR ISHARES DJ US REAL ESTATE [부동산] 101.83 0.70% 2.54% 2.67% XLK TECHNOLOGY SELECT SECT SPDR [기술주] 164.74 -2.28% 8.38% 1.45%"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmqmlclkzkmzglgcgxeggm",
-      "rpt_id": "179798084549528",
-      "write_date": "2026/12/23",
-      "write_time": "08:07",
-      "raw_time": "080725",
-      "broker": "키움증권",
-      "writer": "리테일파생팀",
-      "title": "Global Market Insight",
-      "page_count": 2,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqmlclkzkmzglgcgxeggm.pdf",
-      "official_summary_bullets": [
-        "뉴욕증시는 미 의회의 대중국 반도체 수출규제 강화 법안 통과와 엔비디아 신용등급 강등 속에 주요 지수 일제 하락 마감",
-        "알파벳C(GOOG, +0.05%), 알파는 동사의 AI 해석 가능성 연구를 이끈 닐 난다가 개발 속도와 안전성 우려로 퇴사했다고 보도",
-        "엔비디아(NVDA, -4.60%), CNBC는 젠슨 황 CEO가 임직원에게 연말 서한을 보내 신뢰를 되찾기 위해 노력하겠다고 밝혔다고 보도"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-29 22:28 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "뉴욕증시는 미 의회의 대중국 반도체 수출규제 강화 법안 통과와 엔비디아 신용등급 강등 속에 주요 지수 일제 하락 마감",
-      "sentiment": "약세",
-      "category": "미국시황",
-      "key_metrics": [
-        "FTSE100 (10,802/+48/+0.45%)",
-        "CAC40 (8,267/+45/+0.55%)",
-        "DAX (25,939/+152/+0.59%)",
-        "NASDAQ (24,745/-271/-1.08%)",
-        "S&P500 (7,318/-31/-0.42%)",
-        "DOW (49,781/-18/-0.04%)"
-      ],
-      "tickers": [
-        "GOOG",
-        "NVDA",
-        "MSFT",
-        "AMZN",
-        "ANT",
-        "TSLA"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "뉴욕증시는 미 의회의 대중국 반도체 수출규제 강화 법안 통과와 엔비디아 신용등급 강등 속에 주요 지수 일제 하락 마감",
-            "알파벳C(GOOG, +0.05%), 알파는 동사의 AI 해석 가능성 연구를 이끈 닐 난다가 개발 속도와 안전성 우려로 퇴사했다고 보도",
-            "엔비디아(NVDA, -4.60%), CNBC는 젠슨 황 CEO가 임직원에게 연말 서한을 보내 신뢰를 되찾기 위해 노력하겠다고 밝혔다고 보도"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "Global Market Insight 글로벌 마켓 인사이트 FTSE100 (10,802/+48/+0.45%) CAC40 (8,267/+45/+0.55%) DAX (25,939/+152/+0.59%)",
-            "주요 금융시장 동향 (장마감 : 12월 22일) NASDAQ (24,745/-271/-1.08%) S&P500 (7,318/-31/-0.42%)DOW (49,781/-18/-0.04%)",
-            "뉴욕증시는 미 의회가 대중국 반도체 수출규제를 강화하는 법안을 통과시킨 가운데 엔비디아의 신용등급마저 강등되며 주요 지수 일제하락 마감",
-            "알파벳C(GOOG, +0.05%), 알파는 구글의 인공지능 해석 가능성 연구를 이끌었던 닐 난다가 개발 속도와 안전성 문제를 우려하며 퇴사했다 보도",
-            "마이크로소프트(MSFT, +0.03%), 알파는 동사가 인공지능 데이터센터에 필요한 전력을 확보하기 위해서 에너지 전문인력을 충원하고 있다 보도",
-            "엔비디아(NVDA, -4.60%), CNBC는 동사의 젠슨 황 CEO가 임직원들에 연말 서한을 보내 신뢰를 되찾기 위해 끊임없이 노력하겠다 밝혔다 보도",
-            "아마존(AMZN, +1.19%), CNBC는 동사가 개인용 인공지능 비서 서비스 인스팅트와 제휴해 외부 AI 에이전트에 자사 상품 추천을 시작했다 보도",
-            "앤트로픽(ANT, -7.17%), 알파는 동사가 상장 후 상승세가 가팔랐지만 보호 예수 기간이 순차적으로 종료되며 매도 물량이 증가할 수 있다 보도",
-            "테슬라(TSLA, +0.16%), 바론스는 동사의 11월 유럽 및 영국 시장 판매량이 전년 동기 대비 71% 증가하며 유럽 판매량 증가세가 뚜렷하다 보도",
-            "주요 경제지표 발표 경제지표(12/22) 결과치 예상치 이전치 경제지표(12/23) 예상치 이전치 유럽 미국 컨퍼런스보드 소비자신뢰지수 92.2 101.6 102.4 근원 PCE 가격지수(전월비) 0.2% 0.3% 실질 GDP 성장률(전분기비) 4.3% 4.3%",
-            "EIA 원유재고(전주비, 배럴) -0.9M -2.1M FTSE MIB (이탈리아) 50,635/+299/+0.59% IBEX 35 (스페인) 19,300/+161/+0.84% Gold 3,607.3/-28.6/-0.79% Crude Oil 84.34/+2.67/+3.27%",
-            "Global Market Insight 주요 섹터별 ETF 주가 [지수] 주요 섹터별 ETF 주가 [국가] 주요 섹터별 ETF 주가 [업종] 주요 섹터별 ETF 주가 [상품] 주요 섹터별 ETF 주가 [인버스 & 변동성] 심볼 종목명 종가($) D-1 D-5 D-20 SDS UltraShort S&P500 [S&P 500 지수 역으로 2배] 58.75 0.82% -11.49% -2.44%",
-            "ERX Energy Bull 2X Direxion [에너지 지수 2배] 97.46 2.90% 17.38% 4.89% NUGT Direxion Daily Gold Miners Index Bull 2X Shares [금 2배] 104.81 -0.74% 0.97% 9.26%",
-            "VXX IPATH SERIES B S&P 500 VIX SHORT-TERM FU [변동성] 19.20 1.32% -18.02% -18.64% [기준일 : 12월 22일] DIA SPDR DOW JONES INDUSTRIAL AVERAGE ETF 497.12 -0.05% 4.10% 0.27%",
-            "EEM ISHARES MSCI EMERGING MKT IND [이머징] 56.69 -1.48% 3.47% -1.97% EWJ iShares MSCI Japan Index [일본] 89.46 0.02% 5.25% 2.95% EWY ISHARES MSCI SOUTH KOREA IND [한국] 124.61 -2.20% 4.43% -8.19%",
-            "XLF FINANCIAL SELECT SECTOR SPDR [금융] 55.25 0.55% 4.62% -0.72% IYR ISHARES DJ US REAL ESTATE [부동산] 101.83 0.70% 2.54% 2.67% XLK TECHNOLOGY SELECT SECT SPDR [기술주] 164.74 -2.28% 8.38% 1.45%"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmqmqmemmzqilzgcgxeggz",
-      "rpt_id": "179797919957385",
-      "write_date": "2026/12/23",
-      "write_time": "07:39",
-      "raw_time": "073959",
-      "broker": "DB증권",
-      "writer": "이정호",
-      "title": "DB Morning Express",
-      "page_count": 1,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqmqmemmzqilzgcgxeggz.pdf",
-      "official_summary_bullets": [
-        "미국 증시는 대중국 반도체 수출통제 법안 통과와 중국의 맞대응, 유가 상승, 소비자신뢰지수 급락에 하락 마감",
-        "유럽 증시는 미국발 반도체 규제 여파로 기술주는 하락했으나 자동차·금융 업종 저가 매수세에 상승 마감",
-        "WTI 유가는 호르무즈 해협 인근 유조선 공격에 전일대비 배럴당 $2.86(3.50%) 상승한 $84.53에 마감"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-25 16:49 KST",
-      "ai_mode": "gemini",
-      "ai_model": "gemini-3.5-flash-lite",
-      "ai_error": "",
-      "headline": "미국 증시는 대중국 반도체 수출통제 및 소비자신뢰지수 급락으로 하락 마감한 반면, 유럽은 저가 매수세로 상승",
-      "sentiment": "혼조",
-      "category": "미국시황",
-      "key_metrics": [
-        "DOW 49,781 pt (-18.6, 0.0%)",
-        "NASDAQ 24,746 pt (-271.3, -1.1%)",
-        "S&P 500 7,318 pt (-31.1, -0.4%)",
-        "미 12월 컨퍼런스보드 소비자기대지수 92.2 (이전치 101.8)",
-        "WTI 유가 $84.53 (+$2.86, +3.50%)"
-      ],
-      "tickers": [
-        "NVIDIA",
-        "Intel",
-        "ByteDance",
-        "Alibaba",
-        "Tencent",
-        "OpenAI"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "글로벌 증시 주요 동향 및 마감 결과",
-          "bullets": [
-            "미국 증시는 대중국 반도체 수출통제 법안 통과와 중국의 맞대응으로 반도체 중심으로 하락 출발했으며, 국제유가 상승과 소비자신뢰지수 급락 등이 부담으로 작용해 하락 마감함.",
-            "다우존스 지수는 49,781pt(-18.6, 0.0%), 나스닥 지수는 24,746pt(-271.3, -1.1%), S&P 500 지수는 7,318pt(-31.1, -0.4%)를 기록함.",
-            "유럽 증시는 미국발 반도체 규제 강화 여파로 기술주 업종이 하락했으나, 자동차와 금융 업종에 저가 매수세가 유입되며 STOXX 50(+0.2%) 등이 상승 마감함.",
-            "아시아 증시에서 KOSPI는 5,173pt(-116.9, -2.2%) 하락 마감하였고, 일본(-0.7%), 대만(-2.2%), 상해종합(-0.6%) 등이 하락한 반면 항셍(+0.1%) 등은 강세를 보임."
-          ]
-        },
-        {
-          "heading": "주요 상품, 환율 및 채권시장 동향",
-          "bullets": [
-            "WTI 유가는 크리스마스 앞두고 거래량이 많지 않았으나 호르무즈 해협 인근에서 유조선에 대한 공격이 거세지며 전일 대비 $2.86(3.50%) 상승한 배럴당 $84.53에 마감함.",
-            "금속 시장에서 금(NYMEX)은 3,607달러(-0.79%), 구리(NYMEX)는 545달러(-0.52%) 하락하였으며, 철광석(SGX)은 85달러(-0.44%) 하락함.",
-            "환율 시장에서 USD/KRW는 1,337.55원(+0.19%), USD/JPY는 161.63엔(-0.09%), EUR/USD는 1.07달러(+0.31%)를 기록함.",
-            "채권 시장에서 미국 국채 2년물 금리는 4.85%(0.00bp), 10년물 금리는 5.02%(+0.00bp)를 기록하였고, 한국 국채 3년물은 3.47%(-0.05bp)를 기록함."
-          ]
-        },
-        {
-          "heading": "주요 경제지표 및 경제 뉴스 소식",
-          "bullets": [
-            "미국 12월 리치몬드 연준 제조업지수는 4.0으로 발표되었으며, 12월 컨퍼런스보드 소비자기대지수는 92.2로 전월(101.8) 대비 대폭 하락하여 인플레이션, 높은 금리, 고용 증가세 약화 인식을 반영함.",
-            "S&P가 엔비디아의 신용등급을 'AA'에서 'AA-'로 한 단계 하향 조정하고 전망을 '부정적'으로 제시함. 사업 펀더멘털은 견고하나 잠재적 수출 통제 위반과 경영진의 감독 실패 등이 리스크로 지적됨.",
-            "바이트댄스, 알리바바, 텐센트 등이 인텔의 '크레센트 아일랜드' 칩 200만 개 이상 구매 약정을 체결하였으며, 인텔은 해당 칩을 엔비디아의 'RTX프로5500'의 대안으로 제안함.",
-            "오픈AI가 반도체 설계 특화 모델 'GPT-에이다' 등 미공개 최첨단 AI 이용 권한을 1억 달러 이상에 일부 기업에게만 판매하는 '보이저' 프로그램을 제안함."
-          ]
-        }
-      ],
-      "investment_implications": [
-        "미국의 대중국 반도체 수출통제 강화 및 중국의 맞대응에 따른 반도체 섹터의 변동성 확대에 유의해야 함.",
-        "호르무즈 해협 지정학적 리스크로 인한 국제유가 상승세가 원자재 및 인플레이션 압력에 미치는 영향을 모니터링해야 함.",
-        "소비자신뢰지수 급락 등 매크로 둔화 조짐 속에서 업종별 차별화 장세(산업재, IT 제외 전 업종 상승 등)에 주목할 필요가 있음."
-      ],
-      "risks": [
-        "지속되는 인플레이션과 고금리 환경에 따른 소비심리 및 경기 침체 우려",
-        "미·중 반도체 규제 및 수출 통제 관련 잠재적 위반 리스크",
-        "중동 지역(호르무즈 해협) 지정학적 갈등에 따른 에너지 공급 불안 및 유가 급등 리스크"
-      ]
-    },
-    {
-      "secure_id": "eqmqmqmemmzqilzgcgxeggl",
-      "rpt_id": "179797919957385",
-      "write_date": "2026/12/23",
-      "write_time": "07:39",
-      "raw_time": "073959",
-      "broker": "DB증권",
-      "writer": "이정호",
-      "title": "DB Morning Express",
-      "page_count": 1,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqmqmemmzqilzgcgxeggl.pdf",
-      "official_summary_bullets": [
-        "미국 증시는 대중국 반도체 수출통제 법안 통과와 중국의 맞대응, 유가 상승, 소비자신뢰지수 급락에 하락 마감",
-        "유럽 증시는 미국발 반도체 규제 여파로 기술주는 하락했으나 자동차·금융 업종 저가 매수세에 상승 마감",
-        "WTI 유가는 호르무즈 해협 인근 유조선 공격에 전일대비 배럴당 $2.86(3.50%) 상승한 $84.53에 마감"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-28 23:08 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "미국 증시는 대중국 반도체 수출통제 법안 통과와 중국의 맞대응, 유가 상승, 소비자신뢰지수 급락에 하락 마감",
-      "sentiment": "혼조",
-      "category": "미국시황",
-      "key_metrics": [],
-      "tickers": [],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "미국 증시는 대중국 반도체 수출통제 법안 통과와 중국의 맞대응, 유가 상승, 소비자신뢰지수 급락에 하락 마감",
-            "유럽 증시는 미국발 반도체 규제 여파로 기술주는 하락했으나 자동차·금융 업종 저가 매수세에 상승 마감",
-            "WTI 유가는 호르무즈 해협 인근 유조선 공격에 전일대비 배럴당 $2.86(3.50%) 상승한 $84.53에 마감"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmqmqmemmzqilzgcgxeggm",
-      "rpt_id": "179797919957385",
-      "write_date": "2026/12/23",
-      "write_time": "07:39",
-      "raw_time": "073959",
-      "broker": "DB증권",
-      "writer": "이정호",
-      "title": "DB Morning Express",
-      "page_count": 1,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqmqmemmzqilzgcgxeggm.pdf",
-      "official_summary_bullets": [
-        "미국 증시는 대중국 반도체 수출통제 법안 통과와 중국의 맞대응, 유가 상승, 소비자신뢰지수 급락에 하락 마감",
-        "유럽 증시는 미국발 반도체 규제 여파로 기술주는 하락했으나 자동차·금융 업종 저가 매수세에 상승 마감",
-        "WTI 유가는 호르무즈 해협 인근 유조선 공격에 전일대비 배럴당 $2.86(3.50%) 상승한 $84.53에 마감"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-29 22:28 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "미국 증시는 대중국 반도체 수출통제 법안 통과와 중국의 맞대응, 유가 상승, 소비자신뢰지수 급락에 하락 마감",
-      "sentiment": "혼조",
-      "category": "미국시황",
-      "key_metrics": [],
-      "tickers": [],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "미국 증시는 대중국 반도체 수출통제 법안 통과와 중국의 맞대응, 유가 상승, 소비자신뢰지수 급락에 하락 마감",
-            "유럽 증시는 미국발 반도체 규제 여파로 기술주는 하락했으나 자동차·금융 업종 저가 매수세에 상승 마감",
-            "WTI 유가는 호르무즈 해협 인근 유조선 공격에 전일대비 배럴당 $2.86(3.50%) 상승한 $84.53에 마감"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "Ⅱ. 주요 경제지표 미 12월 리치몬드 연준 제조업지수 (Index) 4.0 미 12월 컨퍼런스보드 소비자기대 (Index) 92.2 Ⅲ. Global Market (pt, %) 종가 전일비 1D 1W 1M YTD 미국 지수 DOW 49,781 -18.6 0.0 +4.3 +3.4 +3.6 NASDAQ 24,746 -271.3 -1.1 +7.1 +9.4 +6.5 Ⅵ. Commodity (US$)",
-            "S&P 500 7,318 -31.1 -0.4 +6.2 +5.9 +6.9 25년 종가 종가 전일(%) 전월(%) Phil 반도체 9,663 -463.0 -4.6 +9.3 +14.9 +36.4 유가 Russel 2000 2,677 -18.8 -0.7 +3.5 +3.7 +7.9 WTI 57.42 84.53 +3.50 +0.65 VIX Index 17 +0.4 +2.1 -31.7 -51.7 +16.1 Dubai 61.57 84.21 +0.84 -3.66 유럽 지수 Brent 60.85 93.91 +3.64 +1.45 STOXX 50 6,173 +12.8 +0.2 +2.7 +3.9 +6.6 금속 영국 10,802 +48.9 +0.5…",
-            "싱가폴 4,784 +9.6 +0.2 +0.5 -3.4 +3.0 USD/KRW 1,439.75 1,337.55 +0.19 +0.39 인도 82,832 -446.3 -0.5 -1.9 +0.5 -2.8 USD/JPY 156.71 161.63 -0.09 -1.64 베트남 1,620 +0.9 +0.1 -2.4 -4.6 -9.2 USD/CNY 6.99 6.71 +0.03 -0.62 아메리카 지수 USD/BRL 5.49 5.65 -0.52 +4.79 캐나다 34,952 -4.3 0.0 +2.1 +5.3 +10.2 EUR/USD 1.17 1.07 +0.31 -1.86 멕시코 70,649 +998.9 +1.4 +3.7 +2.9 +9.9…",
-            "S&P500 업종별 종가 전일비 1D 1W 1M YTD 25년 종가 종가 전일비 전월비 에너지 943 +14.0 +1.5 +8.7 +1.7 +37.1 미국 국채 (2년) 3.47 4.85 0.00 +4.37 소재 621 +0.6 +0.1 +3.1 +2.5 +8.1 미국 국채 (10년) 4.17 5.02 +0.00 +1.49 산업재 1,410 -3.2 -0.2 +4.9 +6.7 +7.4 일본 국채 (10년) 2.07 2.72 +0.00 -2.96 경기소비재 1,971 +12.3 +0.6 +5.5 +6.9 +2.2 독일 국채 (10년) 2.86 3.23 +0.03 -2.12 필수소비재 1,000 +8.6 +0.9 +1.3 -1.8…",
-            "미국 증시는 대중국 반도체 수출통제 법안이 통과와 중국의 맞대응에 반도체 중심으로 하락 출발. 또한 국제유가 상승과 소비자신뢰지수 급락도 부담으로 작용하며 하락 마감",
-            "유럽 증시는 미국발 반도체 규제 강화 여파로 기술주 업종은 하락하였지만, 자동차와 금융 업종에 저가 매수세가 유입되어 시장을 이끌며 상승 마감",
-            "WTI 유가는 크리스마스 앞두고 거래량이 많지 않았으나 호르무즈 해협 인근에서 유조선에 대한 공 격이 거세지며 상승 압력을 받아 전일대비 배럴당 $2.86(3.50%) 상승한 $84.53에 마감 발표치 이전치 예상치 (1) 미국 소비자신뢰지수는 전월 대비 10.2포인트 떨어지며 92.2를 기록함. 지속되는 인플레이 션, 높은 금리, 주식시장 하락, 고용 증가세 약화 인식이 반영됨 (Reuters)",
-            "(2) 국제신용평가사 S&P가 엔비디아의 신용등급을 기존 'AA'에서 'AA-'로 한단계 하항조정하 고 전망도 '부정적'으로 제시함. 사업 및 재무 펀더멘털은 견고하지만 잠재적인 수출 통제 위반 과 진행중인 조사가 하방 리스크이며 경영진의 감독 실패도 문제로 삼았음 (FT)",
-            "(3) 바이트댄스, 알리바바, 텐센트 등이 인텔의 '크레센트 아일랜드(Crescent Island)' 칩 200만 개 이상을 구매하기로 약정함. 인텔 영업 담당자들은 중국 고객사들과 비공개 회의를 열고 해 당 칩을 엔비디아의 'RTX프로5500'의 대안으로 제안한 것으로 알려짐 (FT)",
-            "(4) 젠슨 황 CEO가 연말 서한과 인터뷰를 통해 첫 공개 행보에 나섬. 기술 유출과 경영 공백을 막기 위해 비신뢰 고객 대상의 칩 임대 전환, 정보기관 출신이 포함된 이사회 직속 준법감시팀 신설을 발표하고 내년 1월 CES 2027 참석으로 공식 활동을 재개할 예정 (Reuters)",
-            "(5) 오픈AI가 반도체 설계 특화 모델 'GPT-에이다' 등 미공개 최첨단 AI의 이용 권한을 1억달러 이상에 일부 기업에게만 판매하는 '보이저' 프로그램을 제안함 (Bloomberg)",
-            "업종별로는 산업재, IT 제외 전 업종 상승 마감 2026년 12월 23일 수요일"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmqmqxqecmxkizgcgxeggz",
-      "rpt_id": "179797671096435",
-      "write_date": "2026/12/23",
-      "write_time": "06:58",
-      "raw_time": "065830",
-      "broker": "키움증권",
-      "writer": "박상준",
-      "title": "[몬덜리즈 인터내셔널 (NAS:MDLZ)] 원가 환경 개선 긍정적",
-      "page_count": 4,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqmqxqecmxkizgcgxeggz.pdf",
-      "official_summary_bullets": [
-        "OREO, Chips Ahoy!, Trident 등을 보유한 글로벌 제과 업체",
-        "3분기 실적은 원가 하락 효과 반영되며, 시장 기대치 소폭 상회",
-        "중장기적으로는 판매량 성장에 집중할 계획"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-25 16:49 KST",
-      "ai_mode": "gemini",
-      "ai_model": "gemini-3.5-flash-lite",
-      "ai_error": "",
-      "headline": "몬덜리즈 인터내셔널(MDLZ), 코코아 투입단가 하락과 우호적인 원가 환경에 힘입어 3분기 조정 EPS 컨센서스 상회",
-      "sentiment": "강세",
-      "category": "개별종목",
-      "key_metrics": [
-        "현재주가(26.12.21): $62.71",
-        "목표주가 컨센서스: $71.31",
-        "3Q26 매출액: $9,967백만 (컨센서스 대비 -0.2%)",
-        "3Q26 조정영업이익: $1,384백만 (컨센서스 대비 +9.4%)",
-        "3Q26 조정 EPS: $0.78 (컨센서스 대비 +9.9%)",
-        "FY26E 매출액: $39,939백만, 영업이익: $5,396백만"
-      ],
-      "tickers": [
-        "MDLZ"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "3분기 실적 리뷰: 원가 개선 효과 반영으로 조정 EPS 컨센서스 상회",
-          "bullets": [
-            "몬덜리즈 인터내셔널의 3분기 전사 매출액은 9,967백만 달러로 시장 기대치에 부합했으나, 조정 EPS는 0.78달러로 컨센서스를 9.9% 상회함.",
-            "조정영업이익은 1,384백만 달러로 시장 컨센서스(1,265백만 달러)를 9.4% 상회했으며, OPM은 13.9%를 기록함.",
-            "코코아 투입단가 하락 효과가 원가에 반영되기 시작하면서 매출총이익률이 개선된 것이 호실적을 견인함.",
-            "지역별로는 유럽에서 선별적인 가격 인하가 진행된 반면, 북미에서는 선별적인 가격 인상이 이루어짐."
-          ]
-        },
-        {
-          "heading": "코코아 수급 여건 호조 및 지속적인 수익성 개선 전망",
-          "bullets": [
-            "회사는 3분기부터 반영되기 시작한 코코아 원가 하락 효과가 4분기에도 이어지면서 매출총이익과 영업이익이 모두 강하게 성장할 것으로 전망함.",
-            "2025/26 작황연도에는 사상 최대 규모인 약 50만 톤의 공급 초과가 예상되어 재고 수준이 매우 양호한 상태임.",
-            "엘니뇨 영향으로 2026/27 작황연도에는 약 19만 톤의 공급 부족이 전망되나, 올해 발생한 공급 초과 물량으로 충분히 흡수 가능하다고 판단함.",
-            "업계의 원재료 확보 기간(Coverage)도 약 9개월 수준으로, 코코아 시세가 급등했던 2024년과는 확연히 다른 우호적인 환경임."
-          ]
-        },
-        {
-          "heading": "M&A 및 판매량 중심의 중장기 성장 전략",
-          "bullets": [
-            "동사는 퀴노아 기반의 글루텐 프리 스낵 브랜드인 'Undercover Snacks'를 인수할 예정이며, 규제당국 승인 등을 전제로 2027년 초 인수 완료가 예상됨.",
-            "이번 인수는 건강한 스낵 중심의 포트폴리오 전환을 위한 전략적 행보임.",
-            "향후 회사는 중국, 인도, 브라질 등에서 판매점 수 기준 유통 커버리지를 약 25% 추가 확대하여 판매량 성장에 집중할 계획이며, 인도는 이미 20% 이상 성장 중임.",
-            "2027년 구체적 가이던스는 제시되지 않았으나, 경영진은 강한 EPS 성장을 달성할 수 있다는 확신을 유지하고 있음."
-          ]
-        },
-        {
-          "heading": "연간 실적 추정 및 밸류에이션 전망",
-          "bullets": [
-            "FY25 매출액은 38,537백만 달러, 영업이익 5,074백만 달러, 순이익 3,785백만 달러, EPS 2.9달러로 예상됨.",
-            "원가 환경 개선에 힘입어 FY26E 매출액은 39,939백만 달러(YoY +3.7%), 영업이익 5,396백만 달러(YoY +6.5%), EPS 3.1달러(YoY +4.6%)로 성장이 전망됨.",
-            "FY27E 매출액은 40,733백만 달러, 영업이익 5,804백만 달러, EPS 3.3달러(YoY +9.7%)로 순조로운 우상향 흐름이 예상됨.",
-            "FW12M PER 밴드와 배당수익률 밴드 기준 현재 주가는 역사적 밴드 내에서 안정적인 밸류에이션 구간에 위치함."
-          ]
-        }
-      ],
-      "investment_implications": [
-        "코코아 가격 급등의 악영향에서 벗어나 원가 환경이 뚜렷한 개선 국면에 진입했음을 확인해야 함.",
-        "북미와 유럽 등 주요 선진 시장에서의 가격 정책 변화와 중국·인도 등 신흥국 판매량(Volume) 성장 추이를 지속적으로 모니터링할 것.",
-        "Undercover Snacks 인수 등 건강 스낵 포트폴리오 다변화 전략이 장기 마진율에 미치는 영향을 주목할 필요가 있음."
-      ],
-      "risks": [
-        "엘니뇨 등 기상 악화로 인한 향후 작황 부진 및 원재료 가격 변동성 재발 가능성",
-        "글로벌 경제 둔화에 따른 소비자 구매력 약화 및 가격 인하 압력"
-      ]
-    },
-    {
-      "secure_id": "eqmqmqxqecmxkizgcgxeggl",
-      "rpt_id": "179797671096435",
-      "write_date": "2026/12/23",
-      "write_time": "06:58",
-      "raw_time": "065830",
-      "broker": "키움증권",
-      "writer": "박상준",
-      "title": "[몬덜리즈 인터내셔널 (NAS:MDLZ)] 원가 환경 개선 긍정적",
-      "page_count": 4,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqmqxqecmxkizgcgxeggl.pdf",
-      "official_summary_bullets": [
-        "OREO, Chips Ahoy!, Trident 등을 보유한 글로벌 제과 업체",
-        "3분기 실적은 원가 하락 효과 반영되며, 시장 기대치 소폭 상회",
-        "중장기적으로는 판매량 성장에 집중할 계획"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-28 23:08 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "OREO, Chips Ahoy!, Trident 등을 보유한 글로벌 제과 업체",
-      "sentiment": "강세",
-      "category": "개별종목",
-      "key_metrics": [
-        "S&P 500 (12/21)",
-        "S&P500 ('24.12.21=100)",
-        "목표주가 컨센서스: $71.31"
-      ],
-      "tickers": [
-        "MDLZ"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "OREO, Chips Ahoy!, Trident 등을 보유한 글로벌 제과 업체",
-            "3분기 실적은 원가 하락 효과 반영되며, 시장 기대치 소폭 상회",
-            "중장기적으로는 판매량 성장에 집중할 계획"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "키움증권 리서치센터 | 미국기업분석 음식료/유통 Analyst 박상준, CFA",
-            "몬덜리즈 인터내셔널 (MDLZ.US) 원가 환경 개선 긍정적",
-            "현재주가 / 목표주가 컨센서스 현재주가(‘26.12.21): $62.71 목표주가 컨센서스: $71.31",
-            "Performance & Price Trend 주가수익률 (%) YTD 1M 6M 12M 절대 16.5 -5.4 4.3 15.1 S&P Index 7.4 6.3 -2.0 7.5",
-            "자료: Refinitiv 컨센서스, 키움증권 리서치",
-            "컨센서스를 상회한 3 분기 조정 EPS 몬덜리즈 인터내셔널(Mondelez International)의 3 분기 전사 매출액은 시장 기대치에 부합하였으나, 조정 EPS 는 컨센서스를 상회하였다. 코코아 투입단가 하락 효과가 원가에 반영되기 시작하면서, 매출총이익률이 개선되었기 때문이다.",
-            "코코아 투입단가 하락으로 수익성 개선 지속 기대 지역별로는 유럽에서 선별적인 가격 인하가 진행된 반면, 북미에서는 선별적인 가격 인상이 이루어졌다. 회사는 3 분기부터 반영되기 시작한 코코아 원가 하락 효과가 4 분기에도 이어지면서, 매출총이익과 영업이익이 모두 강하게 성장할 것으로 전망하였다.",
-            "코코아 수급 여건도 우호적이다. 2025/26 작황연도에는 사상 최대 규모인 약 50만 톤의 공급 초과가 예상되어, 재고 수준이 매우 양호하다. 엘니뇨 영향으로 2026/27 작황연도에는 약 19 만 톤의 공급 부족이 전망되나, 올해 발생한 공급 초과 물량으로 충분히 흡수 가능하다는 판단이다. 업계의 원재료 확보 기간(Coverage)도 약 9 개월 수준으로, 코코아 시세가 급등했던 2024년과는 상황이 다르다.",
-            "Undercover Snacks 인수와 판매량 중심의 성장 전략 동사는 퀴노아 기반 스낵 브랜드인 Undercover Snacks 를 인수할 예정이다. 바삭한 식감과 건강한 원료가 특징인 글루텐 프리 제품으로, 건강한 스낵 중심의 포트폴리오 전환을 위한 행보이다. 규제당국 승인 등을 전제로 2027년 초 인수 완료가 예상된다.",
-            "향후 회사는 판매량 성장에 집중할 계획이다. 중국, 인도, 브라질 등은 판매점 수 기준 유통 커버리지를 약 25% 추가 확대할 여력이 있으며, 인도는 이미 20% 이상 성장 중이다. 2027 년 구체적 가이던스는 없었으나, 강한 EPS 성장을 달성할 수 있다는 확신을 유지하였다.",
-            "매수 81% 보유 19% 매도 0% '24/12 '25/6 '25/12 '26/6 '26/12 몬덜리즈 인터내셔널 S&P500 ('24.12.21=100)",
-            "키움증권리서치센터 | 미국기업분석 몬덜리즈 인터내셔널 (MDLZ.US)",
-            "몬덜리즈 인터내셔널 3Q26 실적 vs 컨센서스 (단위: 백만달러) 구분 3Q26 실적 컨센서스 (차이) 매출액 9,967 9,983 -0.2% (Organic Growth) 2.1% 2.1% 0.0%p 조정영업이익 1,384 1,265 9.4% (OPM) 13.9% 12.7% 1.2%",
-            "몬덜리즈 인터내셔널 3Q26 실적: 코코아 등 원재료 투입단가 하락으로 GPM 개선",
-            "몬덜리즈 인터내셔널 실적 추이 및 전망 (US GAAP 기준) (단위: USD 백만) 3Q25 4Q25 1Q26 2Q26 3Q26 4Q26C 1Q27C '25 '26C '27C 매출액 9,744 10,496 10,080 9,355 9,967 10,567 10,165 38,537 39,945 40,769 (YoY) 5.9% 9.3% 8.2% 4.1% 2.3% 0.7% 0.8% 5.8% 3.7% 2.1%",
-            "판관비 1,868 2,004 1,995 2,040 2,166 1,987 2,069 7,387 8,154 8,740 (YoY) 1.2% -4.6% 14.0% 15.6% 16.0% -0.8% 3.7% -6.6% 10.4% 7.2% (판관비율) 20.0% 19.1% 120.0% 21.8% 220.0% 18.8% 320.0% 19.2% 20.4% 21.4%"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmqmqxqecmxkizgcgxeggm",
-      "rpt_id": "179797671096435",
-      "write_date": "2026/12/23",
-      "write_time": "06:58",
-      "raw_time": "065830",
-      "broker": "키움증권",
-      "writer": "박상준",
-      "title": "[몬덜리즈 인터내셔널 (NAS:MDLZ)] 원가 환경 개선 긍정적",
-      "page_count": 4,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqmqxqecmxkizgcgxeggm.pdf",
-      "official_summary_bullets": [
-        "OREO, Chips Ahoy!, Trident 등을 보유한 글로벌 제과 업체",
-        "3분기 실적은 원가 하락 효과 반영되며, 시장 기대치 소폭 상회",
-        "중장기적으로는 판매량 성장에 집중할 계획"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-29 22:29 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "OREO, Chips Ahoy!, Trident 등을 보유한 글로벌 제과 업체",
-      "sentiment": "강세",
-      "category": "개별종목",
-      "key_metrics": [
-        "S&P 500 (12/21)",
-        "S&P500 ('24.12.21=100)",
-        "목표주가 컨센서스: $71.31"
-      ],
-      "tickers": [
-        "MDLZ"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "OREO, Chips Ahoy!, Trident 등을 보유한 글로벌 제과 업체",
-            "3분기 실적은 원가 하락 효과 반영되며, 시장 기대치 소폭 상회",
-            "중장기적으로는 판매량 성장에 집중할 계획"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "키움증권 리서치센터 | 미국기업분석 음식료/유통 Analyst 박상준, CFA",
-            "몬덜리즈 인터내셔널 (MDLZ.US) 원가 환경 개선 긍정적",
-            "현재주가 / 목표주가 컨센서스 현재주가(‘26.12.21): $62.71 목표주가 컨센서스: $71.31",
-            "Performance & Price Trend 주가수익률 (%) YTD 1M 6M 12M 절대 16.5 -5.4 4.3 15.1 S&P Index 7.4 6.3 -2.0 7.5",
-            "자료: Refinitiv 컨센서스, 키움증권 리서치",
-            "컨센서스를 상회한 3 분기 조정 EPS 몬덜리즈 인터내셔널(Mondelez International)의 3 분기 전사 매출액은 시장 기대치에 부합하였으나, 조정 EPS 는 컨센서스를 상회하였다. 코코아 투입단가 하락 효과가 원가에 반영되기 시작하면서, 매출총이익률이 개선되었기 때문이다.",
-            "코코아 투입단가 하락으로 수익성 개선 지속 기대 지역별로는 유럽에서 선별적인 가격 인하가 진행된 반면, 북미에서는 선별적인 가격 인상이 이루어졌다. 회사는 3 분기부터 반영되기 시작한 코코아 원가 하락 효과가 4 분기에도 이어지면서, 매출총이익과 영업이익이 모두 강하게 성장할 것으로 전망하였다.",
-            "코코아 수급 여건도 우호적이다. 2025/26 작황연도에는 사상 최대 규모인 약 50만 톤의 공급 초과가 예상되어, 재고 수준이 매우 양호하다. 엘니뇨 영향으로 2026/27 작황연도에는 약 19 만 톤의 공급 부족이 전망되나, 올해 발생한 공급 초과 물량으로 충분히 흡수 가능하다는 판단이다. 업계의 원재료 확보 기간(Coverage)도 약 9 개월 수준으로, 코코아 시세가 급등했던 2024년과는 상황이 다르다.",
-            "Undercover Snacks 인수와 판매량 중심의 성장 전략 동사는 퀴노아 기반 스낵 브랜드인 Undercover Snacks 를 인수할 예정이다. 바삭한 식감과 건강한 원료가 특징인 글루텐 프리 제품으로, 건강한 스낵 중심의 포트폴리오 전환을 위한 행보이다. 규제당국 승인 등을 전제로 2027년 초 인수 완료가 예상된다.",
-            "향후 회사는 판매량 성장에 집중할 계획이다. 중국, 인도, 브라질 등은 판매점 수 기준 유통 커버리지를 약 25% 추가 확대할 여력이 있으며, 인도는 이미 20% 이상 성장 중이다. 2027 년 구체적 가이던스는 없었으나, 강한 EPS 성장을 달성할 수 있다는 확신을 유지하였다.",
-            "매수 81% 보유 19% 매도 0% '24/12 '25/6 '25/12 '26/6 '26/12 몬덜리즈 인터내셔널 S&P500 ('24.12.21=100)",
-            "키움증권리서치센터 | 미국기업분석 몬덜리즈 인터내셔널 (MDLZ.US)",
-            "몬덜리즈 인터내셔널 3Q26 실적 vs 컨센서스 (단위: 백만달러) 구분 3Q26 실적 컨센서스 (차이) 매출액 9,967 9,983 -0.2% (Organic Growth) 2.1% 2.1% 0.0%p 조정영업이익 1,384 1,265 9.4% (OPM) 13.9% 12.7% 1.2%",
-            "몬덜리즈 인터내셔널 3Q26 실적: 코코아 등 원재료 투입단가 하락으로 GPM 개선",
-            "몬덜리즈 인터내셔널 실적 추이 및 전망 (US GAAP 기준) (단위: USD 백만) 3Q25 4Q25 1Q26 2Q26 3Q26 4Q26C 1Q27C '25 '26C '27C 매출액 9,744 10,496 10,080 9,355 9,967 10,567 10,165 38,537 39,945 40,769 (YoY) 5.9% 9.3% 8.2% 4.1% 2.3% 0.7% 0.8% 5.8% 3.7% 2.1%",
-            "판관비 1,868 2,004 1,995 2,040 2,166 1,987 2,069 7,387 8,154 8,740 (YoY) 1.2% -4.6% 14.0% 15.6% 16.0% -0.8% 3.7% -6.6% 10.4% 7.2% (판관비율) 20.0% 19.1% 120.0% 21.8% 220.0% 18.8% 320.0% 19.2% 20.4% 21.4%"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmqmeqqxkgzxqmgcgxeggz",
-      "rpt_id": "179791776425679",
-      "write_date": "2026/12/22",
-      "write_time": "14:36",
-      "raw_time": "143604",
-      "broker": "유진투자증권",
-      "writer": "류태환",
-      "title": "[X-ENERGY (XE.US)] 나에겐 Amazon 이 있다",
-      "page_count": 3,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqmeqqxkgzxqmgcgxeggz.pdf",
-      "official_summary_bullets": [
-        "Amazon의 세 번째 SMR 프로젝트 발표, Vistra와 Beaver Valley 최대 960MW 규모 JDA 체결로 3개 프로젝트 최대 개발용량 2.88GW",
-        "미국 5개 프로젝트 최대 개발용량 5.12GW, 영국 Centrica 목표 6GW 포함 시 총 11.12GW로 파이프라인 확대",
-        "TRISO-X 핵연료까지 수직계열화, 텍사스 Long Mott 초도호기 FID 시 상업화 전환과 기업가치 재평가 기대"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-25 16:49 KST",
-      "ai_mode": "gemini",
-      "ai_model": "gemini-3.5-flash-lite",
-      "ai_error": "",
-      "headline": "엑스에너지는 아마존과의 SMR 협력 확대 및 수직계열화를 바탕으로 한 초도호기 FID(최종투자결정)를 앞두고 기업가치 재평가가 기대됩니다.",
-      "sentiment": "강세",
-      "category": "개별종목",
-      "key_metrics": [
-        "목표주가 10.39 USD (12/21)",
-        "시가총액 40억 달러 (6조 원)",
-        "아마존닷컴 지분율 22.1%",
-        "현재까지 발표된 3개 아마존 연계 프로젝트 최대 개발용량 2.88GW",
-        "미국 5개 공개 프로젝트 최대 개발용량 5.12GW",
-        "영국 Centrica 6GW 포함 총 개발 파이프라인 11.12GW"
-      ],
-      "tickers": [
-        "XE.US",
-        "X-Energy",
-        "Amazon",
-        "Vistra",
-        "Dow",
-        "Energy Northwest",
-        "American Electric Power",
-        "Centrica"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "아마존과의 세 번째 SMR 프로젝트 발표 및 파이프라인 확장",
-          "bullets": [
-            "12월 21일(현지시간) X-energy는 미국 발전사업자 Vistra와 펜실베이니아 Beaver Valley 원전 부지 내 최대 960MW 규모의 SMR(Xe-100 12기) 건설을 위한 공동개발계약(JDA)을 체결했다고 발표했습니다.",
-            "Amazon은 별도의 계약을 통해 사업개발 자금을 지원하며, 사업 타당성 확인 이후 장기 전력구매계약(PPA)을 체결할 예정입니다.",
-            "워싱턴과 인디애나에 이은 세 번째 SMR 개발 프로젝트이며, 현재까지 발표된 세 개 프로젝트의 최대 개발용량은 2.88GW로 2039년까지 5GW 이상의 상업운전 목표를 감안할 때 추가 프로젝트 발표가 기대됩니다.",
-            "텍사스 Dow(320MW), 워싱턴 Amazon·Energy Northwest(최대 960MW), 인디애나 Amazon·AEP(960MW), 펜실베이니아 Amazon·Vistra(최대 960MW) 등 프로젝트 개발이 추진 중입니다.",
-            "12월 16일 데이터센터 캠퍼스 개발사업자 Tract와 미국 서부 지역 최대 1.92GW 규모의 SMR 개발을 위한 예비개발계약(PDA)을 체결했습니다.",
-            "규모가 공개된 미국 5개 프로젝트의 최대 개발용량은 5.12GW이며, 영국 Centrica와의 장기 개발 목표 6GW를 포함하면 총 11.12GW에 달하는 파이프라인을 확보했습니다."
-          ]
-        },
-        {
-          "heading": "완성도 높은 사업 구조 및 전력 구매 수요처 확보",
-          "bullets": [
-            "SMR 상업화의 핵심 변수는 기술개발 및 인허가뿐만 아니라 초기 건설비를 부담할 사업주와 장기간 안정적으로 전력을 구매할 수요처의 확보입니다.",
-            "텍사스 프로젝트는 Dow가 발전소 사업주이자 전력·공정열 수요처로 참여하며, Amazon 협력 프로젝트는 Energy Northwest, AEP, Vistra 등 발전사업자가 개발을 주도하고 Amazon이 전력 수요처로 참여하는 구조입니다.",
-            "특히 Amazon은 전력구매뿐 아니라 초기 사업개발 자금도 지원하고 있어, FID 이전 단계의 자금조달 부담 완화와 사업 실현 가능성 제고에 크게 기여하고 있습니다."
-          ]
-        },
-        {
-          "heading": "원자로와 핵연료 공급망의 수직계열화 구축",
-          "bullets": [
-            "X-energy는 원자로 설계 및 설비 공급부터 자체 개발한 TRISO-X 핵연료 제조까지 아우르는 수직계열화를 추진하고 있습니다.",
-            "미국 테네시주 TX-1 핵연료 제조시설은 2026년 2월 NRC 핵연료 제조허가를 취득하고 9월 주요 건축물 공사를 완료했으며, 현재 제조장비 설치를 진행하고 있습니다.",
-            "완공 후 연간 Xe-100 최대 11기에 핵연료 공급이 가능하며, 이를 통해 핵연료 조달 안정성을 높이고 원자로 공급 이후에도 핵연료 판매 및 기술지원을 통한 장기 반복 매출 창출이 기대됩니다."
-          ]
-        },
-        {
-          "heading": "초도호기 FID(최종투자결정)를 통한 상업화 변곡점 도래",
-          "bullets": [
-            "텍사스 Long Mott 프로젝트(320MW)는 지난 11월 NRC 건설허가를 취득했으며, 향후 Dow의 최종투자결정(FID) 및 본공사 착수 여부가 핵심 관전 포인트입니다.",
-            "초도호기 FID는 기술개발에서 상업화 단계로의 전환을 의미하며, 건설비 및 공기 구체화는 후속 프로젝트의 투자결정 가속화 요인으로 작용합니다.",
-            "반복 건설에 따른 설계 표준화와 원가 절감으로 수익성 개선이 기대되며, 초도호기 FID를 기점으로 개발 파이프라인의 실현 가능성이 높아지며 기업가치 재평가가 기대됩니다."
-          ]
-        }
-      ],
-      "investment_implications": [
-        "빅테크(Amazon)의 대규모 자금 지원 및 전력 구매 의향이 SMR 개발 초기 재무적 리스크를 대폭 완화하는 핵심 투자 포인트입니다.",
-        "TRISO-X 핵연료 제조시설의 2026년 허가 취득 및 양산 체제 구축은 하드웨어 공급을 넘어선 고마진 반복 매출(Recurring Revenue) 모델을 완성합니다.",
-        "초도호기(Long Mott 프로젝트)의 최종투자결정(FID) 임박에 따른 상업화 단계 진입 여부를 가장 중요하게 모니터링해야 합니다."
-      ],
-      "risks": [
-        "초기 기업 특성상 현재 이익 기반 밸류에이션에는 한계가 있으며 영업이익과 당기순이익이 적자를 기록 중입니다.",
-        "원자력 규제 기관(NRC)의 인허가 지연 및 텍사스 Long Mott 프로젝트의 Dow 최종투자결정(FID) 연기 가능성이 존재합니다."
-      ]
-    },
-    {
-      "secure_id": "eqmqmeqqxkgzxqmgcgxeggl",
-      "rpt_id": "179791776425679",
-      "write_date": "2026/12/22",
-      "write_time": "14:36",
-      "raw_time": "143604",
-      "broker": "유진투자증권",
-      "writer": "류태환",
-      "title": "[X-ENERGY (XE.US)] 나에겐 Amazon 이 있다",
-      "page_count": 3,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqmeqqxkgzxqmgcgxeggl.pdf",
-      "official_summary_bullets": [
-        "Amazon의 세 번째 SMR 프로젝트 발표, Vistra와 Beaver Valley 최대 960MW 규모 JDA 체결로 3개 프로젝트 최대 개발용량 2.88GW",
-        "미국 5개 프로젝트 최대 개발용량 5.12GW, 영국 Centrica 목표 6GW 포함 시 총 11.12GW로 파이프라인 확대",
-        "TRISO-X 핵연료까지 수직계열화, 텍사스 Long Mott 초도호기 FID 시 상업화 전환과 기업가치 재평가 기대"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-28 23:08 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "Amazon의 세 번째 SMR 프로젝트 발표, Vistra와 Beaver Valley 최대 960MW 규모 JDA 체결로 3개 프로젝트 최대 개발용량 2.88GW",
-      "sentiment": "강세",
-      "category": "개별종목",
-      "key_metrics": [],
-      "tickers": [
-        "XE"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "Amazon의 세 번째 SMR 프로젝트 발표, Vistra와 Beaver Valley 최대 960MW 규모 JDA 체결로 3개 프로젝트 최대 개발용량 2.88GW",
-            "미국 5개 프로젝트 최대 개발용량 5.12GW, 영국 Centrica 목표 6GW 포함 시 총 11.12GW로 파이프라인 확대",
-            "TRISO-X 핵연료까지 수직계열화, 텍사스 Long Mott 초도호기 FID 시 상업화 전환과 기업가치 재평가 기대"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "건설/부동산 류태환 6156 / taehwan.ryu@eugenefn.com",
-            "나에겐 Amazon 이 있다 투자의견 NR 목표주가 10.39USD(12/21) 현재주가 4(십억 달러) / 6(조 원)",
-            " [Amazon의 세 번째 SMR 프로젝트 발표] 12/21(현지시간) X-energy는 미 국 발전사업자 Vistra와 펜실베이니아 Beaver Valley 원전 부지 내 최대 960MW 규모의 SMR(Xe-100 12기) 건설을 위한 공동개발계약(JDA) 체결 발표. Amazon은 별도의 계약을 통해 사업개발 자금을 지원하고, 사업 타당 성 확인 이후 장기 전력구매계약(PPA) 체결 예정. 워싱턴과 인디애나에 이은 Amazon과 X-energy의 세 번째 SMR 개발 프로젝트로, 현재까지 발표된 세 개 프로젝트의 최대 개발용량은 2.88GW. 2039년까지 5GW 이상의 상 업운전 목표를 감안할 때 추가 프로젝트 발표 기대.",
-            " [확대되는 파이프라인] 텍사스 Dow(320MW), 워싱턴 Amazon·Energy Northwest(최대 960MW), 인디애나 Amazon·AEP(960MW), 펜실베이니 아 Amazon·Vistra(최대 960MW) 등 프로젝트 개발 추진. 12/16에는 데이 터센터 캠퍼스 개발사업자 Tract와 미국 서부 지역 최대 1.92GW 규모의 SMR 개발을 위한 예비개발계약(PDA) 체결. 규모가 공개된 미국 5개 프로젝 트의 최대 개발용량은 5.12GW이며, 영국 Centrica와의 장기 개발 목표 6GW를 포함하면 총 11.12GW에 달함.",
-            " [완성도 높은 사업 구조] SMR 상업화의 핵심 변수는 기술개발 및 인허가뿐 아니라 초기 건설비를 부담할 사업주와 장기간 안정적으로 전력을 구매할 수 요처의 확보. 텍사스 프로젝트는 Dow가 발전소 사업주이자 전력·공정열 수 요처이며, Amazon 협력 프로젝트는 Energy Northwest, AEP, Vistra 등 발 전사업자가 개발을 주도하고 Amazon이 전력 수요처로 참여하는 구조. 특히 Amazon은 전력구매뿐 아니라 초기 사업개발 자금도 지원하고 있어, FID 이 전 단계의 자금조달 부담 완화와 사업 실현 가능성 제고에 기여.",
-            " [원자로와 핵연료 공급망의 수직계열화] X-energy는 원자로 설계 및 설비 공 급부터 자체 개발한 TRISO-X 핵연료 제조까지 아우르는 수직계열화 추진. 미국 테네시주 TX-1 핵연료 제조시설은 2026년 2월 NRC 핵연료 제조허가 를 취득하고 9월 주요 건축물 공사를 완료했으며, 현재 제조장비 설치 진행 중. 완공 후 연간 Xe-100 최대 11기에 핵연료 공급 가능. 이를 통해 핵연료 조달 안정성을 높이고, 원자로 공급 이후에도 핵연료 판매 및 기술지원을 통 한 장기 반복 매출 창출 기대.",
-            " [초도호기 FID가 상업화의 변곡점] 텍사스 Long Mott 프로젝트(320MW)는 지난 11월 NRC 건설허가를 취득했으며, 향후 Dow의 최종투자결정(FID) 및 본공사 착수 여부가 핵심 관전 포인트. 초도호기 FID는 기술개발에서 상업화 단계로의 전환을 의미하며, 건설비 및 공기 구체화는 후속 프로젝트의 투자결 정 가속화 요인. 특히 반복 건설에 따른 설계 표준화와 원가 절감으로 수익성 개선 기대. 아직 이익 기반 밸류에이션에는 한계가 있으나, 초도호기 FID를 기점으로 개발 파이프라인의 실현 가능성이 높아지며 기업가치 재평가 기대.",
-            "현지명 X-ENERGY INC 한글명 엑스에너지 시가총액(십억 달러/조원) 4/6 설립연도 2009년 설립자 Kam Ghaffarian 본사 위치 미국 메릴랜드 현 CEO J. Clay Sell",
-            "52주 최고/최저(달러) 37/7 배당수익률(27E, %) - 주요주주 지분율(%) 아마존 닷컴 22.1 Xerc Holdings LLC 5.5 Van Eck Associates C 5.4",
-            "(Non GAAP) FY2025 FY2026E FY2027E 매출액(백만달러) 109 220 696 영업이익(백만달러) -170 -372 -370 당기순이익(백만달러) -390 -319 -264 EPS(달러) N/A -0.78 -0.71 증감률(%) 적지 적전 적지 PER(배) N/A N/A N/A ROE(%) N/A -24.2 -16.4 PBR(배) 2.8 2.6 2.8 EV/EBITDA(배) N/A -0.78 -0.71",
-            "2_ Eugene Research Center X-energy 주요 SMR 파이프라인 (규모 공개 프로젝트 기준) 구분 규모 사업주 / 개발파트너 Off-taker 추진현황 (미국) 텍사스 Long Mott 320 MW Dow ◼ (‘26.11) 건설허가 완료 ◼ Dow FID 검토 중 (미국) 워싱턴 Cascade 최대 960 MW Energy Northwest Amazon ◼ NRC 건설허가 신청 준비(초기 320MW)",
-            "(미국) 인디애나 960 MW American Electric Power ◼ (‘26.10) 공동개발계약(JDA) 체결 (미국) 펜실베니아 Beaver Valley 최대 960 MW Vistra ◼ (‘26.12) 공동개발계약(JDA) 체결 (미국) 서부 Tract 최대 1,920 MW Tract - ◼ (‘26.12) 예비개발계약(PDA) 체결 (영국) Hartlepool 등 최대 6,000 MW Centrica - ◼ (‘25.09) 공동개발계약(JDA) 체결 ◼ (‘26.10) 일반설계평가(GDA) 착수 ◼ (‘26.12) 정부 개발 파이프라인 선정 주: 규모가 공개된 미국 5개 프로젝트의 최대 개발용량은 5.12GW. 영국…",
-            "주: ① Services: 프로젝트 기획, 원자로 조립 관리, 건설·인허가·조달 지원 및 생애주기 서비스, ② Technology Fee: Xe-100 기술 사용에 대한 개발 단계 별 기술료, ③ Fuel: TRISO-X 핵연료 초기 장전 및 운영기간 중 후속 공급 자료: X-energy, 유진투자증권",
-            "당사는 자료 작성일 기준으로 지난 3개월 간 해당종목에 대해서 유가증권 발행에 참여한 적이 없습니다 당사는 본 자료 발간일을 기준으로 해당종목의 주식을 1% 이상 보유하고 있지 않습니다 조사분석담당자는 자료작성일 현재 동 종목과 관련하여 재산적 이해관계가 없습니다",
-            "동 자료는 당사의 제작물로서 모든 저작권은 당사에게 있습니다 동 자료는 당사의 동의 없이 어떠한 경우에도 어떠한 형태로든 복제, 배포, 전송, 변형, 대여할 수 없습니다 한 경우에도 자료는 고객의 주식투자의 결과에 대한 법적 책임소재에 대한 증빙자료로 사용될 수 없습니다",
-            "투자기간 및 투자등급/투자의견 비율 종목추천 및 업종추천 투자기간: 12개월 (추천기준일 종가대비 추천종목의 예상 목표수익률을 의미함) 당사 투자의견 비율(%) ㆍSTRONG BUY(매수) 추천기준일 종가대비 +50%이상 3% ㆍBUY(매수) 추천기준일 종가대비 +15%이상 ~ +50%미만 94%"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmqmeqqxkgzxqmgcgxeggm",
-      "rpt_id": "179791776425679",
-      "write_date": "2026/12/22",
-      "write_time": "14:36",
-      "raw_time": "143604",
-      "broker": "유진투자증권",
-      "writer": "류태환",
-      "title": "[X-ENERGY (XE.US)] 나에겐 Amazon 이 있다",
-      "page_count": 3,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqmeqqxkgzxqmgcgxeggm.pdf",
-      "official_summary_bullets": [
-        "Amazon의 세 번째 SMR 프로젝트 발표, Vistra와 Beaver Valley 최대 960MW 규모 JDA 체결로 3개 프로젝트 최대 개발용량 2.88GW",
-        "미국 5개 프로젝트 최대 개발용량 5.12GW, 영국 Centrica 목표 6GW 포함 시 총 11.12GW로 파이프라인 확대",
-        "TRISO-X 핵연료까지 수직계열화, 텍사스 Long Mott 초도호기 FID 시 상업화 전환과 기업가치 재평가 기대"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-29 22:29 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "Amazon의 세 번째 SMR 프로젝트 발표, Vistra와 Beaver Valley 최대 960MW 규모 JDA 체결로 3개 프로젝트 최대 개발용량 2.88GW",
-      "sentiment": "강세",
-      "category": "개별종목",
-      "key_metrics": [],
-      "tickers": [
-        "XE"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "Amazon의 세 번째 SMR 프로젝트 발표, Vistra와 Beaver Valley 최대 960MW 규모 JDA 체결로 3개 프로젝트 최대 개발용량 2.88GW",
-            "미국 5개 프로젝트 최대 개발용량 5.12GW, 영국 Centrica 목표 6GW 포함 시 총 11.12GW로 파이프라인 확대",
-            "TRISO-X 핵연료까지 수직계열화, 텍사스 Long Mott 초도호기 FID 시 상업화 전환과 기업가치 재평가 기대"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "건설/부동산 류태환 6156 / taehwan.ryu@eugenefn.com",
-            "나에겐 Amazon 이 있다 투자의견 NR 목표주가 10.39USD(12/21) 현재주가 4(십억 달러) / 6(조 원)",
-            " [Amazon의 세 번째 SMR 프로젝트 발표] 12/21(현지시간) X-energy는 미 국 발전사업자 Vistra와 펜실베이니아 Beaver Valley 원전 부지 내 최대 960MW 규모의 SMR(Xe-100 12기) 건설을 위한 공동개발계약(JDA) 체결 발표. Amazon은 별도의 계약을 통해 사업개발 자금을 지원하고, 사업 타당 성 확인 이후 장기 전력구매계약(PPA) 체결 예정. 워싱턴과 인디애나에 이은 Amazon과 X-energy의 세 번째 SMR 개발 프로젝트로, 현재까지 발표된 세 개 프로젝트의 최대 개발용량은 2.88GW. 2039년까지 5GW 이상의 상 업운전 목표를 감안할 때 추가 프로젝트 발표 기대.",
-            " [확대되는 파이프라인] 텍사스 Dow(320MW), 워싱턴 Amazon·Energy Northwest(최대 960MW), 인디애나 Amazon·AEP(960MW), 펜실베이니 아 Amazon·Vistra(최대 960MW) 등 프로젝트 개발 추진. 12/16에는 데이 터센터 캠퍼스 개발사업자 Tract와 미국 서부 지역 최대 1.92GW 규모의 SMR 개발을 위한 예비개발계약(PDA) 체결. 규모가 공개된 미국 5개 프로젝 트의 최대 개발용량은 5.12GW이며, 영국 Centrica와의 장기 개발 목표 6GW를 포함하면 총 11.12GW에 달함.",
-            " [완성도 높은 사업 구조] SMR 상업화의 핵심 변수는 기술개발 및 인허가뿐 아니라 초기 건설비를 부담할 사업주와 장기간 안정적으로 전력을 구매할 수 요처의 확보. 텍사스 프로젝트는 Dow가 발전소 사업주이자 전력·공정열 수 요처이며, Amazon 협력 프로젝트는 Energy Northwest, AEP, Vistra 등 발 전사업자가 개발을 주도하고 Amazon이 전력 수요처로 참여하는 구조. 특히 Amazon은 전력구매뿐 아니라 초기 사업개발 자금도 지원하고 있어, FID 이 전 단계의 자금조달 부담 완화와 사업 실현 가능성 제고에 기여.",
-            " [원자로와 핵연료 공급망의 수직계열화] X-energy는 원자로 설계 및 설비 공 급부터 자체 개발한 TRISO-X 핵연료 제조까지 아우르는 수직계열화 추진. 미국 테네시주 TX-1 핵연료 제조시설은 2026년 2월 NRC 핵연료 제조허가 를 취득하고 9월 주요 건축물 공사를 완료했으며, 현재 제조장비 설치 진행 중. 완공 후 연간 Xe-100 최대 11기에 핵연료 공급 가능. 이를 통해 핵연료 조달 안정성을 높이고, 원자로 공급 이후에도 핵연료 판매 및 기술지원을 통 한 장기 반복 매출 창출 기대.",
-            " [초도호기 FID가 상업화의 변곡점] 텍사스 Long Mott 프로젝트(320MW)는 지난 11월 NRC 건설허가를 취득했으며, 향후 Dow의 최종투자결정(FID) 및 본공사 착수 여부가 핵심 관전 포인트. 초도호기 FID는 기술개발에서 상업화 단계로의 전환을 의미하며, 건설비 및 공기 구체화는 후속 프로젝트의 투자결 정 가속화 요인. 특히 반복 건설에 따른 설계 표준화와 원가 절감으로 수익성 개선 기대. 아직 이익 기반 밸류에이션에는 한계가 있으나, 초도호기 FID를 기점으로 개발 파이프라인의 실현 가능성이 높아지며 기업가치 재평가 기대.",
-            "현지명 X-ENERGY INC 한글명 엑스에너지 시가총액(십억 달러/조원) 4/6 설립연도 2009년 설립자 Kam Ghaffarian 본사 위치 미국 메릴랜드 현 CEO J. Clay Sell",
-            "52주 최고/최저(달러) 37/7 배당수익률(27E, %) - 주요주주 지분율(%) 아마존 닷컴 22.1 Xerc Holdings LLC 5.5 Van Eck Associates C 5.4",
-            "(Non GAAP) FY2025 FY2026E FY2027E 매출액(백만달러) 109 220 696 영업이익(백만달러) -170 -372 -370 당기순이익(백만달러) -390 -319 -264 EPS(달러) N/A -0.78 -0.71 증감률(%) 적지 적전 적지 PER(배) N/A N/A N/A ROE(%) N/A -24.2 -16.4 PBR(배) 2.8 2.6 2.8 EV/EBITDA(배) N/A -0.78 -0.71",
-            "2_ Eugene Research Center X-energy 주요 SMR 파이프라인 (규모 공개 프로젝트 기준) 구분 규모 사업주 / 개발파트너 Off-taker 추진현황 (미국) 텍사스 Long Mott 320 MW Dow ◼ (‘26.11) 건설허가 완료 ◼ Dow FID 검토 중 (미국) 워싱턴 Cascade 최대 960 MW Energy Northwest Amazon ◼ NRC 건설허가 신청 준비(초기 320MW)",
-            "(미국) 인디애나 960 MW American Electric Power ◼ (‘26.10) 공동개발계약(JDA) 체결 (미국) 펜실베니아 Beaver Valley 최대 960 MW Vistra ◼ (‘26.12) 공동개발계약(JDA) 체결 (미국) 서부 Tract 최대 1,920 MW Tract - ◼ (‘26.12) 예비개발계약(PDA) 체결 (영국) Hartlepool 등 최대 6,000 MW Centrica - ◼ (‘25.09) 공동개발계약(JDA) 체결 ◼ (‘26.10) 일반설계평가(GDA) 착수 ◼ (‘26.12) 정부 개발 파이프라인 선정 주: 규모가 공개된 미국 5개 프로젝트의 최대 개발용량은 5.12GW. 영국…",
-            "주: ① Services: 프로젝트 기획, 원자로 조립 관리, 건설·인허가·조달 지원 및 생애주기 서비스, ② Technology Fee: Xe-100 기술 사용에 대한 개발 단계 별 기술료, ③ Fuel: TRISO-X 핵연료 초기 장전 및 운영기간 중 후속 공급 자료: X-energy, 유진투자증권",
-            "당사는 자료 작성일 기준으로 지난 3개월 간 해당종목에 대해서 유가증권 발행에 참여한 적이 없습니다 당사는 본 자료 발간일을 기준으로 해당종목의 주식을 1% 이상 보유하고 있지 않습니다 조사분석담당자는 자료작성일 현재 동 종목과 관련하여 재산적 이해관계가 없습니다",
-            "동 자료는 당사의 제작물로서 모든 저작권은 당사에게 있습니다 동 자료는 당사의 동의 없이 어떠한 경우에도 어떠한 형태로든 복제, 배포, 전송, 변형, 대여할 수 없습니다 한 경우에도 자료는 고객의 주식투자의 결과에 대한 법적 책임소재에 대한 증빙자료로 사용될 수 없습니다",
-            "투자기간 및 투자등급/투자의견 비율 종목추천 및 업종추천 투자기간: 12개월 (추천기준일 종가대비 추천종목의 예상 목표수익률을 의미함) 당사 투자의견 비율(%) ㆍSTRONG BUY(매수) 추천기준일 종가대비 +50%이상 3% ㆍBUY(매수) 추천기준일 종가대비 +15%이상 ~ +50%미만 94%"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmlccegmkxzqlzgcgxeggz",
-      "rpt_id": "179800129465785",
-      "write_date": "2026/12/22",
-      "write_time": "13:48",
-      "raw_time": "134814",
-      "broker": "DB증권",
-      "writer": "김수한",
-      "title": "DB Morning Express",
-      "page_count": 1,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlccegmkxzqlzgcgxeggz.pdf",
-      "official_summary_bullets": [
-        "미국 증시는 연말 수급 기대에 상승 출발했으나 대중국 반도체 수출통제 법안 우려로 반도체 장비 중심 낙폭 확대되며 상승 반납",
-        "유럽 증시는 EU와 영국의 전기차 관세 부과 2년 연기 합의로 자동차주 강세 속에 상승 마감",
-        "WTI 유가는 호르무즈 해협 유조선 피격에도 사우디 원유수출 증가 소식에 전일대비 배럴당 $0.69(0.85%) 상승한 $81.94에 마감"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-25 16:49 KST",
-      "ai_mode": "gemini",
-      "ai_model": "gemini-3.5-flash-lite",
-      "ai_error": "",
-      "headline": "미국 증시는 대중국 반도체 수출통제 법안 우려로 상승 반납하였으며, 유럽은 자동차주 강세로 상승 마감",
-      "sentiment": "혼조",
-      "category": "미국시황",
-      "key_metrics": [
-        "DOW 49,800 (+0.5%)",
-        "NASDAQ 25,017 (+0.5%)",
-        "S&P 500 7,349 (+0.7%)",
-        "WTI 유가 $81.94 (+0.85%)",
-        "USD/KRW 1,334.55 (-0.83%)"
-      ],
-      "tickers": [
-        "DOW",
-        "NASDAQ",
-        "S&P 500",
-        "AST SpaceMobile",
-        "AT&T",
-        "T-Mobile",
-        "Verizon",
-        "Anthropic"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "미국 및 글로벌 증시 동향",
-          "bullets": [
-            "미국 증시는 연말 수급 기대감에 힘입어 상승 출발했으나, 대중국 반도체 수출통제 법안이 장비의 유지보수까지 제한할 수 있다는 소식에 반도체 장비 중심으로 낙폭이 확대되며 상승분을 반납함.",
-            "유럽 증시는 EU와 영국이 전기차 관세 부과를 2년 연기하기로 합의한 가운데 자동차주가 강세를 보이며 상승 마감함.",
-            "아시아 지수는 KOSPI가 5,290(+2.7%), 일본이 61,439(+1.6%) 등 전반적으로 상승세를 기록함.",
-            "미국 S&P500 업종별로는 필수소비재(-0.8%)를 제외한 전 업종이 상승 마감함."
-          ]
-        },
-        {
-          "heading": "원자재 및 환율 시장 동향",
-          "bullets": [
-            "WTI 유가는 호르무즈 해협 유조선 피격에도 불구하고 사우디아라비아의 10월 원유 수출이 2월 이후 최고치로 증가했다는 소식에 상승폭이 축소되며 전일 대비 $0.69(0.85%) 상승한 $81.94에 마감함.",
-            "금속 시장에서 금(NYMEX)은 3,636(-1.14%), 구리(NYMEX)는 548(+0.60%), 철광석(SGX)은 85(-1.64%)를 기록함.",
-            "환율 시장에서 USD/KRW는 1,334.55로 전일 대비 0.83% 하락하였고, USD/JPY는 161.78로 0.16% 상승함."
-          ]
-        },
-        {
-          "heading": "주요 경제 및 기업 뉴스 (경제소식)",
-          "bullets": [
-            "미 상원에 이어 하원이 동맹국에도 미국과 유사한 수준의 수출통제를 요구하고 기존 판매 장비 유지보수 허가까지 포함하는 대중 수출통제 강화 법안(매치법) 표결을 진행할 예정임.",
-            "앤트로픽(Anthropic)이 나스닥100에 편입되었으나 차익실현 매물로 장중 10% 하락했으며, 차기 Opus 모델에서 사전학습연구를 차단하고 구동 최적화 작업을 지원하지 않겠다고 발표함.",
-            "AST 스페이스모바일이 AT&T, T모바일, 버라이즌이 설립한 합작회사의 첫 위성통신 협력사로 선정되어 지상 통신망이 닿지 않는 지역에서 서비스를 제공할 계획임.",
-            "칠레 당국이 오염수 유출 문제로 앵글로아메리칸의 로스브론세스 광산에 열흘간 가동 중단을 명령하여 공급 감소 우려가 부상함.",
-            "스페이스X가 활성화된 트럼프 계좌에 클래스A 보통주 1주씩을 기부 및 지급하기 시작했다고 밝힘."
-          ]
-        }
-      ],
-      "investment_implications": [
-        "반도체 장비 관련 규제 확대로 인해 반도체 섹터의 변동성과 하방 압력이 확대될 수 있으므로 관련 규제 리스크를 면밀히 모니터링해야 함.",
-        "유럽의 전기차 관세 부과 2년 연기 합의로 인해 자동차 관련 섹터의 단기 수급 및 투자 심리 개선 효과에 주목할 필요가 있음.",
-        "지정학적 리스크(호르무즈 해협 피격 등)와 산유국의 수출 물량 증가 간의 상충 작용으로 인한 원자재 가격 변동성에 유의해야 함."
-      ],
-      "risks": [
-        "미국의 대중국 반도체 수출통제 법안 강화에 따른 관련 장비 기업들의 실적 및 주가 타격 가능성",
-        "칠레 로스브론세스 광산 가동 중단 등에 따른 원자재 공급 차질 및 가격 불안정성",
-        "앤트로픽 등 주요 기술주의 차익실현 매물 출회 및 정책 규제 관련 불확실성"
-      ]
-    },
-    {
-      "secure_id": "eqmlccegmkxzqlzgcgxeggl",
-      "rpt_id": "179800129465785",
-      "write_date": "2026/12/22",
-      "write_time": "13:48",
-      "raw_time": "134814",
-      "broker": "DB증권",
-      "writer": "김수한",
-      "title": "DB Morning Express",
-      "page_count": 1,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlccegmkxzqlzgcgxeggl.pdf",
-      "official_summary_bullets": [
-        "미국 증시는 연말 수급 기대에 상승 출발했으나 대중국 반도체 수출통제 법안 우려로 반도체 장비 중심 낙폭 확대되며 상승 반납",
-        "유럽 증시는 EU와 영국의 전기차 관세 부과 2년 연기 합의로 자동차주 강세 속에 상승 마감",
-        "WTI 유가는 호르무즈 해협 유조선 피격에도 사우디 원유수출 증가 소식에 전일대비 배럴당 $0.69(0.85%) 상승한 $81.94에 마감"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-28 23:08 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "미국 증시는 연말 수급 기대에 상승 출발했으나 대중국 반도체 수출통제 법안 우려로 반도체 장비 중심 낙폭 확대되며 상승 반납",
-      "sentiment": "혼조",
-      "category": "미국시황",
-      "key_metrics": [],
-      "tickers": [],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "미국 증시는 연말 수급 기대에 상승 출발했으나 대중국 반도체 수출통제 법안 우려로 반도체 장비 중심 낙폭 확대되며 상승 반납",
-            "유럽 증시는 EU와 영국의 전기차 관세 부과 2년 연기 합의로 자동차주 강세 속에 상승 마감",
-            "WTI 유가는 호르무즈 해협 유조선 피격에도 사우디 원유수출 증가 소식에 전일대비 배럴당 $0.69(0.85%) 상승한 $81.94에 마감"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "Ⅱ. 주요 경제지표 미 11월 시카고 연방 국가활동 지수 (Index) -0.2 유 12월 소비자기대지수 (Index) -16.1 Ⅲ. Global Market (pt, %) 종가 전일비 1D 1W 1M YTD 미국 지수 DOW 49,800 +225.2 +0.5 +2.7 +3.4 +3.6 NASDAQ 25,017 +129.1 +0.5 +7.3 +10.6 +7.6 Ⅵ. Commodity (US$)",
-            "S&P 500 7,349 +47.8 +0.7 +5.2 +6.3 +7.4 25년 종가 종가 전일(%) 전월(%) Phil 반도체 10,126 -68.8 -0.7 +13.9 +20.4 +43.0 유가 Russel 2000 2,696 +8.5 +0.3 +2.9 +4.4 +8.6 WTI 57.42 81.94 +0.85 -2.43 VIX Index 17 -0.4 -2.2 -30.9 -52.6 +13.7 Dubai 61.57 83.51 -0.24 -4.46 유럽 지수 Brent 60.85 90.77 +0.83 -1.94 STOXX 50 6,160 +39.7 +0.6 +1.4 +3.7 +6.4 금속 영국 10,753 +68.6 +0.6 0.0…",
-            "싱가폴 4,774 +69.0 +1.5 -1.0 -4.0 +2.8 USD/KRW 1,439.75 1,334.55 -0.83 +0.62 인도 83,278 -376.6 -0.5 -1.6 -0.8 -2.3 USD/JPY 156.71 161.78 +0.16 -1.65 베트남 1,619 -24.7 -1.5 -2.6 -4.2 -9.3 USD/CNY 6.99 6.71 +0.05 -0.60 아메리카 지수 USD/BRL 5.49 5.68 +0.15 +4.98 캐나다 34,957 +177.2 +0.5 +1.6 +5.3 +10.2 EUR/USD 1.17 1.07 -0.53 -1.86 멕시코 69,649 -188.2 -0.3 +1.9 +1.5 +8.3…",
-            "S&P500 업종별 종가 전일비 1D 1W 1M YTD 25년 종가 종가 전일비 전월비 에너지 929 +13.0 +1.4 +4.5 +0.2 +35.1 미국 국채 (2년) 3.47 4.86 +0.05 +4.55 소재 620 +4.0 +0.7 +0.8 +2.5 +8.0 미국 국채 (10년) 4.17 5.01 +0.04 +1.41 산업재 1,413 +12.0 +0.9 +3.2 +6.9 +7.6 일본 국채 (10년) 2.07 2.72 +0.02 -3.04 경기소비재 1,959 +11.5 +0.6 +3.5 +6.3 +1.6 독일 국채 (10년) 2.86 3.20 +0.03 -3.12 필수소비재 991 -8.5 -0.8 -0.8 -2.7…",
-            "미국 증시는 연말 수급 기대에 힘입어 상승 출발했으나 대중국 반도체 수출통제 법안이 장비의 유지 보수까지 제한할 수 있다는 소식에 반도체 장비 중심으로 낙폭 확대되며 상승 반납",
-            "유럽 증시는 EU와 영국이 전기차 관세 부과를 2년 연기하기로 합의한 가운데 자동차주가 강세를 보 이며 상승 마감",
-            "WTI 유가는 호르무즈 해협 유조선 피격에도 불구하고 사우디의 10월 원유수출이 2월 이후 최고치로 증가했다는 소식에 상승 축소되며 전일대비 배럴당 $0.69(0.85%) 상승한 $81.94에 마감 발표치 이전치 예상치 (1) 미 상원이 대중 수출통제 강화를 위한 법안을 통과시킨데 이어 하원이 표결을 진행할 예정 임. 해당 법안은 동맹국에도 수출통제를 미국과 유사한 수준으로 요구하고, 기존 판매된 장비 의 유지보수까지 허가를 받도록 하는 매치법이 포함됨 (Reuters)",
-            "(2) 앤트로픽이 나스닥100에 편입되었으나 편입 이후 차익실현 매물로 인해 장중 10% 하락함. 또한 차기 Opus 모델에서 사전학습연구를 차단하고 구동 최적화와 같은 작업 지원을 허용하 지 않을 것이라고 발표함 (Bloomberg) (3) AST 스페이스모바일이 AT&T와 T모바일, 버라이즌이 설립한 합작회사의 첫 위성통신 협력 사로 선정됨. 통신 3사의 주파수와 AST의 위성망을 연결해 지상 통신망이 닿지 않는 지역에서 도 서비스를 제공하여 스타링크에 대응한다는 계획임 (FT)",
-            "(4) 칠레 당국이 오염수 유출 문제로 앵글로아메리칸의 로스브론세스 광산에 열흘간 가동 중단 을 명령하며 공급 감소 우려가 부상하고 있음 (Reuters) (5) 스페이스X가 활성화된 트럼프 계좌에 자사 주식 지급을 시작했다고 밝힘. 앞서 스페이스X 는 모든 트럼프 계좌에 클래스A 보통주 1주씩을 기부하겠다고 발표한 바 있음 (CNBC)",
-            "업종별로는 필수소비재 제외 전 업종 상승 마감 2026년 12월 22일 화요일"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmlccegmkxzqlzgcgxeggm",
-      "rpt_id": "179800129465785",
-      "write_date": "2026/12/22",
-      "write_time": "13:48",
-      "raw_time": "134814",
-      "broker": "DB증권",
-      "writer": "김수한",
-      "title": "DB Morning Express",
-      "page_count": 1,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmlccegmkxzqlzgcgxeggm.pdf",
-      "official_summary_bullets": [
-        "미국 증시는 연말 수급 기대에 상승 출발했으나 대중국 반도체 수출통제 법안 우려로 반도체 장비 중심 낙폭 확대되며 상승 반납",
-        "유럽 증시는 EU와 영국의 전기차 관세 부과 2년 연기 합의로 자동차주 강세 속에 상승 마감",
-        "WTI 유가는 호르무즈 해협 유조선 피격에도 사우디 원유수출 증가 소식에 전일대비 배럴당 $0.69(0.85%) 상승한 $81.94에 마감"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-29 22:29 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "미국 증시는 연말 수급 기대에 상승 출발했으나 대중국 반도체 수출통제 법안 우려로 반도체 장비 중심 낙폭 확대되며 상승 반납",
-      "sentiment": "혼조",
-      "category": "미국시황",
-      "key_metrics": [],
-      "tickers": [],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "미국 증시는 연말 수급 기대에 상승 출발했으나 대중국 반도체 수출통제 법안 우려로 반도체 장비 중심 낙폭 확대되며 상승 반납",
-            "유럽 증시는 EU와 영국의 전기차 관세 부과 2년 연기 합의로 자동차주 강세 속에 상승 마감",
-            "WTI 유가는 호르무즈 해협 유조선 피격에도 사우디 원유수출 증가 소식에 전일대비 배럴당 $0.69(0.85%) 상승한 $81.94에 마감"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "Ⅱ. 주요 경제지표 미 11월 시카고 연방 국가활동 지수 (Index) -0.2 유 12월 소비자기대지수 (Index) -16.1 Ⅲ. Global Market (pt, %) 종가 전일비 1D 1W 1M YTD 미국 지수 DOW 49,800 +225.2 +0.5 +2.7 +3.4 +3.6 NASDAQ 25,017 +129.1 +0.5 +7.3 +10.6 +7.6 Ⅵ. Commodity (US$)",
-            "S&P 500 7,349 +47.8 +0.7 +5.2 +6.3 +7.4 25년 종가 종가 전일(%) 전월(%) Phil 반도체 10,126 -68.8 -0.7 +13.9 +20.4 +43.0 유가 Russel 2000 2,696 +8.5 +0.3 +2.9 +4.4 +8.6 WTI 57.42 81.94 +0.85 -2.43 VIX Index 17 -0.4 -2.2 -30.9 -52.6 +13.7 Dubai 61.57 83.51 -0.24 -4.46 유럽 지수 Brent 60.85 90.77 +0.83 -1.94 STOXX 50 6,160 +39.7 +0.6 +1.4 +3.7 +6.4 금속 영국 10,753 +68.6 +0.6 0.0…",
-            "싱가폴 4,774 +69.0 +1.5 -1.0 -4.0 +2.8 USD/KRW 1,439.75 1,334.55 -0.83 +0.62 인도 83,278 -376.6 -0.5 -1.6 -0.8 -2.3 USD/JPY 156.71 161.78 +0.16 -1.65 베트남 1,619 -24.7 -1.5 -2.6 -4.2 -9.3 USD/CNY 6.99 6.71 +0.05 -0.60 아메리카 지수 USD/BRL 5.49 5.68 +0.15 +4.98 캐나다 34,957 +177.2 +0.5 +1.6 +5.3 +10.2 EUR/USD 1.17 1.07 -0.53 -1.86 멕시코 69,649 -188.2 -0.3 +1.9 +1.5 +8.3…",
-            "S&P500 업종별 종가 전일비 1D 1W 1M YTD 25년 종가 종가 전일비 전월비 에너지 929 +13.0 +1.4 +4.5 +0.2 +35.1 미국 국채 (2년) 3.47 4.86 +0.05 +4.55 소재 620 +4.0 +0.7 +0.8 +2.5 +8.0 미국 국채 (10년) 4.17 5.01 +0.04 +1.41 산업재 1,413 +12.0 +0.9 +3.2 +6.9 +7.6 일본 국채 (10년) 2.07 2.72 +0.02 -3.04 경기소비재 1,959 +11.5 +0.6 +3.5 +6.3 +1.6 독일 국채 (10년) 2.86 3.20 +0.03 -3.12 필수소비재 991 -8.5 -0.8 -0.8 -2.7…",
-            "미국 증시는 연말 수급 기대에 힘입어 상승 출발했으나 대중국 반도체 수출통제 법안이 장비의 유지 보수까지 제한할 수 있다는 소식에 반도체 장비 중심으로 낙폭 확대되며 상승 반납",
-            "유럽 증시는 EU와 영국이 전기차 관세 부과를 2년 연기하기로 합의한 가운데 자동차주가 강세를 보 이며 상승 마감",
-            "WTI 유가는 호르무즈 해협 유조선 피격에도 불구하고 사우디의 10월 원유수출이 2월 이후 최고치로 증가했다는 소식에 상승 축소되며 전일대비 배럴당 $0.69(0.85%) 상승한 $81.94에 마감 발표치 이전치 예상치 (1) 미 상원이 대중 수출통제 강화를 위한 법안을 통과시킨데 이어 하원이 표결을 진행할 예정 임. 해당 법안은 동맹국에도 수출통제를 미국과 유사한 수준으로 요구하고, 기존 판매된 장비 의 유지보수까지 허가를 받도록 하는 매치법이 포함됨 (Reuters)",
-            "(2) 앤트로픽이 나스닥100에 편입되었으나 편입 이후 차익실현 매물로 인해 장중 10% 하락함. 또한 차기 Opus 모델에서 사전학습연구를 차단하고 구동 최적화와 같은 작업 지원을 허용하 지 않을 것이라고 발표함 (Bloomberg) (3) AST 스페이스모바일이 AT&T와 T모바일, 버라이즌이 설립한 합작회사의 첫 위성통신 협력 사로 선정됨. 통신 3사의 주파수와 AST의 위성망을 연결해 지상 통신망이 닿지 않는 지역에서 도 서비스를 제공하여 스타링크에 대응한다는 계획임 (FT)",
-            "(4) 칠레 당국이 오염수 유출 문제로 앵글로아메리칸의 로스브론세스 광산에 열흘간 가동 중단 을 명령하며 공급 감소 우려가 부상하고 있음 (Reuters) (5) 스페이스X가 활성화된 트럼프 계좌에 자사 주식 지급을 시작했다고 밝힘. 앞서 스페이스X 는 모든 트럼프 계좌에 클래스A 보통주 1주씩을 기부하겠다고 발표한 바 있음 (CNBC)",
-            "업종별로는 필수소비재 제외 전 업종 상승 마감 2026년 12월 22일 화요일"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmqlmqeqxqqcexgcgxeggz",
-      "rpt_id": "179789717677016",
-      "write_date": "2026/12/22",
-      "write_time": "08:52",
-      "raw_time": "085256",
-      "broker": "SK증권",
-      "writer": "강대승",
-      "title": "[전략 COMMENT] 저가 매력을 짓누르는 공포 심리",
-      "page_count": 7,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqlmqeqxqqcexgcgxeggz.pdf",
-      "official_summary_bullets": [
-        "Signal: 한국 주식시장의 높은 저가 매력",
-        "Key: 저가 매력 반영을 억제하는 것은 미국 위험선호 위축",
-        "Step: 1월 실적 시즌을 통과하며 분위기 반전 예상"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-25 16:50 KST",
-      "ai_mode": "gemini",
-      "ai_model": "gemini-3.5-flash-lite",
-      "ai_error": "",
-      "headline": "한국 주식시장의 역사적 밸류에이션 저점 매력에도 불구하고, 미국의 위험선호 위축과 신용융자 잔고 감소가 주가 상승을 억제하고 있으나, 견조한 반도체·에너지 이익 전망을 근거로 1월 실적 시즌 이후 비중 확대를 권고",
-      "sentiment": "중립",
-      "category": "매크로·경제",
-      "key_metrics": [
-        "KOSPI 12MF PER 3.5배 (역사적 저점 부근)",
-        "KOSPI T12M PER 6.8배 (2010년 이후 최저치)",
-        "KOSPI 2026년 ROE 전망치 28.3%",
-        "KOSPI T12M PBR 1.27배",
-        "미국 신용융자 잔고 11월 말 기준 1.36조 달러 (6월 고점 대비 9.4% 감소)"
-      ],
-      "tickers": [
-        "S&P500",
-        "SK하이닉스"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "역사적 저점 수준까지 하락한 국내 증시 밸류에이션",
-          "bullets": [
-            "이익 체력 대비 한국 주식시장의 할인 폭이 과도하며, 11월 이후 가격 조정으로 Forward뿐만 아니라 Trailing 지표까지 크게 하락함.",
-            "KOSPI 12MF PER은 3.5배로 역사적 저점 부근에 위치하며, 반도체를 제외한 KOSPI 12MF PER 역시 2022년 경기 침체 우려 당시보다 낮은 수준을 기록 중임.",
-            "KOSPI T12M PER은 6.8배로 2010년 이후 최저치 부근에 도달함.",
-            "KOSPI T12M PBR은 1.27배로 과거 대비 높아 보일 수 있으나, 2026년 ROE 예측치가 과거 한 번도 기록하지 못한 28.3%에 달할 것으로 예상되므로 명백한 저평가 구간으로 판단함."
-          ]
-        },
-        {
-          "heading": "저가 매력 반영을 억제하는 미국의 리스크 오프(Risk-Off) 심리",
-          "bullets": [
-            "한국 주식시장의 저평가 매력이 온전히 반영되지 못하는 원인은 11월 이후 강해진 미국 투자자의 위험자산 기피 심리(리스크 오프) 때문임.",
-            "KOSPI 이익의 상당 부분이 AI 및 반도체에서 발생하는 만큼, 국내 증시는 미국 투자자의 AI 위험선호에 연동될 수밖에 없는 구조임.",
-            "미국 신용융자 잔고는 11월 말 기준 1.36조 달러로 6월 고점 대비 9.4% 감소하였으며, 과거 S&P500이 고점 대비 5% 이상 하락했을 때 신용융자가 9% 이상 감소한 구간에서 약세장 진입 사례가 다수 발생함.",
-            "미국 금융시장 긴장도를 측정하는 NFCI Risk 지수가 위기 단계는 아니나 11월부터 빠르게 상승하고 있어 시장 변동성 확대 경계가 필요함."
-          ]
-        },
-        {
-          "heading": "반전의 근거는 견조한 기업 이익과 1월 실적 시즌",
-          "bullets": [
-            "역사적 조정 국면에서 시장의 방향을 가른 결정적 요인은 이익 경로와 정책이었으며, 연준의 완화적 정책 기대가 어려운 현주 국면에서는 견조한 이익 전망이 반등의 유일한 출발점임.",
-            "KOSPI 하락에도 불구하고 2027년 순이익 전망치는 오히려 상향 조정되었으며, 주요 기여 산업은 에너지와 반도체임.",
-            "미국 S&P500 역시 전체 시장의 2027년 EPS 전망은 소폭 하향되었으나 반도체와 IT 하드웨어는 상향 조정되어 AI 관련 업종으로 이익 성장이 집중되고 있음.",
-            "고금리 장기화 국면에서 할인율 부담을 이익 성장으로 상쇄할 수 있는 업종은 반도체이며, 1월 실적 시즌을 통과하며 심리 회복 과정에서 가장 먼저 크게 반응할 것으로 예상함."
-          ]
-        },
-        {
-          "heading": "대응 전략 및 포트폴리오 제언",
-          "bullets": [
-            "지금부터 한국 반도체 기업들을 분할 매수하고, 1월 실적 시즌에서 실제 이익을 확인한 뒤 비중을 본격적으로 확대하는 전략을 제시함.",
-            "위험자산 선호 심리의 회복이 아직 확인되지 않은 만큼, 향후 전략 수정이 필요한 3가지 조건(12월 신용융자 잔고가 1.35조 달러를 하회하는 경우, 하이퍼스케일러가 CAPEX 가이던스를 하향하는 경우, 반도체 2027년 이익 전망이 뚜렷한 하향세로 돌아서는 경우)을 설정함."
-          ]
-        }
-      ],
-      "investment_implications": [
-        "KOSPI 12MF PER 3.5배 및 T12M PER 6.8배 등 밸류에이션 매력이 극대화된 국면에서 반도체 중심의 분할 매수 접근 유효",
-        "1월 실적 시즌에서 반도체 및 IT 하드웨어 업종의 실적 컨센서스 충족 여부를 핵심 체크포인트로 활용",
-        "미국 신용융자 잔고 추이(1.35조 달러선) 및 NFCI Risk 지수의 방향성을 통해 미국 투자자의 리스크 오프 완화 여부 모니터링 필요"
-      ],
-      "risks": [
-        "12월 미국 신용융자 잔고가 추가로 하락하여 1.35조 달러를 하회할 경우 위험선호 회복이 제한될 위험",
-        "글로벌 하이퍼스케일러들의 CAPEX(설비투자) 가이던스 하향 조정 가능성",
-        "반도체 등 주력 산업의 2027년 이익 전망치가 뚜렷한 하향세로 돌아설 리스크"
-      ]
-    },
-    {
-      "secure_id": "eqmqlmqeqxqqcexgcgxeggl",
-      "rpt_id": "179789717677016",
-      "write_date": "2026/12/22",
-      "write_time": "08:52",
-      "raw_time": "085256",
-      "broker": "SK증권",
-      "writer": "강대승",
-      "title": "[전략 COMMENT] 저가 매력을 짓누르는 공포 심리",
-      "page_count": 7,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqlmqeqxqqcexgcgxeggl.pdf",
-      "official_summary_bullets": [
-        "Signal: 한국 주식시장의 높은 저가 매력",
-        "Key: 저가 매력 반영을 억제하는 것은 미국 위험선호 위축",
-        "Step: 1월 실적 시즌을 통과하며 분위기 반전 예상"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-28 23:08 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "Signal: 한국 주식시장의 높은 저가 매력",
-      "sentiment": "약세",
-      "category": "미국시황",
-      "key_metrics": [],
-      "tickers": [],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "Signal: 한국 주식시장의 높은 저가 매력",
-            "Key: 저가 매력 반영을 억제하는 것은 미국 위험선호 위축",
-            "Step: 1월 실적 시즌을 통과하며 분위기 반전 예상"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmqlmqeqxqqcexgcgxeggm",
-      "rpt_id": "179789717677016",
-      "write_date": "2026/12/22",
-      "write_time": "08:52",
-      "raw_time": "085256",
-      "broker": "SK증권",
-      "writer": "강대승",
-      "title": "[전략 COMMENT] 저가 매력을 짓누르는 공포 심리",
-      "page_count": 7,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqlmqeqxqqcexgcgxeggm.pdf",
-      "official_summary_bullets": [
-        "Signal: 한국 주식시장의 높은 저가 매력",
-        "Key: 저가 매력 반영을 억제하는 것은 미국 위험선호 위축",
-        "Step: 1월 실적 시즌을 통과하며 분위기 반전 예상"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-29 22:29 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "Signal: 한국 주식시장의 높은 저가 매력",
-      "sentiment": "약세",
-      "category": "미국시황",
-      "key_metrics": [
-        "달러로 6월 고점 대비 9.4%"
-      ],
-      "tickers": [],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "Signal: 한국 주식시장의 높은 저가 매력",
-            "Key: 저가 매력 반영을 억제하는 것은 미국 위험선호 위축",
-            "Step: 1월 실적 시즌을 통과하며 분위기 반전 예상"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "전략 COMMENT 저가 매력을 짓누르는 공포 심리",
-            "저가 매력을 누르는 미국의 위험선호 위축 한국 주식시장의 저평가 매력이 반영되지 못한 이유는 11월 이후 강해진 미국 투자자의 위험자산 기피 심리 때문이다. KOSPI 이익의 상당 부분이 AI·반도체에서 발생하는 만큼 한국 주식시장은 미국 투자자의 AI 위험선호에 연동될 수밖에 없다. 위험 선호 위축의 대 표적인 증거는 미국 신용융자 잔고의 감소다. 대출로 조달한 자금은 즉시 비용이 발생하기 때문에, 주식시장 상승에 대한 믿음이 약해 질 때 가장 먼저 회수된다. 미국 신용융자 잔고는 11월 말 1.36조 달러로 6월 고점 대비 9.4% 감소했다. 과거 S&P500 조정이 약 세장으로 이어진 사례는 모두 신용융자가 9% 이상 감소한…",
-            "반전의 근거는 이익, 분기점은 1월 실적 시즌 위험자산 선호 심리가 흔들린 상황에서 이후 주식시장의 방향을 가른 것은 이익이었다. 2000년과 2007년은 조정 이후 연준이 금 리를 내렸지만 기업 이익이 감소하면서 약세장을 피하지 못했다. 즉, 주식시장 방향성의 출발점은 견조한 이익 전망이며 시장은 이번 실적발표를 통해 이를 확인하고자 할 것이다. 다행히 이익 전망은 꺾이지 않았다. 11월 이후 KOSPI 하락에도 2027년 순이익 전망치 는 상향 조정되었다. 미국은 시장 전체의 2027년 EPS 전망이 소폭 하향된 반면 반도체와 IT 하드웨어는 상향되어, 이익 성장이 AI 관련 업종에 집중되고 있다. 고금리 장기화 국면에서…",
-            "이익 체력 대비 한국 주식시장의 할인 정도가 과도하다. 전망치가 반영된 포워드 수 치를 활용한 밸류에이션 지표뿐만 아니라 가격 조정으로 Trailing 지표도 크게 하락 했다. AI 산업의 성장 속도가 둔화되었다지만 성장 자체는 향후 계속 이어진다는 점 에서 한국 주식시장의 저평가 매력이 부각될 수 있는 환경이다.",
-            "KOSPI의 Forward 지표인 12MF PER은 역사적 저점에 위치해 있다. 코스피 지수 의 12MF PER은 3.5배로 역사적 저점 부근에 위치해 있다. 반도체 산업의 이익 성 장에 따른 전반적인 EPS 상향 때문이다. 눈여겨볼 부분은 반도체를 제외한 부분 역 시 그러하다는 점이다. 반도체 지수를 제외한 코스피의 12MF PER은 최근 하락으 로 한때 2022년 금리 인상에 따른 경기 침체 우려 확대 당시보다도 낮은 수준을 기록 중이다.",
-            "11월과 12월 하락으로 Trailing 지표 역시 크게 하향 조정되었다. 코스피의 T12M PER은 6.8배로 2010년 이후 최저치 부근에 있다. T12M PBR의 경우는 여전히 과거 대비 높은 수준으로 KOSPI가 고평가 구간에 위치해 있다고 볼 수도 있겠으나, KOSPI의 수익성을 감안했을 때 저평가 구간으로 보는 것이 합당하다. KOSPI의 2026년 ROE 예측치는 28.3%로 과거에 한 번도 기록하지 못한 높은 수준을 기 록할 것으로 예상되고 있다. 반면 T12M PBR은 1.27배로 2021년 부근까지 하락했 다. 2001년 이후 KOSPI의 연도별 ROE와 PBR 분포와 비교해도 현재의 수준이 저평가되어 있음을 알…",
-            "이익 체력 대비 할인 과도, 한 국 주식시장의 저평가 매력 점 차 부각될 것 KOSPI 12MF PER 3.5배로 역사 적 저점 부근, 반도체 제외 시 에도 2022년보다 낮은 수준 KOSPI의 T12M PBR은 절대 수 치는 높은 수준이나, 수익성 고 려 시 낮다고 판단",
-            "2001년 이후 KOSPI 12MF PER 2010년 이후 반도체지수 제외 코스피 12MF PER",
-            "자료: Quantiwise, SK증권 주1: 반도체 부분 제외를 위해 WI26 반도체 지수 데이터 활용 주2: 2012년 반도체 지수에 SK하이닉스 편입",
-            "KOSPI T12M PBR 흐름 2001년 이후 KOSPI 연도별 ROE와 PBR 분포",
-            "자료: Quantiwise, SK증권 자료: Quantiwise, SK증권",
-            "코스피 12MF PER(X) 반도체제외코스피 12MF PER(X) 코스피 T12M PBR(X) (연도별 ROE, %) (T12M PBR, X) (26년 12월 T12M PBR, 2026년",
-            "저평가 매력이 반영되지 못한 이유: 미국의 리스크 오프 심리",
-            "한국 주식시장의 저평가 매력이 온전히 반영되지 못한 이유는 11월 이후 강해진 미 국 주식 투자자의 위험자산 기피 심리 때문이다. KOSPI 이익의 상당 부분이 AI·반 도체에서 발생하는 만큼, 한국 주식시장의 움직임이 미국 투자자의 AI 위험선호에 연동될 수밖에 없다. 11월 이후 불거진 일련의 사건으로 미국 자산시장 참여자들의 리스크 오프 심리가 강화된 것으로 보인다.",
-            "리스크 오프 심리 확대의 대표적인 증거는 미국 신용융자 잔고가 지수 조정과 함께 큰 폭으로 하락했다는 것이다. 대출을 활용한 자금은 실행 즉시 비용이 발생하기에, 주식시장 상승에 대한 믿음이 약해질 때 가장 먼저 거둬들이는 자금일 것이다. 미국 신용융자 잔고는 11월 말 기준 1.36조 달러로 6월 기록했던 고점 대비 9.4% 감소 했다. 1999년 이후 S&P500이 고점 대비 5% 이상 하락했을 때를 살펴본 결과, 신용융자 잔고가 크게 하향 조정된 경우 약세장 진입 가능성이 높게 집계되었다. 위 험자산 선호 심리가 훼손된 상태에서 이후 금리 인하, 실적 등 이를 반전할 근거가 부족한 경우 변동성이 확대된 것으로 보인다.",
-            "일련의 이벤트로 11월부터 미국 금융시장의 긴장도가 높아진 상황이다. 금융시장 변 동성과 자금 조달 관련 지표 등을 활용해 미국 금융시장의 긴장도를 측정하는 NFCI 의 하위 지표인 Risk 인덱스가 11월부터 상승 중이다. NFCI는 미국 전반의 유동성 환경이 완화적인지 긴축적인지를 판단하는 지표이다. 1971년 이후 지금까지의 상황 을 판단하여 그 평균 수준을 0으로 설정하고 +값을 가질 경우 긴축적임을, -값을 가질 경우 역사적 평균 대비 완화적인 상황임을 의미한다. 절대 수준은 평균(0)보다"
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmqlmkiqxmmikegcgxeggz",
-      "rpt_id": "179789437699341",
-      "write_date": "2026/12/22",
-      "write_time": "08:06",
-      "raw_time": "080616",
-      "broker": "키움증권",
-      "writer": "리테일파생팀",
-      "title": "Global Market Insight",
-      "page_count": 2,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqlmkiqxmmikegcgxeggz.pdf",
-      "official_summary_bullets": [
-        "뉴욕증시는 AI 투자 우려로 이어진 변동성이 진정되며 대형 기술주와 자동차주 강세에 힘입어 3대 지수 일제히 상승 마감",
-        "알파벳C(GOOG, +2.61%), CNBC는 동사가 개발자의 코딩 비용을 30% 절감할 수 있는 AI 모델 제미나이 헬륨을 출시했다고 보도",
-        "마이크로소프트(MSFT, +1.46%), CNBC는 동사가 양자컴퓨터 시대에 대비한 암호기술 전환 목표를 29년에서 27년으로 앞당겼다고 보도"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-25 16:50 KST",
-      "ai_mode": "gemini",
-      "ai_model": "gemini-3.5-flash-lite",
-      "ai_error": "",
-      "headline": "뉴욕증시는 인공지능 투자 우려 완화 및 대형 기술주·자동차주 강세에 힘입어 주요 지수 일제히 상승 마감",
-      "sentiment": "강세",
-      "category": "미국시황",
-      "key_metrics": [
-        "DOW: 49,799 (+225 / +0.45%)",
-        "NASDAQ: 25,017 (+129 / +0.52%)",
-        "S&P 500: 7,349 (+47 / +0.66%)",
-        "Gold: 3,635.9 (-42.0 / -1.14%)",
-        "Crude Oil: 81.67 (+0.98 / +1.21%)",
-        "Dollar Index: 106.29 (+0.25 / +0.23%)"
-      ],
-      "tickers": [
-        "GOOG",
-        "MSFT",
-        "NVDA",
-        "SPCX",
-        "AVGO",
-        "MU"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "주요 글로벌 증시 및 원자재·환율 동향 (12월 21일 장마감)",
-          "bullets": [
-            "미국 다우존스 지수는 49,799포인트(+0.45%), 나스닥 지수는 25,017포인트(+0.52%), S&P500 지수는 7,349포인트(+0.66%)를 기록하며 일제히 상승 마감했습니다.",
-            "유럽 주요 지수인 FTSE 100(10,753포인트, +0.64%), CAC 40(8,221포인트, +0.82%), DAX(25,786포인트, +1.26%)를 비롯해 FTSE MIB(50,336포인트, +1.13%), IBEX 35(19,138포인트, +0.71%) 등 유럽 증시도 전반적인 강세를 보였습니다.",
-            "상품 시장에서 금(Gold)은 3,635.9달러(-1.14%)로 하락하였고, 크루드오일(Crude Oil)은 81.67달러(+1.21%)로 상승 마감했습니다.",
-            "환율 시장에서 EUR/USD는 1.0811(-0.41%), GBP/USD는 1.2974(-0.39%)로 하락세를 나타냈으며, 달러 인덱스는 106.29(+0.23%)로 상승했습니다."
-          ]
-        },
-        {
-          "heading": "주요 마켓 하이라이트 및 개별 종목 동향",
-          "bullets": [
-            "뉴욕증시는 인공지능(AI) 투자 우려로 촉발되었던 변동성이 진정되고 대형 기술주 및 자동차주가 강세를 보이면서 상승세를 주도했습니다.",
-            "알파벳C(GOOG, +2.61%)는 개발자의 코딩 비용을 30% 절감할 수 있는 새로운 AI 모델인 '제미나이 헬륨'을 출시했다고 CNBC가 보도했습니다.",
-            "마이크로소프트(MSFT, +1.46%)는 양자컴퓨터 시대에 대비한 암호기술 전환 목표 시기를 기존 2029년에서 2027년으로 2년 앞당겼다고 보도되었습니다.",
-            "엔비디아(NVDA, +0.16%)는 행동주의 투자자들이 주주제안을 통해 이사회의 책임 강화를 요구하며 압박하고 있는 것으로 전해졌습니다.",
-            "스페이스X(SPCX, -1.45%)는 20일 예정되었던 스타쉽 16차 시험비행을 연기하고 21일 또는 22일에 추진할 예정입니다.",
-            "브로드컴(AVGO, +2.42%)은 오픈AI의 반도체 프로젝트인 '할라페뇨 프로젝트'에 보증을 서는 데 합의한 것으로 알려졌습니다.",
-            "마이크론테크놀로지(MU, -0.79%)는 바론스가 메모리 가격이 사이클 고점에 도달하지 않았다고 진단하며 주가 반등을 기대했습니다."
-          ]
-        },
-        {
-          "heading": "경제지표 및 섹터별 ETF 흐름",
-          "bullets": [
-            "12월 22일 발표 예정인 주요 경제지표로는 미국의 '컨퍼런스보드 소비자신뢰지수(예상치 101.6, 이전치 103.3)'가 대기하고 있습니다.",
-            "섹터별 ETF 지수(D-1 기준)에서 기술주(XLK)는 +0.19%, 금융주(XLF)는 +0.46%, 유틸리티(XLU)는 +0.52%, 부동산(IYR)은 +0.34% 상승했습니다.",
-            "국가별 ETF에서는 한국(EWY)이 +1.62%, 유럽(VGK)이 +1.11%, 일본(EWJ)이 +0.91%, 중국(FXI)이 +0.95%로 일제히 상승세를 보였습니다.",
-            "상품 및 인버스 ETF에서는 원유(USO)가 +0.97%, 금속&채굴(XME)이 +0.76% 상승한 반면, 금(GLD)은 -0.81%, 농산물(DBA)은 -1.75% 하락했습니다."
-          ]
-        }
-      ],
-      "investment_implications": [
-        "AI 투자 관련 우려가 진정 국면에 접어들면서 알파벳, 마이크로소프트, 브로드컴 등 핵심 기술주들의 개별 모멘텀과 신기술 출시 효과에 주목해야 합니다.",
-        "미국 증시의 3대 지수가 모두 완만한 상승세를 기록하고 유럽 및 신흥국·한국(EWY) 등 글로벌 증시 전반으로 온기가 확산되는지 점검할 필요가 있습니다.",
-        "향후 발표될 컨퍼런스보드 소비자신뢰지수 등 소비 관련 매크로 지표를 통해 미국 소비 경기의 건전성을 지속적으로 모니터링해야 합니다."
-      ],
-      "risks": [
-        "인공지능(AI) 관련 투자 및 비용 집행에 대한 시장의 경계감이 완전히 해소되지 않았을 가능성이 존재합니다.",
-        "엔비디아의 이사회 책임 강화 요구 등 행동주의 투자자의 개입에 따른 거버넌스 관련 변동성이 확대될 수 있습니다.",
-        "원자재 및 환율 시장(원유, 금, 달러 인덱스 등)의 단기 가격 변동성에 유의할 필요가 있습니다."
-      ]
-    },
-    {
-      "secure_id": "eqmqlmkiqxmmikegcgxeggl",
-      "rpt_id": "179789437699341",
-      "write_date": "2026/12/22",
-      "write_time": "08:06",
-      "raw_time": "080616",
-      "broker": "키움증권",
-      "writer": "리테일파생팀",
-      "title": "Global Market Insight",
-      "page_count": 2,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqlmkiqxmmikegcgxeggl.pdf",
-      "official_summary_bullets": [
-        "뉴욕증시는 AI 투자 우려로 이어진 변동성이 진정되며 대형 기술주와 자동차주 강세에 힘입어 3대 지수 일제히 상승 마감",
-        "알파벳C(GOOG, +2.61%), CNBC는 동사가 개발자의 코딩 비용을 30% 절감할 수 있는 AI 모델 제미나이 헬륨을 출시했다고 보도",
-        "마이크로소프트(MSFT, +1.46%), CNBC는 동사가 양자컴퓨터 시대에 대비한 암호기술 전환 목표를 29년에서 27년으로 앞당겼다고 보도"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-28 23:08 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "뉴욕증시는 AI 투자 우려로 이어진 변동성이 진정되며 대형 기술주와 자동차주 강세에 힘입어 3대 지수 일제히 상승 마감",
-      "sentiment": "강세",
-      "category": "미국시황",
-      "key_metrics": [
-        "FTSE100 (10,753/+68/+0.64%)",
-        "CAC40 (8,221/+67/+0.82%)",
-        "DAX (25,786/+322/+1.26%)",
-        "NASDAQ (25,017/+129/+0.52%)",
-        "S&P500 (7,349/+47/+0.66%)",
-        "DOW (49,799/+225/+0.45%)"
-      ],
-      "tickers": [
-        "GOOG",
-        "MSFT",
-        "NVDA",
-        "SPCX",
-        "AVGO",
-        "MU"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "뉴욕증시는 AI 투자 우려로 이어진 변동성이 진정되며 대형 기술주와 자동차주 강세에 힘입어 3대 지수 일제히 상승 마감",
-            "알파벳C(GOOG, +2.61%), CNBC는 동사가 개발자의 코딩 비용을 30% 절감할 수 있는 AI 모델 제미나이 헬륨을 출시했다고 보도",
-            "마이크로소프트(MSFT, +1.46%), CNBC는 동사가 양자컴퓨터 시대에 대비한 암호기술 전환 목표를 29년에서 27년으로 앞당겼다고 보도"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "Global Market Insight 글로벌 마켓 인사이트 FTSE100 (10,753/+68/+0.64%) CAC40 (8,221/+67/+0.82%) DAX (25,786/+322/+1.26%)",
-            "주요 금융시장 동향 (장마감 : 12월 21일) NASDAQ (25,017/+129/+0.52%) S&P500 (7,349/+47/+0.66%)DOW (49,799/+225/+0.45%)",
-            "뉴욕증시는 인공지능 투자에 대한 우려로 이어졌던 변동성이 진정되면서 대형 기술 주와 자동차 주 강세에 힘입으며 주요 지수 일제히 상승 마감",
-            "엔비디아(NVDA, +0.16%), 인베스팅닷컴은 행동주의 투자자들이 주주제안을 통해서 동사 이사회의 책임 강화를 요구하며 압박하고 있다고 보도",
-            "스페이스X(SPCX, -1.45%), 인베스팅닷컴은 동사가 20일 예정되어 있었던 스타쉽 16차 시험비행을 연기하고 21일 또는 22일 추진한다고 보도",
-            "브로드컴(AVGO, +2.42%), 벤징가는 동사가 오픈 AI의 반도체 프로젝트인 할라페뇨 프로젝트에 보증을 서는 데 합의한 것으로 알려졌다고 보도",
-            "마이크론테크놀로지(MU, -0.79%), 바론스는 메모리 가격이 사이클 고점에 도달하지 않았으며 이를 바탕으로 동사의 주가 반등이 기대된다 보도",
-            "주요 경제지표 발표 경제지표(12/21) 결과치 예상치 이전치 경제지표(12/22) 예상치 이전치 유럽 미국 컨퍼런스보드 소비자신뢰지수 101.6 103.3 FTSE MIB (이탈리아) 50,336/+562/+1.13% IBEX 35 (스페인) 19,138/+135/+0.71%",
-            "Global Market Insight 주요 섹터별 ETF 주가 [지수] 주요 섹터별 ETF 주가 [국가] 주요 섹터별 ETF 주가 [업종] 주요 섹터별 ETF 주가 [상품] 주요 섹터별 ETF 주가 [인버스 & 변동성] 심볼 종목명 종가($) D-1 D-5 D-20 SDS UltraShort S&P500 [S&P 500 지수 역으로 2배] 58.27 -1.15% -9.94% -12.07%",
-            "ERX Energy Bull 2X Direxion [에너지 지수 2배] 94.71 2.92% 8.86% -0.54% NUGT Direxion Daily Gold Miners Index Bull 2X Shares [금 2배] 105.59 0.20% 3.16% 24.27%",
-            "VXX IPATH SERIES B S&P 500 VIX SHORT-TERM FU [변동성] 18.95 -2.07% -17.18% -30.61% [기준일 : 12월 21일] DIA SPDR DOW JONES INDUSTRIAL AVERAGE ETF 497.38 0.41% 2.49% 3.39%",
-            "EEM ISHARES MSCI EMERGING MKT IND [이머징] 57.54 0.86% 1.91% 6.87% EWJ iShares MSCI Japan Index [일본] 89.44 0.91% 3.57% 7.20% EWY ISHARES MSCI SOUTH KOREA IND [한국] 127.41 1.62% -8.65% 3.37%",
-            "XLF FINANCIAL SELECT SECTOR SPDR [금융] 54.95 0.46% -0.55% -1.09% IYR ISHARES DJ US REAL ESTATE [부동산] 101.12 0.34% 0.43% 3.14% XLK TECHNOLOGY SELECT SECT SPDR [기술주] 168.59 0.19% 10.05% 13.14%",
-            "XLU UTILITIES SELECT SECTOR SPDR [유틸리티] 42.84 +0.52% 1.20% 0.16% XLP CONSUMER STAPLES SPDR [소비재] 87.26 -2.11% -2.01% -3.54% USO UNITED STATES OIL FUND LP [원유] 137.94 0.97% 6.46% -1.21%",
-            "UNG US NATURAL GAS FUND LP [천연가스] 10.17 0.00% -7.55% -3.69% GLD SPDR GOLD TRUST [금] 331.29 -0.81% -1.21% 2.61% XME SPDR S&P Metals & Mining ETF [금속&채굴] 87.12 0.76% 5.61% 8.49%",
-            "본 자료에 수록된 내용은 당사가 신뢰할 만한 자료 및 정보로부터 얻어진 것이나, 당사는 그 정확성이나 안전성을 보장할 수 없습니다."
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
-    },
-    {
-      "secure_id": "eqmqlmkiqxmmikegcgxeggm",
-      "rpt_id": "179789437699341",
-      "write_date": "2026/12/22",
-      "write_time": "08:06",
-      "raw_time": "080616",
-      "broker": "키움증권",
-      "writer": "리테일파생팀",
-      "title": "Global Market Insight",
-      "page_count": 2,
-      "pdf_url": "https://rreport.einfomax.co.kr/report/eqmqlmkiqxmmikegcgxeggm.pdf",
-      "official_summary_bullets": [
-        "뉴욕증시는 AI 투자 우려로 이어진 변동성이 진정되며 대형 기술주와 자동차주 강세에 힘입어 3대 지수 일제히 상승 마감",
-        "알파벳C(GOOG, +2.61%), CNBC는 동사가 개발자의 코딩 비용을 30% 절감할 수 있는 AI 모델 제미나이 헬륨을 출시했다고 보도",
-        "마이크로소프트(MSFT, +1.46%), CNBC는 동사가 양자컴퓨터 시대에 대비한 암호기술 전환 목표를 29년에서 27년으로 앞당겼다고 보도"
-      ],
-      "source_categories": [
-        "usa_all"
-      ],
-      "summarized_at_kst": "2026-12-29 13:56 KST",
-      "ai_mode": "fallback",
-      "ai_model": "",
-      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
-      "headline": "뉴욕증시는 AI 투자 우려로 이어진 변동성이 진정되며 대형 기술주와 자동차주 강세에 힘입어 3대 지수 일제히 상승 마감",
-      "sentiment": "강세",
-      "category": "미국시황",
-      "key_metrics": [
-        "FTSE100 (10,753/+68/+0.64%)",
-        "CAC40 (8,221/+67/+0.82%)",
-        "DAX (25,786/+322/+1.26%)",
-        "NASDAQ (25,017/+129/+0.52%)",
-        "S&P500 (7,349/+47/+0.66%)",
-        "DOW (49,799/+225/+0.45%)"
-      ],
-      "tickers": [
-        "GOOG",
-        "MSFT",
-        "NVDA",
-        "SPCX",
-        "AVGO",
-        "MU"
-      ],
-      "detailed_sections": [
-        {
-          "heading": "증권사 공식 핵심 요약",
-          "bullets": [
-            "뉴욕증시는 AI 투자 우려로 이어진 변동성이 진정되며 대형 기술주와 자동차주 강세에 힘입어 3대 지수 일제히 상승 마감",
-            "알파벳C(GOOG, +2.61%), CNBC는 동사가 개발자의 코딩 비용을 30% 절감할 수 있는 AI 모델 제미나이 헬륨을 출시했다고 보도",
-            "마이크로소프트(MSFT, +1.46%), CNBC는 동사가 양자컴퓨터 시대에 대비한 암호기술 전환 목표를 29년에서 27년으로 앞당겼다고 보도"
-          ]
-        },
-        {
-          "heading": "PDF 본문 주요 내용 발췌",
-          "bullets": [
-            "Global Market Insight 글로벌 마켓 인사이트 FTSE100 (10,753/+68/+0.64%) CAC40 (8,221/+67/+0.82%) DAX (25,786/+322/+1.26%)",
-            "주요 금융시장 동향 (장마감 : 12월 21일) NASDAQ (25,017/+129/+0.52%) S&P500 (7,349/+47/+0.66%)DOW (49,799/+225/+0.45%)",
-            "뉴욕증시는 인공지능 투자에 대한 우려로 이어졌던 변동성이 진정되면서 대형 기술 주와 자동차 주 강세에 힘입으며 주요 지수 일제히 상승 마감",
-            "엔비디아(NVDA, +0.16%), 인베스팅닷컴은 행동주의 투자자들이 주주제안을 통해서 동사 이사회의 책임 강화를 요구하며 압박하고 있다고 보도",
-            "스페이스X(SPCX, -1.45%), 인베스팅닷컴은 동사가 20일 예정되어 있었던 스타쉽 16차 시험비행을 연기하고 21일 또는 22일 추진한다고 보도",
-            "브로드컴(AVGO, +2.42%), 벤징가는 동사가 오픈 AI의 반도체 프로젝트인 할라페뇨 프로젝트에 보증을 서는 데 합의한 것으로 알려졌다고 보도",
-            "마이크론테크놀로지(MU, -0.79%), 바론스는 메모리 가격이 사이클 고점에 도달하지 않았으며 이를 바탕으로 동사의 주가 반등이 기대된다 보도",
-            "주요 경제지표 발표 경제지표(12/21) 결과치 예상치 이전치 경제지표(12/22) 예상치 이전치 유럽 미국 컨퍼런스보드 소비자신뢰지수 101.6 103.3 FTSE MIB (이탈리아) 50,336/+562/+1.13% IBEX 35 (스페인) 19,138/+135/+0.71%",
-            "Global Market Insight 주요 섹터별 ETF 주가 [지수] 주요 섹터별 ETF 주가 [국가] 주요 섹터별 ETF 주가 [업종] 주요 섹터별 ETF 주가 [상품] 주요 섹터별 ETF 주가 [인버스 & 변동성] 심볼 종목명 종가($) D-1 D-5 D-20 SDS UltraShort S&P500 [S&P 500 지수 역으로 2배] 58.27 -1.15% -9.94% -12.07%",
-            "ERX Energy Bull 2X Direxion [에너지 지수 2배] 94.71 2.92% 8.86% -0.54% NUGT Direxion Daily Gold Miners Index Bull 2X Shares [금 2배] 105.59 0.20% 3.16% 24.27%",
-            "VXX IPATH SERIES B S&P 500 VIX SHORT-TERM FU [변동성] 18.95 -2.07% -17.18% -30.61% [기준일 : 12월 21일] DIA SPDR DOW JONES INDUSTRIAL AVERAGE ETF 497.38 0.41% 2.49% 3.39%",
-            "EEM ISHARES MSCI EMERGING MKT IND [이머징] 57.54 0.86% 1.91% 6.87% EWJ iShares MSCI Japan Index [일본] 89.44 0.91% 3.57% 7.20% EWY ISHARES MSCI SOUTH KOREA IND [한국] 127.41 1.62% -8.65% 3.37%",
-            "XLF FINANCIAL SELECT SECTOR SPDR [금융] 54.95 0.46% -0.55% -1.09% IYR ISHARES DJ US REAL ESTATE [부동산] 101.12 0.34% 0.43% 3.14% XLK TECHNOLOGY SELECT SECT SPDR [기술주] 168.59 0.19% 10.05% 13.14%",
-            "XLU UTILITIES SELECT SECTOR SPDR [유틸리티] 42.84 +0.52% 1.20% 0.16% XLP CONSUMER STAPLES SPDR [소비재] 87.26 -2.11% -2.01% -3.54% USO UNITED STATES OIL FUND LP [원유] 137.94 0.97% 6.46% -1.21%",
-            "UNG US NATURAL GAS FUND LP [천연가스] 10.17 0.00% -7.55% -3.69% GLD SPDR GOLD TRUST [금] 331.29 -0.81% -1.21% 2.61% XME SPDR S&P Metals & Mining ETF [금속&채굴] 87.12 0.76% 5.61% 8.49%",
-            "본 자료에 수록된 내용은 당사가 신뢰할 만한 자료 및 정보로부터 얻어진 것이나, 당사는 그 정확성이나 안전성을 보장할 수 없습니다."
-          ]
-        }
-      ],
-      "investment_implications": [],
-      "risks": []
     }
   ],
   "daily_briefings": {
+    "2026/12/30": {
+      "date": "2026/12/30",
+      "ai_mode": "fallback",
+      "title": "2026/12/30 미국 증시·매크로 리포트 종합 (15건)",
+      "market_tone": "혼조",
+      "overview": "2026/12/30에 발간된 증권사 리포트 15건(DB증권, 신한투자증권, 키움증권, 한화증권)을 취합했습니다. [신한투자증권] [쇼피파이 (NAS:SHOP)] AI 에이전트 수혜주 — AI 경유 주문 전년대비 3분기 3.3배, 연말 행사 6.6배 증가 / [신한투자증권] [템퍼스 AI (NAS:TEM)] 모더나 항암 백신 수혜 가시화 — 퍼스널리스 인수 완료, 모더나와 머크의 항암 백신 승인 가시화 / [신한투자증권] [블룸 에너지 (NYS:BE)] SpaceX와 4.3GW 계약, 4분기 수주잔고 발표 기대 — 3개월 내 설치 가능한 연료전지로 데이터센터 전력난 수혜",
+      "key_themes": [
+        "[신한투자증권] AI 경유 주문 전년대비 3분기 3.3배, 연말 행사 6.6배 증가",
+        "[신한투자증권] 신규 구매자 주문 비율은 다른 채널의 약 2배",
+        "[신한투자증권] AI 쇼핑 방식 변화에 대비하는 대형 브랜드 유입 지속",
+        "[신한투자증권] 퍼스널리스 인수 완료, 모더나와 머크의 항암 백신 승인 가시화",
+        "[신한투자증권] 유전체 분석 및 데이터 사업부의 견조한 성장세",
+        "[신한투자증권] 적응증 확장과 추가 제품 출시 가능성, 호실적 지속 예상",
+        "[신한투자증권] 3개월 내 설치 가능한 연료전지로 데이터센터 전력난 수혜",
+        "[신한투자증권] SpaceX와 4.3GW 공급 계약 진행 중"
+      ],
+      "sector_stock_moves": [
+        "달러 매출 전망 AI 매출의 30~40%",
+        "달러로 전년 대비 50%",
+        "WTI는 소폭 상승 후 -1.3%",
+        "국채 매입은 월 100억 달러로 총자산의 0.15%",
+        "금리는 4.85%",
+        "금리 상단 4.50%"
+      ],
+      "watch_next": [],
+      "source_count": 15,
+      "brokers": [
+        "DB증권",
+        "신한투자증권",
+        "키움증권",
+        "한화증권"
+      ],
+      "report_ids": [
+        "eqmlzlmlcgikmxggcgxegic",
+        "eqmlzlmxqqxxizggcgxegic",
+        "eqmlzlmzmmmegeegcgxegic",
+        "eqmlzlmzgkmkkkzgcgxegic",
+        "eqmlzlmkxkceeqggcgxegic",
+        "eqmlzlmglmlizkegcgxegic",
+        "eqmlzlmgceckeklgcgxegic",
+        "eqmlzlmeigikimigcgxegic",
+        "eqmlzlmccizxxicgcgxegic",
+        "eqmlzllxgxilkiigcgxegic",
+        "eqmlzlxezimmilxgcgxegic",
+        "eqmlzlzlkkzceixgcgxegic",
+        "eqmlzlzkigezmmmgcgxegic",
+        "eqmlzlklqcxziqmgcgxegic",
+        "eqmlzlimlglgeqggcgxegic"
+      ]
+    },
     "2026/12/29": {
       "date": "2026/12/29",
       "ai_mode": "fallback",
-      "title": "2026/12/29 미국 증시·매크로 리포트 종합 (5건)",
+      "title": "2026/12/29 미국 증시·매크로 리포트 종합 (10건)",
       "market_tone": "혼조",
-      "overview": "2026/12/29에 발간된 증권사 리포트 5건(DB증권, DS투자증권, LS증권, 신한투자증권, 키움증권)을 취합했습니다. [LS증권] [LS Edge] 미국의 쿠바 침공, 미국 안보전략 변화와 예견된 사태 — 미국의 쿠바 아바나 공습, 중동 이탈과 서반구 영향력 강화라는 안보전략 변화의 일환 / [DB증권] DB Morning Express — 미국 증시는 미국의 쿠바 공습에 따른 지정학적 불안과 대중국 반도체 수출규제 법안 영향에 하락 출발했으나 반발 매수세에 소폭 하락 마감 / [신한투자증권] 글로벌 주식전략; 지금 시황에서 소비 관련 기술주와 플랫폼의 가치 — AI Capex는 과매도, 민감주 변동성 확대, 방어주 과매수로 업종 포지션 극단화, 연초는 지수보다 업종·테마 접근 유리",
+      "overview": "2026/12/29에 발간된 증권사 리포트 10건(DB증권, DS투자증권, LS증권, 신한투자증권, 키움증권)을 취합했습니다. [LS증권] [LS Edge] 미국의 쿠바 침공, 미국 안보전략 변화와 예견된 사태 — 미국의 쿠바 아바나 공습, 중동 이탈과 서반구 영향력 강화라는 안보전략 변화의 일환 / [LS증권] [LS Edge] 미국의 쿠바 침공, 미국 안보전략 변화와 예견된 사태 — 미국의 쿠바 아바나 공습, 중동 이탈과 서반구 영향력 강화라는 안보전략 변화의 일환 / [DB증권] DB Morning Express — 미국 증시는 미국의 쿠바 공습에 따른 지정학적 불안과 대중국 반도체 수출규제 법안 영향에 하락 출발했으나 반발 매수세에 소폭 하락 마감",
       "key_themes": [
         "[LS증권] 미국의 쿠바 아바나 공습, 중동 이탈과 서반구 영향력 강화라는 안보전략 변화의 일환",
         "[LS증권] 2025년 NSS의 먼로 독트린·트럼프 코롤러리 명시, 중국·러시아 영향력 제거 목표",
@@ -3027,7 +2797,7 @@
         "DOW (50,481/-57/-0.11%)"
       ],
       "watch_next": [],
-      "source_count": 5,
+      "source_count": 10,
       "brokers": [
         "DB증권",
         "DS투자증권",
@@ -3037,10 +2807,15 @@
       ],
       "report_ids": [
         "eqmlzcmieeqcxexgcgxeggm",
+        "eqmlzcmieeqcxexgcgxegic",
         "eqmlzccqmigkxilgcgxeggm",
+        "eqmlzccqmigkxilgcgxegic",
         "eqmlkmlqlziikkzgcgxeggm",
+        "eqmlkmlqlziikkzgcgxegic",
         "eqmlkmlqqgziglzgcgxeggm",
-        "eqmlkmqzggxxmqmgcgxeggm"
+        "eqmlkmlqqgziglzgcgxegic",
+        "eqmlkmqzggxxmqmgcgxeggm",
+        "eqmlkmqzggxxmqmgcgxegic"
       ]
     },
     "2026/12/28": {
@@ -3133,9 +2908,9 @@
     "2026/12/23": {
       "date": "2026/12/23",
       "ai_mode": "fallback",
-      "title": "2026/12/23 미국 증시·매크로 리포트 종합 (9건)",
-      "market_tone": "혼조",
-      "overview": "2026/12/23에 발간된 증권사 리포트 9건(DB증권, 키움증권)을 취합했습니다. [키움증권] Global Market Insight — 미 의회의 대중국 반도체 수출규제 강화 및 엔비디아 신용등급 강등 여파로 뉴욕증시 주요 지수 일제 하락 / [키움증권] Global Market Insight — 뉴욕증시는 미 의회의 대중국 반도체 수출규제 강화 법안 통과와 엔비디아 신용등급 강등 속에 주요 지수 일제 하락 마감 / [키움증권] Global Market Insight — 뉴욕증시는 미 의회의 대중국 반도체 수출규제 강화 법안 통과와 엔비디아 신용등급 강등 속에 주요 지수 일제 하락 마감",
+      "title": "2026/12/23 미국 증시·매크로 리포트 종합 (1건)",
+      "market_tone": "약세",
+      "overview": "2026/12/23에 발간된 증권사 리포트 1건(키움증권)을 취합했습니다. [키움증권] Global Market Insight — 미 의회의 대중국 반도체 수출규제 강화 및 엔비디아 신용등급 강등 여파로 뉴욕증시 주요 지수 일제 하락",
       "key_themes": [
         "[키움증권] 다우존스 지수는 49,781포인트로 18포인트(-0.04%) 하락 마감하였고, 나스닥 지수는 24,745포인트로 271포인트(-1.08%) 급락함.",
         "[키움증권] S&P 500 지수는 7,318포인트로 31포인트(-0.42%) 하락하여 주요 지수가 일제히 약세를 기록함.",
@@ -3155,68 +2930,12 @@
         "컨퍼런스보드 소비자신뢰지수: 92.2 (예상치 101.6, 이전치 102.4)"
       ],
       "watch_next": [],
-      "source_count": 9,
+      "source_count": 1,
       "brokers": [
-        "DB증권",
         "키움증권"
       ],
       "report_ids": [
-        "eqmqmlclkzkmzglgcgxeggz",
-        "eqmqmlclkzkmzglgcgxeggl",
-        "eqmqmlclkzkmzglgcgxeggm",
-        "eqmqmqmemmzqilzgcgxeggz",
-        "eqmqmqmemmzqilzgcgxeggl",
-        "eqmqmqmemmzqilzgcgxeggm",
-        "eqmqmqxqecmxkizgcgxeggz",
-        "eqmqmqxqecmxkizgcgxeggl",
-        "eqmqmqxqecmxkizgcgxeggm"
-      ]
-    },
-    "2026/12/22": {
-      "date": "2026/12/22",
-      "ai_mode": "fallback",
-      "title": "2026/12/22 미국 증시·매크로 리포트 종합 (12건)",
-      "market_tone": "혼조",
-      "overview": "2026/12/22에 발간된 증권사 리포트 12건(DB증권, SK증권, 유진투자증권, 키움증권)을 취합했습니다. [유진투자증권] [X-ENERGY (XE.US)] 나에겐 Amazon 이 있다 — 엑스에너지는 아마존과의 SMR 협력 확대 및 수직계열화를 바탕으로 한 초도호기 FID(최종투자결정)를 앞두고 기업가치 재평가가 기대됩니다. / [유진투자증권] [X-ENERGY (XE.US)] 나에겐 Amazon 이 있다 — Amazon의 세 번째 SMR 프로젝트 발표, Vistra와 Beaver Valley 최대 960MW 규모 JDA 체결로 3개 프로젝트 최대 개발용량 2.88GW / [유진투자증권] [X-ENERGY (XE.US)] 나에겐 Amazon 이 있다 — Amazon의 세 번째 SMR 프로젝트 발표, Vistra와 Beaver Valley 최대 960MW 규모 JDA 체결로 3개 프로젝트 최대 개발용량 2.88GW",
-      "key_themes": [
-        "[유진투자증권] 12월 21일(현지시간) X-energy는 미국 발전사업자 Vistra와 펜실베이니아 Beaver Valley 원전 부지 내 최대 960MW 규모의 SMR(Xe-100 12기) 건설을 위한 공동개발계약(JDA)을 체결했다고 발표했습니다.",
-        "[유진투자증권] Amazon은 별도의 계약을 통해 사업개발 자금을 지원하며, 사업 타당성 확인 이후 장기 전력구매계약(PPA)을 체결할 예정입니다.",
-        "[유진투자증권] 워싱턴과 인디애나에 이은 세 번째 SMR 개발 프로젝트이며, 현재까지 발표된 세 개 프로젝트의 최대 개발용량은 2.88GW로 2039년까지 5GW 이상의 상업운전 목표를 감안할 때 추가 프로젝트 발표가 기대됩니다.",
-        "[유진투자증권] 텍사스 Dow(320MW), 워싱턴 Amazon·Energy Northwest(최대 960MW), 인디애나 Amazon·AEP(960MW), 펜실베이니아 Amazon·Vistra(최대 960MW) 등 프로젝트 개발이 추진 중입니다.",
-        "[유진투자증권] 12월 16일 데이터센터 캠퍼스 개발사업자 Tract와 미국 서부 지역 최대 1.92GW 규모의 SMR 개발을 위한 예비개발계약(PDA)을 체결했습니다.",
-        "[유진투자증권] 규모가 공개된 미국 5개 프로젝트의 최대 개발용량은 5.12GW이며, 영국 Centrica와의 장기 개발 목표 6GW를 포함하면 총 11.12GW에 달하는 파이프라인을 확보했습니다.",
-        "[유진투자증권] Amazon의 세 번째 SMR 프로젝트 발표, Vistra와 Beaver Valley 최대 960MW 규모 JDA 체결로 3개 프로젝트 최대 개발용량 2.88GW",
-        "[유진투자증권] 미국 5개 프로젝트 최대 개발용량 5.12GW, 영국 Centrica 목표 6GW 포함 시 총 11.12GW로 파이프라인 확대"
-      ],
-      "sector_stock_moves": [
-        "목표주가 10.39 USD (12/21)",
-        "시가총액 40억 달러 (6조 원)",
-        "아마존닷컴 지분율 22.1%",
-        "현재까지 발표된 3개 아마존 연계 프로젝트 최대 개발용량 2.88GW",
-        "미국 5개 공개 프로젝트 최대 개발용량 5.12GW",
-        "영국 Centrica 6GW 포함 총 개발 파이프라인 11.12GW"
-      ],
-      "watch_next": [],
-      "source_count": 12,
-      "brokers": [
-        "DB증권",
-        "SK증권",
-        "유진투자증권",
-        "키움증권"
-      ],
-      "report_ids": [
-        "eqmqmeqqxkgzxqmgcgxeggz",
-        "eqmqmeqqxkgzxqmgcgxeggl",
-        "eqmqmeqqxkgzxqmgcgxeggm",
-        "eqmlccegmkxzqlzgcgxeggz",
-        "eqmlccegmkxzqlzgcgxeggl",
-        "eqmlccegmkxzqlzgcgxeggm",
-        "eqmqlmqeqxqqcexgcgxeggz",
-        "eqmqlmqeqxqqcexgcgxeggl",
-        "eqmqlmqeqxqqcexgcgxeggm",
-        "eqmqlmkiqxmmikegcgxeggz",
-        "eqmqlmkiqxmmikegcgxeggl",
-        "eqmqlmkiqxmmikegcgxeggm"
+        "eqmqmlclkzkmzglgcgxeggz"
       ]
     }
   }
