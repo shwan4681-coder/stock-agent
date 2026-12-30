@@ -1,9 +1,9 @@
 {
-  "updated_kst": "12/30 11:56 KST",
-  "updated_iso": "2026-12-30T11:56:40+09:00",
+  "updated_kst": "12/31 06:00 KST",
+  "updated_iso": "2026-12-31T06:00:33+09:00",
   "m1": {
     "model_id": "M3-slim-2026-12-17",
-    "score": 32,
+    "score": 38,
     "grade": "🟠 매수 주의",
     "en_grade": "CAUTION",
     "color": "#c2410c",
@@ -18,29 +18,29 @@
     "items": [
       {
         "label": "공탐",
-        "val": "49.2",
-        "pts": 9,
+        "val": "44.2",
+        "pts": 11,
         "max": 20,
         "met": false
       },
       {
         "label": "RSI·MFI",
-        "val": "54.6 / 44.7",
-        "pts": 9,
+        "val": "52.1 / 45.3",
+        "pts": 10,
         "max": 20,
         "met": false
       },
       {
         "label": "VIX·3M",
-        "val": "15.6 / 0.84",
-        "pts": 0,
+        "val": "16.9 / 0.88",
+        "pts": 2,
         "max": 20,
         "met": false
       },
       {
         "label": "낙폭·200",
-        "val": "-10.1% / -1.6%",
-        "pts": 9,
+        "val": "-10.8% / -2.5%",
+        "pts": 10,
         "max": 20,
         "met": false
       },
@@ -54,45 +54,45 @@
     ]
   },
   "market": {
-    "fear_greed": 49.2,
-    "fear_greed_label": "중립",
+    "fear_greed": 44.2,
+    "fear_greed_label": "공포",
     "extreme_fear": false,
-    "nasdaq_price": 24936.33,
-    "nasdaq_chg_pct": -0.61,
-    "nasdaq_dd_pct": -10.1,
-    "nasdaq_rsi": 54.6,
-    "nasdaq_mfi": 44.7,
-    "nasdaq_disp200_pct": -1.6,
-    "sp500_price": 7393.4,
-    "sp500_dd_pct": -5.8
+    "nasdaq_price": 24729.82,
+    "nasdaq_chg_pct": -0.83,
+    "nasdaq_dd_pct": -10.8,
+    "nasdaq_rsi": 52.1,
+    "nasdaq_mfi": 45.3,
+    "nasdaq_disp200_pct": -2.5,
+    "sp500_price": 7330.75,
+    "sp500_dd_pct": -6.5
   },
   "strong_buy_count": 3,
   "strong_buy_top": [
     {
       "sym": "INTU",
       "name": "인튜이트",
-      "price": 277.85,
-      "chg_pct": -0.74,
-      "dd_pct": -65.9,
-      "upside_pct": 130.3,
+      "price": 275.7,
+      "chg_pct": -0.77,
+      "dd_pct": -66.1,
+      "upside_pct": 132.1,
       "moat": 100
     },
     {
       "sym": "FICO",
       "name": "페어 아이작 (FICO)",
-      "price": 629.72,
-      "chg_pct": -1.67,
-      "dd_pct": -71.6,
-      "upside_pct": 57.0,
+      "price": 605.48,
+      "chg_pct": -3.85,
+      "dd_pct": -72.7,
+      "upside_pct": 63.3,
       "moat": 94
     },
     {
       "sym": "BKNG",
       "name": "부킹 홀딩스",
-      "price": 149.19,
-      "chg_pct": -1.58,
-      "dd_pct": -36.1,
-      "upside_pct": 83.9,
+      "price": 146.78,
+      "chg_pct": -1.62,
+      "dd_pct": -37.2,
+      "upside_pct": 86.9,
       "moat": 94
     }
   ],
