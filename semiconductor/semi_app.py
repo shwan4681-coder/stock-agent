@@ -9,16 +9,17 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import semiconductor.dram_3d_viewer as _dram_3d_mod
-if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s11_skhynix_8step_m0":
+if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s12_cell_and_peri_3d_cad":
     importlib.reload(_dram_3d_mod)
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s13_skhynix_newsroom_flow":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s14_skhynix_5dept_and_peri":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
     render_beginner_zero_base_guide_html,
+    render_cell_vs_peri_guide_html,
     render_defect_matrix_html,
     render_full_dram_cutaway_html,
     render_glossary_html,
@@ -28,6 +29,7 @@ from semiconductor.process_flow import (
     render_nit_deep_dive_html,
     render_process_pipeline_strip_html,
     render_process_step_cards_html,
+    render_skhynix_5dept_master_html,
     render_skhynix_term_compare_html,
 )
 
@@ -66,7 +68,7 @@ from semiconductor.ke_furnace_guide import (
     render_ke_recipe_sequence_html,
 )
 
-SEMI_APP_REV = "s20_skhynix_newsroom_terms"
+SEMI_APP_REV = "s21_peri_3d_and_5dept_newsroom"
 
 
 def render_semiconductor_app() -> None:
@@ -193,14 +195,14 @@ def render_semiconductor_app() -> None:
                 "- **쓰기 (Write)**: 밸브 손잡이(`BG`)를 돌리고, 수도관(`BL`)으로 물을 가득 넣으면(`1`) 또는 빼면(`0`) 물탱크(`SN`)에 저장됩니다.\n"
                 "- **읽기 (Read)**: 수도관(`BL`)을 절반 수압(`VDD/2`)으로 맞춘 뒤 밸브(`BG`)를 열면, 물탱크 물이 퍼지며 수위가 아주 살짝 변합니다(`ΔV`). 끝단의 정밀 압력계(`Sense Amp`)가 이 미세 변화를 키워 `1`인지 `0`인지 읽습니다.\n"
                 "- **재충전 (Refresh, `tREF`)**: 아무리 잘 잠가도 나노 밸브는 틈새로 물이 샙니다. 그래서 0.03~0.06초(`32~64ms`)마다 물탱크를 읽고 다시 채워줍니다. *(전원을 끄면 물이 다 빠져 지워지는 ‘휘발성 메모리’)*\n\n"
-                "#### 3️⃣ 3D 뷰어 색깔별 부품 안내\n"
-                "- **회색 바닥 (`SUB`)**: 전체 기초 지반(음압 `V_BB`로 누수 억제)\n"
-                "- **파란 U자 블록 (`Cell Active · S/D`)**: 알약 모양 셀 액티브 밸브 본체 (좌 `SNC1` · 중 `BLC` · 우 `SNC1`)\n"
-                "- **노란 4층 매립 바 (`BG · Word Line`)**: 땅속에 묻힌 워드라인 게이트 — **`BG 확대`** 버튼으로 바로 확인 가능\n"
-                "- **빨간 배관 (`GBL: Peri Gate + Cell BL`) + 시안 공기층 (`NAN Air-Gap`)**: 셀 비트라인과 페리 게이트 통합 층\n"
-                "- **보라 2단 기둥 (`SNC1 → SNC2`) + 노란 외곽 배선 (`M0 · Metal 0`) + `SNLP`**: SN 시공 직전에 형성하는 페리 S/D·BL 연결 `M0` 배선과 셀 `SN` 연결 패드\n"
-                "- **초록 60층 기둥 (`SN`) + 시안 막 (`유전체 ZAZ`) + `3단 Supporter` + `PL(Plate)`**: 스토리지 노드 하부전극, 고유전체, 수평 지지망, 상부전극\n"
-                "- **주황 배선 (`MLM: MC/MLC · M1 내부배선 · M2+ 외부공급전원`)**: 전공정을 최종 마무리하는 다층 금속배선"
+                "#### 3️⃣ 3D 뷰어 좌측(Cell) + 우측(Peri) 색깔별 부품 안내\n"
+                "- **좌측 `CELL 영역` (6F² 데이터 저장 단지)** vs **우측 `PERI 영역` (센스앰프 · SWD · HKMG 제어회로)**: 상단 **`🏢 페리(Peri) 확대`** 버튼이나 좌측 **`페리(Peri)만`** 필터로 단독 관찰 가능!\n"
+                "- **회색 바닥 (`SUB` + 페리 `N-Well / P-Well`)**: 셀과 페리가 함께 올라간 실리콘 기판 및 CMOS 우물\n"
+                "- **좌측 파란 대각선 알약 (`Cell ACT`)** vs **우측 넓은 직사각형 (`Peri NMOS/PMOS ACT`)**: 6F² 셀 밸브 vs 고출력 센스앰프·드라이버 액티브\n"
+                "- **좌측 땅속 노란 매립 바 (`BG · Word Line`)** vs **우측 지상 핑크-시안 타워 (`Peri HKMG Gate`)**: 셀은 누설 방어용 땅속 게이트, 페리는 `GBL` 단계에서 셀 비트라인과 동시 형성되는 초고속·저전력 지상 `HKMG(High-k Metal Gate)`!\n"
+                "- **노란 배선 (`Step 6 M0 · 페리 S/D·센스앰프·SWD 배선`) + 연보라 (`SNLP`)**: 60층 커패시터 짓기 직전에 셀 비트라인을 페리 센스앰프에 꽂고 페리 S/D를 먼저 배선!\n"
+                "- **초록 60층 타워 (`SN + ZAZ + 3단 Supporter + PL`)**: **좌측 셀 영역에만 솟아오름** (우측 페리 위에는 커패시터가 없어 큰 높이차 발생!)\n"
+                "- **은색 깊은 기둥 (`Peri 깊은 MC`) + 주황 구리 배선 (`MLM: M1 내부배선 · M2+ 외부공급전원`)**: 낮은 페리 `M0`에서 옥상까지 길게 뽑아 올려 셀·페리를 통합 마무리!"
             )
 
     # ==========================================================================
@@ -296,6 +298,8 @@ def render_semiconductor_app() -> None:
             ]
             st.markdown(render_process_step_cards_html(filtered_steps), unsafe_allow_html=True)
         st.markdown(render_nit_deep_dive_html(), unsafe_allow_html=True)
+        st.markdown(render_cell_vs_peri_guide_html(), unsafe_allow_html=True)
+        st.markdown(render_skhynix_5dept_master_html(), unsafe_allow_html=True)
         st.markdown(render_skhynix_term_compare_html(), unsafe_allow_html=True)
         st.markdown(render_nextgen_roadmap_html(), unsafe_allow_html=True)
         st.markdown(render_defect_matrix_html(), unsafe_allow_html=True)

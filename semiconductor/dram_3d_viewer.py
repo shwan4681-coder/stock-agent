@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-VIEWER_3D_REV = "s11_skhynix_8step_m0"
+VIEWER_3D_REV = "s12_cell_and_peri_3d_cad"
 
 
 def build_dram_3d_cad_html(height_px: int = 760) -> str:
@@ -228,11 +228,12 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 <!-- Top Camera Preset Bar -->
 <div class="hud-top">
   <div class="hud-group">
-    <span class="hud-brand">SK하이닉스 1cnm 6F² · BG DRAM CAD</span>
-    <button class="btn active" data-cam="iso">등각(ISO)</button>
-    <button class="btn" data-cam="top">평면(6F²)</button>
-    <button class="btn" data-cam="front">WL 단면</button>
-    <button class="btn" data-cam="side">BL 단면</button>
+    <span class="hud-brand">SK하이닉스 1cnm DRAM (Cell + Peri 3D CAD)</span>
+    <button class="btn active" data-cam="iso">전체(Cell+Peri)</button>
+    <button class="btn" data-cam="cell">셀(Cell) 집중</button>
+    <button class="btn" data-cam="peri" style="border-color:rgba(250,204,21,0.55); color:#fde047;">🏢 페리(Peri) 확대</button>
+    <button class="btn" data-cam="top">평면(6F²+Peri)</button>
+    <button class="btn" data-cam="front">단면(Cell↔Peri)</button>
     <button class="btn" data-cam="bg">BG 확대</button>
     <button class="btn" data-cam="sn">SN 확대</button>
     <button class="btn" id="btn-reset">Reset</button>
@@ -259,6 +260,14 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   <div class="step-badge" id="step-badge">Step 8 [End] · MLM 다층 금속배선</div>
 
   <div class="divider"></div>
+  <div class="sec-title"><span>구역 표시 (Cell / Peri)</span><span class="sec-val" id="zone-val">ALL</span></div>
+  <div class="clip-row" style="grid-template-columns:repeat(3,1fr);">
+    <button class="btn active" data-zone="all">Cell+Peri</button>
+    <button class="btn" data-zone="cell">셀(Cell)만</button>
+    <button class="btn" data-zone="peri">페리(Peri)만</button>
+  </div>
+
+  <div class="divider"></div>
   <div class="sec-title"><span>분해도 (Explode View)</span><span class="sec-val" id="exp-val">0%</span></div>
   <input type="range" id="explode-slider" min="0" max="100" step="1" value="0"/>
 
@@ -274,7 +283,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 
   <div class="divider"></div>
   <div class="sec-title">
-    <span>개별 레이어 (17개 분리)</span>
+    <span>개별 레이어 (Cell+Peri 19개)</span>
     <span style="display:flex; gap:3px;">
       <button class="btn" id="btn-all-on" style="padding:1px 5px; font-size:9px;">전체ON</button>
       <button class="btn" id="btn-all-off" style="padding:1px 5px; font-size:9px;">OFF</button>
@@ -287,89 +296,102 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
 <div class="hud-right" id="inspector">
   <div class="schematic-box">
     <div class="schematic-cap">
-      <span>⚡ 1T1C DRAM 등가회로도</span>
-      <span style="color:#38bdf8;">클릭 시 3D 연동</span>
+      <span>⚡ Cell(1T1C) ↔ Peri(센스앰프·HKMG) 연동 회로</span>
+      <span style="color:#fde047;">클릭 시 3D 이동</span>
     </div>
-    <svg id="dram-svg" viewBox="0 0 256 128" width="100%" height="122">
+    <svg id="dram-svg" viewBox="0 0 264 134" width="100%" height="128">
       <!-- MLM / External Power & Internal Wiring -->
       <g class="c-node" id="n-beol" data-part="mlc">
-        <rect class="hl-bg" x="198" y="6" width="52" height="22" rx="4" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="1.2"/>
-        <text x="224" y="16" text-anchor="middle" fill="#fdba74" font-size="7.1" font-weight="800">MLM(M1·M2)</text>
-        <text x="224" y="24" text-anchor="middle" fill="#cbd5e1" font-size="6.0">외부전원·내부배선</text>
-        <line class="hl-stroke" x1="224" y1="28" x2="224" y2="48" stroke="#f97316" stroke-width="1.8"/>
+        <rect class="hl-bg" x="204" y="5" width="56" height="22" rx="4" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="1.2"/>
+        <text x="232" y="15" text-anchor="middle" fill="#fdba74" font-size="7.0" font-weight="800">MLM(MC·M1·M2)</text>
+        <text x="232" y="23.5" text-anchor="middle" fill="#cbd5e1" font-size="5.8">외부전원·내부배선</text>
+        <line class="hl-stroke" x1="232" y1="27" x2="232" y2="48" stroke="#f97316" stroke-width="1.8"/>
+      </g>
+
+      <!-- PERI Sense Amp & HKMG CMOS + M0 -->
+      <g class="c-node" id="n-peri" data-part="peri_gate">
+        <rect class="hl-bg" x="3" y="34" width="48" height="36" rx="4" fill="rgba(244,63,94,0.18)" stroke="#fb7185" stroke-width="1.3"/>
+        <text x="27" y="45" text-anchor="middle" fill="#fde047" font-size="6.8" font-weight="900">PERI 영역</text>
+        <text x="27" y="54.5" text-anchor="middle" fill="#fecdd3" font-size="6.2" font-weight="800">Sense Amp</text>
+        <text x="27" y="63.5" text-anchor="middle" fill="#fda4af" font-size="5.8" font-weight="700">HKMG·SWD</text>
+      </g>
+      <g class="c-node" id="n-m0" data-part="m0">
+        <rect class="hl-bg" x="3" y="73" width="48" height="15" rx="3" fill="rgba(250,204,21,0.18)" stroke="#fde047" stroke-width="1.1"/>
+        <text x="27" y="83" text-anchor="middle" fill="#fde047" font-size="6.3" font-weight="900">M0 (페리배선)</text>
       </g>
 
       <!-- GBL (Cell Bit Line) + BLC (Bit Line Contact) -->
       <g class="c-node" id="n-bl" data-part="bl">
-        <rect class="hl-bg" x="4" y="42" width="36" height="22" rx="4" fill="rgba(239,68,68,0.18)" stroke="#ef4444" stroke-width="1.2"/>
-        <text x="22" y="51" text-anchor="middle" fill="#fca5a5" font-size="7" font-weight="800">Sense</text>
-        <text x="22" y="60" text-anchor="middle" fill="#fca5a5" font-size="6.6" font-weight="700">Amp</text>
-        <line class="hl-stroke" x1="40" y1="53" x2="72" y2="53" stroke="#ef4444" stroke-width="2.2"/>
-        <text x="55" y="47" text-anchor="middle" fill="#f87171" font-size="6.6" font-weight="800">GBL(BL)</text>
+        <line class="hl-stroke" x1="51" y1="53" x2="77" y2="53" stroke="#ef4444" stroke-width="2.3"/>
+        <text x="64" y="46.5" text-anchor="middle" fill="#f87171" font-size="6.4" font-weight="800">GBL(BL)</text>
       </g>
       <g class="c-node" id="n-blc" data-part="blc">
-        <circle class="hl-fill" cx="74" cy="53" r="4" fill="#fb7185" stroke="#fff" stroke-width="0.7"/>
-        <text x="72" y="66" text-anchor="middle" fill="#fda4af" font-size="6.1" font-weight="800">BLC</text>
+        <circle class="hl-fill" cx="79" cy="53" r="3.8" fill="#fb7185" stroke="#fff" stroke-width="0.7"/>
+        <text x="78" y="66" text-anchor="middle" fill="#fda4af" font-size="6.0" font-weight="800">BLC</text>
       </g>
 
-      <!-- Buried Gate (BG · WL recessed trench) -->
+      <!-- Buried Gate (BG · WL recessed trench driven by Peri SWD) -->
       <g class="c-node" id="n-wl" data-part="bg">
-        <rect class="hl-bg" x="75" y="4" width="58" height="16" rx="4" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.1"/>
-        <text x="104" y="14.5" text-anchor="middle" fill="#fcd34d" font-size="6.9" font-weight="800">BG (WL)</text>
-        <line class="hl-stroke" x1="104" y1="20" x2="104" y2="39" stroke="#f59e0b" stroke-width="2.0"/>
-        <path class="hl-stroke" d="M 91 34 L 91 42 L 117 42 L 117 34" fill="none" stroke="#f59e0b" stroke-width="2.4"/>
+        <rect class="hl-bg" x="80" y="4" width="58" height="16" rx="4" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.1"/>
+        <text x="109" y="14.5" text-anchor="middle" fill="#fcd34d" font-size="6.8" font-weight="800">BG (WL)</text>
+        <line class="hl-stroke" x1="51" y1="38" x2="80" y2="12" stroke="#f59e0b" stroke-width="1.1" stroke-dasharray="2,2"/>
+        <line class="hl-stroke" x1="109" y1="20" x2="109" y2="39" stroke="#f59e0b" stroke-width="2.0"/>
+        <path class="hl-stroke" d="M 96 34 L 96 42 L 122 42 L 122 34" fill="none" stroke="#f59e0b" stroke-width="2.4"/>
       </g>
 
-      <!-- Access Transistor (ACT) -->
+      <!-- Access Transistor (Cell ACT) -->
       <g class="c-node" id="n-tr" data-part="act">
-        <line class="hl-stroke" x1="90" y1="47" x2="118" y2="47" stroke="#60a5fa" stroke-width="2.4"/>
-        <line class="hl-stroke" x1="78" y1="53" x2="90" y2="53" stroke="#60a5fa" stroke-width="2"/>
-        <line class="hl-stroke" x1="90" y1="53" x2="90" y2="47" stroke="#60a5fa" stroke-width="2"/>
-        <line class="hl-stroke" x1="118" y1="53" x2="118" y2="47" stroke="#60a5fa" stroke-width="2"/>
-        <rect class="hl-bg" x="85" y="58" width="38" height="14" rx="3" fill="rgba(59,130,246,0.18)" stroke="#60a5fa" stroke-width="1"/>
-        <text x="104" y="67.5" text-anchor="middle" fill="#93c5fd" font-size="6.8" font-weight="800">1T (ACT)</text>
+        <line class="hl-stroke" x1="95" y1="47" x2="123" y2="47" stroke="#60a5fa" stroke-width="2.4"/>
+        <line class="hl-stroke" x1="83" y1="53" x2="95" y2="53" stroke="#60a5fa" stroke-width="2"/>
+        <line class="hl-stroke" x1="95" y1="53" x2="95" y2="47" stroke="#60a5fa" stroke-width="2"/>
+        <line class="hl-stroke" x1="123" y1="53" x2="123" y2="47" stroke="#60a5fa" stroke-width="2"/>
+        <rect class="hl-bg" x="90" y="58" width="38" height="14" rx="3" fill="rgba(59,130,246,0.18)" stroke="#60a5fa" stroke-width="1"/>
+        <text x="109" y="67.5" text-anchor="middle" fill="#93c5fd" font-size="6.6" font-weight="800">Cell ACT</text>
       </g>
 
-      <!-- SNC1 (bottom Poly-Si/SiP) & SNC2/LP (top W/Mo SAC) split nodes -->
+      <!-- SNC1 & SNC2/LP -->
       <g class="c-node" id="n-snc1" data-part="snc1">
-        <line class="hl-stroke" x1="118" y1="53" x2="140" y2="53" stroke="#7c3aed" stroke-width="2.4"/>
-        <circle class="hl-fill" cx="129" cy="53" r="3.4" fill="#7c3aed"/>
-        <text x="129" y="43" text-anchor="middle" fill="#c4b5fd" font-size="5.9" font-weight="800">SNC1</text>
+        <line class="hl-stroke" x1="123" y1="53" x2="144" y2="53" stroke="#7c3aed" stroke-width="2.4"/>
+        <circle class="hl-fill" cx="134" cy="53" r="3.3" fill="#7c3aed"/>
+        <text x="134" y="43" text-anchor="middle" fill="#c4b5fd" font-size="5.8" font-weight="800">SNC1</text>
       </g>
       <g class="c-node" id="n-snc2" data-part="snc2">
-        <line class="hl-stroke" x1="140" y1="53" x2="162" y2="53" stroke="#c084fc" stroke-width="2.4"/>
-        <circle class="hl-fill" cx="149" cy="53" r="3.4" fill="#c084fc"/>
-        <text x="149" y="66" text-anchor="middle" fill="#fde047" font-size="5.5" font-weight="800">SNC2·M0(LP)</text>
+        <line class="hl-stroke" x1="144" y1="53" x2="166" y2="53" stroke="#c084fc" stroke-width="2.4"/>
+        <circle class="hl-fill" cx="154" cy="53" r="3.3" fill="#c084fc"/>
+        <text x="154" y="66" text-anchor="middle" fill="#e9d5ff" font-size="5.5" font-weight="800">SNC2·LP</text>
       </g>
 
       <!-- Capacitor SN + Diel(ZAZ) -->
       <g class="c-node" id="n-cap" data-part="sn">
-        <line class="hl-stroke" x1="162" y1="36" x2="162" y2="70" stroke="#10b981" stroke-width="3.2"/>
-        <line class="hl-stroke" x1="170" y1="36" x2="170" y2="70" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="3,2"/>
-        <text x="166" y="81" text-anchor="middle" fill="#6ee7b7" font-size="6.6" font-weight="800">1C (SN·Diel)</text>
+        <line class="hl-stroke" x1="166" y1="36" x2="166" y2="70" stroke="#10b981" stroke-width="3.2"/>
+        <line class="hl-stroke" x1="174" y1="36" x2="174" y2="70" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <text x="170" y="81" text-anchor="middle" fill="#6ee7b7" font-size="6.4" font-weight="800">1C (SN·ZAZ)</text>
       </g>
 
       <!-- Top PL (Plate) Electrode -->
       <g class="c-node" id="n-plate" data-part="plate">
-        <line class="hl-stroke" x1="178" y1="36" x2="178" y2="70" stroke="#34d399" stroke-width="3.2"/>
-        <line class="hl-stroke" x1="178" y1="53" x2="224" y2="53" stroke="#34d399" stroke-width="2"/>
-        <line class="hl-stroke" x1="224" y1="48" x2="224" y2="53" stroke="#34d399" stroke-width="2"/>
-        <text x="205" y="65" text-anchor="middle" fill="#6ee7b7" font-size="6.2" font-weight="700">PL(Plate)</text>
+        <line class="hl-stroke" x1="182" y1="36" x2="182" y2="70" stroke="#34d399" stroke-width="3.2"/>
+        <line class="hl-stroke" x1="182" y1="53" x2="232" y2="53" stroke="#34d399" stroke-width="2"/>
+        <line class="hl-stroke" x1="232" y1="48" x2="232" y2="53" stroke="#34d399" stroke-width="2"/>
+        <text x="208" y="65" text-anchor="middle" fill="#6ee7b7" font-size="6.2" font-weight="700">PL(Plate)</text>
       </g>
 
-      <!-- ISO Isolation -->
+      <!-- Peri Active CMOS S/D + ISO + P-Sub -->
+      <g class="c-node" id="n-pact" data-part="peri_act">
+        <rect class="hl-bg" x="3" y="96" width="66" height="24" rx="4" fill="rgba(14,165,233,0.16)" stroke="#0ea5e9" stroke-width="1.1"/>
+        <text x="36" y="106.5" text-anchor="middle" fill="#7dd3fc" font-size="6.6" font-weight="800">Peri Active</text>
+        <text x="36" y="115.5" text-anchor="middle" fill="#bae6fd" font-size="5.6">NMOS·PMOS S/D</text>
+      </g>
       <g class="c-node" id="n-iso" data-part="iso">
-        <rect class="hl-bg" x="12" y="92" width="76" height="24" rx="4" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="3,2"/>
-        <text x="50" y="103" text-anchor="middle" fill="#7dd3fc" font-size="7" font-weight="800">ISO</text>
-        <text x="50" y="112" text-anchor="middle" fill="#94a3b8" font-size="6">소자분리막</text>
+        <rect class="hl-bg" x="74" y="96" width="54" height="24" rx="4" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="3,2"/>
+        <text x="101" y="106.5" text-anchor="middle" fill="#7dd3fc" font-size="6.8" font-weight="800">ISO</text>
+        <text x="101" y="115.5" text-anchor="middle" fill="#94a3b8" font-size="5.7">셀·페리 분리</text>
       </g>
-
-      <!-- P-Sub Body Bias -->
       <g class="c-node" id="n-sub" data-part="sub">
-        <line class="hl-stroke" x1="104" y1="72" x2="104" y2="92" stroke="#64748b" stroke-width="1.5" stroke-dasharray="2,2"/>
-        <rect class="hl-bg" x="98" y="92" width="146" height="24" rx="4" fill="rgba(71,85,105,0.28)" stroke="#64748b" stroke-width="1.2"/>
-        <text x="171" y="103" text-anchor="middle" fill="#e2e8f0" font-size="7.2" font-weight="800">P-type Si Sub (V_BB 바이어스)</text>
-        <text x="171" y="112" text-anchor="middle" fill="#94a3b8" font-size="6">기판 접지 / V_BB 음전압 인가로 누설 억제</text>
+        <line class="hl-stroke" x1="109" y1="72" x2="109" y2="96" stroke="#64748b" stroke-width="1.5" stroke-dasharray="2,2"/>
+        <rect class="hl-bg" x="133" y="96" width="127" height="24" rx="4" fill="rgba(71,85,105,0.28)" stroke="#64748b" stroke-width="1.2"/>
+        <text x="196" y="106.5" text-anchor="middle" fill="#e2e8f0" font-size="6.9" font-weight="800">P-type Si Sub (Cell+Peri)</text>
+        <text x="196" y="115.5" text-anchor="middle" fill="#94a3b8" font-size="5.8">V_BB 바이어스 · N/P-Well</text>
       </g>
     </svg>
   </div>
@@ -415,8 +437,8 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   const W = window.innerWidth, H = window.innerHeight;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 180);
-  camera.position.set(13.5, 10.5, 14.0);
+  const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 220);
+  camera.position.set(17.2, 12.0, 18.2);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -430,25 +452,25 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
   controls.minDistance = 1.4;
-  controls.maxDistance = 48;
-  controls.target.set(0, 3.6, 0);
+  controls.maxDistance = 56;
+  controls.target.set(2.4, 3.3, 0);
   controls.update();
 
   // Studio CAD lighting
-  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.82));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
-  keyLight.position.set(14, 22, 12);
+  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.84));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.08);
+  keyLight.position.set(16, 24, 14);
   keyLight.castShadow = true;
   scene.add(keyLight);
   const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
   rimLight.position.set(-14, 10, -14);
   scene.add(rimLight);
-  const fillLight = new THREE.DirectionalLight(0xfde68a, 0.30);
-  fillLight.position.set(-6, 4, 14);
+  const fillLight = new THREE.DirectionalLight(0xfde68a, 0.34);
+  fillLight.position.set(10, 6, 15);
   scene.add(fillLight);
 
-  const grid = new THREE.GridHelper(32, 32, 0x334155, 0x1e293b);
-  grid.position.y = -1.65;
+  const grid = new THREE.GridHelper(38, 38, 0x334155, 0x1e293b);
+  grid.position.set(2.8, -1.65, 0);
   scene.add(grid);
 
   const axes = new THREE.AxesHelper(3.0);
@@ -502,6 +524,38 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       process: "SPT (Spacer Patterning · SADP/SAQP) → 대각선 섬 절단 → 이온 주입",
       defect: "실리콘 섬이 너무 가늘게 끊기거나(Pinch) 옆 섬과 붙으면(Bridge) 밸브가 아예 안 열리거나 항상 열린 채 고장 납니다.",
       desc: "Buried Gate 트렌치로 U자 채널이 형성된 최신 1b/1c nm Active 섬입니다."
+    },
+    peri_act: {
+      kicker: "STEP 1 [FRONT] · PERI CMOS ACTIVE (NMOS / PMOS)",
+      short: "Peri Active (페리 CMOS 액티브)",
+      title: "Peri Active · 주변회로(센스앰프·SWD) CMOS 액티브 & S/D",
+      sub: "셀(6F² 알약)과 달리 직사각형으로 큼직한 NMOS(P-Well) · PMOS(N-Well) 영역",
+      circuitNode: "n-pact",
+      layerKey: "pact",
+      analogy: "왼쪽 셀(Cell) 단지가 똑같은 원룸 수백억 개를 대각선으로 빽빽이 박은 아파트라면, 오른쪽 페리(Peri)는 아파트 전체의 수압을 증폭하고(센스앰프) 밸브를 열어주는(SWD) **‘관리사무소 고출력 펌프실’**입니다! 큰 힘을 내야 해서 땅(Active)도 직사각형으로 넓게 씁니다.",
+      circuitRole: "셀 비트라인(GBL)에서 넘어온 아주 미세한 전압 변화(ΔV_BL ≈ 수십 mV)를 0V와 1V로 순식간에 증폭하는 센스앰프(Sense Amp)의 N-래치(NMOS)와 P-래치(PMOS), 그리고 워드라인 구동 드라이버(SWD)가 이곳에 지어집니다. Diffusion기술담당 Implant팀이 NMOS엔 인/비소(n+), PMOS엔 붕소(p+ / SiGe)를 이온주입하고 어닐링으로 활성화합니다.",
+      elecParams: "구동 전류(I_drive) 극대화 · 센스 마진(ΔV_BL 감지력) 확보 · N-Well / P-Well 분리",
+      material: "단결정 Si + N-Well / P-Well 이온주입 + 고농도 n+ / p+ S/D + 측벽 ISO SiN Liner",
+      process: "[Diffusion] Well 이온주입/어닐 → [Photo/Etch] 넓은 직사각형 Peri Active 정의 → [Diffusion] S/D 이온주입 & RTA 어닐링",
+      furnaceInfo: "💎 NIT + 열처리 담당: 페리 액티브 둘레의 ISO SiN Liner가 고온 공정 스트레스를 막아 센스앰프 좌우 트랜지스터 특성 대칭성(Mismatch 최소화)을 지켜줍니다.",
+      defect: "센스앰프 좌우 트랜지스터의 이온주입·식각 산포(Mismatch)가 커지면 미세한 0과 1 신호를 반대로 읽는 센싱 불량이 납니다.",
+      desc: "센스앰프·SWD·디코더가 구현되는 페리 영역의 NMOS/PMOS 액티브입니다."
+    },
+    peri_gate: {
+      kicker: "STEP 4 [MIDDLE] · GBL = PERI HKMG GATE + CELL BL",
+      short: "Peri Gate (페리 HKMG 평면 게이트)",
+      title: "Peri Gate · 페리 HKMG 평면 게이트 (GBL 단계 동시 형성!)",
+      sub: "SK하이닉스 저전력·초고속 핵심: High-k(HfO₂) + Metal Gate + Poly + SiN Cap/Spacer",
+      circuitNode: "n-peri",
+      layerKey: "pgate",
+      analogy: "셀(Cell) 밸브는 누수를 막으려고 땅속에 깊숙이 묻었지만(BG), 관리사무소(Peri) 컴퓨터와 증폭기는 **초고속 반응 속도**가 생명이라 땅 위에 큼직한 **전자식 터보 밸브(지상 평면 HKMG 게이트)**를 세웁니다! 셀 수도관(Cell Bit Line)을 깔 때 같은 층에서 한꺼번에 조각해 공정을 아낍니다(그래서 이름이 GBL = Peri Gate + Cell Bit Line!).",
+      circuitRole: "SK하이닉스가 LPDDR5X·DDR5·1b/1c DRAM 페리 영역에 도입해 전력 소모를 획기적으로 낮춘 **HKMG(High-k Metal Gate)** 구조입니다! 기존 유리 절연막 대신 고유전율 막(HfO₂ 계열)과 일함수 금속 게이트를 써서 게이트 누설전류는 잠그고 스위칭 속도는 대폭 끌어올렸습니다.",
+      elecParams: "게이트 누설전류 대폭 감소(저전력) · 고속 스위칭(DDR5/HBM 초고속 I/O) · GBL 통합 단차 축소",
+      material: "High-k(HfO₂) + Metal Gate(TiN/W) + 🟣 Gate Poly + 💎 Hard-mask SiN Cap & Sidewall SiN Spacer",
+      process: "[Thinfilm/Diffusion] High-k·금속·Poly·SiN Cap 적층 → [Photo/Etch] 셀 BL과 페리 게이트 동시 식각(GBL) → [Diffusion] 측벽 SiN Spacer 증착",
+      furnaceInfo: "🟣 POLY + 💎 NIT 핵심 투입: 페리 게이트 스택의 Gate Poly-Si, 상단 식각 보호용 Hard-mask SiN Cap, 그리고 S/D 이온주입 시 게이트 옆구리를 방어하는 Sidewall SiN Spacer가 모두 퍼니스/ALD로 증착됩니다.",
+      defect: "High-k 계면 결함 시 문턱전압(Vth)이 흔들리고, 게이트 CD 산포 발생 시 페리 타이밍 지연이나 누설 증가가 발생합니다.",
+      desc: "셀 비트라인(GBL)과 동시에 형성되는 페리 영역의 지상 HKMG 고속 게이트입니다."
     },
     bg: {
       kicker: "STEP 2 [FRONT] · BG (BURIED GATE)",
@@ -751,73 +805,92 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     return m;
   }
 
-  function registerMesh(mesh, partId) {
+  function registerMesh(mesh, partId, zone = "cell") {
     mesh.userData.partId = partId;
+    mesh.userData.zone = zone;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     pickableMeshes.push(mesh);
     return mesh;
   }
 
-  function makeLabel(text, x, y, z, color) {
+  function makeLabel(text, x, y, z, color, zone = "cell") {
     const c = document.createElement("canvas");
-    c.width = 256; c.height = 64;
+    c.width = 288; c.height = 64;
     const ctx = c.getContext("2d");
-    ctx.fillStyle = "rgba(15,23,42,0.82)";
+    ctx.fillStyle = "rgba(15,23,42,0.85)";
     ctx.strokeStyle = color || "#38bdf8";
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(8, 10, 240, 44, 10);
+    ctx.roundRect(6, 10, 276, 44, 10);
     ctx.fill(); ctx.stroke();
-    ctx.font = "bold 24px -apple-system, sans-serif";
+    ctx.font = "bold 22px -apple-system, sans-serif";
     ctx.fillStyle = "#f8fafc";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text, 128, 33);
+    ctx.fillText(text, 144, 33);
     const tex = new THREE.CanvasTexture(c);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
     sp.position.set(x, y, z);
-    sp.scale.set(2.3, 0.58, 1);
+    sp.scale.set(2.55, 0.58, 1);
+    sp.userData.zone = zone;
     labelSprites.push(sp);
     return sp;
   }
 
   const layers = [
-    { key: "sub",   name: "SUB · P-Si 기판",          color: "#475569", step: 1, explodeY: -1.80, defaultPart: "sub",   ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "iso",   name: "ISO · 소자분리막",         color: "#38bdf8", step: 1, explodeY: -1.00, defaultPart: "iso",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "act",   name: "ACT · 셀 액티브(S/D)",     color: "#2563eb", step: 1, explodeY: -0.45, defaultPart: "act",   ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "bg",    name: "BG · 매립 게이트(WL)",     color: "#f59e0b", step: 2, explodeY:  0.35, defaultPart: "bg",    ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
-    { key: "blc",   name: "BLC · 비트라인 콘택",      color: "#fb7185", step: 3, explodeY:  1.15, defaultPart: "blc",   ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
-    { key: "bl",    name: "GBL · Peri Gate+Cell BL",  color: "#ef4444", step: 4, explodeY:  1.85, defaultPart: "bl",    ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "snc1",  name: "SNC1 · 하부 Poly 연결점",  color: "#7c3aed", step: 5, explodeY:  2.55, defaultPart: "snc1",  ftags: ["poly"],       group: new THREE.Group(), visible: true },
-    { key: "snc2",  name: "SNC2 · 상부 금속 연결점",  color: "#a855f7", step: 5, explodeY:  3.25, defaultPart: "snc2",  ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "lp",    name: "SNLP · 셀 SN 연결 패드",   color: "#d8b4fe", step: 6, explodeY:  3.90, defaultPart: "lp",    ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "m0",    name: "M0 · 페리 S/D·BL 배선 ★",  color: "#fde047", step: 6, explodeY:  4.35, defaultPart: "m0",    ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "sup",   name: "Supporter · 3단 지지망",   color: "#2dd4bf", step: 7, explodeY:  5.10, defaultPart: "sup",   ftags: ["nit"],        group: new THREE.Group(), visible: true },
-    { key: "sn",    name: "SN · 스토리지 노드",       color: "#10b981", step: 7, explodeY:  5.65, defaultPart: "sn",    ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "zaz",   name: "유전체(ZAZ) · 고유전막",   color: "#22d3ee", step: 7, explodeY:  6.15, defaultPart: "zaz",   ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "plate", name: "PL(Plate) · 상부전극",     color: "#34d399", step: 7, explodeY:  6.85, defaultPart: "plate", ftags: ["poly"],       group: new THREE.Group(), visible: true },
-    { key: "mlc",   name: "MC/MLC · MLM 수직 콘택",   color: "#94a3b8", step: 8, explodeY:  7.60, defaultPart: "mlc",   ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "m1",    name: "M1 · MLM 내부 구리배선",   color: "#f97316", step: 8, explodeY:  8.35, defaultPart: "m1",    ftags: [],             group: new THREE.Group(), visible: true },
-    { key: "m2",    name: "M2 · MLM 외부 공급전원",   color: "#fb923c", step: 8, explodeY:  9.10, defaultPart: "m2",    ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "sub",   name: "SUB · P-Si 기판 (Cell+Peri)", color: "#475569", step: 1, explodeY: -1.80, defaultPart: "sub",       ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "iso",   name: "ISO · 소자분리막",             color: "#38bdf8", step: 1, explodeY: -1.00, defaultPart: "iso",       ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "act",   name: "Cell ACT · 6F² 알약 액티브",   color: "#2563eb", step: 1, explodeY: -0.45, defaultPart: "act",       ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "pact",  name: "Peri ACT · CMOS 액티브 ★",     color: "#0ea5e9", step: 1, explodeY: -0.45, defaultPart: "peri_act",  ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "bg",    name: "BG · 셀 매립 게이트(WL)",      color: "#f59e0b", step: 2, explodeY:  0.35, defaultPart: "bg",        ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
+    { key: "blc",   name: "BLC · 셀 비트라인 콘택",       color: "#fb7185", step: 3, explodeY:  1.15, defaultPart: "blc",       ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
+    { key: "bl",    name: "GBL · 셀 비트라인(Cell BL)",   color: "#ef4444", step: 4, explodeY:  1.85, defaultPart: "bl",        ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "pgate", name: "GBL · 페리 HKMG 게이트 ★",     color: "#f43f5e", step: 4, explodeY:  1.85, defaultPart: "peri_gate", ftags: ["nit","poly"], group: new THREE.Group(), visible: true },
+    { key: "snc1",  name: "SNC1 · 하부 Poly 연결점",      color: "#7c3aed", step: 5, explodeY:  2.55, defaultPart: "snc1",      ftags: ["poly"],       group: new THREE.Group(), visible: true },
+    { key: "snc2",  name: "SNC2 · 상부 금속 연결점",      color: "#a855f7", step: 5, explodeY:  3.25, defaultPart: "snc2",      ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "lp",    name: "SNLP · 셀 SN 연결 패드",       color: "#d8b4fe", step: 6, explodeY:  3.90, defaultPart: "lp",        ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "m0",    name: "M0 · 페리 S/D·센스앰프 배선 ★",color: "#fde047", step: 6, explodeY:  4.35, defaultPart: "m0",        ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "sup",   name: "Supporter · 3단 지지망",       color: "#2dd4bf", step: 7, explodeY:  5.10, defaultPart: "sup",       ftags: ["nit"],        group: new THREE.Group(), visible: true },
+    { key: "sn",    name: "SN · 60층 스토리지 노드",      color: "#10b981", step: 7, explodeY:  5.65, defaultPart: "sn",        ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "zaz",   name: "유전체(ZAZ) · 고유전막",       color: "#22d3ee", step: 7, explodeY:  6.15, defaultPart: "zaz",       ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "plate", name: "PL(Plate) · 셀 상부전극",      color: "#34d399", step: 7, explodeY:  6.85, defaultPart: "plate",     ftags: ["poly"],       group: new THREE.Group(), visible: true },
+    { key: "mlc",   name: "MC/MLC · 셀+페리 수직콘택",    color: "#94a3b8", step: 8, explodeY:  7.60, defaultPart: "mlc",       ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "m1",    name: "M1 · MLM 내부 구리배선",       color: "#f97316", step: 8, explodeY:  8.35, defaultPart: "m1",        ftags: [],             group: new THREE.Group(), visible: true },
+    { key: "m2",    name: "M2 · MLM 외부 공급전원",       color: "#fb923c", step: 8, explodeY:  9.10, defaultPart: "m2",        ftags: [],             group: new THREE.Group(), visible: true },
   ];
   const layerMap = {};
   layers.forEach(l => { layerMap[l.key] = l; scene.add(l.group); });
 
-  // 1. SUB
+  // 1. SUB (Split cleanly into Cell SUB x=-5.3..+5.3 & Peri SUB x=+5.3..+11.3 with N-Well/P-Well)
   const subMat = makeMat(0x334155, { roughness: 0.72, metalness: 0.25 });
-  const subMesh = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 1.15, 8.6), subMat), "sub");
+  const nWellMat = makeMat(0x1e3a5f, { roughness: 0.65, metalness: 0.28 });
+  const subMesh = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 1.15, 8.6), subMat), "sub", "cell");
   subMesh.position.set(0, -1.05, 0);
   layerMap.sub.group.add(subMesh);
-  layerMap.sub.group.add(makeLabel("Si SUB (P-Well)", -4.0, -1.05, 4.9, "#64748b"));
+  const periSubMesh = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(6.0, 1.15, 8.6), subMat), "sub", "peri");
+  periSubMesh.position.set(8.3, -1.05, 0);
+  layerMap.sub.group.add(periSubMesh);
+  const periNWell = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.75, 3.9), nWellMat), "peri_act", "peri");
+  periNWell.position.set(8.3, -0.78, 2.1);
+  layerMap.sub.group.add(periNWell);
+  layerMap.sub.group.add(makeLabel("◀ CELL 영역 (6F² 셀)", -2.6, -1.05, 4.9, "#60a5fa", "cell"));
+  layerMap.sub.group.add(makeLabel("PERI 영역 (센스앰프·SWD) ▶", 8.3, -1.05, 4.9, "#fde047", "peri"));
 
-  // 2. ISO (STI SiO2) + LP-CVD SiN Liner walls & Recessed Saddle-Fin 6F² Active Islands (Si Top = +0.58)
+  // 2. ISO (STI SiO2) + LP-CVD SiN Liner walls (Cell + Cell-Peri Boundary + Peri CMOS Wells)
   const isoMat = makeMat(0x38bdf8, { transparent: true, opacity: 0.24, roughness: 0.15, metalness: 0.05 });
   const isoLinerMat = makeMat(0x06b6d4, { transparent: true, opacity: 0.34, roughness: 0.25, metalness: 0.15, furnaceTag: "nit" });
-  const isoBox = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(11.2, 1.04, 8.6), isoMat), "iso");
-  isoBox.position.set(0, 0.04, 0);
+  const isoBox = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.8, 1.04, 8.6), isoMat), "iso", "cell");
+  isoBox.position.set(-0.1, 0.04, 0);
   layerMap.iso.group.add(isoBox);
-  layerMap.iso.group.add(makeLabel("ISO", -4.3, 0.20, 4.9, "#38bdf8"));
+  const periIsoBox = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(6.0, 1.04, 8.6), isoMat), "iso", "peri");
+  periIsoBox.position.set(8.3, 0.04, 0);
+  layerMap.iso.group.add(periIsoBox);
+  // Prominent Cell-Peri Deep Boundary Trench Liner at x = 5.45
+  const boundWall = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.08, 8.62), isoLinerMat), "iso", "both");
+  boundWall.position.set(5.45, 0.05, 0);
+  layerMap.iso.group.add(boundWall);
+  layerMap.iso.group.add(makeLabel("ISO (Cell/Peri 분리)", 5.45, 0.25, 4.9, "#38bdf8", "both"));
 
   const actBodyMat = makeMat(0x2563eb, { roughness: 0.42, metalness: 0.28 });
   const actSdMat = makeMat(0x38bdf8, { roughness: 0.30, metalness: 0.38, emissive: 0x0284c7, emissiveIntensity: 0.12 });
@@ -875,7 +948,38 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       });
     });
   });
-  layerMap.act.group.add(makeLabel("ACT", -0.9, 0.30, 4.9, "#2563eb"));
+  layerMap.act.group.add(makeLabel("Cell ACT (6F²)", -0.9, 0.30, 4.9, "#2563eb", "cell"));
+
+  // 2B. PERI CMOS Active Islands (Orthogonal Wide Rectangular NMOS @ z=-2.0 & PMOS @ z=+2.0)
+  const periNBodyMat = makeMat(0x0369a1, { roughness: 0.40, metalness: 0.30 });
+  const periNSdMat = makeMat(0x38bdf8, { roughness: 0.28, metalness: 0.42, emissive: 0x0284c7, emissiveIntensity: 0.14 });
+  const periPSdMat = makeMat(0xf472b6, { roughness: 0.28, metalness: 0.42, emissive: 0xdb2777, emissiveIntensity: 0.14 });
+
+  [-2.0, 2.0].forEach(pz => {
+    const isPmos = (pz > 0);
+    // Furnace ISO SiN Liner wrapping Peri CMOS Active island perimeter
+    [-0.86, 0.86].forEach(lz => {
+      const pLiner = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(4.48, 0.92, 0.05), isoLinerMat), "iso", "peri");
+      pLiner.position.set(8.40, 0.08, pz + lz);
+      layerMap.iso.group.add(pLiner);
+    });
+    const pBase = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(4.40, 0.96, 1.62), periNBodyMat), "peri_act", "peri");
+    pBase.position.set(8.40, 0.05, pz);
+    layerMap.pact.group.add(pBase);
+
+    // 3 heavy S/D implanted blocks (x = 6.75, 8.40, 10.05) flanking the 2 planar HKMG channels (7.58, 9.22)
+    [6.75, 8.40, 10.05].forEach(sx => {
+      const sdMesh = registerMesh(
+        new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.34, 1.64), isPmos ? periPSdMat : periNSdMat),
+        "peri_act",
+        "peri"
+      );
+      sdMesh.position.set(sx, 0.41, pz);
+      layerMap.pact.group.add(sdMesh);
+    });
+  });
+  layerMap.pact.group.add(makeLabel("Peri NMOS Active", 8.4, 0.45, -3.2, "#38bdf8", "peri"));
+  layerMap.pact.group.add(makeLabel("Peri PMOS Active", 8.4, 0.45,  3.2, "#f472b6", "peri"));
 
   // 3. 1b/1c nm Dual-Work-Function Buried Gate (BCAT) + Passing WL (PWL), 100% buried below Si Top (+0.58)
   const bgOxMat = makeMat(0xfef08a, { transparent: true, opacity: 0.42, roughness: 0.22, metalness: 0.1 });
@@ -926,27 +1030,60 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   });
   layerMap.blc.group.add(makeLabel("BLC", -3.0, 0.95, 2.7, "#fb7185"));
   zCoords.forEach(bz => {
-    const line = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.34, 0.34), blMat), "bl");
-    line.position.set(0, 1.38, bz);
+    // Cell GBL extends slightly across x=+5.45 boundary to land directly on Peri Sense-Amp M0 input!
+    const line = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.34, 0.34), blMat), "bl", "cell");
+    line.position.set(0.3, 1.38, bz);
     layerMap.bl.group.add(line);
-    const cap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.30, 0.38), blCapMat), "bl");
-    cap.position.set(0, 1.70, bz);
+    const cap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.30, 0.38), blCapMat), "bl", "cell");
+    cap.position.set(0.3, 1.70, bz);
     layerMap.bl.group.add(cap);
     [-0.28, 0.28].forEach(off => {
-      const sp = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.58, 0.14), blSpMat), "bl");
-      sp.position.set(0, 1.50, bz + off);
+      const sp = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.58, 0.14), blSpMat), "bl", "cell");
+      sp.position.set(0.1, 1.50, bz + off);
       layerMap.bl.group.add(sp);
-      // Outer NAN SiN wall + top Air-Gap Sealing SiN cap
       const outerZ = bz + (off < 0 ? off - 0.085 : off + 0.085);
-      const nanWall = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.64, 0.03), blSpacerNitMat), "bl");
-      nanWall.position.set(0, 1.52, outerZ);
+      const nanWall = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.64, 0.03), blSpacerNitMat), "bl", "cell");
+      nanWall.position.set(0.1, 1.52, outerZ);
       layerMap.bl.group.add(nanWall);
-      const sealCap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.05, 0.18), blSpacerNitMat), "bl");
-      sealCap.position.set(0, 1.825, bz + off);
+      const sealCap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.05, 0.18), blSpacerNitMat), "bl", "cell");
+      sealCap.position.set(0.1, 1.825, bz + off);
       layerMap.bl.group.add(sealCap);
     });
   });
-  layerMap.bl.group.add(makeLabel("GBL (BL)", 4.6, 1.55, 2.0, "#ef4444"));
+  layerMap.bl.group.add(makeLabel("GBL (Cell BL)", 4.2, 1.55, 2.0, "#ef4444", "cell"));
+
+  // 4B. Step 4 [Middle · GBL]: PERI Planar HKMG Gates formed SIMULTANEOUSLY with Cell Bit Line!
+  const hkDielectricMat = makeMat(0xfef08a, { roughness: 0.18, metalness: 0.35, emissive: 0xeab308, emissiveIntensity: 0.22 });
+  const hkMetalMat = makeMat(0xf43f5e, { roughness: 0.22, metalness: 0.86 });
+  const pGatePolyMat = makeMat(0xdb2777, { roughness: 0.36, metalness: 0.42, furnaceTag: "poly" });
+  const pGateCapNitMat = makeMat(0x22d3ee, { transparent: true, opacity: 0.62, roughness: 0.26, metalness: 0.18, furnaceTag: "nit" });
+  const pGateSpacerNitMat = makeMat(0x06b6d4, { transparent: true, opacity: 0.44, roughness: 0.24, metalness: 0.16, furnaceTag: "nit" });
+
+  [7.58, 9.22].forEach(gx => {
+    // 1) High-k HfO2 gate dielectric on Si surface (+0.58 .. +0.65)
+    const hkOx = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.07, 6.4), hkDielectricMat), "peri_gate", "peri");
+    hkOx.position.set(gx, 0.615, 0);
+    layerMap.pgate.group.add(hkOx);
+    // 2) HKMG Work-Function Metal Gate (TiN / W, +0.65 .. +0.97)
+    const hkMet = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.32, 6.38), hkMetalMat), "peri_gate", "peri");
+    hkMet.position.set(gx, 0.81, 0);
+    layerMap.pgate.group.add(hkMet);
+    // 3) Furnace Gate Poly-Si (+0.97 .. +1.35)
+    const pgPoly = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.38, 6.38), pGatePolyMat), "peri_gate", "peri");
+    pgPoly.position.set(gx, 1.16, 0);
+    layerMap.pgate.group.add(pgPoly);
+    // 4) Furnace Hard-mask SiN Cap (+1.35 .. +1.83, matching GBL top height!)
+    const pgCap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.48, 6.4), pGateCapNitMat), "peri_gate", "peri");
+    pgCap.position.set(gx, 1.59, 0);
+    layerMap.pgate.group.add(pgCap);
+    // 5) Furnace/ALD Sidewall SiN Spacers flanking both sides of the Peri HKMG Gate
+    [-0.28, 0.28].forEach(soff => {
+      const pgSp = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.22, 6.42), pGateSpacerNitMat), "peri_gate", "peri");
+      pgSp.position.set(gx + soff, 1.20, 0);
+      layerMap.pgate.group.add(pgSp);
+    });
+  });
+  layerMap.pgate.group.add(makeLabel("Peri Gate (HKMG)", 8.4, 2.05, 0.0, "#f43f5e", "peri"));
 
   // 5. SNC1 (lower Poly-Si/SiP) + Ohmic Interface + SNC2 (upper W/Mo + Fence/Spacer SiN) + SNLP (+ LP Iso & SN ESL SiN)
   const snc1Mat = makeMat(0x7c3aed, { roughness: 0.34, metalness: 0.45, furnaceTag: "poly" });
@@ -1021,65 +1158,114 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   layerMap.sup.group.add(makeLabel("Supporter (3단)", 3.9, 5.0, 3.5, "#2dd4bf"));
   layerMap.plate.group.add(makeLabel("PL (Plate)", 3.9, 6.85, 3.5, "#34d399"));
 
-  // 7. M0 (Step 6 Middle: Peri S/D & BL Tungsten lines at y=2.28 BEFORE SN!) + Step 8 End MLM (MC/MLC, M1, M2)
+  // 7. Step 6 [Middle]: M0 (Metal 0) wiring Peri Sense Amp / SWD CMOS & Cell BL/WL pickups BEFORE SN!
   const mlcMat = makeMat(0x94a3b8, { roughness: 0.26, metalness: 0.86 });
-  const m0Mat = makeMat(0xfde047, { roughness: 0.24, metalness: 0.88, emissive: 0xca8a04, emissiveIntensity: 0.14 });
+  const periCsMat = makeMat(0xe2e8f0, { roughness: 0.24, metalness: 0.88 });
+  const m0Mat = makeMat(0xfde047, { roughness: 0.22, metalness: 0.88, emissive: 0xca8a04, emissiveIntensity: 0.16 });
+  const periIldMat = makeMat(0x38bdf8, { transparent: true, opacity: 0.06, roughness: 0.15, metalness: 0.05 });
   const m1Mat = makeMat(0xf97316, { roughness: 0.24, metalness: 0.88 });
   const m2Mat = makeMat(0xfb923c, { roughness: 0.22, metalness: 0.88 });
   const mlcBaseY = snBaseY + snHeight + 0.42;
 
-  // Step 6 [Middle]: M0 (Metal 0) in outer Peri perimeter (z = ±3.82) + Peri S/D & BL vertical contacts!
-  [-3.82, 3.82].forEach(pz => {
-    const m0Bar = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.22, 0.42), m0Mat), "m0");
-    m0Bar.position.set(0, 2.28, pz);
-    layerMap.m0.group.add(m0Bar);
-    [-3.6, -1.2, 1.2, 3.6].forEach(px => {
-      const pVia = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 1.62, 12), m0Mat), "m0");
-      pVia.position.set(px, 1.38, pz);
-      layerMap.m0.group.add(pVia);
+  // 7A. Peri S/D Contacts (CS) + Gate Pickups + Cell Bit-Line Sense-Amp Input Straps (Step 6 M0!)
+  [-2.0, 2.0].forEach(pz => {
+    // 3 S/D contacts on NMOS (z=-2) and PMOS (z=+2)
+    [6.75, 8.40, 10.05].forEach(sx => {
+      const csPlug = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.13, 1.62, 16), periCsMat), "m0", "peri");
+      csPlug.position.set(sx, 1.38, pz);
+      layerMap.m0.group.add(csPlug);
     });
-  });
-  [-2.0, 2.0].forEach(bz => {
-    const blStrap = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.72, 12), m0Mat), "m0");
-    blStrap.position.set(4.95, 1.92, bz);
-    layerMap.m0.group.add(blStrap);
-    const m0Side = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.22, 8.1), m0Mat), "m0");
-    m0Side.position.set(4.95, 2.28, 0);
-    layerMap.m0.group.add(m0Side);
-  });
-  layerMap.m0.group.add(makeLabel("M0 (Peri S/D·BL)", 4.6, 2.55, 3.9, "#fde047"));
+    // Cell GBL(Bit Line) tip pickup @ x=5.75 -> M0 Sense-Amp input bar (x=5.65..6.85)
+    const blPick = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.56, 14), periCsMat), "m0", "peri");
+    blPick.position.set(5.75, 1.94, pz);
+    layerMap.m0.group.add(blPick);
+    const saInBar = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.22, 0.40), m0Mat), "m0", "peri");
+    saInBar.position.set(6.28, 2.28, pz);
+    layerMap.m0.group.add(saInBar);
 
-  // Step 8 [End · MLM]: Shallow MLC plugs from Plate + Deep MC plugs rising from Step 6 Peri M0 up to M1!
+    // Peri M0 Drain/Source local bus @ x=8.40..10.05
+    const sdBar = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 0.42), m0Mat), "m0", "peri");
+    sdBar.position.set(9.22, 2.28, pz);
+    layerMap.m0.group.add(sdBar);
+  });
+  // Peri HKMG Gate central pickup contacts & CMOS cross-couple M0 straps (z=-2..+2)
+  [7.58, 9.22].forEach(gx => {
+    const gPick = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.46, 14), periCsMat), "m0", "peri");
+    gPick.position.set(gx, 2.00, 0.0);
+    layerMap.m0.group.add(gPick);
+  });
+  // CMOS cross-connecting M0 straps along Z (Sense Amp Latch & SWD output)
+  [6.75, 8.40, 10.05].forEach(sx => {
+    const cmosStrap = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 4.6), m0Mat), "m0", "peri");
+    cmosStrap.position.set(sx, 2.28, 0.0);
+    layerMap.m0.group.add(cmosStrap);
+  });
+  // SWD Wordline strap connecting Peri M0 (x=6.75, z=0) down to Cell BG boundary (x=3.6, z=0)
+  const wlPick = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.11, 1.68, 14), periCsMat), "m0", "peri");
+  wlPick.position.set(3.60, 1.40, 0.0);
+  layerMap.m0.group.add(wlPick);
+  const swdBar = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.20, 0.34), m0Mat), "m0", "peri");
+  swdBar.position.set(5.18, 2.28, 0.0);
+  layerMap.m0.group.add(swdBar);
+  layerMap.m0.group.add(makeLabel("★ M0 (페리 S/D·센스앰프)", 8.4, 2.68, 0.0, "#fde047", "peri"));
+
+  // Subtle planarizing dielectric envelope over Peri during Step 7 showing NO SN capacitors in Peri!
+  const periPmBox = new THREE.Mesh(new THREE.BoxGeometry(5.6, snHeight + 0.38, 8.2), periIldMat);
+  periPmBox.position.set(8.4, snBaseY + (snHeight + 0.38) / 2, 0);
+  periPmBox.userData.zone = "peri";
+  layerMap.plate.group.add(periPmBox);
+  layerMap.plate.group.add(makeLabel("(페리: 커패시터 없음·절연평탄화)", 8.4, 4.8, 0.0, "#94a3b8", "peri"));
+
+  // 8. Step 8 [End · MLM]: Shallow Cell MLC plugs (from PL) + Tall Deep Peri MC plugs (from Step 6 M0!)
   [[-2.6, -1.8], [0.0, 1.8], [2.6, -1.8]].forEach(([mx, mz]) => {
-    const cPlug = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 1.22, 16), mlcMat), "mlc");
+    const cPlug = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 1.22, 16), mlcMat), "mlc", "cell");
     cPlug.position.set(mx, mlcBaseY + 0.61, mz);
     layerMap.mlc.group.add(cPlug);
   });
-  [[-2.6, -3.82], [0.0, 3.82], [2.6, 3.82]].forEach(([mx, pz]) => {
+  [[6.75, -2.0], [8.40, 2.0], [10.05, -2.0], [10.05, 2.0]].forEach(([px, pz]) => {
     const deepH = (mlcBaseY + 1.22) - 2.38;
-    const deepMc = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.14, deepH, 16), mlcMat), "mlc");
-    deepMc.position.set(mx, 2.38 + deepH / 2, pz);
+    const deepMc = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.16, deepH, 16), mlcMat), "mlc", "peri");
+    deepMc.position.set(px, 2.38 + deepH / 2, pz);
     layerMap.mlc.group.add(deepMc);
   });
 
-  // M1 (MLM internal Copper lines running along Z across Cell & Peri MC/MLC!)
+  // M1 (MLM internal Copper lines in Cell + Peri + Cell↔Peri bridge!)
   [-2.6, 0.0, 2.6].forEach(mx => {
-    const m1 = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.26, 8.2), m1Mat), "m1");
+    const m1 = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.26, 7.6), m1Mat), "m1", "cell");
     m1.position.set(mx, mlcBaseY + 1.34, 0);
     layerMap.m1.group.add(m1);
   });
-  // V1 + M2 (MLM external power supply Copper bus)
+  [6.75, 8.40, 10.05].forEach(px => {
+    const pm1 = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.26, 7.6), m1Mat), "m1", "peri");
+    pm1.position.set(px, mlcBaseY + 1.34, 0);
+    layerMap.m1.group.add(pm1);
+  });
+  const cellPeriM1Bridge = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.24, 0.42), m1Mat), "m1", "both");
+  cellPeriM1Bridge.position.set(6.3, mlcBaseY + 1.34, 2.0);
+  layerMap.m1.group.add(cellPeriM1Bridge);
+
+  // V1 + M2 (MLM external power supply Copper bus spanning full Cell + Peri chip!)
   [-2.6, 0.0, 2.6].forEach(mx => {
-    const v1 = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.48, 12), m2Mat), "m2");
+    const v1 = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.48, 12), m2Mat), "m2", "cell");
     v1.position.set(mx, mlcBaseY + 1.70, 0);
     layerMap.m2.group.add(v1);
   });
-  const m2 = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.34, 0.76), m2Mat), "m2");
-  m2.position.set(0, mlcBaseY + 2.08, 0);
-  layerMap.m2.group.add(m2);
-  layerMap.mlc.group.add(makeLabel("MC/MLC", -4.4, mlcBaseY + 0.65, 2.4, "#94a3b8"));
-  layerMap.m1.group.add(makeLabel("M1 (MLM 내부)", 4.1, mlcBaseY + 1.44, 2.4, "#f97316"));
-  layerMap.m2.group.add(makeLabel("M2 (MLM 전원)", 0.0, mlcBaseY + 2.68, 0.0, "#fb923c"));
+  [6.75, 10.05].forEach(px => {
+    const pv1 = registerMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.48, 12), m2Mat), "m2", "peri");
+    pv1.position.set(px, mlcBaseY + 1.70, 0);
+    layerMap.m2.group.add(pv1);
+  });
+  const m2Cell = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.34, 0.78), m2Mat), "m2", "cell");
+  m2Cell.position.set(0.0, mlcBaseY + 2.08, 0);
+  layerMap.m2.group.add(m2Cell);
+  const m2Peri = registerMesh(new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.34, 0.78), m2Mat), "m2", "peri");
+  m2Peri.position.set(8.3, mlcBaseY + 2.08, 0);
+  layerMap.m2.group.add(m2Peri);
+
+  layerMap.mlc.group.add(makeLabel("Cell MLC", -4.2, mlcBaseY + 0.65, 2.4, "#94a3b8", "cell"));
+  layerMap.mlc.group.add(makeLabel("Peri 깊은 MC 기둥", 10.1, 5.2, -2.5, "#e2e8f0", "peri"));
+  layerMap.m1.group.add(makeLabel("M1 (MLM 내부배선)", 6.8, mlcBaseY + 1.50, 3.6, "#f97316", "both"));
+  layerMap.m2.group.add(makeLabel("M2+ (MLM 외부공급전원)", 2.8, mlcBaseY + 2.68, 0.0, "#fb923c", "both"));
 
   // Build 17 Individual Layer Checkboxes (with NIT/POLY mini badges + clickable label -> inspect circuit)
   const layerListEl = document.getElementById("layer-list");
@@ -1136,27 +1322,40 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   let labelsOn = true;
   let playTimer = null;
   let clipAxis = "none";
+  let zoneMode = "all"; // "all" | "cell" | "peri"
   let furnaceMode = "off"; // "off" | "both" | "nit" | "poly"
   let selectedPartId = null;
 
   const stepSlider = document.getElementById("step-slider");
   const stepVal = document.getElementById("step-val");
   const stepBadge = document.getElementById("step-badge");
+  const zoneVal = document.getElementById("zone-val");
   const expSlider = document.getElementById("explode-slider");
   const expVal = document.getElementById("exp-val");
   const clipSlider = document.getElementById("clip-slider");
   const clipVal = document.getElementById("clip-val");
 
+  function _zoneMatch(z) {
+    if (zoneMode === "all" || !z || z === "both") return true;
+    return z === zoneMode;
+  }
+
   function applyState() {
     stepVal.textContent = `${curStep} / 8`;
     stepBadge.textContent = STEP_NAMES[curStep];
     expVal.textContent = `${Math.round(explodeRatio * 100)}%`;
+    if (zoneVal) zoneVal.textContent = zoneMode.toUpperCase();
 
     layers.forEach(l => {
       l.group.visible = l.visible && (l.step <= curStep);
       l.group.position.y = l.explodeY * explodeRatio;
+      l.group.children.forEach(ch => {
+        if (!ch.isSprite) {
+          ch.visible = _zoneMatch(ch.userData.zone);
+        }
+      });
     });
-    labelSprites.forEach(sp => { sp.visible = labelsOn; });
+    labelSprites.forEach(sp => { sp.visible = labelsOn && _zoneMatch(sp.userData.zone); });
 
     allMaterials.forEach(m => {
       m.wireframe = wireOn;
@@ -1166,7 +1365,8 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
         if (isMatch) {
           m.transparent = (
             m === supMat || m === plateMat || m === isoLinerMat ||
-            m === blcNitMat || m === blSpacerNitMat || m === snc2NitMat || m === lpNitMat
+            m === blcNitMat || m === blSpacerNitMat || m === snc2NitMat || m === lpNitMat ||
+            m === pGateCapNitMat || m === pGateSpacerNitMat
           );
           m.opacity = m.transparent ? 0.86 : 0.96;
           m.emissive.setHex(tag === "nit" ? 0x06b6d4 : 0xec4899);
@@ -1223,6 +1423,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
       { label: "BG Flush SiN Cap", pid: "bg" },
       { label: "BLC Liner SiN", pid: "blc" },
       { label: "GBL Cap & NAN SiN", pid: "bl" },
+      { label: "Peri HKMG Cap·Spacer SiN", pid: "peri_gate" },
       { label: "SNC2 Fence·Spacer SiN", pid: "snc2" },
       { label: "SNLP Iso·ESL SiN", pid: "lp" },
       { label: "3단 SiN Supporter", pid: "sup" },
@@ -1230,6 +1431,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     const polyChips = [
       { label: "BG Low-GIDL Poly", pid: "bg" },
       { label: "BLC Poly/SiP", pid: "blc" },
+      { label: "Peri Gate Poly", pid: "peri_gate" },
       { label: "SNC1 Poly/SiP", pid: "snc1" },
       { label: "PL SiGe/Poly", pid: "plate" },
     ];
@@ -1299,7 +1501,7 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     const v = Number(clipSlider.value) / 100;
     if (clipAxis === "none") { clipVal.textContent = "OFF"; return; }
     if (clipAxis === "x") {
-      const c = v * 5.8;
+      const c = 2.8 + v * 8.8;
       clipPlane.set(new THREE.Vector3(-1, 0, 0), c);
       clipVal.textContent = `X=${c.toFixed(1)}`;
     } else if (clipAxis === "z") {
@@ -1356,21 +1558,43 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
   });
 
   const CAM_PRESETS = {
-    iso:   { pos: [13.5, 10.5, 14.0], target: [0, 3.6, 0] },
-    top:   { pos: [0.01, 21.0, 0.01], target: [0, 2.0, 0] },
-    front: { pos: [0, 3.8, 17.5],     target: [0, 3.6, 0] },
-    side:  { pos: [18.0, 3.8, 0.01],  target: [0, 3.6, 0] },
+    iso:   { pos: [17.2, 12.0, 18.2], target: [2.4, 3.3, 0] },
+    cell:  { pos: [10.6, 9.2, 12.6],  target: [-0.3, 3.4, 0] },
+    peri:  { pos: [14.2, 6.2, 10.8],  target: [8.3, 2.1, 0] },
+    top:   { pos: [2.8, 26.0, 0.01],  target: [2.8, 2.0, 0] },
+    front: { pos: [2.8, 3.8, 22.0],   target: [2.8, 3.5, 0] },
     bg:    { pos: [3.2, 2.2, 5.2],    target: [0.0, 0.15, 2.0] },
     sn:    { pos: [5.2, 6.2, 5.5],    target: [0.4, 4.4, 0.5] }
   };
   let camGoal = null;
+  document.querySelectorAll("[data-zone]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-zone]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      zoneMode = btn.dataset.zone;
+      const presetKey = (zoneMode === "peri") ? "peri" : (zoneMode === "cell") ? "cell" : "iso";
+      const p = CAM_PRESETS[presetKey];
+      camGoal = { pos: new THREE.Vector3(...p.pos), target: new THREE.Vector3(...p.target) };
+      applyState();
+    });
+  });
   document.querySelectorAll("[data-cam]").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-cam]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
+      if (btn.dataset.cam === "peri" && zoneMode === "cell") {
+        zoneMode = "all";
+        document.querySelectorAll("[data-zone]").forEach(b => b.classList.toggle("active", b.dataset.zone === "all"));
+      }
+      if ((btn.dataset.cam === "cell" || btn.dataset.cam === "bg" || btn.dataset.cam === "sn") && zoneMode === "peri") {
+        zoneMode = "all";
+        document.querySelectorAll("[data-zone]").forEach(b => b.classList.toggle("active", b.dataset.zone === "all"));
+      }
       const p = CAM_PRESETS[btn.dataset.cam];
       camGoal = { pos: new THREE.Vector3(...p.pos), target: new THREE.Vector3(...p.target) };
       if (btn.dataset.cam === "bg") selectPart("bg");
+      if (btn.dataset.cam === "peri") selectPart("peri_gate");
+      applyState();
     });
   });
   document.getElementById("btn-reset").addEventListener("click", () => {
@@ -1378,9 +1602,11 @@ def build_dram_3d_cad_html(height_px: int = 760) -> str:
     curStep = 8; stepSlider.value = "8";
     explodeRatio = 0; expSlider.value = "0";
     wireOn = false; xrayOn = false; labelsOn = true; clipAxis = "none";
-    furnaceMode = "off"; selectedPartId = null;
+    zoneMode = "all"; furnaceMode = "off"; selectedPartId = null;
     clipSlider.value = "0"; clipSlider.disabled = true;
     document.querySelectorAll("[data-clip]").forEach(b => b.classList.toggle("active", b.dataset.clip === "none"));
+    document.querySelectorAll("[data-zone]").forEach(b => b.classList.toggle("active", b.dataset.zone === "all"));
+    document.querySelectorAll("[data-cam]").forEach(b => b.classList.toggle("active", b.dataset.cam === "iso"));
     document.querySelectorAll("[data-furnace]").forEach(b => b.classList.remove("active"));
     document.getElementById("btn-wire").classList.remove("active");
     document.getElementById("btn-xray").classList.remove("active");

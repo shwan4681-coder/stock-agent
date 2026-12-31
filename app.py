@@ -265,7 +265,7 @@ if is_re_mode:
 if is_semi_mode:
     import semiconductor.semi_app as _semi_app_mod
 
-    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s20_skhynix_newsroom_terms":
+    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s21_peri_3d_and_5dept_newsroom":
         importlib.reload(_semi_app_mod)
     _semi_app_mod.render_semiconductor_app()
     st.stop()

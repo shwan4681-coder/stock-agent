@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 from xml.sax.saxutils import escape as _xml_esc
 
-FLOOR_DIAG_REV = "f3_skhynix_newsroom_17_floors"
+FLOOR_DIAG_REV = "f4_skhynix_peri_hkmg_5dept"
 
 _FONT = "-apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', 'Apple SD Gothic Neo', sans-serif"
 
@@ -409,15 +409,17 @@ def build_floor_diagram_svg(floor_no: int) -> str:
           <text x="164" y="210" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">Cell Bit Line</text>
           <text x="164" y="228" text-anchor="middle" fill="#fee2e2" font-size="9.5" font-weight="700">(W / Mo 금속)</text>
 
-          <!-- RIGHT: Peri Gate formed SIMULTANEOUSLY on Peri Active! -->
-          <rect x="342" y="92" width="104" height="78" rx="4" fill="url(#nitG)" filter="url(#gCyan)"/>
-          <rect x="342" y="170" width="104" height="94" rx="3" fill="#ef4444"/>
-          <rect x="342" y="264" width="104" height="28" fill="url(#polyG)"/>
-          <rect x="336" y="292" width="116" height="8" fill="#fef08a"/>
+          <!-- RIGHT: Peri HKMG Gate formed SIMULTANEOUSLY on Peri Active! -->
+          <rect x="342" y="92" width="104" height="76" rx="4" fill="url(#nitG)" filter="url(#gCyan)"/>
+          <rect x="342" y="168" width="104" height="76" rx="3" fill="#f43f5e"/>
+          <rect x="342" y="244" width="104" height="44" fill="url(#polyG)"/>
+          <rect x="336" y="288" width="116" height="12" fill="#fde047"/>
+          <line x1="336" y1="94" x2="336" y2="296" stroke="#22d3ee" stroke-width="4.5" filter="url(#gCyan)"/>
+          <line x1="452" y1="94" x2="452" y2="296" stroke="#22d3ee" stroke-width="4.5" filter="url(#gCyan)"/>
           <text x="394" y="135" text-anchor="middle" fill="#083344" font-size="10.5" font-weight="900">💎 SiN Cap</text>
-          <text x="394" y="218" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">Peri Gate</text>
-          <text x="394" y="236" text-anchor="middle" fill="#fee2e2" font-size="9.2" font-weight="700">(페리 회로 게이트)</text>
-          <text x="394" y="282" text-anchor="middle" fill="#fce7f3" font-size="8.8" font-weight="800">Gate Poly</text>
+          <text x="394" y="206" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="900">Peri Gate</text>
+          <text x="394" y="224" text-anchor="middle" fill="#ffe4e6" font-size="9.2" font-weight="800">(HKMG 금속)</text>
+          <text x="394" y="271" text-anchor="middle" fill="#fce7f3" font-size="8.8" font-weight="800">🟣 Poly + HfO₂</text>
 
           <!-- Muted lower layers: Left 05층 BLC + Cell Active, Right Peri Active S/D -->
           <rect x="138" y="250" width="52" height="54" fill="#be185d" opacity="0.48"/>
@@ -439,10 +441,10 @@ def build_floor_diagram_svg(floor_no: int) -> str:
                 "05층 BLC 연결점 바로 위에 올라타 셀의 미세한 전하 신호를 실어 나릅니다.",
                 "워드라인(BG)과 십자가(90°)로 교차하며 끝단 센스앰프(페리 회로)로 이어집니다.",
             ]),
-            (442, 214, "#ef4444", "🏢 GBL 공식 정의", "셀 비트라인 + 페리 게이트 동시 형성! (Peri Gate+Cell BL)", [
-                "SK하이닉스 뉴스룸 공식 용어 그대로 GBL = 'Peri Gate + Cell Bit Line'입니다!",
-                "셀은 게이트(BG)가 땅속에 묻혀 있지만, 셀 작동을 관장하는 주변부 페리(Peri) 회로는",
-                "지상 게이트가 필요해 셀 비트라인과 같은 금속 스택으로 한 번에 동시 조각합니다!",
+            (448, 214, "#f43f5e", "🏢 HKMG 페리", "페리 HKMG 지상 게이트 동시 형성! (Peri Gate + Cell BL)", [
+                "SK하이닉스 최신 DRAM은 페리 트랜지스터에 HKMG(고유전막 HfO₂+금속 게이트)를 적용해",
+                "누설전류(발열·전력)는 잠그고 센스앰프·입출력 속도는 극대화합니다! 셀 비트라인과",
+                "같은 GBL 단계에서 동시에 조각하고 측벽엔 💎 퍼니스 SiN Spacer를 입힙니다.",
             ]),
             (456, 312, "#fde047", "🔌 페리 S/D 준비", "페리 게이트 양옆에 마련된 페리 S/D(Source/Drain)", [
                 "페리 게이트 양옆 파란 전극(Peri S/D)을 눈여겨보세요! 바로 몇 층 뒤인",
