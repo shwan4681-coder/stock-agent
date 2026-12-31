@@ -2,32 +2,98 @@
   "schema_rev": "m_cafe_v1",
   "cafe_id": 31143115,
   "cafe_url": "https://cafe.naver.com/dunchonmoatown2",
-  "updated_at_kst": "2026-12-31 02:39 KST",
+  "updated_at_kst": "2026-12-31 15:08 KST",
   "ai_enabled": true,
   "latest_summary": {
     "ai_mode": "fallback",
     "title": "둔촌2동 모아타운 2구역 최신 카페 공문 · 회의자료 동향",
-    "updated_basis_date": "2026/12/30",
+    "updated_basis_date": "2026/12/31",
     "overview": "최근 공개 게시글 6건의 회의자료·공문서를 모았습니다. 상세 내용은 아래 게시글 카드에서 확인하세요.",
     "recent_milestones": [
+      "[2026/12/31] 26.12.31. 강동구청-연번부여및검인된조합설립동의서교부알림 — 26.12.31. 강동구청-연번부여및검인된조합설립동의서교부알림",
+      "[2026/12/31] 공고제2026-1231-1호 2027년 임시총회 개최공고 — 공고제2026-1231-1호 2027년 임시총회 개최공고",
       "[2026/12/30] 26.12.30. 6차 대의원회의 회의록(26.12.09.) — 26.12.30. 6차 대의원회의 회의록(26.12.09.)",
       "[2026/12/29] 공고 제2026-1229-1호 선거일 등의 공고 — 공고 제2026-1229-1호 선거일 등의 공고",
       "[2026/12/23] 26.12.23. 7차 대의원회의 자료(26.12.30.) — 둔촌2동모아주택2구역 제7차 대의원회 개최 통지(2026.12.30): 대우건설 수의계약, 정관 변경, CM업체 선정 등 6개 안건 상정",
-      "[2026/12/22] 26.12.22.강동구청(발송공문) 자금차입 신고의 건 — 둔촌2동 모아주택2구역 가로주택정비사업조합은 신영부동산신탁(주)과의 토지신탁계약에 따라 8,140만원의 자금차입을 강동구청에 신고했습니다.",
-      "[2026/12/22] 2026. 12. 21. 8차 이사회의 자료 — 둔촌2동모아주택2구역, 제8차 이사회 개최 및 대우건설 수의계약·CM업체 선정 등 6개 안건 심의·의결 추진",
-      "[2026/12/16] 26.12.15.강동구청(발신)-둔촌2동 77-41번지 일대 모아타운 관리계획 변경(안) 접수 — 둔촌2동모아타운2구역 가로주택정비사업조합이 강동구청에 '둔촌2동 77-41번지 일대 모아타운 관리계획 변경(안) 접수' 공문을 발송함"
+      "[2026/12/22] 26.12.22.강동구청(발송공문) 자금차입 신고의 건 — 둔촌2동 모아주택2구역 가로주택정비사업조합은 신영부동산신탁(주)과의 토지신탁계약에 따라 8,140만원의 자금차입을 강동구청에 신고했습니다."
     ],
     "upcoming_dates": [],
     "source_article_ids": [
+      159,
+      158,
       157,
       155,
       154,
-      153,
-      151,
-      149
+      153
     ]
   },
   "articles": [
+    {
+      "article_id": 159,
+      "menu_id": 17,
+      "menu_name": "사업시행관련공문서",
+      "subject": "26.12.31. 강동구청-연번부여및검인된조합설립동의서교부알림",
+      "writer": "카페스탭5",
+      "write_date": "2026/12/31",
+      "write_time": "10:46",
+      "is_open": true,
+      "has_file": false,
+      "has_image": true,
+      "cafe_url": "https://cafe.naver.com/dunchonmoatown2/159",
+      "doc_type": "구청·공문서",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "importance": "주요",
+      "headline": "26.12.31. 강동구청-연번부여및검인된조합설립동의서교부알림",
+      "key_figures": [],
+      "detailed_sections": [
+        {
+          "heading": "요약 안내",
+          "bullets": [
+            "스캔 이미지 공문서입니다. Gemini AI 요약을 실행하거나 카페 원문에서 이미지를 확인해 주세요."
+          ]
+        }
+      ],
+      "owner_checkpoints": [],
+      "action_schedule": [],
+      "pdf_attaches": [],
+      "image_count": 2,
+      "summarized_at_kst": "2026-12-31 15:08 KST"
+    },
+    {
+      "article_id": 158,
+      "menu_id": 16,
+      "menu_name": "고시/공고",
+      "subject": "공고제2026-1231-1호 2027년 임시총회 개최공고",
+      "writer": "카페스탭5",
+      "write_date": "2026/12/31",
+      "write_time": "10:07",
+      "is_open": true,
+      "has_file": false,
+      "has_image": true,
+      "cafe_url": "https://cafe.naver.com/dunchonmoatown2/158",
+      "doc_type": "회의자료·의사록",
+      "ai_mode": "fallback",
+      "ai_model": "",
+      "ai_error": "Gemini API 오류 (gemini-3.5-flash-lite, 400): {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"t",
+      "importance": "주요",
+      "headline": "공고제2026-1231-1호 2027년 임시총회 개최공고",
+      "key_figures": [],
+      "detailed_sections": [
+        {
+          "heading": "요약 안내",
+          "bullets": [
+            "스캔 이미지 공문서입니다. Gemini AI 요약을 실행하거나 카페 원문에서 이미지를 확인해 주세요."
+          ]
+        }
+      ],
+      "owner_checkpoints": [],
+      "action_schedule": [],
+      "pdf_attaches": [],
+      "image_count": 1,
+      "summarized_at_kst": "2026-12-31 15:08 KST"
+    },
     {
       "article_id": 157,
       "menu_id": 18,
@@ -78,7 +144,7 @@
         }
       ],
       "image_count": 0,
-      "summarized_at_kst": "2026-12-31 02:39 KST"
+      "summarized_at_kst": "2026-12-31 15:08 KST"
     },
     {
       "article_id": 156,
@@ -137,7 +203,7 @@
       "action_schedule": [],
       "pdf_attaches": [],
       "image_count": 2,
-      "summarized_at_kst": "2026-12-31 02:39 KST"
+      "summarized_at_kst": "2026-12-31 15:08 KST"
     },
     {
       "article_id": 154,
