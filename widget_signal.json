@@ -1,6 +1,6 @@
 {
-  "updated_kst": "12/31 10:33 KST",
-  "updated_iso": "2026-12-31T10:33:49+09:00",
+  "updated_kst": "12/31 11:58 KST",
+  "updated_iso": "2026-12-31T11:58:25+09:00",
   "m1": {
     "model_id": "M3-slim-2026-12-17",
     "score": 37,
@@ -71,27 +71,27 @@
     {
       "sym": "INTU",
       "name": "인튜이트",
-      "price": 277.85,
-      "chg_pct": -0.74,
-      "dd_pct": -65.9,
+      "price": 275.7,
+      "chg_pct": -0.77,
+      "dd_pct": -66.1,
       "upside_pct": 132.1,
       "moat": 100
     },
     {
       "sym": "FICO",
       "name": "페어 아이작 (FICO)",
-      "price": 629.72,
-      "chg_pct": -1.67,
-      "dd_pct": -71.6,
+      "price": 604.73,
+      "chg_pct": -3.97,
+      "dd_pct": -72.7,
       "upside_pct": 63.5,
       "moat": 94
     },
     {
       "sym": "BKNG",
       "name": "부킹 홀딩스",
-      "price": 149.19,
-      "chg_pct": -1.58,
-      "dd_pct": -36.1,
+      "price": 146.78,
+      "chg_pct": -1.62,
+      "dd_pct": -37.2,
       "upside_pct": 86.9,
       "moat": 94
     }
