@@ -1,9 +1,9 @@
 {
-  "updated_kst": "12/31 06:00 KST",
-  "updated_iso": "2026-12-31T06:00:33+09:00",
+  "updated_kst": "12/31 10:33 KST",
+  "updated_iso": "2026-12-31T10:33:49+09:00",
   "m1": {
     "model_id": "M3-slim-2026-12-17",
-    "score": 38,
+    "score": 37,
     "grade": "🟠 매수 주의",
     "en_grade": "CAUTION",
     "color": "#c2410c",
@@ -18,21 +18,21 @@
     "items": [
       {
         "label": "공탐",
-        "val": "44.2",
-        "pts": 11,
+        "val": "44.4",
+        "pts": 10,
         "max": 20,
         "met": false
       },
       {
         "label": "RSI·MFI",
-        "val": "52.1 / 45.3",
+        "val": "52.1 / 45.0",
         "pts": 10,
         "max": 20,
         "met": false
       },
       {
         "label": "VIX·3M",
-        "val": "16.9 / 0.88",
+        "val": "16.8 / 0.88",
         "pts": 2,
         "max": 20,
         "met": false
@@ -54,16 +54,16 @@
     ]
   },
   "market": {
-    "fear_greed": 44.2,
+    "fear_greed": 44.4,
     "fear_greed_label": "공포",
     "extreme_fear": false,
     "nasdaq_price": 24729.82,
     "nasdaq_chg_pct": -0.83,
     "nasdaq_dd_pct": -10.8,
     "nasdaq_rsi": 52.1,
-    "nasdaq_mfi": 45.3,
+    "nasdaq_mfi": 45.0,
     "nasdaq_disp200_pct": -2.5,
-    "sp500_price": 7330.75,
+    "sp500_price": 7331.44,
     "sp500_dd_pct": -6.5
   },
   "strong_buy_count": 3,
@@ -71,27 +71,27 @@
     {
       "sym": "INTU",
       "name": "인튜이트",
-      "price": 275.7,
-      "chg_pct": -0.77,
-      "dd_pct": -66.1,
+      "price": 277.85,
+      "chg_pct": -0.74,
+      "dd_pct": -65.9,
       "upside_pct": 132.1,
       "moat": 100
     },
     {
       "sym": "FICO",
       "name": "페어 아이작 (FICO)",
-      "price": 605.48,
-      "chg_pct": -3.85,
-      "dd_pct": -72.7,
-      "upside_pct": 63.3,
+      "price": 629.72,
+      "chg_pct": -1.67,
+      "dd_pct": -71.6,
+      "upside_pct": 63.5,
       "moat": 94
     },
     {
       "sym": "BKNG",
       "name": "부킹 홀딩스",
-      "price": 146.78,
-      "chg_pct": -1.62,
-      "dd_pct": -37.2,
+      "price": 149.19,
+      "chg_pct": -1.58,
+      "dd_pct": -36.1,
       "upside_pct": 86.9,
       "moat": 94
     }
