@@ -14,7 +14,7 @@ if getattr(_dram_3d_mod, "VIEWER_3D_REV", "") != "s12_cell_and_peri_3d_cad":
 from semiconductor.dram_3d_viewer import build_dram_3d_cad_html
 
 import semiconductor.process_flow as _proc_flow_mod
-if getattr(_proc_flow_mod, "FLOW_REV", "") != "s14_skhynix_5dept_and_peri":
+if getattr(_proc_flow_mod, "FLOW_REV", "") != "s15_public_sources":
     importlib.reload(_proc_flow_mod)
 from semiconductor.process_flow import (
     DRAM_PROCESS_STEPS,
@@ -27,10 +27,31 @@ from semiconductor.process_flow import (
     render_newsroom_8step_overview_html,
     render_nextgen_roadmap_html,
     render_nit_deep_dive_html,
-    render_process_pipeline_strip_html,
     render_process_step_cards_html,
     render_skhynix_5dept_master_html,
     render_skhynix_term_compare_html,
+)
+
+import semiconductor.process_easy as _proc_easy_mod
+if getattr(_proc_easy_mod, "EASY_REV", "") != "e1_public_sources":
+    importlib.reload(_proc_easy_mod)
+from semiconductor.process_easy import (
+    EASY_NAV,
+    nav_to_step,
+    render_easy_detail_html,
+    render_easy_overview_html,
+    render_easy_sources_html,
+    render_easy_step_html,
+)
+
+import semiconductor.elec_basics as _elec_mod
+if getattr(_elec_mod, "ELEC_REV", "") != "b1_basics_vbb":
+    importlib.reload(_elec_mod)
+from semiconductor.elec_basics import (
+    ELEC_TOPICS,
+    render_elec_topic_html,
+    render_vbb_html,
+    render_vbb_why_html,
 )
 
 import semiconductor.semi_news as _semi_news_mod
@@ -68,7 +89,7 @@ from semiconductor.ke_furnace_guide import (
     render_ke_recipe_sequence_html,
 )
 
-SEMI_APP_REV = "s21_peri_3d_and_5dept_newsroom"
+SEMI_APP_REV = "s22_easy_process_flow"
 
 
 def render_semiconductor_app() -> None:
@@ -93,6 +114,13 @@ def render_semiconductor_app() -> None:
         div[data-testid="stCheckbox"] label p {
           font-size: 0.95rem !important;
           font-weight: 600 !important;
+        }
+        div[data-testid="stButtonGroup"] button[aria-checked="true"] {
+          background: #18181b !important;
+          color: #ffffff !important;
+        }
+        div[data-testid="stButtonGroup"] button[aria-checked="true"] p {
+          color: #ffffff !important;
         }
         div[data-testid="stTextInput"] input {
           font-size: 0.94rem !important;
@@ -129,6 +157,7 @@ def render_semiconductor_app() -> None:
     tab_options = [
         "🧊 3D DRAM 구조 (CAD)",
         "⚙️ DRAM Process Flow",
+        "⚡ 전기 기초",
         "🔥 KE 퍼니스 · 공정개선",
         "💹 현물가 · 반도체 업황",
         "📰 최신 반도체 동향",
@@ -206,112 +235,174 @@ def render_semiconductor_app() -> None:
             )
 
     # ==========================================================================
-    # TAB 2: DRAM Process Flow, Defect Matrix & Glossary
+    # TAB 2: DRAM Process Flow (쉬운 단계별 보기 + 참고자료)
     # ==========================================================================
     elif active_tab == "⚙️ DRAM Process Flow":
-        st.markdown(
-            """
-            <div class="glass-card" style="padding:15px 18px; margin:6px 0 12px 0; background:rgba(29,78,216,0.05); border:1px solid rgba(29,78,216,0.18);">
-              <div style="font-size:1.04rem; font-weight:800; color:#1e40af; margin-bottom:5px;">🏗️ SK하이닉스 현업 3구간 · 8단계 공정 큰 그림 (Front → Middle → End)</div>
-              <div style="font-size:0.95rem; color:#1c1917; line-height:1.62;">
-                <b>[Front] ISO · BG · BLC</b>(실리콘 식각해 셀 액티브 생성 · 워드라인 매립 · 비트라인 연결점) → <b>[Middle] GBL · SNC · M0</b>(셀 비트라인+페리 게이트 동시 형성 · 스토리지 노드 연결점 · ★SN 직전 페리 S/D·BL·SN 연결 M0 형성!) → <b>[End] SN · MLM</b>(60층 스토리지 노드 캐퍼시티 완성 · 외부 공급 전원 및 내부 다층배선 마무리) → <b>[PKG] HBM · MR-MUF</b>
-              </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.markdown(render_beginner_zero_base_guide_html(), unsafe_allow_html=True)
-        st.markdown(render_process_pipeline_strip_html(), unsafe_allow_html=True)
-        st.markdown(render_newsroom_8step_overview_html(), unsafe_allow_html=True)
-        st.markdown(render_full_dram_cutaway_html(), unsafe_allow_html=True)
-
-        flow_mode = st.radio(
-            "설명 방식 선택",
-            options=[
-                "🪜 01층→17층 한 층씩 화살표 단면도 + 쉬운 설명 보기 (기본)",
-                "🏭 STEP 1~9 (Front · Middle · End · PKG) 공식 모듈별 요약 보기",
-            ],
-            index=0,
-            horizontal=True,
+        flow_view = st.segmented_control(
+            "보기 선택",
+            options=["🐣 한 단계씩 보기", "📚 참고자료"],
+            default="🐣 한 단계씩 보기",
+            selection_mode="single",
             label_visibility="collapsed",
-            key="semi_flow_view_mode",
-        )
+            width="stretch",
+            key="semi_flow_view",
+        ) or "🐣 한 단계씩 보기"
 
-        if "01층" in flow_mode:
-            fl1, fl2 = st.columns([1.8, 1.4], gap="small", vertical_alignment="center")
-            with fl1:
-                floor_filter = st.radio(
-                    "층 필터",
-                    options=["전체 17개 층 순서대로 보기", "🔥 내 담당(NIT / POLY 퍼니스 투입 층)만 보기"],
-                    index=0,
-                    horizontal=True,
-                    label_visibility="collapsed",
-                    key="semi_story_only_furnace_radio",
-                )
-            with fl2:
-                floor_kw = st.text_input(
-                    "층별 키워드 검색",
-                    placeholder="🔍 층·약어 검색 (예: M0, 페리, GBL, Not Open, Bridge, Supporter)",
-                    label_visibility="collapsed",
-                    key="semi_floor_kw",
-                )
-            only_f = "NIT" in floor_filter
-            st.markdown(
-                render_layer_by_layer_story_html(only_furnace=only_f, keyword=floor_kw),
-                unsafe_allow_html=True,
+        if flow_view == "🐣 한 단계씩 보기":
+            step_label = st.segmented_control(
+                "공정 단계",
+                options=EASY_NAV,
+                default=EASY_NAV[0],
+                selection_mode="single",
+                label_visibility="collapsed",
+                width="stretch",
+                key="semi_easy_step",
             )
+            easy_step = nav_to_step(step_label)
+            if easy_step is None:
+                st.markdown(render_easy_overview_html(), unsafe_allow_html=True)
+                st.caption("위에서 단계를 하나씩 눌러 보세요. 같은 그림이 단계마다 조금씩 완성됩니다.")
+            else:
+                st.markdown(render_easy_step_html(easy_step), unsafe_allow_html=True)
+                with st.expander("더 깊이 보기 · 용어, NIT/POLY, 불량", expanded=False):
+                    st.markdown(render_easy_detail_html(easy_step), unsafe_allow_html=True)
+                st.markdown(render_easy_sources_html(easy_step), unsafe_allow_html=True)
         else:
-            fc1, fc2 = st.columns([2.5, 1.2], gap="small")
-            with fc1:
-                phase_filter = st.radio(
-                    "공정 구간 필터",
-                    options=["전체", "🔥 NIT/POLY 담당만", "Front", "Middle", "End", "PKG"],
-                    index=0,
-                    horizontal=True,
+            ref_view = st.selectbox(
+                "참고자료 선택",
+                options=[
+                    "용어 사전",
+                    "SK하이닉스 용어와 일반 용어 비교",
+                    "기초 · 셀, 페리, 6F²",
+                    "셀과 페리 비교",
+                    "전체 단면도",
+                    "8단계 상세",
+                    "17개 층 상세",
+                    "NIT 막질 정리",
+                    "불량과 대책",
+                    "5개 기술담당",
+                    "차세대 기술",
+                    "공개 출처 모음",
+                ],
+                index=0,
+                key="semi_flow_ref",
+            )
+            st.caption("세부 재료와 구조는 공개 특허와 일반 자료를 바탕으로 한 설명이며, 실제 양산 조건과 다를 수 있습니다.")
+            if ref_view == "용어 사전":
+                g_kw = st.text_input(
+                    "용어 검색",
+                    placeholder="🔍 약어 또는 설명 검색 (예: SAC, HARC, ZAZ, Row Hammer)",
                     label_visibility="collapsed",
-                    key="semi_phase_filter",
+                    key="semi_glossary_kw",
                 )
-            with fc2:
-                flow_kw = st.text_input(
-                    "공정·불량 검색",
-                    placeholder="🔍 키워드 검색 (예: ISO, BG, BLC, GBL, SNC, M0, SN, MLM, APC)",
-                    label_visibility="collapsed",
-                    key="semi_flow_kw",
-                ).strip().lower()
+                st.markdown(render_glossary_html(g_kw), unsafe_allow_html=True)
+            elif ref_view == "SK하이닉스 용어와 일반 용어 비교":
+                st.markdown(render_skhynix_term_compare_html(), unsafe_allow_html=True)
+            elif ref_view == "기초 · 셀, 페리, 6F²":
+                st.markdown(render_beginner_zero_base_guide_html(), unsafe_allow_html=True)
+            elif ref_view == "셀과 페리 비교":
+                st.markdown(render_cell_vs_peri_guide_html(), unsafe_allow_html=True)
+            elif ref_view == "전체 단면도":
+                st.markdown(render_newsroom_8step_overview_html(), unsafe_allow_html=True)
+                st.markdown(render_full_dram_cutaway_html(), unsafe_allow_html=True)
+            elif ref_view == "8단계 상세":
+                fc1, fc2 = st.columns([2.5, 1.2], gap="small")
+                with fc1:
+                    phase_filter = st.radio(
+                        "공정 구간 필터",
+                        options=["전체", "🔥 NIT/POLY가 쓰이는 단계", "Front", "Middle", "End", "PKG"],
+                        index=0,
+                        horizontal=True,
+                        label_visibility="collapsed",
+                        key="semi_phase_filter",
+                    )
+                with fc2:
+                    flow_kw = st.text_input(
+                        "공정·불량 검색",
+                        placeholder="🔍 키워드 검색 (예: ISO, BG, BLC, GBL, SNC, M0, SN, MLM, APC)",
+                        label_visibility="collapsed",
+                        key="semi_flow_kw",
+                    ).strip().lower()
 
-            filtered_steps = [
-                s for s in DRAM_PROCESS_STEPS
-                if (
-                    phase_filter == "전체"
-                    or (phase_filter == "🔥 NIT/POLY 담당만" and bool(s.get("furnace_roles")))
-                    or s["phase"] == phase_filter
+                filtered_steps = [
+                    s for s in DRAM_PROCESS_STEPS
+                    if (
+                        phase_filter == "전체"
+                        or (phase_filter == "🔥 NIT/POLY가 쓰이는 단계" and bool(s.get("furnace_roles")))
+                        or s["phase"] == phase_filter
+                    )
+                    and (
+                        not flow_kw
+                        or flow_kw in s["code"].lower()
+                        or flow_kw in s["title"].lower()
+                        or flow_kw in s["materials"].lower()
+                        or flow_kw in s["defects"].lower()
+                        or flow_kw in s.get("furnace_note", "").lower()
+                        or flow_kw in " ".join(s["sub_steps"]).lower()
+                    )
+                ]
+                st.markdown(render_process_step_cards_html(filtered_steps), unsafe_allow_html=True)
+            elif ref_view == "17개 층 상세":
+                fl1, fl2 = st.columns([1.8, 1.4], gap="small", vertical_alignment="center")
+                with fl1:
+                    floor_filter = st.radio(
+                        "층 필터",
+                        options=["전체 17개 층 순서대로 보기", "🔥 NIT · POLY가 쓰이는 층만 보기"],
+                        index=0,
+                        horizontal=True,
+                        label_visibility="collapsed",
+                        key="semi_story_only_furnace_radio",
+                    )
+                with fl2:
+                    floor_kw = st.text_input(
+                        "층별 키워드 검색",
+                        placeholder="🔍 층·약어 검색 (예: M0, 페리, GBL, 분리막, Bridge, Supporter)",
+                        label_visibility="collapsed",
+                        key="semi_floor_kw",
+                    )
+                only_f = "NIT" in floor_filter
+                st.markdown(
+                    render_layer_by_layer_story_html(only_furnace=only_f, keyword=floor_kw),
+                    unsafe_allow_html=True,
                 )
-                and (
-                    not flow_kw
-                    or flow_kw in s["code"].lower()
-                    or flow_kw in s["title"].lower()
-                    or flow_kw in s["materials"].lower()
-                    or flow_kw in s["defects"].lower()
-                    or flow_kw in s.get("furnace_note", "").lower()
-                    or flow_kw in " ".join(s["sub_steps"]).lower()
-                )
-            ]
-            st.markdown(render_process_step_cards_html(filtered_steps), unsafe_allow_html=True)
-        st.markdown(render_nit_deep_dive_html(), unsafe_allow_html=True)
-        st.markdown(render_cell_vs_peri_guide_html(), unsafe_allow_html=True)
-        st.markdown(render_skhynix_5dept_master_html(), unsafe_allow_html=True)
-        st.markdown(render_skhynix_term_compare_html(), unsafe_allow_html=True)
-        st.markdown(render_nextgen_roadmap_html(), unsafe_allow_html=True)
-        st.markdown(render_defect_matrix_html(), unsafe_allow_html=True)
+            elif ref_view == "NIT 막질 정리":
+                st.markdown(render_nit_deep_dive_html(), unsafe_allow_html=True)
+            elif ref_view == "불량과 대책":
+                st.markdown(render_defect_matrix_html(), unsafe_allow_html=True)
+            elif ref_view == "5개 기술담당":
+                st.markdown(render_skhynix_5dept_master_html(), unsafe_allow_html=True)
+            elif ref_view == "차세대 기술":
+                st.markdown(render_nextgen_roadmap_html(), unsafe_allow_html=True)
+            else:
+                st.markdown(render_easy_sources_html(), unsafe_allow_html=True)
 
-        st.markdown('<div class="section-title" style="font-size:1.05rem;">📖 핵심 DRAM · HBM 용어 사전</div>', unsafe_allow_html=True)
-        g_kw = st.text_input(
-            "용어 검색",
-            placeholder="🔍 약어 또는 설명 검색 (예: SAC, HARC, ZAZ, Row Hammer)",
+    # ==========================================================================
+    # TAB 2.2: 전기 기초 (비전공자용)
+    # ==========================================================================
+    elif active_tab == "⚡ 전기 기초":
+        elec_topic = st.segmented_control(
+            "전기 기초 주제",
+            options=ELEC_TOPICS,
+            default=ELEC_TOPICS[0],
+            selection_mode="single",
             label_visibility="collapsed",
-            key="semi_glossary_kw",
-        )
-        st.markdown(render_glossary_html(g_kw), unsafe_allow_html=True)
+            width="stretch",
+            key="semi_elec_topic",
+        ) or ELEC_TOPICS[0]
+        if elec_topic == "6 VBB":
+            vbb_mag = st.slider(
+                "바닥 전압(VBB)을 0V에서 얼마나 낮출까요?",
+                min_value=0.0,
+                max_value=1.2,
+                value=0.6,
+                step=0.1,
+                format="-%.1f V",
+                key="semi_vbb_mag",
+            )
+            st.markdown(render_vbb_html(vbb_mag), unsafe_allow_html=True)
+            st.markdown(render_vbb_why_html(), unsafe_allow_html=True)
+        else:
+            st.markdown(render_elec_topic_html(ELEC_TOPICS.index(elec_topic)), unsafe_allow_html=True)
 
     # ==========================================================================
     # TAB 2.5: Kokusai Electric (KE) QUIXACE-II / AdvancedAce Manual & PI Guide

@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 from xml.sax.saxutils import escape as _esc
 
-DIAGRAM_REV = "d7_skhynix_newsroom_8step_m0"
+DIAGRAM_REV = "d8_public_terms"
 
 _FONT = "-apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', 'Apple SD Gothic Neo', sans-serif"
 
@@ -317,7 +317,7 @@ def render_newsroom_8step_overview_html() -> str:
         <span style="font-size:0.84rem; font-weight:800; color:#0369a1; background:rgba(2,132,199,0.12); padding:3px 11px; border-radius:999px;">ISO – BG – BLC – GBL – SNC – M0 – SN – MLM</span>
       </div>
       <div style="font-size:0.93rem; color:#44403c; margin-bottom:11px; line-height:1.6;">
-        SK하이닉스 실제 Fab에서는 교과서식(FEOL/MOL/BEOL) 대신 <b>Front(ISO·BG·BLC) → Middle(GBL·SNC·M0) → End(SN·MLM)</b> 8단계로 구분합니다. 특히 <b>M0(Metal 0)</b>는 60층 커패시터(SN) 위가 아니라 <b>SN을 올리기 직전(Middle 마지막)</b>에 페리 S/D·비트라인·셀 SN 연결점을 먼저 만드는 핵심 공정입니다.
+        SK하이닉스 실제 Fab에서는 교과서식(FEOL/MOL/BEOL) 대신 <b>Front(ISO·BG·BLC) → Middle(GBL·SNC·M0) → End(SN·MLM)</b> 8단계로 구분합니다. 특히 <b>M0(Metal 0)</b>는 높은 SN 위가 아니라 <b>SN을 올리기 직전(Middle 마지막)</b>에 페리 S/D·비트라인·셀 SN 연결점을 먼저 만드는 핵심 공정입니다.
       </div>
       {img}
     </div>
@@ -328,15 +328,15 @@ def build_full_dram_cutaway_svg() -> str:
     """Return full-stack vertical cutaway SVG of SK Hynix DRAM with M0 in its true Middle position before SN."""
     dy = 44
     callouts = [
-        ("#fb923c", "[End·MLM] 17층 M2 · 외부 공급 전원 다층배선 (Cu)", "외부 공급 전원과 클럭을 칩 전역에 분배하며 전공정을 마무리하는 배선", 538, 47 + dy),
-        ("#f97316", "[End·MLM] 16층 M1 · 내부 다층배선 (Cu) & Passivation", "칩 내부 신호를 고속 연결하는 구리 배선 + 최상층 방수 질화막 코팅", 506, 75 + dy),
+        ("#fb923c", "[End·MLM] 17층 M2 · 외부 공급 전원 다층배선 (Cu)", "외부 전원을 칩 전체에 나눠 주는 배선 + 맨 위 보호막(Passivation)", 538, 47 + dy),
+        ("#f97316", "[End·MLM] 16층 M1 · 내부 다층배선 (Cu)", "칩 내부 신호를 연결하는 금속 배선", 506, 75 + dy),
         ("#cbd5e1", "[End·MLM] 15층 MC / MLC · 상부 수직 메탈 콘택 (W)", "커패시터 상부(PL) 및 하부 페리 M0 배선에서 옥상 MLM으로 뽑은 콘택", 516, 112 + dy),
-        ("#f472b6", "[End·SN] 14층 PL · 커패시터 상부전극 (🟣 SiGe/Poly)", "60층 스토리지 노드 사이를 100% 메워 셀 캐퍼시티를 완성하는 공통 지붕", 476, 136 + dy),
+        ("#f472b6", "[End·SN] 14층 PL · 커패시터 상부전극 (🟣 SiGe/Poly)", "스토리지 노드 사이를 100% 메워 셀 캐퍼시티를 완성하는 공통 지붕", 476, 136 + dy),
         ("#22d3ee", "[End·SN] 11층 Supporter · 💎 3단 질화막 수평 지지대", "뉴스룸 SN 단면 사진 속 상·중단 수평 버팀망 — 기둥 Bridge(붙음) 방지", 476, 159 + dy),
         ("#34d399", "[End·SN] 12~13층 SN (Storage Node) & 유전체 (ZAZ)", "데이터를 저장하는 유전체의 하부 전극(SN TiN)과 3중 고유전 저장막", 454, 196 + dy),
         ("#fde047", "[Middle·M0] 10층 M0 (Metal 0) · 페리 S/D & SN 연결점", "★SN 직전! 페리 S/D 연결점·비트라인 연결점·셀 SN 연결패드 동시 형성", 532, 247 + dy),
-        ("#22d3ee", "[Middle·SNC] 08~09층 SNC2 & 💎 Fence · Spacer SiN", "셀 액티브~스토리지 노드 연결점 상부 금속관 + 앞뒤·옆집 차단 질화막", 446, 271 + dy),
-        ("#22d3ee", "[Middle·GBL] 06층 GBL (Peri Gate + Cell Bit Line)", "셀 비트라인과 페리(주변부 회로) 게이트 동시 형성 + 💎 SAC·NAN SiN", 334, 308 + dy),
+        ("#22d3ee", "[Middle·SNC] 08~09층 SNC2 & 💎 분리막 · Spacer SiN", "셀 액티브~스토리지 노드 연결점 상부 금속관 + 앞뒤·옆집 차단 질화막", 446, 271 + dy),
+        ("#22d3ee", "[Middle·GBL] 06층 GBL (Peri Gate + Cell Bit Line)", "셀 비트라인과 페리(주변부 회로) 게이트 동시 형성 + 💎 SAC·에어갭 SiN", 334, 308 + dy),
         ("#f472b6", "[Middle·SNC] 07층 SNC1 · 하부 연결점 (🟣 Poly/SiP)", "셀 액티브 손상(누설)을 막기 위해 아랫절반을 채운 폴리실리콘 완충관", 442, 318 + dy),
         ("#f472b6", "[Front·BLC] 05층 BLC (Bit Line Contact)", "셀 액티브 중앙과 비트라인의 연결점 형성 (🟣 Poly + 💎 측벽 SiN Liner)", 306, 338 + dy),
         ("#fbbf24", "[Front·BG] 04층 BG (Buried Gate · Word Line)", "워드라인과 전자 이동 채널(U자)을 땅속에 구현 (🟣 Poly + 💎 SiN Cap)", 392, 364 + dy),
@@ -497,10 +497,10 @@ def build_full_dram_cutaway_svg() -> str:
       <!-- Dedicated Bottom Legend Strip -->
       <rect x="24" y="524" width="1132" height="48" rx="8" fill="rgba(15,23,42,0.90)" stroke="rgba(56,189,248,0.34)" stroke-width="1"/>
       <text x="40" y="543" fill="#f8fafc" font-size="11" font-weight="800">🔥 SK하이닉스 실제 공정 순서 반영: ISO → BG → BLC → GBL → SNC → M0(페리 S/D·BL·SN 연결) → SN → MLM</text>
-      <text x="40" y="562" fill="#94a3b8" font-size="10.1" font-weight="600">우측 페리(Peri) 영역 M0 배선을 60층 커패시터(SN) 시공 전에 먼저 완성해 두고, 마지막 MLM에서 깊은 콘택(MC)으로 뽑아 올립니다.</text>
+      <text x="40" y="562" fill="#94a3b8" font-size="10.1" font-weight="600">우측 페리(Peri) 영역 M0 배선을 높은 SN 시공 전에 먼저 완성해 두고, 마지막 MLM에서 깊은 콘택(MC)으로 뽑아 올립니다.</text>
       <rect x="688" y="531" width="13" height="13" rx="3" fill="#22d3ee" filter="url(#glowCyan)"/>
       <text x="707" y="542" fill="#67e8f9" font-size="10.6" font-weight="800">💎 NIT (SiN)</text>
-      <text x="786" y="542" fill="#e2e8f0" font-size="10.0">ISO · BG/GBL Cap · NAN · Fence/Spacer · ESL · Supporter</text>
+      <text x="786" y="542" fill="#e2e8f0" font-size="10.0">ISO · BG/GBL Cap · 에어갭 · 분리막/Spacer · ESL · Supporter</text>
       <rect x="688" y="551" width="13" height="13" rx="3" fill="#f472b6" filter="url(#glowMag)"/>
       <text x="707" y="562" fill="#f9a8d4" font-size="10.6" font-weight="800">🟣 POLY</text>
       <text x="786" y="562" fill="#e2e8f0" font-size="10.0">BG Low-GIDL Poly · BLC Poly/SiP · SNC1 Poly/SiP · PL SiGe/Poly</text>
@@ -625,7 +625,7 @@ def build_step_diagram_svg(step_no: int) -> str:
           <text x="150" y="194" text-anchor="middle" fill="#bfdbfe" font-size="8.8" font-weight="800">◀ 셀(Cell) 영역 (BLC 위 직결)</text>
           <text x="363" y="194" text-anchor="middle" fill="#fde68a" font-size="8.8" font-weight="800">페리(Peri) 영역 ▶</text>
           <line x1="283" y1="44" x2="283" y2="238" stroke="rgba(250,204,21,0.32)" stroke-dasharray="4,3"/>
-          <!-- Cell Bit Line + NAN Air-Gap -->
+          <!-- Cell Bit Line + 에어갭 스페이서 -->
           <rect x="130" y="142" width="40" height="32" fill="#be185d" opacity="0.6"/>
           <rect x="82" y="64" width="28" height="78" rx="4" fill="rgba(103,232,249,0.16)" stroke="#22d3ee" stroke-width="2.5" filter="url(#glowCyan)"/>
           <rect x="190" y="64" width="28" height="78" rx="4" fill="rgba(103,232,249,0.16)" stroke="#22d3ee" stroke-width="2.5" filter="url(#glowCyan)"/>
@@ -664,9 +664,9 @@ def build_step_diagram_svg(step_no: int) -> str:
           <text x="329" y="178" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">SNC1</text>
           <text x="329" y="111" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">SNC2</text>
           <rect x="174" y="48" width="112" height="24" rx="4" fill="url(#nitGrad)"/>
-          <text x="230" y="64" text-anchor="middle" fill="#083344" font-size="8.6" font-weight="900">💎 Fence &amp; Spacer SiN</text>
+          <text x="230" y="64" text-anchor="middle" fill="#083344" font-size="8.6" font-weight="900">💎 분리막 &amp; Spacer SiN</text>
           <text x="230" y="258" text-anchor="middle" fill="#e2e8f0" font-size="8.8" font-weight="700">
-            <tspan fill="#f9a8d4">🟣 하부 SNC1 Poly/SiP</tspan> + <tspan fill="#fde047">TiSi₂ 오믹</tspan> + <tspan fill="#67e8f9">💎 상부 SNC2 Fence/Spacer SiN</tspan>
+            <tspan fill="#f9a8d4">🟣 하부 SNC1 Poly/SiP</tspan> + <tspan fill="#fde047">실리사이드 오믹</tspan> + <tspan fill="#67e8f9">💎 상부 SNC2 분리막/Spacer SiN</tspan>
           </text>
         """
     elif step_no == 6:
@@ -679,7 +679,7 @@ def build_step_diagram_svg(step_no: int) -> str:
           <line x1="262" y1="42" x2="262" y2="240" stroke="rgba(250,204,21,0.35)" stroke-dasharray="4,3"/>
           <!-- Top SN ESL SiN waterproof floor -->
           <rect x="20" y="58" width="420" height="14" rx="2" fill="url(#nitGrad)" filter="url(#glowCyan)"/>
-          <text x="230" y="50" text-anchor="middle" fill="#67e8f9" font-size="8.8" font-weight="800">💎 SN ESL SiN 덮개 — 바로 다음 STEP 7(60층 SN) 올라갈 준비 완료!</text>
+          <text x="230" y="50" text-anchor="middle" fill="#67e8f9" font-size="8.8" font-weight="800">💎 SN ESL SiN 덮개 — 바로 다음 STEP 7(높은 SN) 올라갈 준비 완료!</text>
           <!-- Cell SNLP pads -->
           <rect x="56" y="114" width="44" height="92" fill="#7e22ce" opacity="0.55"/>
           <rect x="172" y="114" width="44" height="92" fill="#7e22ce" opacity="0.55"/>

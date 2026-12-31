@@ -265,7 +265,7 @@ if is_re_mode:
 if is_semi_mode:
     import semiconductor.semi_app as _semi_app_mod
 
-    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s21_peri_3d_and_5dept_newsroom":
+    if getattr(_semi_app_mod, "SEMI_APP_REV", "") != "s22_easy_process_flow":
         importlib.reload(_semi_app_mod)
     _semi_app_mod.render_semiconductor_app()
     st.stop()

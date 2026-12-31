@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 from xml.sax.saxutils import escape as _xml_esc
 
-FLOOR_DIAG_REV = "f4_skhynix_peri_hkmg_5dept"
+FLOOR_DIAG_REV = "f5_public_terms"
 
 _FONT = "-apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', 'Apple SD Gothic Neo', sans-serif"
 
@@ -392,14 +392,14 @@ def build_floor_diagram_svg(floor_no: int) -> str:
           <text x="394" y="64" text-anchor="middle" fill="#fde047" font-size="10.5" font-weight="900">페리(Peri): 게이트 ▶</text>
           <line x1="308" y1="52" x2="308" y2="396" stroke="rgba(250,204,21,0.32)" stroke-dasharray="5,4"/>
 
-          <!-- LEFT: Cell Bit Line + SAC SiN Cap + NAN Air-Gap + Sealing SiN -->
+          <!-- LEFT: Cell Bit Line + SAC SiN Cap + 에어갭 스페이서 + Sealing SiN -->
           <rect x="64" y="92" width="38" height="158" rx="6" fill="rgba(103,232,249,0.15)" stroke="#22d3ee" stroke-width="3.2" filter="url(#gCyan)"/>
           <rect x="226" y="92" width="38" height="158" rx="6" fill="rgba(103,232,249,0.15)" stroke="#22d3ee" stroke-width="3.2" filter="url(#gCyan)"/>
           <rect x="60" y="80" width="46" height="13" rx="3" fill="url(#nitG)" filter="url(#gCyan)"/>
           <rect x="222" y="80" width="46" height="13" rx="3" fill="url(#nitG)" filter="url(#gCyan)"/>
-          <text x="83" y="168" text-anchor="middle" fill="#67e8f9" font-size="9.2" font-weight="900">NAN</text>
+          <text x="83" y="168" text-anchor="middle" fill="#67e8f9" font-size="9.2" font-weight="900">에어갭</text>
           <text x="83" y="183" text-anchor="middle" fill="#e0f2fe" font-size="8.5" font-weight="700">공기벽</text>
-          <text x="245" y="168" text-anchor="middle" fill="#67e8f9" font-size="9.2" font-weight="900">NAN</text>
+          <text x="245" y="168" text-anchor="middle" fill="#67e8f9" font-size="9.2" font-weight="900">에어갭</text>
           <text x="245" y="183" text-anchor="middle" fill="#e0f2fe" font-size="8.5" font-weight="700">공기벽</text>
 
           <rect x="110" y="170" width="108" height="80" rx="3" fill="#ef4444"/>
@@ -433,9 +433,9 @@ def build_floor_diagram_svg(floor_no: int) -> str:
           <text x="225" y="383" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="700">01~05층 Front 구간 완료 상태 (기존 층)</text>
         """
         callouts = [
-            (262, 86, "#67e8f9", "💎 NIT 퍼니스", "SAC 방탄헬멧 & NAN 공기터널 밀봉 (Sealing SiN)", [
+            (262, 86, "#67e8f9", "💎 NIT 퍼니스", "SAC 방탄헬멧 & 에어갭 밀봉 (Sealing SiN)", [
                 "비트라인 위에 두꺼운 질화막 헬멧(SAC Cap)을 씌우고, 양옆엔 빈 공기층을 둔",
-                "NAN(질화막-공기-질화막) 단열벽과 상단 밀봉 SiN을 입혀 간섭을 극소화합니다!",
+                "에어갭 스페이서(질화막-공기-질화막) 단열벽과 상단 밀봉 SiN을 입혀 간섭을 극소화합니다!",
             ]),
             (258, 174, "#38bdf8", "⚡ 셀 비트라인", "데이터 읽기·쓰기 메인 수도관 (Cell Bit Line)", [
                 "05층 BLC 연결점 바로 위에 올라타 셀의 미세한 전하 신호를 실어 나릅니다.",
@@ -527,8 +527,8 @@ def build_floor_diagram_svg(floor_no: int) -> str:
 
           <rect x="104" y="200" width="104" height="28" rx="4" fill="url(#wG)" stroke="#ffffff" stroke-width="1.8"/>
           <rect x="306" y="200" width="104" height="28" rx="4" fill="url(#wG)" stroke="#ffffff" stroke-width="1.8"/>
-          <text x="156" y="218" text-anchor="middle" fill="#1c1917" font-size="10.5" font-weight="900">TiSi₂ 오믹 링</text>
-          <text x="350" y="218" text-anchor="middle" fill="#1c1917" font-size="10.2" font-weight="900">TiSi₂ 용접 링</text>
+          <text x="156" y="218" text-anchor="middle" fill="#1c1917" font-size="10.5" font-weight="900">실리사이드</text>
+          <text x="350" y="218" text-anchor="middle" fill="#1c1917" font-size="10.2" font-weight="900">실리사이드</text>
 
           <rect x="108" y="230" width="96" height="102" rx="2" fill="#831843" opacity="0.50"/>
           <rect x="310" y="230" width="96" height="102" rx="2" fill="#831843" opacity="0.50"/>
@@ -542,18 +542,18 @@ def build_floor_diagram_svg(floor_no: int) -> str:
                 "폴리실리콘(SNC1) 표면은 공기만 닿아도 절연 녹(자연산화막)이 즉시 생깁니다.",
                 "접착 링을 바르기 직전 이 녹을 원자 단위로 제거해야 접촉 불량(Open)을 막습니다.",
             ]),
-            (402, 214, "#fde047", "⚡ 저항 1/10↓", "실리콘(SNC1)과 금속(SNC2)을 잇는 합금 용접 링 (TiSi₂)", [
+            (402, 214, "#fde047", "⚡ 접촉 저항↓", "실리콘(SNC1)과 금속(SNC2)을 잇는 금속 실리사이드 (CoSi₂ 등)", [
                 "성질이 다른 실리콘과 금속을 그냥 붙이면 경계에서 전기가 튕겨 저항이 급증합니다.",
-                "티타늄을 입혀 열반응시킨 합금 링(TiSi₂)이 두 파이프를 매끄럽게 통전시킵니다.",
+                "코발트 등을 입혀 열처리한 금속 실리사이드가 두 파이프를 매끄럽게 통전시킵니다.",
                 "기계 배관에서 이종 파이프 사이에 끼우는 '전도성 특수 플랜지'와 같은 원리입니다!",
             ]),
             (394, 282, "#f472b6", "🛡️ 침투 방어막", "상부 TiN 배리어로 보호받는 아래층 07층 SNC1", [
-                "TiSi₂ 바로 위에는 얇고 치밀한 질화티타늄(TiN) 확산 방어막도 함께 올라갑니다.",
+                "그 위에 TiN 같은 확산 방지막을 함께 쓰기도 합니다.",
                 "다음 09층 금속 증착 가스(불소 성분)가 아래 폴리실리콘을 파먹지 못하게 막아줍니다.",
             ]),
         ]
         return _annotated_floor_svg(
-            "08층 [Middle · SNC] · TiSi₂ / TiN 오믹 계면층 (SNC1과 SNC2를 잇는 전도성 용접 링)",
+            "08층 [Middle · SNC] · 오믹층(금속 실리사이드 · CoSi₂ 등) (SNC1과 SNC2를 잇는 층)",
             "#fde047",
             scene,
             callouts,
@@ -563,7 +563,7 @@ def build_floor_diagram_svg(floor_no: int) -> str:
     if floor_no == 9:
         scene = """
           <rect x="174" y="54" width="166" height="40" rx="6" fill="url(#nitG)" filter="url(#gCyan)"/>
-          <text x="257" y="79" text-anchor="middle" fill="#083344" font-size="11.2" font-weight="900">💎 SNC Fence SiN 칸막이</text>
+          <text x="257" y="79" text-anchor="middle" fill="#083344" font-size="11.2" font-weight="900">💎 SNC 분리막 SiN 칸막이</text>
           <line x1="196" y1="122" x2="220" y2="94" stroke="#22d3ee" stroke-width="1.8" stroke-dasharray="3,2"/>
           <line x1="318" y1="122" x2="294" y2="94" stroke="#22d3ee" stroke-width="1.8" stroke-dasharray="3,2"/>
 
@@ -594,7 +594,7 @@ def build_floor_diagram_svg(floor_no: int) -> str:
           <text x="235" y="376" text-anchor="middle" fill="#93c5fd" font-size="10.6" font-weight="700">01~08층 시공 완료 부분 (기존 층)</text>
         """
         callouts = [
-            (334, 74, "#22d3ee", "💎 NIT 퍼니스", "앞뒤 셀 콘택 Bridge를 막는 내력벽 (SNC Fence SiN)", [
+            (334, 74, "#22d3ee", "💎 NIT 퍼니스", "앞뒤 셀 콘택 Bridge를 막는 내력벽 (SNC 분리막 SiN)", [
                 "뉴스룸 SNC CAD 사진에서 초록 비트라인 사이를 칸칸이 쪼개 준 핵심 질화막입니다!",
                 "긴 골짜기 복도에 퍼니스 SiN 칸막이를 세워 앞뒤 셀 콘택이 붙는(Bridge) 걸 막습니다.",
             ]),
@@ -606,17 +606,17 @@ def build_floor_diagram_svg(floor_no: int) -> str:
                 "위쪽 절반을 저항 낮은 금속으로 채워 액티브~스토리지 노드 연결(SNC)을 완성합니다.",
                 "폴리실리콘 단독 대비 저항이 크게 줄어 데이터 읽기·쓰기 속도가 빨라집니다.",
             ]),
-            (388, 286, "#c084fc", "🏆 하이브리드", "[하부 SNC1 완충 + TiSi₂ 오믹 + 상부 SNC2 고속] 합체", [
-                "바닥 누설 억제(SNC1)와 상부 고속 전송(SNC2), 사방 질화막 격리(Fence·Spacer)까지",
+            (388, 286, "#c084fc", "🏆 하이브리드", "[하부 SNC1 완충 + 실리사이드 오믹 + 상부 SNC2 고속] 합체", [
+                "바닥 누설 억제(SNC1)와 상부 고속 전송(SNC2), 사방 질화막 격리(분리막·Spacer)까지",
                 "결합되어 다음 층인 Middle 마지막 관문 'M0(Metal 0)'를 맞이할 준비가 끝납니다.",
             ]),
         ]
         return _annotated_floor_svg(
-            "09층 [Middle · SNC] · SNC2 (상부 금속 연결점 & Fence·Spacer SiN 사방 격리)",
+            "09층 [Middle · SNC] · SNC2 (상부 금속 연결점 & 분리막·Spacer SiN 사방 격리)",
             "#a855f7",
             scene,
             callouts,
-            "Middle Etch 2단계(SNC 완공) — 저저항 금속(W/Mo)과 💎 Fence·Spacer SiN으로 셀별 독립 연결점 구축",
+            "Middle Etch 2단계(SNC 완공) — 저저항 금속(W/Mo)과 💎 분리막·Spacer SiN으로 셀별 독립 연결점 구축",
         )
 
     if floor_no == 10:
@@ -664,21 +664,20 @@ def build_floor_diagram_svg(floor_no: int) -> str:
           <text x="164" y="376" text-anchor="middle" fill="#93c5fd" font-size="10.0" font-weight="700">01~09층 셀 하부 (기존 층)</text>
         """
         callouts = [
-            (444, 84, "#22d3ee", "💎 NIT 퍼니스", "60층 커패시터 공사 대비 방수 바닥판 (SN ESL SiN)", [
+            (444, 84, "#22d3ee", "💎 NIT 퍼니스", "높은 SN 공사 대비 방수 바닥판 (SN ESL SiN)", [
                 "M0와 셀 패드 위를 통째로 덮어 봉인하는 치밀한 퍼니스 질화막(식각정지막)입니다.",
                 "바로 다음 End 구간(11~14층 SN)의 깊은 식각과 불산 약품으로부터 하부를 지킵니다!",
             ]),
-            (456, 126, "#fde047", "★ 뉴스룸 핵심", "SN보다 먼저 만드는 M0! (페리 S/D · 비트라인 연결 배선)", [
-                "SK하이닉스 뉴스룸 공식 순서(SNC → M0 → SN → MLM)의 핵심 포인트입니다!",
-                "옥상이 아니라 60층 커패시터(SN)를 올리기 직전에 페리 영역 S/D 연결점과",
-                "비트라인 연결 배선(M0 · 텅스텐)을 낮은 높이에서 먼저 깔끔하게 완성합니다!",
+            (456, 126, "#fde047", "★ 뉴스룸 핵심", "SN보다 먼저 만드는 M0 (페리 S/D · 비트라인 연결)", [
+                "뉴스룸에 소개된 순서도 SNC → M0 → SN → MLM입니다.",
+                "높은 SN을 올리기 전, 낮은 높이에서 페리 배선을 먼저 만듭니다.",
             ]),
             (272, 136, "#e9d5ff", "🎯 셀 SN 연결점", "스토리지 노드 연결점 (SNLP 벌집 패드 & 💎 LP Iso SiN)", [
                 "같은 M0 단계에서 셀 영역엔 SNC2와 위층 SN을 이어줄 벌집 받침판(SNLP)을 깝니다.",
                 "패드 사이 홈은 💎 퍼니스/ALD 질화막(LP Iso SiN)으로 빈틈없이 절연합니다.",
             ]),
-            (446, 266, "#fbbf24", "💡 왜 SN 전인가요?", "60층 커패시터를 먼저 지으면 페리 구멍을 못 뚫기 때문!", [
-                "만약 60층 높이 SN을 먼저 쌓은 뒤 페리 S/D에 구멍을 뚫으려면 깊이가 너무 깊어져",
+            (446, 266, "#fbbf24", "💡 왜 SN 전인가요?", "높은 SN을 먼저 지으면 페리 구멍을 못 뚫기 때문!", [
+                "만약 높은 SN을 먼저 쌓은 뒤 페리 S/D에 구멍을 뚫으려면 깊이가 너무 깊어져",
                 "바닥이 막히는 Not Open이 납니다. 그래서 낮은 지금 M0를 미리 깔아두는 것입니다!",
             ]),
         ]
@@ -687,7 +686,7 @@ def build_floor_diagram_svg(floor_no: int) -> str:
             "#fde047",
             scene,
             callouts,
-            "Middle Etch 3단계 마무리 — 60층 SN 시공 직전에 페리 S/D 연결점·BL 연결점·셀 SN 연결점(SNLP) 완성!",
+            "Middle Etch 3단계 마무리 — 높은 SN 시공 직전에 페리 S/D 연결점·BL 연결점·셀 SN 연결점(SNLP) 완성!",
         )
 
     if floor_no == 11:
@@ -711,7 +710,7 @@ def build_floor_diagram_svg(floor_no: int) -> str:
           <rect x="92" y="54" width="46" height="302" fill="#0b1220" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="5,3"/>
           <rect x="234" y="54" width="46" height="302" fill="#0b1220" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="5,3"/>
           <rect x="376" y="54" width="46" height="302" fill="#0b1220" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="5,3"/>
-          <text x="115" y="210" text-anchor="middle" fill="#7dd3fc" font-size="10.2" font-weight="900">60:1</text>
+          <text x="115" y="210" text-anchor="middle" fill="#7dd3fc" font-size="10.2" font-weight="900">깊은 홀</text>
           <text x="115" y="228" text-anchor="middle" fill="#7dd3fc" font-size="9.2" font-weight="700">식각 홀</text>
           <text x="257" y="210" text-anchor="middle" fill="#7dd3fc" font-size="10.2" font-weight="900">Profile</text>
           <text x="257" y="228" text-anchor="middle" fill="#7dd3fc" font-size="9.2" font-weight="700">수직 관통</text>
@@ -725,7 +724,7 @@ def build_floor_diagram_svg(floor_no: int) -> str:
         """
         callouts = [
             (366, 60, "#c084fc", "🛡️ Hard-mask", "고선택비 하드마스크(Hard-mask) 패턴 전사", [
-                "End Etch의 꽃인 SN 식각 시작! 감광액만으론 60층 깊이를 파낼 마진이 부족해",
+                "End Etch의 꽃인 SN 식각 시작! 감광액만으론 깊은 홀을 파낼 마진이 부족해",
                 "감광액 아래 선택비가 높은 하드마스크를 겹겹이 깔아 수직 홀을 조각합니다.",
             ]),
             (448, 84, "#22d3ee", "💎 NIT 퍼니스", "상·중·하 3단 질화막 지지망 (3-Tier Supporter SiN)", [
@@ -746,7 +745,7 @@ def build_floor_diagram_svg(floor_no: int) -> str:
             "#2dd4bf",
             scene,
             callouts,
-            "End Etch 1단계(SN 식각) — 하드마스크와 APC·ADCC·LSR 제어로 Not Open/Bridge 없이 60:1 수직 홀 타공",
+            "End Etch 1단계(SN 식각) — 하드마스크와 APC·ADCC·LSR 제어로 Not Open/Bridge 없이 깊은 수직 홀 타공",
         )
 
     if floor_no == 12:
@@ -794,7 +793,7 @@ def build_floor_diagram_svg(floor_no: int) -> str:
             ]),
             (406, 184, "#34d399", "🔋 하부전극 SN", "데이터를 저장하는 유전체의 하부 전극 (Storage Node)", [
                 "뉴스룸 공식 정의 그대로 '데이터 저장을 위한 유전체의 하부 전극(ALD TiN)'입니다.",
-                "전하(물)가 가득 차면 '1', 비어 있으면 '0'을 기억하는 60층 초고층 그릇입니다.",
+                "전하(물)가 가득 차면 '1', 비어 있으면 '0'을 기억하는 높은 그릇입니다.",
             ]),
             (320, 240, "#94a3b8", "🧪 선택적 식각", "불산(HF)으로 몰드 거푸집만 녹여낸 빈 허공 (Dip-out)", [
                 "높은 식각 선택비 덕분에 유리 거푸집(SiO₂)만 녹고 TiN 기둥과 SiN 지지망은 남습니다.",
@@ -848,9 +847,9 @@ def build_floor_diagram_svg(floor_no: int) -> str:
                 "일반 산화막보다 유전율이 6배 이상 높은 고유전(High-k) 세라믹을 사용해",
                 "좁아진 1a/1b/1cnm 셀에서도 충분한 데이터 저장 용량(Cs)을 달성합니다.",
             ]),
-            (425, 322, "#34d399", "🛡️ 산포 제로 ALD", "60층 깊은 골짜기 바닥까지 원자 단위 균일 증착", [
+            (425, 322, "#34d399", "🛡️ 산포 제로 ALD", "깊은 골짜기 바닥까지 원자 단위 균일 증착", [
                 "수백억 개 기둥 중 핀홀(바늘구멍) 하나만 생겨도 그 셀은 불량이 됩니다.",
-                "원자층 증착(ALD)으로 상단부터 60층 최하단까지 산포 없는 두께로 코팅합니다.",
+                "원자층 증착(ALD)으로 맨 위부터 맨 아래까지 산포 없는 두께로 코팅합니다.",
             ]),
         ]
         return _annotated_floor_svg(
@@ -883,8 +882,8 @@ def build_floor_diagram_svg(floor_no: int) -> str:
                 "하부전극(SN)은 셀마다 나뉘어 있지만 상부전극(PL)은 셀 블록 전체를 한 장으로 덮습니다.",
                 "절반 전압(VDD/2)을 걸어 유전체 스트레스를 반으로 낮추고 셀 커패시터를 완성합니다!",
             ]),
-            (328, 172, "#e879f9", "🟣 POLY 퍼니스", "60층 기둥 사이 초미세 틈새 100% 매립 (SiGe / Poly)", [
-                "KE 대용량 퍼니스(LP-CVD)로 60층 기둥 사이 좁고 깊은 미로를 빈틈없이 채웁니다.",
+            (328, 172, "#e879f9", "🟣 POLY 퍼니스", "SN 기둥 사이 초미세 틈새 100% 매립 (SiGe / Poly)", [
+                "KE 대용량 퍼니스(LP-CVD)로 SN 기둥 사이 좁고 깊은 미로를 빈틈없이 채웁니다.",
                 "내부 기포(Void) 없이 통짜 블록으로 굳혀 기둥 진동과 휨을 완벽히 잡아줍니다!",
             ]),
             (328, 256, "#fb7185", "🌡️ 셀 영역 한정", "페리(Peri) 영역 위엔 안 덮이도록 셀 경계만 정밀 식각", [
@@ -940,7 +939,7 @@ def build_floor_diagram_svg(floor_no: int) -> str:
         """
         callouts = [
             (422, 118, "#38bdf8", "⚙️ MLM 시작", "단차를 평평하게 덮고 맞춘 상부 다층배선(MLM) 출발면", [
-                "셀에는 60층 커패시터가 솟아 있고 페리에는 커패시터가 없어 큰 높이차가 생깁니다.",
+                "셀에는 높은 SN이 솟아 있고 페리에는 커패시터가 없어 큰 높이차가 생깁니다.",
                 "두꺼운 절연막을 덮고 CMP로 수평을 맞춘 뒤 옥상 다층배선(MLM) 공사를 시작합니다!",
             ]),
             (262, 168, "#e2e8f0", "⚡ 셀 PL 인출", "높은 14층 커패시터 지붕(PL)에 꽂히는 짧은 수직 콘택", [
@@ -1064,9 +1063,9 @@ def build_floor_diagram_svg(floor_no: int) -> str:
             "전공정이 끝난 DRAM을 종이보다 얇게 갈아 아파트처럼 쌓고 뚫은 구리 기둥입니다.",
             "수천 개 데이터 통로(HBM4 2048-bit)를 한꺼번에 열어 AI 연산 속도를 극대화합니다!",
         ]),
-        (468, 268, "#fbbf24", "🏆 SK하이닉스 1위", "방열 액상 몰딩 접합 (Advanced MR-MUF)", [
+        (468, 268, "#fbbf24", "🧊 MR-MUF", "방열 액상 몰딩 접합 (Advanced MR-MUF)", [
             "적층된 칩들을 일괄 접합한 뒤 층 사이 틈새에 고방열 액상 보호재를 빈틈없이 채웁니다.",
-            "열 방출과 휨(Warpage) 제어력이 뛰어나 SK하이닉스 HBM 독주를 이끄는 핵심입니다!",
+            "열 방출과 휨(Warpage) 제어력이 뛰어나 SK하이닉스 HBM에 쓰이는 방식입니다.",
         ]),
     ]
     return _annotated_floor_svg(
@@ -1083,8 +1082,8 @@ def render_floor_diagram_img_html(floor_no: int) -> str:
     svg = build_floor_diagram_svg(floor_no)
     b64 = base64.b64encode(svg.encode("utf-8")).decode("ascii")
     return (
-        f'<img src="data:image/svg+xml;base64,{b64}" '
+        f'<div style="overflow-x:auto;"><img src="data:image/svg+xml;base64,{b64}" '
         f'alt="SK하이닉스 DRAM {floor_no:02d}층 화살표 상세 해설 단면도" '
-        f'style="width:100%; height:auto; display:block; border-radius:11px; '
-        f'border:1px solid rgba(56,189,248,0.34); box-shadow:0 8px 24px rgba(2,6,23,0.18);"/>'
+        f'style="width:100%; min-width:780px; height:auto; display:block; border-radius:11px; '
+        f'border:1px solid rgba(56,189,248,0.34); box-shadow:0 8px 24px rgba(2,6,23,0.18);"/></div>'
     )
