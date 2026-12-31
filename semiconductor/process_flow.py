@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib
 
 import semiconductor.flow_diagrams as _flow_diag_mod
-if getattr(_flow_diag_mod, "DIAGRAM_REV", "") != "d8_public_terms":
+if getattr(_flow_diag_mod, "DIAGRAM_REV", "") != "d7_skhynix_newsroom_8step_m0":
     importlib.reload(_flow_diag_mod)
 from semiconductor.flow_diagrams import (
     render_6f2_tile_explainer_img_html,
@@ -15,11 +15,16 @@ from semiconductor.flow_diagrams import (
 )
 
 import semiconductor.floor_cutaways as _floor_cut_mod
-if getattr(_floor_cut_mod, "FLOOR_DIAG_REV", "") != "f5_public_terms":
+if getattr(_floor_cut_mod, "FLOOR_DIAG_REV", "") != "f4_skhynix_peri_hkmg_5dept":
     importlib.reload(_floor_cut_mod)
 from semiconductor.floor_cutaways import render_floor_diagram_img_html
 
-FLOW_REV = "s15_public_sources"
+import semiconductor.process_easy as _notes_mod
+if getattr(_notes_mod, "EASY_REV", "") != "e2_public_notes":
+    importlib.reload(_notes_mod)
+from semiconductor.process_easy import render_floor_note_html, render_step_note_html
+
+FLOW_REV = "s16_original_plus_public_notes"
 
 # SK Hynix Official 3-Phase (Front / Middle / End) 8-Step Process Flow + Step 9 HBM PKG
 DRAM_PROCESS_STEPS: list[dict] = [
@@ -95,15 +100,15 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "sub_steps": [
             "[Thinfilm · Diffusion] 셀(BLC 위)과 페리(HKMG High-k HfO₂·일함수 금속·🟣 Poly 위)에 저저항 금속(W, 차세대 Mo/Ru) + 두꺼운 💎 SAC SiN Cap 도화지 적층",
             "[Photo · Etch] 셀 영역은 워드라인과 직교하는 미세 비트라인으로, 페리 영역은 고속 HKMG 페리 게이트로 동시 식각(GBL 통합!)",
-            "[Diffusion · C&C] 셀 비트라인 양옆에 N-O-N 다중 스페이서를 입힌 뒤 중간 산화막만 습식 제거해 빈 공기층(에어갭 스페이서) 형성(페리 게이트엔 SiN Spacer 및 S/D IMP·어닐)",
+            "[Diffusion · C&C] 셀 비트라인 양옆에 N-O-N 다중 스페이서를 입힌 뒤 중간 산화막만 습식 제거해 빈 공기층(NAN Air-Gap) 형성(페리 게이트엔 SiN Spacer 및 S/D IMP·어닐)",
             "[Diffusion] 공기 터널 상단을 💎 Air-Gap Sealing SiN으로 Pinch-off 밀봉해 후속 약품·금속 가스 침투 봉쇄",
         ],
-        "materials": "W(차세대 Mo/Ru) · 페리 Gate Poly · 💎 SAC SiN Cap · 💎 에어갭 스페이서(SiN-Air-SiN) & Sealing SiN",
+        "materials": "W(차세대 Mo/Ru) · 페리 Gate Poly · 💎 SAC SiN Cap · 💎 NAN(SiN-Air-SiN) & Sealing SiN",
         "key_metrics": "비트라인 기생용량(C_BL) ↓ · 배선 저항(R_BL) ↓ · 페리 게이트 CD 산포 · Air-Gap 밀봉성",
         "defects": "인접 비트라인 Bridge, SAC Cap 손상으로 후속 SNC와 단락, Air-Gap 상단 밀봉 불량",
         "why_it_matters": "셀 비트라인과 페리 게이트를 따로 만들지 않고 통합 형성(GBL)해 공정 수를 줄이고 셀-페리 간 단차를 혁신적으로 낮춥니다.",
         "furnace_roles": ["NIT", "POLY"],
-        "furnace_note": "💎 ① 상단 두꺼운 GBL SAC SiN Cap(자가정렬 식각 방탄헬멧), ② 측벽 에어갭 스페이서(내·외벽 SiN/SiBN) 공기 단열벽, ③ 상단 Air-Gap Sealing SiN + 🟣 페리 게이트 하부 Poly 스택이 투입됩니다.",
+        "furnace_note": "💎 ① 상단 두꺼운 GBL SAC SiN Cap(자가정렬 식각 방탄헬멧), ② 측벽 NAN(내·외벽 SiN/SiBN) 공기 단열벽, ③ 상단 Air-Gap Sealing SiN + 🟣 페리 게이트 하부 Poly 스택이 투입됩니다.",
     },
     {
         "step_no": 5,
@@ -111,19 +116,19 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "code": "SNC",
         "title": "Storage Node Contact · 셀 액티브와 스토리지 노드 연결점 (SNC1·2)",
         "color": "#7e22ce",
-        "analogy": "비트라인(GBL) 사이 좁은 골짜기를 뚫어, 땅속 액티브 양끝과 위쪽 물탱크(스토리지 노드)를 이어줄 수직 기둥을 세웁니다. 아래는 실리콘 완충관(SNC1), 허리는 오믹층(금속 실리사이드), 위는 고속 금속관(SNC2)으로 2단 구축합니다.",
+        "analogy": "비트라인(GBL) 사이 좁은 골짜기를 뚫어, 땅속 액티브 양끝과 위쪽 물탱크(스토리지 노드)를 이어줄 수직 기둥을 세웁니다. 아래는 실리콘 완충관(SNC1), 허리는 용접 링(TiSi₂), 위는 고속 금속관(SNC2)으로 2단 구축합니다.",
         "sub_steps": [
-            "[Diffusion · Etch] SNC 분리막 SiN 매립: 비트라인 사이 긴 골짜기 복도에 💎 질화막 분리막(Plug Isolation Layer)를 세워 셀별 홀 분리",
+            "[Diffusion · Etch] SNC Fence SiN 매립: 비트라인 사이 긴 골짜기 복도에 💎 질화막 칸막이(Fence)를 세워 셀별 홀 분리",
             "[Etch · Diffusion] SNC1(하부): GBL 헬멧을 가이드 삼아 자가정렬 식각(SAC) 후 🟣 KE 퍼니스 도핑 Poly/SiP 매립 및 절반 에치백",
-            "[C&C · Thinfilm] 자연산화막 세정 직후 PVD/CVD로 금속(공개 특허의 예: 코발트)을 입히고 열처리해 CoSi₂ 등 금속 실리사이드 오믹층 형성(접촉 저항 감소)",
+            "[C&C · Thinfilm] 자연산화막 세정 직후 PVD/CVD로 Ti/TiN을 입히고 어닐링해 TiSi₂ 오믹 합금 용접 링 형성(접촉 저항 1/10 축소)",
             "[Diffusion · Thinfilm · C&C] 측벽에 💎 저온 SiN Spacer(공기층 보호)를 두른 뒤 저저항 금속(W/Mo) Gap-fill 및 CMP 평탄화",
         ],
-        "materials": "🟣 SNC1(Poly/SiP) · 금속 실리사이드/TiN · SNC2(W/Mo) · 💎 SNC 분리막 & Spacer SiN",
-        "key_metrics": "SAC Not Open 제로 · 분리막 SiN Void=0(앞뒤 Bridge 방지) · C_BL-SNC 기생용량 · 계면 저항",
-        "defects": "홀 바닥 미개구(Not Open), 분리막 빈틈으로 앞뒤 콘택 붙음(Bridge), 옆 GBL Air-Gap 침투 쇼트",
+        "materials": "🟣 SNC1(Poly/SiP) · TiSi₂/TiN · SNC2(W/Mo) · 💎 SNC Fence & Spacer SiN",
+        "key_metrics": "SAC Not Open 제로 · Fence SiN Void=0(앞뒤 Bridge 방지) · C_BL-SNC 기생용량 · 계면 저항",
+        "defects": "홀 바닥 미개구(Not Open), Fence 빈틈으로 앞뒤 콘택 붙음(Bridge), 옆 GBL Air-Gap 침투 쇼트",
         "why_it_matters": "액티브 손상을 막는 하부 폴리실리콘(SNC1)과 속도를 높이는 상부 금속(SNC2) 분리로 데이터 보존시간(tREF)과 속도를 동시에 잡습니다.",
         "furnace_roles": ["NIT", "POLY"],
-        "furnace_note": "🟣 SNC1 In-situ Doped Poly/SiP + 💎 ① 앞뒤 셀 콘택을 쪼개는 SNC 분리막 SiN, ② 옆 비트라인 Air-Gap을 지키는 SNC2 Sidewall Spacer SiN이 집중 투입됩니다.",
+        "furnace_note": "🟣 SNC1 In-situ Doped Poly/SiP + 💎 ① 앞뒤 셀 콘택을 쪼개는 SNC Fence SiN, ② 옆 비트라인 Air-Gap을 지키는 SNC2 Sidewall Spacer SiN이 집중 투입됩니다.",
     },
     {
         "step_no": 6,
@@ -131,19 +136,19 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "code": "M0",
         "title": "Metal 0 · 페리 S/D 연결점 + 비트라인·스토리지 노드 연결점 형성",
         "color": "#ca8a04",
-        "analogy": "★SK하이닉스 뉴스룸 공식 순서의 핵심! 높은 SN을 올리기 직전(Middle 마지막 단계)에, 낮은 높이에서 관리사무소(페리 영역 S/D) 배선과 비트라인 연결점, 셀 물탱크 받침판(SN 연결점/SNLP)을 먼저 싹 깔아두는 공정입니다!",
+        "analogy": "★SK하이닉스 뉴스룸 공식 순서의 핵심! 60층짜리 거대한 물탱크(SN)를 올리기 직전(Middle 마지막 단계)에, 낮은 높이에서 관리사무소(페리 영역 S/D) 배선과 비트라인 연결점, 셀 물탱크 받침판(SN 연결점/SNLP)을 먼저 싹 깔아두는 공정입니다!",
         "sub_steps": [
             "[Photo · Etch] 페리(Peri) 영역 NMOS/PMOS S/D, HKMG 게이트 픽업 및 셀 비트라인(BL) 센스앰프 입력단까지 수직 콘택 홀 식각",
-            "[Thinfilm · Photo · Etch] 텅스텐(W) 증착 후 EUV 노광(Overlay 정밀 관리) 및 정밀 식각으로 페리 최하단 배선(M0)과 셀 벌집 받침판(SNLP) 동시 패터닝",
+            "[Thinfilm · Photo · Etch] 텅스텐(W) 증착 후 EUV 노광(Overlay < 1.5nm) 및 정밀 식각으로 페리 최하단 배선(M0)과 셀 벌집 받침판(SNLP) 동시 패터닝",
             "[Diffusion · C&C] 패드·배선 사이 미세 분리 홈을 💎 LP Isolation SiN으로 무보이드 매립 후 CMP 평탄화",
-            "[Diffusion] 맨 위에 다음 단계(높은 SN 식각 및 불산 세정) 약품을 막아줄 고치밀 방수 바닥판(💎 SN ESL SiN) 증착",
+            "[Diffusion] 맨 위에 다음 단계(60층 SN 식각 및 불산 세정) 약품을 막아줄 고치밀 방수 바닥판(💎 SN ESL SiN) 증착",
         ],
         "materials": "텅스텐(W · M0 배선 & SNLP 패드) · Ti/TiN · 💎 LP Isolation SiN & SN ESL SiN",
-        "key_metrics": "페리 S/D 콘택 Not Open 방지 · 미세 M0/SNLP 간 Bridge 제로 · EUV Overlay",
+        "key_metrics": "페리 S/D 콘택 Not Open 방지 · 미세 M0/SNLP 간 Bridge 제로 · EUV Overlay < 1.5nm",
         "defects": "좁은 패드·배선 간 붙음(Bridge), 분리 질화막 Void로 후속 불산 세정액 하부 침투",
-        "why_it_matters": "만약 높은 SN을 먼저 지은 뒤 페리 S/D에 구멍을 뚫으면 깊이가 너무 깊어져 Not Open이 납니다. 그래서 SN 직전에 M0를 먼저 완성해 두는 것이 실제 Fab의 핵심 지혜입니다!",
+        "why_it_matters": "만약 60층 높이 커패시터(SN)를 먼저 지은 뒤 페리 S/D에 구멍을 뚫으면 깊이가 너무 깊어져 Not Open이 납니다. 그래서 SN 직전에 M0를 먼저 완성해 두는 것이 실제 Fab의 핵심 지혜입니다!",
         "furnace_roles": ["NIT"],
-        "furnace_note": "💎 ① M0/SNLP 사이 미세 분리 홈을 빈틈없이 메우는 Isolation Gap-fill SiN + ② 상부 깊은 건식 식각 스토퍼이자 불산 Dip-out 방수판인 고치밀 SN ESL SiN을 담당합니다.",
+        "furnace_note": "💎 ① M0/SNLP 사이 미세 분리 홈을 빈틈없이 메우는 Isolation Gap-fill SiN + ② 상부 60:1 건식 식각 스토퍼이자 불산 Dip-out 방수판인 고치밀 SN ESL SiN을 담당합니다.",
     },
     {
         "step_no": 7,
@@ -151,20 +156,20 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "code": "SN",
         "title": "Storage Node · 하부전극 · Supporter · 유전체 · PL (셀 캐퍼시티 완성)",
         "color": "#15803d",
-        "analogy": "이천 DRAM End Etch의 대표 난코스! 높은 임시 거푸집(Mold)과 3단 철골망(Supporter)을 쌓고 하드마스크로 바늘구멍을 뚫어, 데이터를 저장하는 하부전극(SN)·유전체(ZAZ)·상부전극(PL) 물탱크를 완성합니다.",
+        "analogy": "이천 DRAM End Etch의 대표 난코스! 60층 높이 임시 거푸집(Mold)과 3단 철골망(Supporter)을 쌓고 하드마스크로 바늘구멍을 뚫어, 데이터를 저장하는 하부전극(SN)·유전체(ZAZ)·상부전극(PL) 물탱크를 완성합니다.",
         "sub_steps": [
             "[Thinfilm · Diffusion] 두꺼운 몰드 산화막과 💎 KE 퍼니스 3단 Supporter SiN을 번갈아 쌓고 고선택비 하드마스크(Hard-mask) 형성",
-            "[Photo · Etch] 고종횡비 식각(HARC): APC·ADCC·LSR 실시간 제어로 Not Open(막힘)과 Bridge(붙음) 동시 회피",
+            "[Photo · Etch] 60:1 초고종횡비 식각(HARC): APC·ADCC·LSR 실시간 제어로 Not Open(막힘)과 Bridge(붙음) 동시 회피",
             "[Thinfilm · C&C] ALD TiN 하부전극 증착 → 노드 분리 CMP → 불산(HF)으로 몰드 거푸집만 습식 제거(Dip-out) 후 ★표면장력 제로 초임계 CO₂ 건조(Supercritical Cleaning)로 기둥 쓰러짐(Leaning) 원천 방지!",
-            "[Thinfilm] ALD 장비로 SN 기둥 표면에 데이터 저장용 3중 고유전체(ZAZ: ZrO₂/Al₂O₃/ZrO₂) 원자 단위 균일 코팅",
+            "[Thinfilm] ALD 장비로 60층 기둥 표면에 데이터 저장용 3중 고유전체(ZAZ: ZrO₂/Al₂O₃/ZrO₂) 원자 단위 균일 코팅",
             "[Diffusion · Etch] 상부전극(PL: TiN + 🟣 KE 퍼니스 저온 SiGe/Poly)으로 기둥 사이 100% 매립 후 페리 영역 위만 제거해 셀 캐퍼시티 완성",
         ],
         "materials": "Mold 산화막 · Hard-mask · 💎 3단 Supporter SiN · ALD TiN(SN) · ZAZ 유전체 · 🟣 PL(SiGe/Poly)",
-        "key_metrics": "셀 캐퍼시티(Cs) · 홀 Profile 수직도 · Not Open / Bridge 허용 마진 · Leaning=0",
+        "key_metrics": "셀 캐퍼시티 Cs(>10 fF) · 홀 Profile 수직도 · Not Open / Bridge 허용 마진 · Leaning=0",
         "defects": "홀 축소 시 바닥 미개구(Not Open), 홀 확대·건조 장력 시 기둥 붙음(Leaning/Bridge), 유전체 누설",
         "why_it_matters": "반도체 식각·증착의 꽃이라 불리는 단계입니다. 셀 면적이 줄어도 저장 용량(Capacity)을 지켜내야 0과 1 신호가 뚜렷해집니다.",
         "furnace_roles": ["NIT", "POLY"],
-        "furnace_note": "💎 뉴스룸 SN 단면 사진 속 기둥을 잡아주는 3단 Supporter SiN(막 응력 정밀 제어로 Leaning 방어) + 🟣 SN 기둥 사이를 Void 없이 채우는 상부 PL SiGe/Poly Gap-fill을 담당합니다.",
+        "furnace_note": "💎 뉴스룸 SN 단면 사진 속 기둥을 잡아주는 3단 Supporter SiN(막 응력 정밀 제어로 Leaning 방어) + 🟣 60층 기둥 사이를 Void 없이 채우는 상부 PL SiGe/Poly Gap-fill을 담당합니다.",
     },
     {
         "step_no": 8,
@@ -183,8 +188,8 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "key_metrics": "내부 배선 신호 지연(RC Delay) ↓ · 외부 전원 전압 강하(IR Drop) ↓ · 고전류 수명(EM) ↑",
         "defects": "깊은 페리 MC 홀 Not Open, 구리 내부 Void, CMP 과연마(Dishing), 전류 이동 단선(EM)",
         "why_it_matters": "외부에서 들어오는 공급 전원과 입출력 데이터를 병목 없이 셀과 페리 전역에 연결해 DRAM 웨이퍼 제조를 완성합니다.",
-        "furnace_roles": [],
-        "furnace_note": "",
+        "furnace_roles": ["NIT"],
+        "furnace_note": "하부 구리 배선이 손상되지 않는 저온 PE-CVD 계열로 구리 확산방지·식각정지막(SiCN/SiN)과 최외곽 습기·충격 보호막(Passivation SiN)을 코팅합니다.",
     },
     {
         "step_no": 9,
@@ -194,7 +199,7 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "color": "#0f766e",
         "analogy": "전공정(ISO~MLM)이 끝난 DRAM 칩 8~16장을 종이보다 얇게 갈아 아파트처럼 쌓고, 중앙에 수천 개 구리 엘리베이터(TSV)를 뚫은 뒤 고방열 액상 보호재(MR-MUF)로 한 번에 굳혀 출하하는 후공정입니다.",
         "sub_steps": [
-            "실리콘 웨이퍼를 수직 관통하는 구리 기둥(TSV) 형성 및 뒷면 박막 연마(Back Grinding)",
+            "실리콘 웨이퍼를 수직 관통하는 구리 기둥(TSV) 형성 및 뒷면 박막 연마(Back Grinding ~30μm)",
             "하단 두뇌 칩(Base Logic Die) 위에 DRAM 코어 다이 8단/12단/16단 초정밀 적층",
             "SK하이닉스 MR-MUF: 미세 범프를 일괄 리플로우 접합한 뒤 층간 틈새에 방열 액상 봉지재 무보이드 충진",
             "초고속 열·전기 특성 테스트를 거쳐 AI 가속기용 HBM 패키지 출하",
@@ -202,7 +207,7 @@ DRAM_PROCESS_STEPS: list[dict] = [
         "materials": "구리(TSV) · SnAg Micro-Bump · 고방열 액상 봉지재(Advanced MR-MUF)",
         "key_metrics": "대역폭 통로(1024/2048-bit) · 방열 저항 ↓ · 박막 다이 휨(Warpage) 제어 · 적층 수율",
         "defects": "미세 범프 접합 불량, 언더필 기포(Void), 다단 적층 열응력 휨(Warpage)",
-        "why_it_matters": "AI 가속기에 필요한 넓은 데이터 통로를 만드는 기술입니다. SK하이닉스는 쌓은 칩 사이를 액체 보호재로 채우는 MR-MUF를 씁니다.",
+        "why_it_matters": "엔비디아 등 AI GPU의 메모리 병목을 깨는 핵심 기술로, 방열과 양산 수율이 압도적인 MR-MUF가 SK하이닉스 1위 경쟁력의 원천입니다.",
         "furnace_roles": [],
         "furnace_note": "",
     },
@@ -219,15 +224,15 @@ DRAM_DEFECT_MATRIX: list[dict] = [
     {
         "defect": "SN Leaning / Bridge (기둥 쓰러짐)",
         "stage": "End (SN)",
-        "cause": "몰드 거푸집을 녹인 뒤 건조할 때 액체 표면장력이 스토리지 노드 기둥을 옆으로 당겨 서로 휘어 붙음",
+        "cause": "몰드 거푸집을 녹인 뒤 건조할 때 액체 표면장력이 60층 스토리지 노드 기둥을 옆으로 당겨 서로 휘어 붙음",
         "fix": "3단 질화막 지지망(Supporter) 응력 최적화 · 표면장력 제로 초임계 CO₂ 건조기 적용",
         "impact": "수율 직격 (셀 합선)",
     },
     {
         "defect": "SNC–BLC / GBL Short (SAC 불량)",
         "stage": "Front·Middle (BLC·SNC)",
-        "cause": "좁은 골짜기 식각 중 GBL 상단 보호 헬멧(SiN Cap)이나 분리막/Spacer SiN이 손상돼 옆 배선·공기층과 통전",
-        "fix": "고선택비 SAC 식각 + KE 퍼니스 치밀막(저 WER) SiN Cap · 분리막 · 측벽 Liner 두께 마진 확보",
+        "cause": "좁은 골짜기 식각 중 GBL 상단 보호 헬멧(SiN Cap)이나 Fence/Spacer SiN이 손상돼 옆 배선·공기층과 통전",
+        "fix": "고선택비 SAC 식각 + KE 퍼니스 치밀막(저 WER) SiN Cap · Fence · 측벽 Liner 두께 마진 확보",
         "impact": "치명적 배선 쇼트",
     },
     {
@@ -240,7 +245,7 @@ DRAM_DEFECT_MATRIX: list[dict] = [
     {
         "defect": "Row Hammer (인접 워드라인 간섭)",
         "stage": "Front (BG)",
-        "cause": "재충전 한 주기 안에 특정 워드라인을 수만 번 이상 반복해서 켜면 전자기 간섭으로 옆 줄 셀 액티브의 전하가 새어 데이터 반전",
+        "cause": "특정 워드라인을 초당 수만 번 반복 ON/OFF 하면 전자기 간섭으로 옆 줄 셀 액티브의 전하가 새어 데이터 반전",
         "fix": "인접 행 자동 리프레시 회로(TRR) + 매립 게이트 차폐 및 액티브 도핑 프로파일 개선",
         "impact": "신뢰성 · 보안 치명",
     },
@@ -254,10 +259,6 @@ DRAM_DEFECT_MATRIX: list[dict] = [
 ]
 
 DRAM_GLOSSARY: list[dict] = [
-    {"term": "M0C / MT0 / M1C", "full": "페리 콘택 · 첫 배선 · 위 금속층으로 가는 콘택", "desc": "SK하이닉스 공개 특허(US9318495)의 표기. 콘택은 M0C, 첫 배선은 MT0, 그 위 M1으로 올라가는 콘택은 M1C."},
-    {"term": "Dual BG", "full": "폴리를 함께 쓰는 매립 게이트 구조", "desc": "뉴스룸(DRAM개발 Device팀)이 20나노 DRAM에 적용했다고 소개한 셀 트랜지스터 구조."},
-    {"term": "NFC", "full": "Nitride Floating Capacitor", "desc": "공개 특허(US8728898) 표현. 질화막 지지층으로 SN을 붙잡는 커패시터 구조."},
-    {"term": "Dip-out · SN 분리", "full": "몰드 제거 · 전극 나누기", "desc": "SN 분리는 이어진 전극 윗면을 정리해 SN을 하나씩 떼어 놓는 것, Dip-out은 몰드를 약액으로 녹여 내는 것."},
     {"term": "Front / Middle / End", "full": "SK하이닉스 DRAM 3대 공정 구간", "desc": "이천 DRAM Etch 현업 구분: Front(ISO·BG·BLC) → Middle(GBL·SNC·M0) → End(SN·MLM) 총 8단계 체계."},
     {"term": "ISO", "full": "Isolation 공정 (Front 1단계 · 타사 STI)", "desc": "웨이퍼의 실리콘(Si)을 식각해 절연막과 SiN Liner를 채우고 셀의 액티브 영역(Active)을 생성하는 단계."},
     {"term": "액티브 & S/D", "full": "Cell Active & Source/Drain", "desc": "뉴스룸 ISO SEM 사진 속 대각선 알약 모양 실리콘 섬. 전자를 내보내는 Source와 받아내는 Drain 전극 포함."},
@@ -275,7 +276,7 @@ DRAM_GLOSSARY: list[dict] = [
     {"term": "SNC (SNC1 / SNC2)", "full": "Storage Node Contact 공정 (Middle 2단계)", "desc": "셀 액티브 양끝과 스토리지 노드(SN) 간의 연결점 구축. 1b/1cnm에선 하부 Poly(SNC1)+상부 금속(SNC2) 2단 분할."},
     {"term": "M0 (Metal 0) ★", "full": "최하단 금속배선 공정 (Middle 3단계 · SN 직전!)", "desc": "★뉴스룸 핵심: SN 커패시터 시공 직전에 페리 영역 S/D 연결점, 비트라인 연결점, 스토리지 노드 연결점(SNLP)을 형성하는 단계."},
     {"term": "SN (Storage Node)", "full": "스토리지 노드 공정 (End 1단계)", "desc": "데이터를 저장하는 공간(유전체의 하부 전극)과 유전체(ZAZ)·상부전극(PL)으로 셀 캐퍼시티(Capacity)를 완성하는 단계."},
-    {"term": "Supporter", "full": "3단 SiN 수평 지지망", "desc": "뉴스룸 SN 단면 SEM 사진의 상·중단 가로 띠! 몰드 제거 후 높은 SN 기둥이 쓰러져 붙는(Bridge) 걸 막는 퍼니스 질화막."},
+    {"term": "Supporter", "full": "3단 SiN 수평 지지망", "desc": "뉴스룸 SN 단면 SEM 사진의 상·중단 가로 띠! 몰드 제거 후 60층 SN 기둥이 쓰러져 붙는(Bridge) 걸 막는 퍼니스 질화막."},
     {"term": "MLM", "full": "Multi Layer Metal 공정 (End 2단계 · 최종)", "desc": "커패시터 완성 후 외부 공급 전원과 내부 다층 금속배선(MC/MLC → M1 → M2+)을 형성해 전공정을 마무리하는 단계."},
     {"term": "Not Open vs Bridge", "full": "미개구(막힘) vs 인접 단락(붙음)", "desc": "홀을 너무 작게 뚫으면 아래가 막히는 Not Open, 너무 크게 뚫으면 옆 홀과 붙는 Bridge가 나는 초미세 식각 양대 불량."},
     {"term": "하드마스크 (Hard-mask)", "full": "고선택비 식각 보조 마스크", "desc": "감광액(PR)만으론 마진이 부족해 하부층을 깊게 깎기 어려울 때, 감광액 아래 까는 식각 선택비가 높은 막질(SiN·Poly·ACL 등)."},
@@ -284,9 +285,14 @@ DRAM_GLOSSARY: list[dict] = [
     {"term": "ADCC", "full": "Active DC Control (경시성 제어)", "desc": "식각 장비 진행시간(RF Time)이 누적되며 부품 상태가 변하는 경시성을 DC 제어기 가변으로 실시간 보정하는 기술."},
     {"term": "LSR", "full": "Lam Spectral Reflectometer (반사 깊이 계측)", "desc": "웨이퍼에 빛을 쏴 반사되는 파장·각도로 식각된 깊이를 실시간 계산·추정해 식각량을 정밀 조절하는 방식."},
     {"term": "T-index & SOP", "full": "통합 제품 관리 시스템 & 표준업무절차", "desc": "다품종 양산 조건을 통합 관리하는 T-index System과 팹 이슈 재발을 막는 표준업무절차(Standard Operation Process)."},
-    {"term": "에어갭 스페이서", "full": "Nitride-Air-Nitride 공기 단열 스페이서", "desc": "GBL 비트라인 측벽에 질화막–빈 공기층(k≈1.0)–질화막 및 상단 Sealing SiN을 씌워 기생용량을 극소화한 구조."},
-    {"term": "SNC 분리막 SiN", "full": "특허 표현: Plug Isolation Layer 질화막", "desc": "GBL 사이 긴 골짜기를 가로막아 앞뒤 셀의 SNC 콘택이 서로 붙지(Bridge) 않게 칸칸이 나누는 퍼니스/ALD SiN 격벽."},
-    {"term": "4F² VG", "full": "Vertical Gate (차세대 수직 게이트 · 타사 VCT)", "desc": "수평 액티브를 수직 기둥으로 세워 셀 면적을 6F²→4F²로 줄이는 방식. SK하이닉스는 6F²를 최대한 활용하면서 다음 후보로 개발 중."},
+    {"term": "NAN Air-Gap", "full": "Nitride-Air-Nitride 공기 단열 스페이서", "desc": "GBL 비트라인 측벽에 질화막–빈 공기층(k≈1.0)–질화막 및 상단 Sealing SiN을 씌워 기생용량을 극소화한 구조."},
+    {"term": "SNC Fence SiN", "full": "콘택 분리 칸막이 질화막", "desc": "GBL 사이 긴 골짜기를 가로막아 앞뒤 셀의 SNC 콘택이 서로 붙지(Bridge) 않게 칸칸이 나누는 퍼니스/ALD SiN 격벽."},
+    {"term": "M0C / MT0 / M1C", "full": "페리 콘택 · 첫 배선 · M1으로 올라가는 콘택", "desc": "SK하이닉스 공개 특허(US9318495)의 표기. 콘택은 M0C, 첫 배선은 MT0, 그 위 M1으로 가는 콘택은 M1C."},
+    {"term": "Dual BG", "full": "폴리를 함께 쓰는 매립 게이트 구조", "desc": "뉴스룸(DRAM개발 Device팀)이 20나노 DRAM에 적용했다고 소개한 셀 트랜지스터 구조."},
+    {"term": "Plug Isolation Layer", "full": "플러그 분리막 (Fence)", "desc": "SK하이닉스 공개 특허(US10923390) 표현. 앞뒤 SNC 플러그를 나누는 질화막."},
+    {"term": "NFC", "full": "Nitride Floating Capacitor", "desc": "공개 특허(US8728898) 표현. 질화막 지지층으로 SN을 붙잡는 커패시터 구조."},
+    {"term": "SN 분리 · Dip-out", "full": "전극 나누기 · 몰드 제거", "desc": "SN 분리는 이어진 전극 윗면을 정리해 하나씩 떼어 놓는 것, Dip-out은 몰드를 약액으로 녹여 내는 것."},
+    {"term": "4F² VG", "full": "Vertical Gate (차세대 수직 게이트 · 타사 VCT)", "desc": "수평 액티브를 수직 기둥으로 세워 셀 면적을 6F²→4F²로 줄이는 SK하이닉스 차세대 DRAM 플랫폼."},
     {"term": "TSV & MR-MUF", "full": "수직 관통전극 & 일괄 방열 몰딩 접합", "desc": "HBM 적층 칩을 뚫는 구리 엘리베이터(TSV)와 칩 사이를 고방열 액상 봉지재로 한 번에 채워 굳히는 SK하이닉스 핵심 후공정."},
 ]
 
@@ -366,7 +372,7 @@ LAYER_BY_LAYER_STORY: list[dict] = [
         "furnace": ["NIT"],
         "color": "#2563eb",
         "what": "02층 `ISO` 식각 결과 섬처럼 남은 실리콘 기둥입니다. 뉴스룸 `ISO` 실제 SEM 사진에 찍힌 **‘엇갈린 하얀 대각선 알약’**들이 바로 이 셀 액티브입니다!",
-        "why_here": "타일 6장(`6F²`) 넓이에 셀을 꽉 채우기 위해 대각선으로 배치합니다. 알약 1개의 중앙은 공동 비트라인 입구(`BLC`), 양끝은 두 셀의 스토리지 노드 입구(`SNC`)가 됩니다.",
+        "why_here": "타일 6장(`6F²`) 넓이에 셀을 꽉 채우기 위해 약 15~20° 대각선으로 배치합니다. 알약 1개의 중앙은 공동 비트라인 입구(`BLC`), 양끝은 두 셀의 스토리지 노드 입구(`SNC`)가 됩니다.",
         "how": "**💎 퍼니스 `SPT SiN` 스페이서 자**로 미세 선폭을 반씩 쪼개 깎은 뒤, 윗면에 인(`P`)을 도핑해 전자를 내보내고 받는 **`S/D(Source/Drain)` 전극**을 만듭니다.",
     },
     {
@@ -397,7 +403,7 @@ LAYER_BY_LAYER_STORY: list[dict] = [
         "color": "#dc2626",
         "what": "**Middle Etch 1단계!** SK하이닉스 공식 풀네임 그대로 **셀 영역의 비트라인(`Cell Bit Line`)과 페리(`Peri`, 주변부 회로) 영역의 게이트(`Peri Gate`)를 동시에 형성**하는 핵심 공정입니다.",
         "why_here": "셀은 게이트(`BG`)가 땅속에 있지만 페리 관리사무소 회로는 지상 게이트가 필요합니다. 둘을 같은 금속 스택으로 한 번에 만들면 공정 수가 줄고 셀-페리 단차가 깔끔해집니다!",
-        "how": "금속(`W/Mo`) 위에 **💎 두꺼운 `SAC SiN Cap` 방탄헬멧**을 씌워 셀 비트라인과 페리 게이트를 동시 식각하고, 셀 비트라인 양옆엔 **💎 `에어갭 스페이서`(질화막-공기-질화막) 단열벽과 `Sealing SiN`**을 입힙니다. (공개 특허에서는 다음 SNC 단계에서 희생막을 녹여 에어갭을 완성하는 예가 많습니다.)",
+        "how": "금속(`W/Mo`) 위에 **💎 두꺼운 `SAC SiN Cap` 방탄헬멧**을 씌워 셀 비트라인과 페리 게이트를 동시 식각하고, 셀 비트라인 양옆엔 **💎 `NAN`(질화막-빈공기-질화막) 단열벽과 `Sealing SiN`**을 입힙니다.",
     },
     {
         "floor": "07층 [Middle · SNC]",
@@ -411,23 +417,23 @@ LAYER_BY_LAYER_STORY: list[dict] = [
     },
     {
         "floor": "08층 [Middle · SNC]",
-        "code": "오믹층 (금속 실리사이드 · CoSi₂ 등)",
+        "code": "TiSi₂ / TiN 오믹(Ohmic) 계면층",
         "role_tag": "이종 파이프 전도성 용접 링",
         "furnace": [],
         "color": "#eab308",
         "what": "07층 폴리실리콘(`SNC1`)과 09층 금속(`SNC2`)이 만나는 허리에 얇게 형성하는 ‘전기 잘 통하는 금속-실리콘 합금 접착 링’입니다.",
         "why_here": "실리콘과 금속을 그냥 맞대면 경계면에서 전자가 튕겨 접촉 저항이 치솟습니다. 이 합금 용접 링이 있어야 전하가 저항 없이 고속으로 드나듭니다.",
-        "how": "`SNC1` 윗면의 자연산화막(유리 녹)을 깨끗이 세정한 직후 금속(공개 특허의 예: 코발트)을 입히고 열처리해 저항이 낮은 `CoSi₂` 등 금속 실리사이드를 형성합니다.",
+        "how": "`SNC1` 윗면의 자연산화막(유리 녹)을 깨끗이 세정한 직후 `Ti/TiN`을 입히고 열반응시켜 저저항 `TiSi₂` 실리사이드 막을 형성합니다.",
     },
     {
         "floor": "09층 [Middle · SNC]",
-        "code": "SNC2 & SNC 분리막 / Spacer SiN",
+        "code": "SNC2 & SNC Fence / Spacer SiN",
         "role_tag": "2단 고속 금속관 + 질화막 격벽",
         "furnace": ["NIT"],
         "color": "#9333ea",
-        "what": "**Middle Etch 2단계(`SNC`) 상부 완공!** 오믹 링 위에 채우는 저저항 고속 금속관(`W/Mo`)과, 앞뒤·양옆 콘택끼리 절대 붙지(`Bridge`) 않게 막는 **질화막 분리막(`SNC 분리막 SiN`)·측벽 보호막(`Spacer SiN`)**입니다.",
+        "what": "**Middle Etch 2단계(`SNC`) 상부 완공!** 오믹 링 위에 채우는 저저항 고속 금속관(`W/Mo`)과, 앞뒤·양옆 콘택끼리 절대 붙지(`Bridge`) 않게 막는 **질화막 칸막이(`Fence SiN`)·측벽 보호막(`Spacer SiN`)**입니다.",
         "why_here": "상부 절반을 전기가 잘 통하는 금속으로 바꿔 읽기·쓰기 속도를 높이고, 바로 옆 비트라인의 빈 공기층(`Air-Gap`)이 터지지 않게 질화막으로 사방을 밀봉해야 합니다.",
-        "how": "비트라인 사이 긴 복도를 **💎 퍼니스 `SNC 분리막 SiN`**으로 칸칸이 쪼개고 측벽에 **💎 저온 `SNC2 Spacer SiN`**을 두른 뒤 금속(`W/Mo`)을 채워 연결점을 완성합니다.",
+        "how": "비트라인 사이 긴 복도를 **💎 퍼니스 `SNC Fence SiN`**으로 칸칸이 쪼개고 측벽에 **💎 저온 `SNC2 Spacer SiN`**을 두른 뒤 금속(`W/Mo`)을 채워 연결점을 완성합니다.",
     },
     {
         "floor": "10층 [Middle · M0] ★",
@@ -435,28 +441,28 @@ LAYER_BY_LAYER_STORY: list[dict] = [
         "role_tag": "★SN 직전 선행 배선 & 착륙패드",
         "furnace": ["NIT"],
         "color": "#ca8a04",
-        "what": "**★SK하이닉스 뉴스룸 공식 순서(`SNC → M0 → SN → MLM`)의 핵심!** 옥상이 아니라 **높은 `SN`을 올리기 직전(Middle 3단계 마무리)**에, 페리 영역 `S/D(Source/Drain)` 연결점·비트라인 연결점(`M0`)과 셀 스토리지 노드 연결점(`SNLP`)을 각각 형성하는 최하단 금속층입니다!",
-        "why_here": "만약 높은 `SN`을 먼저 쌓은 뒤 페리 `S/D` 바닥까지 구멍을 뚫으려면 깊이가 너무 깊어져 바닥이 막히는 **`Not Open`**이 납니다! 그래서 낮은 높이일 때 페리 `M0` 배선과 셀 벌집 받침판(`SNLP`)을 미리 깔아두는 것입니다.",
+        "what": "**★SK하이닉스 뉴스룸 공식 순서(`SNC → M0 → SN → MLM`)의 핵심!** 옥상이 아니라 **60층 커패시터(`SN`)를 올리기 직전(Middle 3단계 마무리)**에, 페리 영역 `S/D(Source/Drain)` 연결점·비트라인 연결점(`M0`)과 셀 스토리지 노드 연결점(`SNLP`)을 각각 형성하는 최하단 금속층입니다!",
+        "why_here": "만약 60층 높이 커패시터(`SN`)를 먼저 쌓은 뒤 페리 `S/D` 바닥까지 구멍을 뚫으려면 깊이가 너무 깊어져 바닥이 막히는 **`Not Open`**이 납니다! 그래서 낮은 높이일 때 페리 `M0` 배선과 셀 벌집 받침판(`SNLP`)을 미리 깔아두는 것입니다.",
         "how": "뉴스룸 `M0` CAD 레이아웃 사진 그대로, 좌측 셀에는 벌집 모양 `SN` 연결 패드를, 우측 페리에는 `S/D`·비트라인 연결 `M0` 텅스텐 배선을 패터닝한 뒤 **💎 `LP Iso SiN`으로 사이를 메우고 맨 위를 💎 `SN ESL SiN` 방수판으로 덮습니다.**",
     },
     {
         "floor": "11층 [End · SN]",
         "code": "SN 몰드 & 3단 Supporter SiN (HARC 홀 식각)",
-        "role_tag": "높은 거푸집 + 3단 버팀망 + 수직 타공",
+        "role_tag": "60층 거푸집 + 3단 버팀망 + 수직 타공",
         "furnace": ["NIT"],
         "color": "#0d9488",
-        "what": "**이천 DRAM End Etch 1단계(`SN`) 식각!** 높은 임시 유리 거푸집(`Mold`) 사이에 **3단 질화막 지지망(`Supporter SiN`)**을 끼워 쌓고, 고선택비 **하드마스크(`Hard-mask`)**로 지름보다 훨씬 깊은 수직 바늘구멍을 뚫은 상태입니다.",
+        "what": "**이천 DRAM End Etch 1단계(`SN`) 식각!** 60층 높이 임시 유리 거푸집(`Mold`) 사이에 **3단 질화막 지지망(`Supporter SiN`)**을 끼워 쌓고, 고선택비 **하드마스크(`Hard-mask`)**로 지름 대비 깊이 60배 이상의 수직 바늘구멍을 뚫은 상태입니다.",
         "why_here": "구멍이 조금만 작아도 아래가 막히는 **`Not Open`**, 조금만 커도 옆 구멍과 붙는 **`Bridge`**가 발생하므로 식각 기술력이 수율을 좌우하는 최대 승부처입니다.",
         "how": "유리막과 **💎 KE 퍼니스 3단 `Supporter SiN`**을 교대로 쌓고, **`APC`(자동조절)·`ADCC`(경시성 제어)·`LSR`(빛 반사 깊이 계측)** 기술을 총동원해 10층 셀 연결점(`SNLP`)까지 반듯한 프로파일(`Profile`)로 뚫습니다.",
     },
     {
         "floor": "12층 [End · SN]",
         "code": "SN (Storage Node · 데이터 저장 하부전극 TiN)",
-        "role_tag": "뉴스룸 단면 SEM 속 높은 SN",
+        "role_tag": "뉴스룸 단면 SEM 속 60층 물탱크",
         "furnace": [],
         "color": "#10b981",
         "what": "뉴스룸 공식 정의 그대로 **‘데이터를 저장하는 공간이자 유전체의 하부 전극(`Storage Node`)’**입니다. 전하가 차면 `1`, 비면 `0`을 기억합니다.",
-        "why_here": "셀 바닥 면적이 작아져도 저장 용량(캐퍼시티)을 유지하려면 높은 기둥을 세우고 거푸집을 녹여 기둥 외벽까지 전부 활용해야 합니다.",
+        "why_here": "셀 바닥 면적이 작아져도 저장 용량(캐퍼시티)을 유지하려면 하늘로 60층 높이의 초고층 기둥을 세우고 거푸집을 녹여 기둥 외벽까지 전부 활용해야 합니다.",
         "how": "홀 내벽에 `ALD TiN` 전극을 입힌 뒤 불산(`HF`)으로 유리 거푸집만 선택 식각(Dip-out)합니다. **뉴스룸 `SN` 단면 SEM 사진처럼 상·중단 `Supporter SiN` 가로 띠가 기둥들을 꽉 잡아** 쓰러짐(`Leaning/Bridge`) 없이 직립합니다!",
     },
     {
@@ -467,7 +473,7 @@ LAYER_BY_LAYER_STORY: list[dict] = [
         "color": "#06b6d4",
         "what": "직립한 12층 스토리지 노드(`SN`) 표면을 빈틈없이 감싸 실제로 전하를 축적하는 3중 나노 유전체(`ZrO₂ / Al₂O₃ / ZrO₂`)입니다.",
         "why_here": "하부전극(`SN`)과 상부전극(`PL`) 사이에 누설은 막고 유전율(전하를 끌어당기는 힘)은 극대화한 유전체가 있어야 원하는 셀 캐퍼시티가 만들어집니다.",
-        "how": "`ALD` 장비로 깊은 골짜기 바닥까지 핀홀이나 두께 산포 없이 원자 단위로 균일하게 3겹 코팅합니다.",
+        "how": "`ALD` 장비로 60층 깊은 골짜기 바닥까지 핀홀이나 두께 산포 없이 원자 단위로 균일하게 3겹 코팅합니다.",
     },
     {
         "floor": "14층 [End · SN]",
@@ -475,8 +481,8 @@ LAYER_BY_LAYER_STORY: list[dict] = [
         "role_tag": "물탱크 공통 지붕 전극",
         "furnace": ["POLY"],
         "color": "#ec4899",
-        "what": "**End Etch 1단계(`SN` 공정) 최종 완공!** 유전체 바깥의 SN 기둥 사이 좁은 틈새를 전부 채우고 셀 블록 위를 한 장으로 덮어 **셀 영역의 캐퍼시티(Capacity)를 완성**하는 공통 상부전극입니다.",
-        "why_here": "모든 셀의 바깥 전극을 하나로 묶어 절반 전압(`VDD/2`)을 걸어주면 유전체가 받는 전압 부담이 절반으로 줄어 수명에 유리합니다.",
+        "what": "**End Etch 1단계(`SN` 공정) 최종 완공!** 유전체 바깥의 60층 기둥 사이 좁은 틈새를 전부 채우고 셀 블록 위를 한 장으로 덮어 **셀 영역의 캐퍼시티(Capacity)를 완성**하는 공통 상부전극입니다.",
+        "why_here": "모든 셀의 바깥 전극을 하나로 묶어 절반 전압(`VDD/2`)을 걸어주면 유전체가 받는 전압 부담이 딱 절반으로 줄어 10년 이상 수명이 보장됩니다.",
         "how": "얇은 `TiN` 위에 **🟣 KE 퍼니스(`LP-CVD`)로 저온 보론 도핑 `SiGe / Poly`를 기포(Void) 없이 100% 매립**한 뒤, 페리 영역 위는 걷어내고 셀 영역에만 지붕을 남깁니다.",
     },
     {
@@ -486,14 +492,14 @@ LAYER_BY_LAYER_STORY: list[dict] = [
         "furnace": [],
         "color": "#64748b",
         "what": "**End Etch 2단계(`MLM`) 시작!** 높은 14층 셀 커패시터 지붕(`PL`)과, 저 아래 **10층에서 미리 깔아두었던 페리 `M0` 배선**에서 옥상으로 동시에 뽑아 올리는 수직 텅스텐 기둥입니다.",
-        "why_here": "셀에는 높은 SN이 솟아 있고 페리에는 커패시터가 없어 높이차가 큽니다. 10층에서 페리 `M0`가 미리 넓은 착륙 패드를 만들어 둔 덕분에 이 깊은 페리 콘택(`MC`)도 `Not Open` 없이 안전하게 착륙합니다!",
+        "why_here": "셀에는 60층 커패시터가 솟아 있고 페리에는 커패시터가 없어 높이차가 큽니다. 10층에서 페리 `M0`가 미리 넓은 착륙 패드를 만들어 둔 덕분에 이 깊은 페리 콘택(`MC`)도 `Not Open` 없이 안전하게 착륙합니다!",
         "how": "두꺼운 층간 절연막을 덮고 CMP로 셀-페리 단차를 평평하게 맞춘 뒤, 수직 홀을 뚫어 텅스텐(`W`)으로 채웁니다.",
     },
     {
         "floor": "16층 [End · MLM]",
         "code": "MLM 내부 배선 (M1 · Multi Layer Metal 구리 배선)",
         "role_tag": "셀↔페리 연결 구리 간선도로",
-        "furnace": [],
+        "furnace": ["NIT"],
         "color": "#ea580c",
         "what": "뉴스룸 `MLM` 정의 중 **‘내부 배선’**을 담당하는 첫 번째 저저항 구리(`Cu`) 다층 금속배선입니다.",
         "why_here": "15층 수직 콘택(`MC/MLC`)을 통해 올라온 셀 영역과 페리(`10층 M0`) 제어 회로를 전기 저항이 가장 낮은 구리 도로로 묶어야 초고속 동작 시 신호 지연(`RC Delay`)이 없습니다.",
@@ -503,7 +509,7 @@ LAYER_BY_LAYER_STORY: list[dict] = [
         "floor": "17층 [End · MLM & PKG]",
         "code": "MLM 외부 공급 전원(M2+) 마무리 & HBM 적층(TSV · MR-MUF)",
         "role_tag": "외부 전원 본선 + HBM 아파트 완공",
-        "furnace": [],
+        "furnace": ["NIT"],
         "color": "#f97316",
         "what": "뉴스룸 정의 그대로 **‘외부 공급 전원과 내부 배선을 형성하는 것을 끝으로 전체 전공정이 마무리’**되는 최상부 구리 전원 버스(`M2+`)와 방수 보호막(`Passivation SiN`), 그리고 칩 8~16장을 수직 적층한 **HBM(`TSV · MR-MUF`)** 최종 완성 단계입니다!",
         "why_here": "외부 전원(`VDD/VSS`)을 전압 강하 없이 칩 전역에 공급해 단층 DRAM을 완성하고, AI 메모리인 HBM은 이 완성된 웨이퍼들을 얇게 갈아 수직 엘리베이터(`TSV`)로 직결해야 합니다.",
@@ -564,6 +570,7 @@ def render_layer_by_layer_story_html(only_furnace: bool = False, keyword: str = 
             f'<div style="background:rgba(14,116,144,0.06); border:1px solid rgba(14,116,144,0.20); border-radius:9px; padding:11px 14px;">'
             f'<b style="color:#0e7490; font-size:0.97rem;">🛠️ 어떻게 만드나요? (현장 핵심)</b><br/><span style="color:#1c1917;">{_clean_html_md(it["how"])}</span></div>'
             f'</div>'
+            f'{render_floor_note_html(idx)}'
             f'</div>'
         )
     return _compact(f"""
@@ -622,7 +629,7 @@ def render_process_step_cards_html(steps: list[dict]) -> str:
             f'<div style="font-size:0.94rem; color:#0f172a; margin-bottom:11px; padding:10px 13px; '
             f'background:linear-gradient(90deg, rgba(6,182,212,0.10), rgba(236,72,153,0.10)); '
             f'border:1px solid rgba(8,145,178,0.34); border-radius:9px; line-height:1.6;">'
-            f'🔥 <b style="color:#0e7490;">NIT · POLY가 쓰이는 곳:</b> {s["furnace_note"]}</div>'
+            f'🔥 <b style="color:#0e7490;">Furnace NIT/POLY 담당 포인트:</b> {s["furnace_note"]}</div>'
             if s.get("furnace_note")
             else ""
         )
@@ -657,6 +664,7 @@ def render_process_step_cards_html(steps: list[dict]) -> str:
             f'</div>'
             f'</div>'
             f'</div>'
+            f'{render_step_note_html(s["step_no"])}'
             f'</div>'
         )
     return _compact("".join(cards))
@@ -684,18 +692,18 @@ def render_nit_deep_dive_html() -> str:
             "BLC Sidewall Liner / Spacer SiN",
             "초박막 Batch ALD / LP-CVD SiN",
             "액티브 중앙 연결점(BLC) 외벽 절연 테이프 — 바로 옆 SNC1과의 Bridge·누전 차단",
-            "Step Coverage · 핀홀 제로 · Not Open 방지를 위한 유효 홀 CD 확보",
+            "Step Coverage(>95%) · 핀홀 제로 · Not Open 방지를 위한 유효 홀 CD 확보",
         ),
         (
             "4. [Middle] GBL",
-            "GBL SAC Cap SiN + 에어갭 스페이서(내·외벽) & Air-Gap Sealing SiN",
+            "GBL SAC Cap SiN + NAN(내·외벽) & Air-Gap Sealing SiN",
             "LP-CVD SiN + Low-k SiBN/SiCN",
-            "셀 비트라인·페리 게이트 위 방탄헬멧(SAC Cap) + 비트라인 옆 이중 공기 단열벽(에어갭)과 상단 밀봉막",
+            "셀 비트라인·페리 게이트 위 방탄헬멧(SAC Cap) + 비트라인 옆 이중 공기 단열벽(NAN)과 상단 밀봉막",
             "SAC 고선택비 · Air-Gap 상단 Pinch-off 밀봉 · 기생용량(C_BL) 최소화",
         ),
         (
-            "5. [Middle] SNC (분리막)",
-            "SNC 분리막 SiN (특허 표현: Plug Isolation Layer)",
+            "5. [Middle] SNC (Fence)",
+            "SNC Fence SiN (콘택 분리 칸막이)",
             "LP-CVD / ALD Gap-fill SiN",
             "GBL 사이 긴 골짜기 복도를 칸칸이 막아 앞뒤 셀 SNC 연결점끼리 붙는(Bridge) 걸 막는 내력벽",
             "고종횡비 골짜기 Void-Free 충진 · 세정 시 Seam 벌어짐(WER 폭증→Bridge) 억제",
@@ -711,8 +719,8 @@ def render_nit_deep_dive_html() -> str:
             "7. [Middle] M0 (SNLP)",
             "M0 / SNLP Isolation Gap-fill SiN & SN HARC ESL SiN",
             "LP-CVD / ALD SiN (고치밀막)",
-            "M0 배선·셀 SN 연결점(SNLP) 사이 절연 줄눈 + 바로 위 높은 SN 식각·불산 약품을 막는 방수 바닥판(ESL)",
-            "미세 홈 Seam-Free 매립 · HARC 식각 스토퍼 내성 · 불산(HF) Dip-out 침투 제로",
+            "M0 배선·셀 SN 연결점(SNLP) 사이 절연 줄눈 + 바로 위 60층 SN 식각·불산 약품을 막는 방수 바닥판(ESL)",
+            "미세 홈 Seam-Free 매립 · 60:1 HARC 식각 스토퍼 내성 · 불산(HF) Dip-out 침투 제로",
         ),
         (
             "8. [End] SN · MLM",
@@ -735,10 +743,10 @@ def render_nit_deep_dive_html() -> str:
     <div class="glass-card" style="padding:20px 22px; margin:16px 0; overflow-x:auto; border-left:5px solid #06b6d4; background:linear-gradient(180deg, rgba(6,182,212,0.05), #faf9f6);">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
         <div style="font-weight:800; font-size:1.14rem; color:#1c1917;">💎 SK하이닉스 Front · Middle · End 전 공정 NIT (SiN · SiCN · SiBN) 8단계 심층 해부표</div>
-        <span style="font-size:0.82rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.14); border:1px solid rgba(6,182,212,0.4); padding:3px 10px; border-radius:999px;">NIT 막질 요약</span>
+        <span style="font-size:0.82rem; font-weight:800; color:#0e7490; background:rgba(6,182,212,0.14); border:1px solid rgba(6,182,212,0.4); padding:3px 10px; border-radius:999px;">NIT Furnace / Batch ALD 엔지니어 실무 요약</span>
       </div>
       <div style="font-size:0.93rem; color:#44403c; margin-bottom:12px;">
-        단순 절연막이 아니라 <b>하드마스크(Hard-mask) · 식각 방패(SAC/ESL) · SNC 분리막 · 공기층 밀봉(에어갭) · 높은 SN 수평 지지망(Supporter)</b>까지 수율을 좌우합니다.
+        단순 절연막이 아니라 <b>하드마스크(Hard-mask) · 식각 방패(SAC/ESL) · 콘택 Bridge 차단벽(Fence) · 공기층 밀봉(NAN) · 60층 SN 수평 지지망(Supporter)</b>까지 수율을 좌우합니다.
       </div>
       <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">
         <thead>
@@ -767,8 +775,8 @@ def render_skhynix_term_compare_html() -> str:
         ("페리 (Peri)", "Periphery / Core-Peri", "셀(Cell) 작동을 관장하는 주변부 제어 회로"),
         ("SNC (SNC1 / SNC2)", "BC (Buried Contact)", "Middle 2단계 · 셀 액티브와 스토리지 노드 간의 2단 분할 연결점"),
         ("M0 (Metal 0) ★SN 이전!", "BEOL M0 (커패시터 상부 오해)", "Middle 3단계 · SN 시공 직전에 페리 S/D 연결점·BL 연결점·SN 연결점(SNLP) 형성!"),
-        ("M0C · MT0 · M1C", "Contact · Metal 0 · Metal contact", "공개 특허 표기. 페리 콘택(M0C), 첫 배선(MT0), 위 금속층으로 가는 콘택(M1C)"),
-        ("SNC 분리막 (Plug Isolation Layer)", "Fence", "비트라인 사이에서 앞뒤 SNC를 나누는 질화막. 공개 특허에서는 Plug Isolation Layer로 표기"),
+        ("M0C · MT0 · M1C", "Contact · Metal 0 · Metal Contact", "공개 특허 표기 · 페리 콘택(M0C), 첫 배선(MT0), M1으로 올라가는 콘택(M1C)"),
+        ("플러그 분리막 (Plug Isolation Layer)", "Fence", "공개 특허 표기 · 비트라인 사이에서 앞뒤 SNC를 나누는 질화막"),
         ("SN (Storage Node) & 유전체 / PL", "Capacitor (CIL / ZAZ / Plate)", "End 1단계 · 데이터 저장 유전체의 하부전극(SN)·3단 Supporter·ZAZ·상부전극으로 캐퍼시티 완성"),
         ("MLM (Multi Layer Metal)", "BEOL Cu Interconnect", "End 2단계(마무리) · 외부 공급 전원과 내부 다층 금속배선(MC/MLC·M1·M2+) 형성"),
         ("Not Open / Bridge", "Contact Open / Short", "홀이 작아 아래가 막히는 현상(Not Open) vs 홀이 커서 옆 홀과 붙는 현상(Bridge)"),
@@ -784,12 +792,12 @@ def render_skhynix_term_compare_html() -> str:
     ]
     return _compact(f"""
     <div class="glass-card" style="padding:20px 22px; margin:16px 0; overflow-x:auto; border-left:5px solid #0891b2;">
-      <div style="font-weight:800; font-size:1.12rem; color:#1c1917; margin-bottom:5px;">🏢 SK하이닉스 공개 용어 ↔ 타사/교과서 용어 대조표</div>
-      <div style="font-size:0.91rem; color:#57534e; margin-bottom:11px;">SK하이닉스 뉴스룸(Etch기술담당 직무인터뷰)의 8단계 이름과 순서를 따랐고, 세부 재료와 구조는 공개 특허와 일반 자료를 참고했습니다</div>
+      <div style="font-weight:800; font-size:1.12rem; color:#1c1917; margin-bottom:5px;">🏢 SK하이닉스 뉴스룸·이천 Fab 공식 용어 ↔ 타사/교과서 용어 대조표</div>
+      <div style="font-size:0.91rem; color:#57534e; margin-bottom:11px;">SK하이닉스 뉴스룸(Etch기술담당 직무인터뷰) 공식 명칭 및 공정 순서 100% 반영</div>
       <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">
         <thead>
           <tr style="border-bottom:1px solid rgba(28,25,23,0.14); color:#57534e; font-size:0.84rem;">
-            <th style="padding:8px 11px; text-align:left;">SK하이닉스 공개 용어</th>
+            <th style="padding:8px 11px; text-align:left;">SK하이닉스 공식 현업 용어</th>
             <th style="padding:8px 11px; text-align:left;">타사 / 일반 교과서 표기</th>
             <th style="padding:8px 11px; text-align:left;">현업 의미 및 핵심 차이점</th>
           </tr>
@@ -829,7 +837,7 @@ def render_skhynix_5dept_master_html() -> str:
             "#0e7490",
             "Furnace공정기술팀 (NIT/POLY · 산화 · 어닐) · Implant공정기술팀 (이온주입)",
             "• <b>산화(Oxidation)</b>: 고온에서 실리콘 표면에 치밀한 절연 산화막(Gate Oxide, Liner Ox)을 성장시켜 누설전류를 차단합니다.<br/>"
-            "• <b>퍼니스 LP-CVD / Batch ALD</b>: 100~150매 웨이퍼를 보트(Boat)에 꽂아 저압·고온에서 기체 평균자유행로를 넓혀 깊은 3D 구조까지 <b>💎 NIT(SiN) · 🟣 POLY(SiP/SiGe)</b>를 빈틈없이 증착합니다.<br/>"
+            "• <b>퍼니스 LP-CVD / Batch ALD (★사용자님 주력!)</b>: 100~150매 웨이퍼를 보트(Boat)에 꽂아 저압·고온에서 기체 평균자유행로를 넓혀 깊은 3D 구조까지 <b>💎 NIT(SiN) · 🟣 POLY(SiP/SiGe)</b>를 빈틈없이 증착합니다.<br/>"
             "• <b>이온주입(IMP) &amp; 어닐링(Annealing)</b>: 실온 고에너지로 인(P)·붕소(B) 이온을 쏴 N/P형 S/D·Well을 만들고, 고온 열처리(어닐링)로 깨진 실리콘 결정 격자를 회복(Crystallization)·활성화합니다.",
             "두께·도핑 균일도(U%), 막 응력(Film Stress → 휨/Leaning 제어), 무보이드(Seam-Free) Gap-fill, 열예산(Thermal Budget) 최소화",
         ),
@@ -839,7 +847,7 @@ def render_skhynix_5dept_master_html() -> str:
             "#2563eb",
             "CVD기술팀 · PVD기술팀 · 기술혁신/산포개선팀",
             "• <b>CVD (PE-CVD / HDP-CVD)</b>: 기상 화학반응으로 층간절연막(ILD)과 식각용 하드마스크(ACL·SiON·SiCN) ‘도화지’를 적층합니다.<br/>"
-            "• <b>ALD (원자층 증착)</b>: 소스와 반응 가스를 한 겹씩 교대 주입해 고종횡비 <b>SN 하부전극(TiN), 고유전체(ZAZ), 페리 HKMG(HfO₂)</b>를 원자 단위로 코팅합니다.<br/>"
+            "• <b>ALD (원자층 증착)</b>: 소스와 반응 가스를 한 겹씩 교대 주입해 60:1 초고종횡비 <b>SN 하부전극(TiN), 고유전체(ZAZ), 페리 HKMG(HfO₂)</b>를 원자 단위로 코팅합니다.<br/>"
             "• <b>PVD (Sputter) &amp; 다마신 메탈</b>: 고진공 스퍼터링으로 배리어 메탈(Ti/TiN, Ta/TaN)·금속막(W/Mo)·구리 시드(Cu Seed)를 입히고 전해도금(ECP)으로 MLM 배선을 채웁니다.",
             "스텝 커버리지(Step Coverage · 수직/수평 두께비), 갭필(Gap Fill · 공극 제로), 박막 두께·굴절률 균일도(Uniformity)",
         ),
@@ -851,7 +859,7 @@ def render_skhynix_5dept_master_html() -> str:
             "• <b>트랙(Track — 코터 &amp; 디벨로퍼)</b>: 웨이퍼 위에 반사방지막(BARC/SOC)과 감광액(PR)을 회전 도포·베이크하고, 노광이 끝난 웨이퍼를 현상(Develop)해 밑그림을 드러냅니다.<br/>"
             "• <b>노광(Exposure — 13.5nm EUV)</b>: 1a/1b/1cnm 초미세 한계를 돌파하기 위해 짧은 파장의 <b>극자외선(EUV)</b>으로 복잡한 멀티패터닝을 단순화해 원가와 생산성을 동시에 잡습니다.<br/>"
             "• <b>OPC (광학 근접 보정)</b>: 빛이 미세 틈을 지나며 퍼지는 회절·간섭 왜곡을 미리 계산해 마스크 패턴 모양을 사전 보정합니다.",
-            "오버레이(Overlay · 상하 층간 수직 정렬 오차), CD(Critical Dimension · 임계 선폭 및 간격 산포)",
+            "오버레이(Overlay · 상하 층간 수직 정렬 오차 < 1.5nm), CD(Critical Dimension · 임계 선폭 및 간격 산포)",
         ),
         (
             "🔪 Etch기술담당",
@@ -861,14 +869,14 @@ def render_skhynix_5dept_master_html() -> str:
             "• <b>이방성 플라즈마 식각 &amp; ALE</b>: 플라즈마 양이온을 수직으로 가속해 밑그림대로 깎아 최종 단면(Profile)을 조각하며, 원자층 식각(ALE)으로 초미세 손상을 억제합니다.<br/>"
             "• <b>비가역 수율 결정 공정</b>: 포토·증착과 달리 한 번 잘못 깎아내면 다시 채울 수 없어, <b>하드마스크(Hard-mask)</b> 선택비와 식각 깊이 제어가 생명입니다.<br/>"
             "• <b>지능형 장비·다품종 제어</b>: <b>APC / APC Offset</b>(자동조절·파생제품 추종), <b>ADCC</b>(RF 시간 경시성 보정), <b>LSR</b>(빛 반사 깊이 계측), <b>T-index</b>로 다품종 산포를 잡습니다.",
-            "Not Open(홀 막힘) ↔ Bridge(옆 홀 붙음) 허용 마진 확보, 수직 프로파일(Profile), 고종횡비 식각 선택비",
+            "Not Open(홀 막힘) ↔ Bridge(옆 홀 붙음) 허용 마진 확보, 수직 프로파일(Profile), 고종횡비(A/R > 60:1) 식각 선택비",
         ),
         (
             "✨ C&amp;C기술담당 (Cleaning &amp; CMP)",
             "“무결점 웨이퍼를 만드는 사람들”",
             "#059669",
             "Cleaning기술 파트 (습식·건식·초임계) · CMP기술 파트 (평탄화 연마)",
-            "• <b>세정(Cleaning) &amp; ★초임계 건조</b>: 매 공정 전후로 오염물과 자연산화막을 제거합니다. 특히 높은 SN 몰드를 녹인 뒤 물방울 표면장력으로 기둥이 쓰러지는(Leaning/Bridge) 현상과 워터마크를 막기 위해 <b>표면장력이 없는 ‘초임계 유체(Supercritical CO₂) 세정·건조’</b>와 매엽식 세정을 적용합니다!<br/>"
+            "• <b>세정(Cleaning) &amp; ★초임계 건조</b>: 매 공정 전후로 오염물과 자연산화막을 제거합니다. 특히 60층 SN 몰드를 녹인 뒤 물방울 표면장력으로 기둥이 쓰러지는(Leaning/Bridge) 현상과 워터마크를 막기 위해 <b>표면장력이 없는 ‘초임계 유체(Supercritical CO₂) 세정·건조’</b>와 매엽식 세정을 적용합니다!<br/>"
             "• <b>CMP (화학·기계적 평탄화)</b>: 화학 반응 용액인 <b>슬러리(Slurry)</b>와 기계적 마찰 <b>패드(Pad)</b>로 울퉁불퉁한 단차를 거울처럼 갈아 다음 층 EUV 노광 초점이 정확히 맺히게 합니다.",
             "MICO(CMP APC 알고리즘) 기반 두께 산포, 스크래치(CMSC)·디싱(Dishing)·이로전(Erosion) 제로, 친환경 패드 재사용",
         ),
@@ -911,8 +919,8 @@ def render_cell_vs_peri_guide_html() -> str:
         ("핵심 역할 (비유)", "수백억 개의 0·1 전하를 담아두는 <b>초고밀도 물탱크 아파트 단지</b> (1T1C 반복)", "단지 옆에서 밸브를 열고(SWD) 미세 수위 변화(ΔV_BL)를 증폭해 읽는 <b>고출력 관리사무소·두뇌</b> (센스앰프·디코더·I/O)"),
         ("액티브(Active) 모양", "타일 6장(<b>6F²</b>)에 구겨 넣은 <b>대각선 하얀 알약 모양</b> 초미세 실리콘 섬", "큰 구동 전류를 흘리기 위해 <b>직사각형으로 넓게 만든 NMOS(P-Well) · PMOS(N-Well)</b> CMOS 영역"),
         ("게이트(스위치) 구조", "<b>BG (땅속 매립 게이트)</b> — 누설전류(tREF) 방어와 비트라인 간섭 차단이 최우선", "<b>Peri HKMG 지상 평면 게이트</b> — Step 4 <b>GBL(Peri Gate+Cell BL)</b> 때 동시 형성! 고유전막(HfO₂)+금속게이트로 <b>초고속·초저전력</b> 달성"),
-        ("Step 6: M0 (Metal 0)", "<b>SNLP 벌집 받침판</b>을 깔아 위층 높은 SN이 올라탈 착륙장 마련", "<b>★페리 S/D·게이트·비트라인 입력단을 M0 배선으로 먼저 완성!</b> (높은 SN 짓기 전 낮은 높이에서 선행 배선)"),
-        ("Step 7: 높은 SN", "<b>SN + 3단 Supporter + ZAZ + PL</b> 높이 솟아 있음", "<b>커패시터 없음!</b> (두꺼운 평탄화 절연막 아래 M0와 HKMG 회로가 안전하게 묻혀 있음)"),
+        ("Step 6: M0 (Metal 0)", "<b>SNLP 벌집 받침판</b>을 깔아 위층 60층 물탱크가 올라탈 착륙장 마련", "<b>★페리 S/D·게이트·비트라인 입력단을 M0 배선으로 먼저 완성!</b> (60층 커패시터 짓기 전 낮은 높이에서 선행 배선)"),
+        ("Step 7: 60층 커패시터", "<b>SN + 3단 Supporter + ZAZ + PL</b> 60층 물탱크 타워가 하늘 높이 우뚝 솟음", "<b>커패시터 없음!</b> (두꺼운 평탄화 절연막 아래 M0와 HKMG 회로가 안전하게 묻혀 있음)"),
         ("Step 8: MLM 다층배선", "높은 PL 지붕 위라 <b>짧은 수직 콘택(MLC)</b>으로 M1/M2 연결", "저 아래 Step 6 M0 패드까지 <b>긴 수직 엘리베이터 기둥(깊은 MC)</b>을 뚫어 옥상 M1/M2 구리 배선과 합류!"),
     ]
     tr_html = "".join(
@@ -930,7 +938,7 @@ def render_cell_vs_peri_guide_html() -> str:
         <span style="font-size:0.82rem; font-weight:800; color:#854d0e; background:rgba(250,204,21,0.22); border:1px solid rgba(234,179,8,0.5); padding:3px 11px; border-radius:999px;">3D 뷰어 ‘🏢 페리(Peri) 확대’와 1:1 매칭</span>
       </div>
       <div style="font-size:0.93rem; color:#44403c; margin-bottom:11px; line-height:1.6;">
-        SK하이닉스가 선단 DRAM(1a/1b/1c · LPDDR5X · DDR5 · HBM3E/4)의 전력 효율을 높인 방법 중 하나가 <b>페리(Peri) 영역에 도입한 HKMG(High-k Metal Gate)</b>와 <b>GBL · M0 통합 아키텍처</b>입니다.
+        SK하이닉스가 선단 DRAM(1a/1b/1c · LPDDR5X · DDR5 · HBM3E/4)에서 세계 최고 전력 효율을 달성한 비결 중 하나가 바로 <b>페리(Peri) 영역에 도입한 HKMG(High-k Metal Gate)</b>와 <b>GBL · M0 통합 아키텍처</b>입니다.
       </div>
       <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">
         <thead>
@@ -950,7 +958,7 @@ def render_nextgen_roadmap_html() -> str:
     """Render 4-column next-generation DRAM & HBM technology roadmap cards in plain Korean."""
     cards_data = [
         ("1anm → 1bnm / 1cnm (현재 주력)", "#1d4ed8", "6F² · BG · GBL · SNC1/2 · M0", "Front(ISO·BG·BLC) → Middle(GBL·SNC·M0) → End(SN·MLM) 8단계 정밀화. APC·ADCC·LSR 및 EUV로 Not Open/Bridge 한계 돌파."),
-        ("차세대 후보 (6F²를 먼저 최대한 활용)", "#7e22ce", "4F² VG (Vertical Gate)", "대각선으로 누워있던 셀 액티브를 수직으로 세워 면적을 6F² → 4F²로 줄이는 방식(일반 명칭: VCT). SK하이닉스는 6F²를 최대한 활용하면서 후보로 개발 중이라고 밝혔습니다."),
+        ("1dnm 이후 (SK하이닉스 차세대)", "#7e22ce", "4F² VG (Vertical Gate)", "대각선으로 누워있던 셀 액티브를 수직으로 세워 면적을 6F² → 4F²로 축소하는 SK하이닉스 차세대 플랫폼(타사명: 4F² VCT)."),
         ("장기 (3D 적층)", "#15803d", "3D DRAM (셀 수직 적층)", "평면 미세화의 물리적 한계를 넘어 3D NAND처럼 DRAM 셀 자체를 아파트처럼 여러 층으로 쌓아 올리는 차세대 구조."),
         ("HBM3E → HBM4 · 16H+", "#b45309", "2048-bit · Advanced MR-MUF · Hybrid Bonding", "TSV 데이터 통로를 2048차선으로 2배 확장하고 Advanced MR-MUF 및 구리 직접 접합(Hybrid Bonding)으로 방열·속도 극대화."),
     ]

@@ -2,11 +2,33 @@
 
 from __future__ import annotations
 
+import base64
 import math
 
-from semiconductor.process_easy import _compact, _img, _svg
+ELEC_REV = "b2_standalone"
 
-ELEC_REV = "b1_basics_vbb"
+_FONT = "-apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif"
+
+
+def _compact(html: str) -> str:
+    return "\n".join(line.strip() for line in html.splitlines() if line.strip())
+
+
+def _svg(body: str, w: int, h: int) -> str:
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w * 2}" height="{h * 2}" '
+        f'font-family="{_FONT}"><rect width="{w}" height="{h}" fill="#fff"/>{body}</svg>'
+    )
+
+
+def _img(svg: str, alt: str, max_w: int) -> str:
+    b64 = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+    return (
+        f'<img src="data:image/svg+xml;base64,{b64}" alt="{alt}" '
+        f'style="display:block; width:100%; max-width:{max_w}px; height:auto; margin:0 auto; border-radius:10px;"/>'
+    )
+
+
 
 ELEC_TOPICS = [
     "1 전압",
