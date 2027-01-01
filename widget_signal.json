@@ -1,6 +1,6 @@
 {
-  "updated_kst": "01/01 12:04 KST",
-  "updated_iso": "2027-01-01T12:04:29+09:00",
+  "updated_kst": "01/02 06:32 KST",
+  "updated_iso": "2027-01-02T06:32:24+09:00",
   "m1": {
     "model_id": "M3-slim-2026-12-17",
     "score": 42,
@@ -18,14 +18,14 @@
     "items": [
       {
         "label": "공탐",
-        "val": "40.8",
+        "val": "40.7",
         "pts": 12,
         "max": 20,
         "met": false
       },
       {
         "label": "RSI·MFI",
-        "val": "49.3 / 45.9",
+        "val": "49.3 / 45.5",
         "pts": 10,
         "max": 20,
         "met": false
@@ -54,14 +54,14 @@
     ]
   },
   "market": {
-    "fear_greed": 40.8,
+    "fear_greed": 40.7,
     "fear_greed_label": "공포",
     "extreme_fear": false,
     "nasdaq_price": 24493.17,
     "nasdaq_chg_pct": -0.96,
     "nasdaq_dd_pct": -11.6,
     "nasdaq_rsi": 49.3,
-    "nasdaq_mfi": 45.9,
+    "nasdaq_mfi": 45.5,
     "nasdaq_disp200_pct": -3.5,
     "sp500_price": 7265.61,
     "sp500_dd_pct": -7.4
