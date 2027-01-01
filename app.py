@@ -93,6 +93,9 @@ from monopoly_screener import (
     render_stock_deep_dive_html,
     scan_monopoly_universe,
 )
+import year_review
+if getattr(year_review, "REVIEW_REV", "") != "y1_year_review":
+    importlib.reload(year_review)
 import reversal_radar
 if getattr(reversal_radar, "RADAR_REV", "") != "r4_dxy_ma20":
     importlib.reload(reversal_radar)
@@ -920,6 +923,24 @@ elif active_page == "👑 주식발굴":
 
     elif discovery_mode == "🏰 모닝스타 넓은 해자":
         moat_fund.render_moat_fund_view(show_detail=_render_stock_full_analysis, show_freshness=_show_freshness)
+
+    elif discovery_mode == "🔥 월가 주도주 랭킹" and st.segmented_control(
+        "주도주 화면",
+        options=["🔥 지금 주도주", "🏁 연간 수익률 정리"],
+        default="🔥 지금 주도주",
+        key="leader_page",
+        label_visibility="collapsed",
+    ) == "🏁 연간 수익률 정리":
+        review_years = year_review.available_years()
+        review_year = review_years[0]
+        if len(review_years) > 1:
+            review_year = st.selectbox("연도", options=review_years, format_func=lambda y: f"{y}년", key="review_year")
+        try:
+            with st.spinner("S&P 500 전체 종목의 1년 수익률을 계산하는 중... (처음에는 1분쯤 걸릴 수 있습니다)"):
+                review_data = swr_cache.get(year_review.scan_year_review, review_year, ttl=21600, max_stale=86400, rev=year_review.REVIEW_REV)
+            st.markdown(year_review.render_year_review_html(review_data), unsafe_allow_html=True)
+        except Exception:
+            st.info("연간 수익률 계산에 필요한 시세를 지금 받지 못했습니다. 잠시 뒤 다시 열어 주세요.")
 
     elif discovery_mode == "🔥 월가 주도주 랭킹":
         with st.spinner("30개 세부 테마 ETF 바로미터와 110여 개 미국 대표 종목의 주도력을 실시간 계산하는 중..."):
