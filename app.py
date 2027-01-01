@@ -94,7 +94,7 @@ from monopoly_screener import (
     scan_monopoly_universe,
 )
 import year_review
-if getattr(year_review, "REVIEW_REV", "") != "y2_spinoff":
+if getattr(year_review, "REVIEW_REV", "") != "y3_rolling_poster":
     importlib.reload(year_review)
 import reversal_radar
 if getattr(reversal_radar, "RADAR_REV", "") != "r4_dxy_ma20":
@@ -926,22 +926,30 @@ elif active_page == "👑 주식발굴":
 
     elif discovery_mode == "🔥 월가 주도주 랭킹" and st.segmented_control(
         "주도주 화면",
-        options=["🔥 지금 주도주", "🏁 연간 수익률 정리"],
+        options=["🔥 지금 주도주", "📆 1년 수익률 정리"],
         default="🔥 지금 주도주",
         key="leader_page",
         label_visibility="collapsed",
         width="stretch",
-    ) == "🏁 연간 수익률 정리":
-        review_years = year_review.available_years()
-        review_year = review_years[0]
-        if len(review_years) > 1:
-            review_year = st.selectbox("연도", options=review_years, format_func=lambda y: f"{y}년", key="review_year")
+    ) == "📆 1년 수익률 정리":
+        review_period = st.segmented_control(
+            "비교 기간",
+            options=year_review.period_options(),
+            format_func=year_review.period_label,
+            default=year_review.ROLLING,
+            key="review_period",
+            label_visibility="collapsed",
+        )
+        if review_period is None:
+            review_period = year_review.ROLLING
         try:
             with st.spinner("S&P 500 전체 종목의 1년 수익률을 계산하는 중... (처음에는 1분쯤 걸릴 수 있습니다)"):
-                review_data = swr_cache.get(year_review.scan_year_review, review_year, ttl=21600, max_stale=86400, rev=year_review.REVIEW_REV)
+                review_data = swr_cache.get(year_review.scan_year_review, review_period, ttl=3600, max_stale=43200, rev=year_review.REVIEW_REV)
             st.markdown(year_review.render_year_review_html(review_data), unsafe_allow_html=True)
+            with st.expander("📎 더 보기: 내 전략 ETF · 섹터 ETF · 세계 지수 · 금/코인/환율", expanded=False):
+                st.markdown(year_review.render_more_html(review_data), unsafe_allow_html=True)
         except Exception:
-            st.info("연간 수익률 계산에 필요한 시세를 지금 받지 못했습니다. 잠시 뒤 다시 열어 주세요.")
+            st.info("1년 수익률 계산에 필요한 시세를 지금 받지 못했습니다. 잠시 뒤 다시 열어 주세요.")
 
     elif discovery_mode == "🔥 월가 주도주 랭킹":
         with st.spinner("30개 세부 테마 ETF 바로미터와 110여 개 미국 대표 종목의 주도력을 실시간 계산하는 중..."):
