@@ -74,6 +74,9 @@ from market_leaders import (
     render_theme_barometer_html,
     scan_wall_street_leaders,
 )
+import leader_timing
+if getattr(leader_timing, "TIMING_REV", "") != "t1_since_and_timing":
+    importlib.reload(leader_timing)
 import monopoly_screener
 if getattr(monopoly_screener, "MODULE_REV", "") != "r18_shared_table":
     importlib.reload(monopoly_screener)
@@ -948,6 +951,20 @@ elif active_page == "👑 주식발굴":
         )
         st.markdown(render_theme_barometer_html(leader_data, metric_mode=baro_metric_key), unsafe_allow_html=True)
         st.markdown(render_sector_leaders_html(leader_data), unsafe_allow_html=True)
+
+        try:
+            with st.spinner("주도 시작일과 매수 타이밍을 2006년부터의 시세로 계산하는 중..."):
+                timing_data = swr_cache.get(leader_timing.scan_leader_timing, ttl=21600, max_stale=86400, rev=leader_timing.TIMING_REV)
+                timing_syms = tuple(sorted({x["symbol"] for t in leader_data.get("sectors", [])[:5] for x in t.get("top_stocks", [])[:3]}))
+                timing_stocks = (
+                    swr_cache.get(leader_timing.scan_stock_timing, timing_syms, ttl=3600, max_stale=21600, rev=leader_timing.TIMING_REV)
+                    if timing_syms
+                    else {}
+                )
+            st.markdown(leader_timing.render_timing_html(timing_data, leader_data, timing_stocks), unsafe_allow_html=True)
+            st.markdown(leader_timing.render_evidence_html(timing_data), unsafe_allow_html=True)
+        except Exception:
+            st.info("주도 기간·타이밍 계산에 필요한 시세를 지금 받지 못했습니다. 잠시 뒤 다시 열어 주세요.")
 
         with st.expander("📖 월가 주도주 점수는 어떻게 매기나요? (쉬운 설명)", expanded=False):
             st.markdown(
