@@ -1,6 +1,6 @@
 {
-  "updated_kst": "01/01 06:10 KST",
-  "updated_iso": "2027-01-01T06:10:06+09:00",
+  "updated_kst": "01/01 12:04 KST",
+  "updated_iso": "2027-01-01T12:04:29+09:00",
   "m1": {
     "model_id": "M3-slim-2026-12-17",
     "score": 42,
@@ -18,7 +18,7 @@
     "items": [
       {
         "label": "공탐",
-        "val": "40.9",
+        "val": "40.8",
         "pts": 12,
         "max": 20,
         "met": false
@@ -32,7 +32,7 @@
       },
       {
         "label": "VIX·3M",
-        "val": "17.9 / 0.90",
+        "val": "17.7 / 0.89",
         "pts": 4,
         "max": 20,
         "met": false
@@ -54,7 +54,7 @@
     ]
   },
   "market": {
-    "fear_greed": 40.9,
+    "fear_greed": 40.8,
     "fear_greed_label": "공포",
     "extreme_fear": false,
     "nasdaq_price": 24493.17,
