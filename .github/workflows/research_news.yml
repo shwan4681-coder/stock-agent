@@ -45,7 +45,7 @@ jobs:
         run: |
           DAYS="${{ github.event.inputs.days || '14' }}"
           MAX_REPORTS="${{ github.event.inputs.max_reports || '20' }}"
-          python research_news.py --days "$DAYS" --max-reports "$MAX_REPORTS" --max-ai-calls 12
+          python research_news.py --days "$DAYS" --max-reports "$MAX_REPORTS" --max-ai-calls 20
 
       - name: Commit updated research_news.json
         run: |
