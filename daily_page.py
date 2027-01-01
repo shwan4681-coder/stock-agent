@@ -24,7 +24,7 @@ from leader_timing import STATE_LABEL, THEMES
 from market_leaders import ALL_BAROMETER_ETFS
 from ui_components import _compact_html
 
-DAILY_REV = "d3_moatown_lock"
+DAILY_REV = "d4_moatown_preview"
 ROOT = Path(__file__).parent
 KST, ET = ZoneInfo("Asia/Seoul"), ZoneInfo("America/New_York")
 WD = "월화수목금토일"
@@ -111,14 +111,8 @@ def latest_news() -> dict:
     return briefs[max(briefs)] if briefs else {}
 
 
-def moatown_open() -> bool:
-    """부동산 모아타운 탭에서 비밀번호를 푼 접속인지. 풀기 전에는 DAILY에도 내용을 보이지 않는다."""
-    return bool(st.session_state.get("re_moatown_unlocked", False))
-
-
 def moatown() -> dict:
-    if not moatown_open():
-        return {}
+    """모아타운 최근 소식 2건과 일정만 첫 화면에 보인다 (사용자 결정). 탭 안의 자료와 개인 자산 내용은 계속 비밀번호로 잠근다."""
     return _json("realestate/moatown_cafe_news.json").get("latest_summary") or {}
 
 
@@ -402,8 +396,6 @@ def _moa(moa: dict) -> str:
         when, _sep, what = str(line).partition(":")
         if what:
             out += f'<div class="dy-li"><div>{escape(_clip(what, 60))}<small>{escape(when.strip())}</small></div></div>'
-    if not moatown_open():
-        return '<div class="dy-li"><span>🔒</span><div>잠겨 있습니다<small>제목을 눌러 비밀번호를 넣으면 소식과 일정이 여기에도 보입니다</small></div></div>'
     return out or '<div class="dy-li">새 소식 없음</div>'
 
 
