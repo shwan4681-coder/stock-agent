@@ -117,6 +117,9 @@ import leverage_strategy
 if getattr(leverage_strategy, "STRATEGY_REV", "") != "s8_weekly_8to2":
     importlib.reload(leverage_strategy)
 from leverage_strategy import render_leverage_strategy_page
+import daily_page
+if getattr(daily_page, "DAILY_REV", "") != "d1_first":
+    importlib.reload(daily_page)
 import swr_cache
 if getattr(swr_cache, "SWR_REV", "") != "swr_v2":
     importlib.reload(swr_cache)
@@ -307,7 +310,7 @@ with st.sidebar:
         "5분마다 자동 갱신": 300_000,
     }
     refresh_choice = st.selectbox(
-        "자동 새로고침 (시장현황 화면에서만)",
+        "자동 새로고침 (DAILY · 시장현황 화면에서만)",
         options=list(refresh_map.keys()),
         index=2,
     )
@@ -367,6 +370,7 @@ def _show_freshness(fn, **kw) -> None:
 def _warm_slow_pages() -> None:
     """Fill the slow page loaders in the background, one at a time (gentle on Yahoo), before anyone opens them."""
     jobs = (
+        (leader_timing.scan_leader_timing, (), {"rev": leader_timing.TIMING_REV}, 21600),
         (scan_monopoly_universe, (), {"schema_v": SCREENER_SCHEMA_V}, 1800),
         (scan_wall_street_leaders, (), {"rev": "r5_theme_barometer_qqq_spy"}, 1800),
         (fetch_us_marketcap_top50, (), {"mcap_v": "v2_dynamic"}, 1800),
@@ -391,23 +395,55 @@ swr_cache.warm("slow_pages", _warm_slow_pages, every=1500)
 kst_now = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M:%S KST")
 
 # ---------------- Lazy Navigation ----------------
-nav_options = ["📊 시장현황", "📰 시황뉴스", "👑 주식발굴", "🌍 거시지표", "📜 폭락사건", "🧮 분할매수", "⚖️ 내 전략"]
+nav_options = ["☀️ DAILY", "📊 시장현황", "📰 시황뉴스", "👑 주식발굴", "🌍 거시지표", "📜 폭락사건", "🧮 분할매수", "⚖️ 내 전략"]
+if "nav_page" not in st.session_state:
+    st.session_state["nav_page"] = "☀️ DAILY"
 active_page = st.segmented_control(
     "메뉴",
     options=nav_options,
-    default="📊 시장현황",
+    key="nav_page",
     selection_mode="single",
     label_visibility="collapsed",
     width="stretch",
 )
 if not active_page:
-    active_page = "📊 시장현황"
+    active_page = "☀️ DAILY"
+
+
+def _go(page: str, **state: str) -> None:
+    """DAILY의 바로가기 버튼: 다른 메뉴(와 그 안의 보기)를 연다."""
+    st.session_state["nav_page"] = page
+    for k, v in state.items():
+        st.session_state[k] = v
+
+
 
 # Auto-refresh only where live prices matter; other pages are static analyses and rerendering them every minute is pure load.
-if refresh_ms > 0 and active_page == "📊 시장현황":
+if refresh_ms > 0 and active_page in ("☀️ DAILY", "📊 시장현황"):
     st_autorefresh(interval=refresh_ms, key="market_autorefresh")
 
-if active_page == "📊 시장현황":
+if active_page == "☀️ DAILY":
+    try:
+        daily_quotes = swr_cache.get(daily_page.scan_daily, ttl=300, max_stale=1800, rev=daily_page.DAILY_REV)
+        # 주도 테마 계산은 오래 걸려서 이미 계산된 것이 있을 때만 쓴다(없으면 뒤에서 준비)
+        timing_ready, _busy = swr_cache.age(leader_timing.scan_leader_timing, rev=leader_timing.TIMING_REV)
+        daily_timing = (
+            swr_cache.get(leader_timing.scan_leader_timing, ttl=21600, rev=leader_timing.TIMING_REV) if timing_ready is not None else None
+        )
+        st.markdown(
+            daily_page.render_daily_html(daily_quotes, market_buy_idx, data, daily_timing, datetime.now(timezone.utc)),
+            unsafe_allow_html=True,
+        )
+    except Exception:
+        st.info("DAILY에 필요한 시세를 지금 받지 못했습니다. 잠시 뒤 다시 열어 주세요. 다른 메뉴는 그대로 쓸 수 있습니다.")
+    st.caption("더 궁금하면 여기로")
+    go1, go2, go3, go4 = st.columns(4, gap="small")
+    go1.button("📊 매수지수 자세히", width="stretch", on_click=_go, args=("📊 시장현황",))
+    go2.button("🔥 주도주 · 1년 수익률", width="stretch", on_click=_go, args=("👑 주식발굴",), kwargs={"discovery_view_mode": "🔥 월가 주도주 랭킹"})
+    go3.button("📰 뉴스 전체", width="stretch", on_click=_go, args=("📰 시황뉴스",))
+    go4.button("⚖️ 내 전략", width="stretch", on_click=_go, args=("⚖️ 내 전략",))
+
+elif active_page == "📊 시장현황":
     # ---------------- 1. Hero Header + Market Buy Recommendation Index ----------------
     st.markdown(render_hero_html(kst_now, vix.get("price"), vix.get("change_pct", 0.0)), unsafe_allow_html=True)
     st.markdown(render_market_buy_index_card(market_buy_idx), unsafe_allow_html=True)
@@ -836,10 +872,11 @@ elif active_page == "👑 주식발굴":
         "원하는 종목을 클릭하면 12대 기준 · 리버스 DCF · 10년 매출 · 캔들/RSI/MFI/PER을 즉시 분석합니다."
     )
 
+    if "discovery_view_mode" not in st.session_state:
+        st.session_state["discovery_view_mode"] = "👑 독점주 30 스크리너"
     discovery_mode = st.segmented_control(
         "주식발굴 보기 모드",
         options=["👑 독점주 30 스크리너", "🏰 모닝스타 넓은 해자", "🔥 월가 주도주 랭킹", "🏆 미국 시가총액 TOP 50"],
-        default="👑 독점주 30 스크리너",
         key="discovery_view_mode",
         label_visibility="collapsed",
         width="stretch",
