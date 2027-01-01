@@ -18,8 +18,11 @@ from market_leaders import ALL_BAROMETER_ETFS, EXTRA_KR_NAMES
 from monopoly_screener import MONOPOLY_UNIVERSE, US_TOP_MCAP_CATALOG
 from ui_components import _compact_html
 
-REVIEW_REV = "y1_year_review"
+REVIEW_REV = "y2_spinoff"
 FIRST_YEAR = 2026  # 종목 목록(sp500_list.csv)이 2026년 말 기준이라 그 이전 해는 제공하지 않는다
+
+# 회사를 떼어 내 주가가 내려간 종목. 주주는 새 회사 주식도 받았으므로 가격만 보면 손실이 부풀려진다
+SPINOFFS = {2026: {"APTV": "앱티브", "HON": "허니웰", "FDX": "페덱스"}}
 
 SECTOR_KR = {
     "Information Technology": "IT", "Health Care": "헬스케어", "Financials": "금융", "Consumer Discretionary": "임의소비재",
@@ -31,7 +34,7 @@ KR_NAMES = {
     "STX": "시게이트", "WDC": "웨스턴디지털", "BE": "블룸에너지", "VLO": "발레로에너지", "MPC": "마라톤페트롤리엄",
     "SN": "샤크닌자", "TTD": "트레이드데스크", "PSX": "필립스66", "CIEN": "시에나", "LITE": "루멘텀", "COHR": "코히런트",
     "CHTR": "차터 커뮤니케이션스", "IT": "가트너", "GDDY": "고대디", "EPAM": "EPAM 시스템즈", "CSGP": "코스타그룹", "FIS": "피델리티 내셔널 인포메이션(FIS)", "CRWD": "크라우드스트라이크",
-    "HPE": "휴렛팩커드 엔터프라이즈", "TWLO": "트윌리오", "ILMN": "일루미나", "VRT": "버티브", "RDDT": "레딧", "CVNA": "카바나",
+    "HPE": "휴렛팩커드 엔터프라이즈", "TWLO": "트윌리오", "ILMN": "일루미나", "VRT": "버티브", "RDDT": "레딧", "LULU": "룰루레몬", "BSX": "보스턴 사이언티픽", "PODD": "인슐렛", "NKE": "나이키", "CVNA": "카바나",
 }
 BIG_TECH = [
     ("NVDA", "엔비디아"), ("AAPL", "애플"), ("MSFT", "마이크로소프트"), ("GOOGL", "알파벳"), ("AMZN", "아마존"),
@@ -92,7 +95,7 @@ def scan_year_review(year: int, rev: str = REVIEW_REV) -> dict:
     # 중간에 거래가 멈춘 종목은 그해 수익률이 아니므로 뺀다
     ranked = sorted(
         ({**m, "ret": rets[m["symbol"]]} for m in members
-         if m["symbol"] in rets and last is not None and (last - asof[m["symbol"]]).days <= 5),
+         if m["symbol"] in rets and m["symbol"] not in SPINOFFS.get(year, {}) and last is not None and (last - asof[m["symbol"]]).days <= 5),
         key=lambda r: -r["ret"],
     )
     if len(ranked) < 450:
@@ -182,6 +185,8 @@ def render_year_review_html(d: dict) -> str:
     y = d["year"]
     done = d["asof"].year == y and d["asof"].month == 12 and d["asof"].day >= 29
     label = f"{y}년 1년 수익률" if done else f"{y}년 올해 수익률 (진행 중)"
+    spun = SPINOFFS.get(y)
+    spin = f" 회사를 분할해 가격만으로 비교할 수 없는 {'·'.join(spun.values())}도 순위에서 뺐습니다." if spun else ""
     grid = "display:grid; grid-template-columns:repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap:12px; align-items:start; margin-bottom:12px;"
     sub = '<div style="font-size:0.74rem; font-weight:700; color:#78716c; margin:10px 0 6px 0;">{}</div>'
     index_body = _rows(d["indexes"]) + sub.format("함께 볼 자산") + _rows(d["assets"])
@@ -205,6 +210,6 @@ def render_year_review_html(d: dict) -> str:
         {_card("5. 주요 시장지수", index_body)}
         {_card("6. 주요 빅테크", _rows(d["bigtech"]))}
       </div>
-      <div style="font-size:0.73rem; color:#78716c; line-height:1.65; margin-top:12px;">지금 S&amp;P 500에 있는 종목으로 계산해, 그해 중간에 빠진 종목은 없고 새로 들어온 종목은 1년 전체 수익률로 넣었습니다. 그해 상장하거나 분할돼 전년 말 가격이 없는 종목은 뺐습니다. 지수는 각 나라 통화 기준입니다. 막대 길이는 큰 값을 줄여 그렸으니 크기는 숫자로 비교하세요.</div>
+      <div style="font-size:0.73rem; color:#78716c; line-height:1.65; margin-top:12px;">지금 S&amp;P 500에 있는 종목으로 계산해, 그해 중간에 빠진 종목은 없고 새로 들어온 종목은 1년 전체 수익률로 넣었습니다. 그해 상장하거나 분할돼 전년 말 가격이 없는 종목은 뺐습니다.{spin} 지수는 각 나라 통화 기준입니다. 막대 길이는 큰 값을 줄여 그렸으니 크기는 숫자로 비교하세요.</div>
     </div>
     """)

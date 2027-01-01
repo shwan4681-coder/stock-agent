@@ -94,7 +94,7 @@ from monopoly_screener import (
     scan_monopoly_universe,
 )
 import year_review
-if getattr(year_review, "REVIEW_REV", "") != "y1_year_review":
+if getattr(year_review, "REVIEW_REV", "") != "y2_spinoff":
     importlib.reload(year_review)
 import reversal_radar
 if getattr(reversal_radar, "RADAR_REV", "") != "r4_dxy_ma20":
@@ -930,6 +930,7 @@ elif active_page == "👑 주식발굴":
         default="🔥 지금 주도주",
         key="leader_page",
         label_visibility="collapsed",
+        width="stretch",
     ) == "🏁 연간 수익률 정리":
         review_years = year_review.available_years()
         review_year = review_years[0]
