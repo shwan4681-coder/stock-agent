@@ -46,6 +46,7 @@ GEMINI_FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
 GEMINI_MAX_INLINE_PDF_BYTES = 12 * 1024 * 1024
 GEMINI_MAX_TEXT_CHARS = 60000
 MAX_STORED_REPORTS = 45
+VISUALS_REV = 2  # 표·차트 정리 방식이 바뀌면 올린다: 최근 리포트부터 다시 만든다
 MAX_DAILY_BRIEFINGS = 5
 
 KST = timezone(timedelta(hours=9))
@@ -757,13 +758,40 @@ def summarize_pdf_with_gemini(
 
     parsed, used_model = _call_gemini_json(api_key, parts, max_output_tokens=16384)
     summary = _normalize_ai_summary(parsed, meta, model_name=used_model)
+    summary["visuals_rev"] = VISUALS_REV
     if not summary["visuals"] and "inline_data" in parts[0]:
         try:
             summary["visuals"] = find_visuals_with_gemini(api_key, parts[0])
             summary["visuals_rechecked"] = True
         except Exception as exc:  # 본문 요약은 이미 성공했으므로 그대로 쓰고, 다음 수집 때 다시 찾는다
+            summary["visuals_rev"] = 0
             print(f"  [VISUALS RETRY LATER] {meta.get('title', '')[:45]} | {str(exc)[:100]}", flush=True)
+    if summary["visuals"] and "inline_data" in parts[0]:
+        try:
+            summary["visuals"] = review_visuals_with_gemini(api_key, parts[0], summary["visuals"])
+        except Exception as exc:
+            summary["visuals_rev"] = 0
+            print(f"  [REVIEW RETRY LATER] {meta.get('title', '')[:45]} | {str(exc)[:100]}", flush=True)
     return summary
+
+
+def review_visuals_with_gemini(api_key: str, pdf_part: dict[str, Any], visuals: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """정리한 표·차트를 원문과 다시 대조해 틀린 설명을 고친다. 숫자는 잘 맞지만 추세 설명이 틀리는 일이 있어 둔 단계."""
+    prompt = (
+        "당신은 꼼꼼한 검수자입니다. 아래는 이 PDF의 표와 차트를 다른 사람이 정리한 것입니다. PDF 원문과 하나씩 대조해 틀린 곳을 고치세요.\n"
+        "1. 표의 모든 숫자와 행·열 이름을 원문과 대조하세요.\n"
+        "2. '꾸준히 상승', '안정적', '유지' 같은 추세 설명은 처음부터 끝까지 모든 구간이 그럴 때만 남기세요. 중간에 꺾이면 '2024년에서 2025년에는 줄었다가 이후 늘어남'처럼 실제 모양대로 쓰세요.\n"
+        "3. 차트의 기간은 가로축의 처음과 끝이 분명할 때만 쓰고, 마지막 눈금 글자 뒤로 선이 더 이어지면 끝 시점을 쓰지 마세요.\n"
+        "4. 주문과 거래액, 매출과 이익처럼 비슷한 낱말을 바꿔 쓰지 말고 원문 낱말을 그대로 쓰세요.\n"
+        "5. 원문으로 확인할 수 없는 설명은 지우세요. 새 항목은 추가하지 마세요.\n"
+        '고친 전체 결과를 같은 형식으로 답하세요: {"visuals": [...]}\n\n[검수할 내용]\n'
+        + json.dumps({"visuals": visuals}, ensure_ascii=False)
+    )
+    parsed, _model = _call_gemini_json(api_key, [pdf_part, {"text": prompt}], max_output_tokens=12288)
+    reviewed = _normalize_visuals(parsed.get("visuals"))
+    if not reviewed:
+        raise ValueError("검수 결과가 비어 있습니다.")
+    return reviewed
 
 
 def find_visuals_with_gemini(api_key: str, pdf_part: dict[str, Any]) -> list[dict[str, Any]]:
@@ -995,7 +1023,7 @@ def update_research_news(
         if cached:  # 사이트가 주소를 바꾸므로 원문 링크는 항상 최신으로
             cached["secure_id"], cached["pdf_url"] = sid, meta.get("pdf_url", "")
         # Keep finished Gemini summaries (with tables/charts) untouched to save quota
-        if cached and cached.get("ai_mode") == "gemini" and (cached.get("visuals") or cached.get("visuals_rechecked")):
+        if cached and cached.get("ai_mode") == "gemini" and cached.get("visuals_rev") == VISUALS_REV:
             continue
         # Keep existing fallback if no API key or no upgrade requested
         if cached and (not api_key or not force_resummarize_fallback or ai_calls_used >= max_ai_calls):
