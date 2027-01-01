@@ -756,13 +756,34 @@ def summarize_pdf_with_gemini(
         parts.append({"text": prompt + "\n\n[리포트 추출 본문]\n" + body_text[:GEMINI_MAX_TEXT_CHARS]})
 
     parsed, used_model = _call_gemini_json(api_key, parts, max_output_tokens=16384)
-    return _normalize_ai_summary(parsed, meta, model_name=used_model)
+    summary = _normalize_ai_summary(parsed, meta, model_name=used_model)
+    if not summary["visuals"] and "inline_data" in parts[0]:
+        try:
+            summary["visuals"] = find_visuals_with_gemini(api_key, parts[0])
+            summary["visuals_rechecked"] = True
+        except Exception as exc:  # 본문 요약은 이미 성공했으므로 그대로 쓰고, 다음 수집 때 다시 찾는다
+            print(f"  [VISUALS RETRY LATER] {meta.get('title', '')[:45]} | {str(exc)[:100]}", flush=True)
+    return summary
+
+
+def find_visuals_with_gemini(api_key: str, pdf_part: dict[str, Any]) -> list[dict[str, Any]]:
+    """본문 요약에서 표·차트가 하나도 나오지 않았을 때, 표·차트만 다시 찾는다."""
+    prompt = (
+        "이 증권사 리포트 PDF의 모든 쪽을 처음부터 끝까지 살펴 표와 차트(그래프)를 찾아 한국어로 정리하세요. 본문 요약은 필요 없습니다.\n"
+        "중요한 순서로 최대 6개를 고르고, 무엇을 보여 주는지와 투자자가 읽어야 할 결론을 쉬운 말로 설명하세요. "
+        "표는 핵심 열(최대 5개)과 핵심 행(최대 6개)만 columns와 rows에 넣으세요. "
+        "차트는 숫자가 글자로 적혀 있는 값만 points에 적고, 눈대중으로 읽은 숫자는 절대 쓰지 마세요. "
+        "증권사 투자의견 비율, 목표주가 변동 내역, 고지사항 표는 제외하세요. 정말로 없으면 빈 배열로 답하세요.\n"
+        '{"visuals": [{"kind": "표 | 차트 중 하나", "title": "제목", "page": 1, "meaning": "1~2문장", "points": ["1~3개"], "columns": ["표일 때만"], "rows": [["표일 때만"]]}]}'
+    )
+    parsed, _model = _call_gemini_json(api_key, [pdf_part, {"text": prompt}], max_output_tokens=8192)
+    return _normalize_visuals(parsed.get("visuals"))
 
 
 # ----------------------------------------------------------- Daily Synthesis
 def _briefing_ids(day_reports: list[dict[str, Any]]) -> list[str]:
     """종합 브리핑을 다시 만들지 판단하는 표식. 표·차트가 새로 정리되면 값이 달라져 브리핑도 다시 만든다."""
-    return sorted(_report_key(r) + ("+v" if "visuals" in r else "") for r in day_reports)
+    return sorted(_report_key(r) + (f"+v{len(r['visuals'])}" if "visuals" in r else "") for r in day_reports)
 
 
 def _build_daily_fallback(date_str: str, day_reports: list[dict[str, Any]]) -> dict[str, Any]:
@@ -974,7 +995,7 @@ def update_research_news(
         if cached:  # 사이트가 주소를 바꾸므로 원문 링크는 항상 최신으로
             cached["secure_id"], cached["pdf_url"] = sid, meta.get("pdf_url", "")
         # Keep finished Gemini summaries (with tables/charts) untouched to save quota
-        if cached and cached.get("ai_mode") == "gemini" and "visuals" in cached:
+        if cached and cached.get("ai_mode") == "gemini" and (cached.get("visuals") or cached.get("visuals_rechecked")):
             continue
         # Keep existing fallback if no API key or no upgrade requested
         if cached and (not api_key or not force_resummarize_fallback or ai_calls_used >= max_ai_calls):
