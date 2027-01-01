@@ -119,7 +119,7 @@ if getattr(leverage_strategy, "STRATEGY_REV", "") != "s8_weekly_8to2":
     importlib.reload(leverage_strategy)
 from leverage_strategy import render_leverage_strategy_page
 import daily_page
-if getattr(daily_page, "DAILY_REV", "") != "d4_moatown_preview":
+if getattr(daily_page, "DAILY_REV", "") != "d5_news5":
     importlib.reload(daily_page)
 import swr_cache
 if getattr(swr_cache, "SWR_REV", "") != "swr_v2":

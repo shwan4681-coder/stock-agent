@@ -24,7 +24,7 @@ from leader_timing import STATE_LABEL, THEMES
 from market_leaders import ALL_BAROMETER_ETFS
 from ui_components import _compact_html
 
-DAILY_REV = "d4_moatown_preview"
+DAILY_REV = "d5_news5"
 ROOT = Path(__file__).parent
 KST, ET = ZoneInfo("Asia/Seoul"), ZoneInfo("America/New_York")
 WD = "월화수목금토일"
@@ -352,13 +352,26 @@ def _clip(text: str, n: int) -> str:
     return text if len(text) <= n else text[:n].rsplit(" ", 1)[0] + "…"
 
 
+NEWS_LINES = 5
+
+
+def pick_news(b: dict) -> list[tuple[str, str]]:
+    """시장 소식 3줄 + 종목 소식 2줄. 지수 등락은 ③ 시장 칸과 겹치므로 뒤로 미루고, 한쪽이 모자라면 다른 쪽으로 채운다."""
+    themes = [("📰", str(t)) for t in b.get("key_themes") or []]
+    themes.sort(key=lambda x: "3대 지수" in x[1].partition(":")[0])
+    stocks = [("🏢", str(t)) for t in b.get("sector_stock_moves") or []]
+    n_stock = min(2, len(stocks))
+    n_theme = min(NEWS_LINES - n_stock, len(themes))
+    return themes[:n_theme] + stocks[: NEWS_LINES - n_theme]
+
+
 def _news(b: dict) -> str:
     items = []
-    for t in (b.get("key_themes") or [])[:3]:
-        head, _sep, body = str(t).partition(":")
+    for icon, t in pick_news(b):
+        head, _sep, body = t.partition(":")
         if not body:
             head, body = _clip(head, 34), head
-        items.append(f'<div class="dy-li"><span>📰</span><div>{escape(head.strip())}<small>{escape(_clip(body, 88))}</small></div></div>')
+        items.append(f'<div class="dy-li"><span>{icon}</span><div>{escape(head.strip())}<small>{escape(_clip(body, 130))}</small></div></div>')
     if not items:
         return '<div class="dy-calm">아직 오늘 뉴스 정리가 없습니다</div>'
     watch = [_clip(str(w), 70) for w in (b.get("watch_next") or [])[:1]]
@@ -437,7 +450,7 @@ def render_daily_page(q: dict, idx: dict, data: dict, timing: dict | None, now: 
         ("③ 시장은 어땠나", "market", _market(q, data.get("fear_greed") or {})),
         ("④ 어디가 강했나", "leaders", _themes(q, timing)),
         ("⑤ 빅테크", "year", yr._columns(tech, height=150, up="#12a150")),
-        (f"⑥ 뉴스 3줄 ({news_day})" if news_day else "⑥ 뉴스 3줄", "news", _news(news)),
+        (f"⑥ 뉴스 5줄 ({news_day})" if news_day else "⑥ 뉴스 5줄", "news", _news(news)),
         ("⑦ 다가오는 일정", "calendar", _events(events)),
         ("⑧ 반도체", "semi", _semi(q)),
         ("⑨ 모아타운", "moatown", _moa(moatown())),
