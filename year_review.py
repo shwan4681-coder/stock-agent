@@ -21,7 +21,7 @@ from market_leaders import ALL_BAROMETER_ETFS, EXTRA_KR_NAMES
 from monopoly_screener import MONOPOLY_UNIVERSE, US_TOP_MCAP_CATALOG
 from ui_components import _compact_html
 
-REVIEW_REV = "y3_rolling_poster"
+REVIEW_REV = "y4_fixed_px"
 FIRST_YEAR = 2026  # 결산용 종목 목록(sp500_list.csv)이 2026년 말 기준이라 그 이전 해는 제공하지 않는다
 ROLLING = 0
 LIST_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
@@ -278,38 +278,39 @@ CSS = """
 .yr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr)); gap:18px; align-items:stretch; margin-bottom:18px; }
 .yr-poster { background:#fff3d1; border:3px solid #231f1b; border-radius:16px 12px 18px 11px; padding:12px 13px 13px; display:flex; flex-direction:column; min-width:0; box-shadow:4px 4px 0 rgba(35,31,27,0.13); }
 .yr-head { display:flex; justify-content:space-between; align-items:flex-end; gap:8px; border-bottom:3px solid #231f1b; padding:0 3px 7px; margin-bottom:11px; }
-.yr-title { font-size:1.32rem; color:#231f1b; line-height:1.2; }
-.yr-date { font-size:0.76rem; color:#57503f; white-space:nowrap; }
+.yr-title { font-size:21.1px; color:#231f1b; line-height:1.2; }
+.yr-date { font-size:12.2px; color:#57503f; white-space:nowrap; }
 .yr-panel { background:#fff; border:2px solid #231f1b; border-radius:11px 14px 10px 13px; padding:12px 10px; flex:1; overflow-x:auto; }
 .yr-tbl { width:100%; border-collapse:collapse; }
-.yr-tbl th { background:#26231f; color:#fff; font-weight:400; font-size:0.86rem; padding:8px 6px; text-align:center; white-space:nowrap; }
-.yr-tbl td { border:1px solid #37322c; padding:7px 8px; font-size:0.95rem; color:#1c1917; line-height:1.25; white-space:nowrap; }
+.yr-tbl th { background:#26231f; color:#fff; font-weight:400; font-size:13.8px; padding:8px 6px; text-align:center; white-space:nowrap; }
+.yr-tbl td { border:1px solid #37322c; padding:7px 8px; font-size:15.2px; color:#1c1917; line-height:1.25; white-space:nowrap; }
 .yr-tbl td.n { text-align:center; white-space:nowrap; }
 .yr-tbl td.r { background:#fff; position:relative; text-align:right; min-width:84px; white-space:nowrap; }
 .yr-tbl td.r i { position:absolute; left:2px; top:3px; bottom:3px; border-radius:3px; }
 .yr-tbl td.r span { position:relative; }
 .yr-cols { display:flex; gap:0; }
 .yr-col { flex:1 1 0; min-width:50px; text-align:center; }
-.yr-many .yr-col { min-width:46px; }
-.yr-many .yr-val { font-size:0.84rem; }
-.yr-many .yr-name { font-size:0.80rem; letter-spacing:-0.03em; }
+.yr-many .yr-col { min-width:0; }
+.yr-many .yr-val { font-size:13.4px; }
+.yr-many .yr-name { font-size:12.8px; letter-spacing:-0.03em; }
 .yr-area { position:relative; background-image:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(35,31,27,0.09) 31px 32px); margin:0; }
 .yr-bar { position:absolute; left:20%; right:20%; }
-.yr-val { position:absolute; left:-10px; right:-10px; font-size:1.0rem; color:#2b2722; white-space:nowrap; }
+.yr-val { position:absolute; left:-10px; right:-10px; font-size:16.0px; color:#2b2722; white-space:nowrap; }
 .yr-base { position:absolute; left:0; right:0; height:5px; background:#171412; }
-.yr-name { font-size:0.92rem; color:#3f3a33; margin-top:7px; line-height:1.2; word-break:keep-all; }
-.yr-tag { display:inline-block; font-size:0.80rem; color:#1c1917; padding:3px 9px; margin-top:6px; transform:rotate(-4deg); box-shadow:1px 2px 3px rgba(0,0,0,0.20); white-space:nowrap; }
-.yr-chip { display:inline-block; font-size:0.84rem; color:#1c1917; padding:2px 9px; border-radius:6px; margin:2px 3px 2px 0; }
+.yr-name { font-size:14.7px; color:#3f3a33; margin-top:7px; line-height:1.2; word-break:keep-all; }
+.yr-tag { display:inline-block; font-size:12.8px; color:#1c1917; padding:3px 9px; margin-top:6px; transform:rotate(-4deg); box-shadow:1px 2px 3px rgba(0,0,0,0.20); white-space:nowrap; }
+.yr-chip { display:inline-block; font-size:13.4px; color:#1c1917; padding:2px 9px; border-radius:6px; margin:2px 3px 2px 0; }
 @media (max-width:640px) {
   .yr-poster { padding:10px 8px; }
   .yr-panel { padding:8px 5px; }
-  .yr-title { font-size:1.12rem; }
-  .yr-tbl th { font-size:0.74rem; padding:6px 3px; }
-  .yr-tbl td { font-size:0.78rem; padding:6px 4px; letter-spacing:-0.03em; }
+  .yr-title { font-size:17.9px; }
+  .yr-tbl th { font-size:11.8px; padding:6px 3px; }
+  .yr-tbl td { font-size:12.5px; padding:6px 4px; letter-spacing:-0.03em; }
   .yr-tbl td.r { min-width:62px; }
-  .yr-val { font-size:0.84rem; }
-  .yr-name { font-size:0.80rem; }
-  .yr-tag { font-size:0.72rem; padding:2px 6px; }
+  .yr-val { font-size:13.4px; }
+  .yr-name { font-size:12.8px; }
+  .yr-many .yr-col { min-width:44px; }
+  .yr-tag { font-size:11.5px; padding:2px 6px; }
 }
 </style>
 """
@@ -364,7 +365,7 @@ def _columns(rows: list[dict], height: int = 230, themed: bool = False, up: str 
             val = f"top:{zero + size + 6:.0f}px;"
         tag = f'<div class="yr-tag" style="background:{THEMES[r["theme"]][1]};">{THEMES[r["theme"]][0]}</div>' if themed else ""
         medal = f"{MEDALS[i]} " if themed and i in MEDALS else ""
-        sub = "" if themed or r.get("sub") is None else f'<div style="font-size:0.74rem; color:#78716c;">{escape(r["sub"])}</div>'
+        sub = "" if themed or r.get("sub") is None else f'<div style="font-size:11.5px; color:#78716c;">{escape(r["sub"])}</div>'
         cols.append(
             f'<div class="yr-col"><div class="yr-area" style="height:{total:.0f}px;">'
             f'<div class="yr-bar" style="{bar} background:{col};"></div><div class="yr-base" style="top:{zero - 2:.0f}px;"></div>'

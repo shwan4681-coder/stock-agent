@@ -94,7 +94,7 @@ from monopoly_screener import (
     scan_monopoly_universe,
 )
 import year_review
-if getattr(year_review, "REVIEW_REV", "") != "y3_rolling_poster":
+if getattr(year_review, "REVIEW_REV", "") != "y4_fixed_px":
     importlib.reload(year_review)
 import reversal_radar
 if getattr(reversal_radar, "RADAR_REV", "") != "r4_dxy_ma20":
