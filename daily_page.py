@@ -12,6 +12,7 @@ import re
 from datetime import date, datetime, time as dtime, timedelta
 from html import escape
 from pathlib import Path
+from typing import Callable
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -23,11 +24,26 @@ from leader_timing import STATE_LABEL, THEMES
 from market_leaders import ALL_BAROMETER_ETFS
 from ui_components import _compact_html
 
-DAILY_REV = "d1_first"
+DAILY_REV = "d2_title_links"
 ROOT = Path(__file__).parent
 KST, ET = ZoneInfo("Asia/Seoul"), ZoneInfo("America/New_York")
 WD = "월화수목금토일"
 STOCK_SCORE = 70  # 내 전략 탭과 같은 기준: 이 점수부터 여윳돈으로 개별 주식
+
+# ---------------------------------------------------------------- 제목을 누르면 가는 곳
+# (제목 오른쪽에 보이는 이름, 주식·부동산·반도체, 그 화면에서 미리 골라 둘 메뉴)
+_LEADERS = {"nav_page": "👑 주식발굴", "discovery_view_mode": "🔥 월가 주도주 랭킹"}
+TARGETS: dict[str, tuple[str, str, dict[str, str]]] = {
+    "strategy": ("내 전략", "stock", {"nav_page": "⚖️ 내 전략"}),
+    "market": ("시장현황", "stock", {"nav_page": "📊 시장현황"}),
+    "macro": ("거시지표", "stock", {"nav_page": "🌍 거시지표"}),
+    "leaders": ("주도주", "stock", {**_LEADERS, "leader_page": "🔥 지금 주도주"}),
+    "year": ("1년 수익률", "stock", {**_LEADERS, "leader_page": "📆 1년 수익률 정리"}),
+    "news": ("시황뉴스", "stock", {"nav_page": "📰 시황뉴스"}),
+    "semi": ("반도체 업황", "semi", {"semi_nav_tabs": "💹 현물가 · 반도체 업황"}),
+    "moatown": ("부동산 모아타운", "realestate", {"re_nav_tabs": "🏗️ 모아타운"}),
+    "calendar": ("전체 일정", "", {}),
+}
 
 # ---------------------------------------------------------------- 일정 (해마다 갱신)
 # FOMC: 연준 2026-11-12 수정 일정(10월 회의는 금리 결정 없음). CPI·고용: 미 노동통계국. 금통위: 한국은행 2026-10-29 발표.
@@ -153,61 +169,77 @@ def upcoming(now: datetime, limit: int = 5, days: int = 45) -> list[dict]:
 
 
 # ---------------------------------------------------------------- 달라진 것
-def find_changes(score: int, prev_score: int | None, q: dict, nasdaq: dict, timing: dict | None, events: list[dict]) -> list[tuple[str, str]]:
-    """평소와 다른 일만 고른다. 중요한 순서."""
-    out: list[tuple[str, str]] = []
+def find_changes(score: int, prev_score: int | None, q: dict, nasdaq: dict, timing: dict | None, events: list[dict]) -> list[tuple[str, str, str]]:
+    """평소와 다른 일만 고른다. 중요한 순서. (아이콘, 내용, 관련 탭)"""
+    out: list[tuple[str, str, str]] = []
     if score >= STOCK_SCORE:
         new = prev_score is not None and prev_score < STOCK_SCORE
-        out.append(("🚨", f"매수지수 {score}점{' 진입' if new else ''}. 여윳돈으로 개별 주식을 담는 구간입니다"))
+        out.append(("🚨", f"매수지수 {score}점{' 진입' if new else ''}. 여윳돈으로 개별 주식을 담는 구간입니다", "market"))
     elif prev_score is not None and prev_score >= STOCK_SCORE:
-        out.append(("🔕", f"매수지수가 {STOCK_SCORE}점 아래로 내려왔습니다 ({prev_score} → {score}점)"))
+        out.append(("🔕", f"매수지수가 {STOCK_SCORE}점 아래로 내려왔습니다 ({prev_score} → {score}점)", "market"))
     elif prev_score is not None and abs(score - prev_score) >= 8:
-        out.append(("🌡️", f"매수지수가 하루에 {score - prev_score:+d}점 움직였습니다 ({prev_score} → {score}점)"))
+        out.append(("🌡️", f"매수지수가 하루에 {score - prev_score:+d}점 움직였습니다 ({prev_score} → {score}점)", "market"))
 
     def chg(s: str) -> float:
         return q.get(s, {}).get("chg", 0.0)
 
     ix = chg("^IXIC")
     if abs(ix) >= 2.0:
-        out.append(("📉" if ix < 0 else "📈", f"나스닥이 하루에 {ix:+.1f}% 크게 움직였습니다"))
+        out.append(("📉" if ix < 0 else "📈", f"나스닥이 하루에 {ix:+.1f}% 크게 움직였습니다", "market"))
     df = nasdaq.get("df")
     try:
         c = df["Close"].dropna()
         ma = c.rolling(200).mean()
         now_up, was_up = c.iloc[-1] >= ma.iloc[-1], c.iloc[-2] >= ma.iloc[-2]
         if now_up != was_up:
-            out.append(("📏", "나스닥이 200일 평균선 " + ("위로 올라왔습니다" if now_up else "아래로 내려갔습니다")))
+            out.append(("📏", "나스닥이 200일 평균선 " + ("위로 올라왔습니다" if now_up else "아래로 내려갔습니다"), "market"))
         peak = c.cummax()
         dd, dd0 = (c.iloc[-1] / peak.iloc[-1] - 1) * 100, (c.iloc[-2] / peak.iloc[-2] - 1) * 100
         for lv in (-30, -20, -10):
             if dd <= lv < dd0:
-                out.append(("🕳️", f"나스닥이 고점보다 {abs(lv)}% 넘게 내려왔습니다 ({dd:.1f}%)"))
+                out.append(("🕳️", f"나스닥이 고점보다 {abs(lv)}% 넘게 내려왔습니다 ({dd:.1f}%)", "market"))
                 break
     except Exception:
         pass
     v = q.get("^VIX")
     if v and (v["price"] >= 30 > v["prev"] or v["chg"] >= 15):
-        out.append(("😨", f"공포지수가 {v['price']:.1f}로 {v['chg']:+.0f}% 뛰었습니다"))
+        out.append(("😨", f"공포지수가 {v['price']:.1f}로 {v['chg']:+.0f}% 뛰었습니다", "macro"))
     t = q.get("^TNX")
     if t and abs(t["price"] - t["prev"]) >= 0.10:
-        out.append(("🏦", f"미국 10년 금리가 하루에 {t['price'] - t['prev']:+.2f}%p 움직였습니다"))
+        out.append(("🏦", f"미국 10년 금리가 하루에 {t['price'] - t['prev']:+.2f}%p 움직였습니다", "macro"))
     if abs(chg("KRW=X")) >= 1.0:
-        out.append(("💱", f"달러/원 환율이 {chg('KRW=X'):+.1f}% 움직였습니다"))
+        out.append(("💱", f"달러/원 환율이 {chg('KRW=X'):+.1f}% 움직였습니다", "macro"))
     if abs(chg("000660.KS")) >= 5.0:
-        out.append(("💾", f"SK하이닉스가 {chg('000660.KS'):+.1f}% 움직였습니다"))
+        out.append(("💾", f"SK하이닉스가 {chg('000660.KS'):+.1f}% 움직였습니다", "semi"))
     if timing:
         for etf, d in timing.get("now", {}).items():
             if d["days"] <= 3 and d["rank"] <= 5:
-                out.append(("🆕", f"3개월 주도 TOP 5에 새로 들어온 테마: {ALL_BAROMETER_ETFS[etf]['name_kr']}"))
+                out.append(("🆕", f"3개월 주도 TOP 5에 새로 들어온 테마: {ALL_BAROMETER_ETFS[etf]['name_kr']}", "leaders"))
     for e in events:
         if e["left"] <= 1 and e["timed"]:
-            out.append((e["icon"], f"{'오늘' if e['left'] == 0 else '내일'} {e['when']:%H:%M} {e['name']}"))
+            out.append((e["icon"], f"{'오늘' if e['left'] == 0 else '내일'} {e['when']:%H:%M} {e['name']}", "calendar"))
     return out[:5]
 
 
 # ---------------------------------------------------------------- 화면
 CSS = """
 <style>
+[class*="st-key-dycard_"] { background:#fff3d1; border:3px solid #231f1b; border-radius:16px 12px 18px 11px; padding:8px 13px 13px; box-shadow:4px 4px 0 rgba(35,31,27,0.13); gap:0 !important; height:100%; }
+[class*="st-key-dybtn_"] { border-bottom:3px solid #231f1b; margin-bottom:11px; width:100% !important; }
+[class*="st-key-dybtn_"] button { width:100% !important; min-height:0 !important; display:flex !important; justify-content:space-between !important; align-items:center !important; gap:8px; background:transparent !important; border:0 !important; box-shadow:none !important; padding:5px 4px 7px !important; border-radius:8px !important; color:#231f1b !important; cursor:pointer; }
+[class*="st-key-dybtn_"] button > div { width:auto !important; flex:0 1 auto !important; }
+[class*="st-key-dybtn_"] button p { font-family:'Jua','Pretendard',sans-serif !important; font-size:21px !important; font-weight:400 !important; line-height:1.2 !important; margin:0 !important; text-align:left; }
+[class*="st-key-dybtn_"] button::after { font-family:'Jua','Pretendard',sans-serif; font-size:13px; color:#57503f; background:rgba(35,31,27,0.08); border-radius:999px; padding:3px 10px; white-space:nowrap; }
+[class*="st-key-dybtn_"] button:hover { background:#ffe7a8 !important; }
+[class*="st-key-dybtn_"] button:hover::after { background:#231f1b; color:#fff; }
+[class*="st-key-dybtn_"] button:focus-visible { outline:3px solid #3467eb !important; }
+[class*="st-key-dycard_"] .yr-panel { overflow-x:auto; }
+/* 같은 줄의 두 카드는 높이를 맞추고, 흰 칸이 남는 높이를 채운다 */
+[data-testid="stColumn"]:has([class*="st-key-dycard_"]) > [data-testid="stVerticalBlock"] { height:100%; }
+[data-testid="stColumn"]:has([class*="st-key-dycard_"]) > [data-testid="stVerticalBlock"] > div { flex:1 1 auto; }
+[class*="st-key-dycard_"] > [data-testid="stElementContainer"]:last-child { flex:1 1 auto; display:flex; flex-direction:column; }
+[class*="st-key-dycard_"] [data-testid="stMarkdown"], [class*="st-key-dycard_"] [data-testid="stMarkdown"] > div, [class*="st-key-dycard_"] [data-testid="stMarkdownContainer"] { flex:1 1 auto; display:flex; flex-direction:column; margin-bottom:0 !important; }
+[class*="st-key-dycard_"] .yr-wrap { flex:1 1 auto; display:flex; flex-direction:column; }
 .dy-top { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:6px; margin:4px 2px 12px; }
 .dy-top b { font-size:28px; font-weight:400; color:#1c1917; }
 .dy-top span { font-size:14px; color:#57503f; }
@@ -349,52 +381,80 @@ def _events(events: list[dict]) -> str:
     return "".join(out)
 
 
-def _interest(q: dict, moa: dict) -> str:
-    semi = "".join(
-        f'<div class="dy-li">{n}<em class="{_c(q[s]["chg"])}">{q[s]["chg"]:+.1f}%</em></div>' for s, n in SEMI if s in q
-    )
-    home = ""
+def _semi(q: dict) -> str:
+    half = [
+        "".join(f'<div class="dy-li">{n}<em class="{_c(q[s]["chg"])}">{q[s]["chg"]:+.1f}%</em></div>' for s, n in part if s in q)
+        for part in (SEMI[:2], SEMI[2:])
+    ]
+    return f'<div class="dy-two"><div>{half[0]}</div><div>{half[1]}</div></div>'
+
+
+def _moa(moa: dict) -> str:
+    out = ""
     for line in reversed((moa.get("recent_milestones") or [])[-2:]):
         when, _sep, what = str(line).partition(":")
         if what:
-            home += f'<div class="dy-li"><div>{escape(_clip(what, 52))}<small>{escape(when.strip())}</small></div></div>'
-    home = home or '<div class="dy-li">새 소식 없음</div>'
-    return f'<div class="dy-two"><div><h5>💾 반도체</h5>{semi}</div><div><h5>🏘️ 둔촌2동 모아타운</h5>{home}</div></div>'
+            out += f'<div class="dy-li"><div>{escape(_clip(what, 60))}<small>{escape(when.strip())}</small></div></div>'
+    return out or '<div class="dy-li">새 소식 없음</div>'
 
 
-def render_daily_html(q: dict, idx: dict, data: dict, timing: dict | None, now: datetime) -> str:
+@st.dialog("📅 다가오는 일정 전체", width="large")
+def _calendar_dialog() -> None:
+    events = upcoming(datetime.now(KST), limit=100, days=370)
+    st.markdown(f'{yr.CSS}{CSS}<div class="yr-wrap">{_events(events)}</div>', unsafe_allow_html=True)
+    st.caption("한국 시간 기준 · 출처: 미국 연준, 미국 노동통계국, 한국은행, 모아타운 카페. 일정은 바뀔 수 있습니다.")
+
+
+def _card(n: int, title: str, target: str, body: str, go: Callable[[str], None]) -> None:
+    """제목이 버튼인 포스터. 누르면 관련 탭이 열린다."""
+    with st.container(key=f"dycard_{n}"):
+        if target == "calendar":
+            if st.button(title, key=f"dybtn_{n}", width="stretch"):
+                _calendar_dialog()
+        else:
+            st.button(title, key=f"dybtn_{n}", width="stretch", on_click=go, args=(target,))
+        st.markdown(_compact_html(f'<div class="yr-wrap"><div class="yr-panel">{body}</div></div>'), unsafe_allow_html=True)
+
+
+def render_daily_page(q: dict, idx: dict, data: dict, timing: dict | None, now: datetime, go: Callable[[str], None]) -> None:
     last = q["^IXIC"]["date"]
     score = int(round(float(idx["score"])))
     hist = score_history(last)
     events = upcoming(now)
     changes = find_changes(score, hist[-1][1] if hist else None, q, data.get("nasdaq_comp") or data["nasdaq"], timing, events)
     change_html = (
-        "".join(f'<div class="dy-li"><span>{i}</span><div>{escape(t)}</div></div>' for i, t in changes)
+        "".join(f'<div class="dy-li"><span>{i}</span><div>{escape(t)}</div></div>' for i, t, _g in changes)
         or '<div class="dy-calm">😌 평소와 다른 일이 없습니다<small>하던 대로 하시면 됩니다</small></div>'
     )
     news = latest_news()
-    today = now.astimezone(KST)
-    tech = sorted(({"symbol": s, "name": n, "ret": q[s]["chg"], "sub": None} for s, n in yr.BIG_TECH if s in q), key=lambda r: -r["ret"])
-    p = yr._poster
     news_day = str(news.get("date", ""))[5:]
-    return yr.CSS + CSS + _compact_html(f"""
-    <div class="yr-wrap">
-      <div class="dy-top"><b>☀️ {today.month}월 {today.day}일 {WD[today.weekday()]}요일</b><span>{session_note(now, last)}</span></div>
-      <div class="yr-grid">
-        {p("① 오늘 할 일", "내 전략 기준", _action(score, idx["color"], hist, last))}
-        {p("② 달라진 것", "평소와 다를 때만", change_html)}
-      </div>
-      <div class="yr-grid">
-        {p("③ 시장은 어땠나", "하루 변화", _market(q, data.get("fear_greed") or {}))}
-        {p("④ 어디가 강했나", "테마 ETF 하루 변화", _themes(q, timing))}
-      </div>
-      <div class="yr-grid">
-        {p("⑤ 빅테크", "하루 변화", yr._columns(tech, height=150, up="#12a150"))}
-        {p("⑥ 뉴스 3줄", f"{news_day} 증권사 리포트" if news_day else "", _news(news))}
-      </div>
-      <div class="yr-grid">
-        {p("⑦ 다가오는 일정", "한국 시간", _events(events))}
-        {p("⑧ 내 관심", "반도체 · 모아타운", _interest(q, moatown()))}
-      </div>
-    </div>
-    """)
+    tech = sorted(({"symbol": s, "name": n, "ret": q[s]["chg"], "sub": None} for s, n in yr.BIG_TECH if s in q), key=lambda r: -r["ret"])
+    today = now.astimezone(KST)
+    cards = [
+        ("① 오늘 할 일", "strategy", _action(score, idx["color"], hist, last)),
+        ("② 달라진 것", changes[0][2] if changes else "market", change_html),
+        ("③ 시장은 어땠나", "market", _market(q, data.get("fear_greed") or {})),
+        ("④ 어디가 강했나", "leaders", _themes(q, timing)),
+        ("⑤ 빅테크", "year", yr._columns(tech, height=150, up="#12a150")),
+        (f"⑥ 뉴스 3줄 ({news_day})" if news_day else "⑥ 뉴스 3줄", "news", _news(news)),
+        ("⑦ 다가오는 일정", "calendar", _events(events)),
+        ("⑧ 반도체", "semi", _semi(q)),
+        ("⑨ 모아타운", "moatown", _moa(moatown())),
+    ]
+    tags = "".join(f'.st-key-dybtn_{n} button::after {{ content:"{TARGETS[t][0]} ›"; }}' for n, (_h, t, _b) in enumerate(cards, 1))
+    st.markdown(
+        yr.CSS + CSS + f"<style>{tags}</style>"
+        + f'<div class="yr-wrap"><div class="dy-top"><b>☀️ {today.month}월 {today.day}일 {WD[today.weekday()]}요일</b>'
+        + f"<span>{session_note(now, last)}</span></div></div>",
+        unsafe_allow_html=True,
+    )
+    for left in (1, 3, 5):
+        for col, n in zip(st.columns(2, gap="medium"), (left, left + 1)):
+            with col:
+                _card(n, *cards[n - 1], go)
+    c_left, c_right = st.columns(2, gap="medium")
+    with c_left:
+        _card(7, *cards[6], go)
+    with c_right:
+        _card(8, *cards[7], go)
+        _card(9, *cards[8], go)

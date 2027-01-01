@@ -9,6 +9,7 @@ import os
 import pandas as pd
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
 from streamlit_autorefresh import st_autorefresh
 
 import indicators
@@ -118,7 +119,7 @@ if getattr(leverage_strategy, "STRATEGY_REV", "") != "s8_weekly_8to2":
     importlib.reload(leverage_strategy)
 from leverage_strategy import render_leverage_strategy_page
 import daily_page
-if getattr(daily_page, "DAILY_REV", "") != "d1_first":
+if getattr(daily_page, "DAILY_REV", "") != "d2_title_links":
     importlib.reload(daily_page)
 import swr_cache
 if getattr(swr_cache, "SWR_REV", "") != "swr_v2":
@@ -131,7 +132,7 @@ if getattr(research_news, "RESEARCH_REV", "") != "r1_truefriend_pdf_v1":
     importlib.reload(research_news)
 from research_news import render_research_news_page
 import ui_components
-if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v10":
+if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v11":
     importlib.reload(ui_components)
 from ui_components import (
     CUSTOM_CSS,
@@ -264,6 +265,15 @@ with tb_right:
             st.session_state["app_domain"] = "semi"
             st.query_params["mode"] = "semi"
             st.rerun()
+
+# DAILY에서 카드 제목을 눌러 왔을 때만: 아래쪽에서 눌렀어도 새 화면은 맨 위부터 보여 준다
+if "scroll_top" in st.session_state:
+    components.html(
+        f"""<script>/* {st.session_state.pop("scroll_top")} */
+        const top0 = () => window.parent.document.querySelectorAll('[data-testid="stMain"], section.main').forEach(e => e.scrollTo(0, 0));
+        top0(); [150, 500, 1200].forEach(t => setTimeout(top0, t));</script>""",
+        height=0,
+    )
 
 if is_re_mode:
     from realestate.re_app import render_seoul_realestate_app
@@ -410,12 +420,16 @@ if not active_page:
     active_page = "☀️ DAILY"
 
 
-def _go(page: str, **state: str) -> None:
-    """DAILY의 바로가기 버튼: 다른 메뉴(와 그 안의 보기)를 연다."""
-    st.session_state["nav_page"] = page
+def _go_daily(target: str) -> None:
+    """DAILY 카드 제목을 누르면 관련 탭을 연다(새로고침 없음)."""
+    _label, domain, state = daily_page.TARGETS[target]
     for k, v in state.items():
         st.session_state[k] = v
-
+    if domain != st.session_state.get("app_domain"):
+        st.session_state["app_domain"] = domain
+        st.query_params["mode"] = domain
+    st.session_state["scroll_top"] = st.session_state.get("scroll_seq", 0) + 1
+    st.session_state["scroll_seq"] = st.session_state["scroll_top"]
 
 
 # Auto-refresh only where live prices matter; other pages are static analyses and rerendering them every minute is pure load.
@@ -430,18 +444,9 @@ if active_page == "☀️ DAILY":
         daily_timing = (
             swr_cache.get(leader_timing.scan_leader_timing, ttl=21600, rev=leader_timing.TIMING_REV) if timing_ready is not None else None
         )
-        st.markdown(
-            daily_page.render_daily_html(daily_quotes, market_buy_idx, data, daily_timing, datetime.now(timezone.utc)),
-            unsafe_allow_html=True,
-        )
+        daily_page.render_daily_page(daily_quotes, market_buy_idx, data, daily_timing, datetime.now(timezone.utc), _go_daily)
     except Exception:
         st.info("DAILY에 필요한 시세를 지금 받지 못했습니다. 잠시 뒤 다시 열어 주세요. 다른 메뉴는 그대로 쓸 수 있습니다.")
-    st.caption("더 궁금하면 여기로")
-    go1, go2, go3, go4 = st.columns(4, gap="small")
-    go1.button("📊 매수지수 자세히", width="stretch", on_click=_go, args=("📊 시장현황",))
-    go2.button("🔥 주도주 · 1년 수익률", width="stretch", on_click=_go, args=("👑 주식발굴",), kwargs={"discovery_view_mode": "🔥 월가 주도주 랭킹"})
-    go3.button("📰 뉴스 전체", width="stretch", on_click=_go, args=("📰 시황뉴스",))
-    go4.button("⚖️ 내 전략", width="stretch", on_click=_go, args=("⚖️ 내 전략",))
 
 elif active_page == "📊 시장현황":
     # ---------------- 1. Hero Header + Market Buy Recommendation Index ----------------

@@ -9,7 +9,7 @@ from plotly.subplots import make_subplots
 
 from agent_analyzer import classify_drawdown, classify_mfi, classify_rsi
 
-UI_REV = "m3_slim_ui_v10"
+UI_REV = "m3_slim_ui_v11"
 
 CUSTOM_CSS = """
 <style>
@@ -92,6 +92,7 @@ div[data-testid="stButtonGroup"] button:hover {
   background: rgba(255, 255, 255, 0.55) !important;
 }
 div[data-testid="stButtonGroup"] button[aria-pressed="true"],
+div[data-testid="stButtonGroup"] button[aria-checked="true"],
 div[data-testid="stButtonGroup"] button[kind="segmented_controlActive"] {
   background: #18181b !important;
   color: #faf9f6 !important;
