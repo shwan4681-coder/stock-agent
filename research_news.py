@@ -46,7 +46,7 @@ GEMINI_FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
 GEMINI_MAX_INLINE_PDF_BYTES = 12 * 1024 * 1024
 GEMINI_MAX_TEXT_CHARS = 60000
 MAX_STORED_REPORTS = 45
-VISUALS_REV = 2  # 표·차트 정리 방식이 바뀌면 올린다: 최근 리포트부터 다시 만든다
+VISUALS_REV = 3  # 표·차트 정리 방식이 바뀌면 올린다: 최근 리포트부터 다시 만든다
 MAX_DAILY_BRIEFINGS = 5
 
 KST = timezone(timedelta(hours=9))
@@ -346,6 +346,14 @@ def _clean_pdf_text(raw_text: str) -> str:
     joined = "\n".join(lines_out)
     joined = re.sub(r"\n{3,}", "\n\n", joined).strip()
     return joined
+
+
+def _raw_pdf_text(pdf_bytes: bytes | None) -> str:
+    """숫자 대조용: 아무 줄도 지우지 않은 PDF 글자."""
+    try:
+        return "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(pdf_bytes or b"")).pages)
+    except Exception:
+        return ""
 
 
 def extract_pdf_text(pdf_bytes: bytes, max_pages: int = 25) -> str:
@@ -713,6 +721,7 @@ def summarize_pdf_with_gemini(
         "3. 표와 차트는 본문과 별도로 visuals에 정리하세요. 중요한 순서로 최대 6개를 고르고, 각각 무엇을 보여 주는지와 투자자가 읽어야 할 결론을 쉬운 말로 설명하세요. "
         "표는 핵심 열(최대 5개)과 핵심 행(최대 6개)만 추려 columns와 rows에 넣으세요. "
         "차트는 숫자가 글자로 적혀 있는 값만 points에 적고, 선이나 막대의 높이를 눈대중으로 읽은 숫자는 절대 쓰지 말고 방향(상승·하락·고점 등)만 설명하세요. "
+        "추세는 처음부터 끝까지 모든 구간이 그럴 때만 '꾸준히', '안정적'이라고 쓰고, 중간에 꺾이면 '2025년에 줄었다가 이후 늘어남'처럼 실제 모양대로 쓰세요. 차트는 본문이 그 차트를 두고 말한 내용을 중심으로 쓰고, 기간은 쓰지 마세요. 원문의 낱말(주문, 거래액, 매출 등)을 바꿔 쓰지 마세요. "
         "표나 차트가 없으면 visuals는 빈 배열로 두세요.\n"
         "4. 컴플라이언스 고지사항/면책문구/담당자 연락처는 제외하세요.\n"
         f"5. 분량 가이드: {depth_guide}\n\n"
@@ -766,32 +775,79 @@ def summarize_pdf_with_gemini(
         except Exception as exc:  # 본문 요약은 이미 성공했으므로 그대로 쓰고, 다음 수집 때 다시 찾는다
             summary["visuals_rev"] = 0
             print(f"  [VISUALS RETRY LATER] {meta.get('title', '')[:45]} | {str(exc)[:100]}", flush=True)
-    if summary["visuals"] and "inline_data" in parts[0]:
-        try:
-            summary["visuals"] = review_visuals_with_gemini(api_key, parts[0], summary["visuals"])
-        except Exception as exc:
-            summary["visuals_rev"] = 0
-            print(f"  [REVIEW RETRY LATER] {meta.get('title', '')[:45]} | {str(exc)[:100]}", flush=True)
+    summary["visuals"] = verify_visuals(summary["visuals"], _raw_pdf_text(pdf_bytes) or pdf_text)
     return summary
 
 
-def review_visuals_with_gemini(api_key: str, pdf_part: dict[str, Any], visuals: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """정리한 표·차트를 원문과 다시 대조해 틀린 설명을 고친다. 숫자는 잘 맞지만 추세 설명이 틀리는 일이 있어 둔 단계."""
-    prompt = (
-        "당신은 꼼꼼한 검수자입니다. 아래는 이 PDF의 표와 차트를 다른 사람이 정리한 것입니다. PDF 원문과 하나씩 대조해 틀린 곳을 고치세요.\n"
-        "1. 표의 모든 숫자와 행·열 이름을 원문과 대조하세요.\n"
-        "2. '꾸준히 상승', '안정적', '유지' 같은 추세 설명은 처음부터 끝까지 모든 구간이 그럴 때만 남기세요. 중간에 꺾이면 '2024년에서 2025년에는 줄었다가 이후 늘어남'처럼 실제 모양대로 쓰세요.\n"
-        "3. 차트의 기간은 가로축의 처음과 끝이 분명할 때만 쓰고, 마지막 눈금 글자 뒤로 선이 더 이어지면 끝 시점을 쓰지 마세요.\n"
-        "4. 주문과 거래액, 매출과 이익처럼 비슷한 낱말을 바꿔 쓰지 말고 원문 낱말을 그대로 쓰세요.\n"
-        "5. 원문으로 확인할 수 없는 설명은 지우세요. 새 항목은 추가하지 마세요.\n"
-        '고친 전체 결과를 같은 형식으로 답하세요: {"visuals": [...]}\n\n[검수할 내용]\n'
-        + json.dumps({"visuals": visuals}, ensure_ascii=False)
-    )
-    parsed, _model = _call_gemini_json(api_key, [pdf_part, {"text": prompt}], max_output_tokens=12288)
-    reviewed = _normalize_visuals(parsed.get("visuals"))
-    if not reviewed:
-        raise ValueError("검수 결과가 비어 있습니다.")
-    return reviewed
+_NUM = re.compile(r"\(?[-−–▲▼+]?\$?\d[\d,]*(?:\.\d+)?\)?")
+
+
+def _num_key(tok: str) -> str:
+    """숫자 비교용: 쉼표·기호를 떼고 음수는 -로 통일 ((4), −4, -4 → -4)."""
+    neg = tok.startswith("(") and tok.endswith(")") or any(c in tok for c in "-−–▼")
+    digits = re.sub(r"[^\d.]", "", tok).strip(".")
+    return ("-" if neg else "") + digits
+
+
+def _patterns(vec: list[str], stream: list[str]) -> set[tuple]:
+    """vec(빈칸은 "")의 숫자들이 원문의 한 줄쯤 되는 구간에 순서대로 나올 때, 각 숫자의 간격 모양을 모두 찾는다."""
+    want = [(i, t) for i, t in enumerate(vec) if t]
+    span = len(vec) + 12
+    found: set[tuple] = set()
+
+    def walk(k: int, pos: list[int]) -> None:
+        if len(found) > 200:
+            return
+        if k == len(want):
+            found.add(tuple(p - pos[0] for p in pos))
+            return
+        for p in range(pos[-1] + 1, min(len(stream), pos[0] + span)):
+            if stream[p] == want[k][1]:
+                walk(k + 1, pos + [p])
+
+    for start, tok in enumerate(stream):
+        if tok == want[0][1]:
+            walk(1, [start])
+    return found
+
+
+def _table_matches(rows: list[list[str]], stream: list[str]) -> bool:
+    """원문에서 같은 줄의 숫자들이 모든 줄에서 똑같은 간격으로 놓여 있어야 통과. 칸이 하나라도 밀리면 간격이 어긋난다.
+    원문과 행·열을 바꿔 정리한 표도 허용하며, 숫자가 빠진 칸이 있는 줄은 그 줄만의 간격으로 확인한다."""
+    cells = [[(_num_key(m.group()) if (m := _NUM.search(c)) else "") for c in row[1:]] for row in rows]
+    for vectors in (cells, [list(c) for c in zip(*cells)]):
+        vectors = [v for v in vectors if sum(bool(c) for c in v) >= 2]
+        if not vectors or sum(bool(c) for v in vectors for c in v) < sum(bool(c) for r in cells for c in r):
+            continue
+        common: dict[tuple, set[tuple]] = {}
+        ok = True
+        for v in vectors:
+            shape = tuple(bool(c) for c in v)
+            pats = _patterns(v, stream)
+            common[shape] = common[shape] & pats if shape in common else pats
+            if not common[shape]:
+                ok = False
+                break
+        if ok:
+            return True
+    return False
+
+
+def verify_visuals(visuals: list[dict[str, Any]], pdf_text: str) -> list[dict[str, Any]]:
+    """AI가 옮긴 숫자를 PDF에서 직접 뽑은 글자와 대조한다. 안 맞는 표는 숨기고, 원문에 없는 숫자가 든 설명은 지운다."""
+    stream = [_num_key(m.group()) for m in _NUM.finditer(pdf_text or "")]
+    known = {t.lstrip("-") for t in stream}
+    out = []
+    for v in visuals:
+        v = dict(v)
+        v["points"] = [p for p in v["points"] if all(_num_key(m.group()).lstrip("-") in known for m in _NUM.finditer(p))]
+        if v["rows"]:
+            v["checked"] = _table_matches(v["rows"], stream)
+            if not v["checked"]:
+                v["rows"], v["columns"] = [], []
+        if v["points"] or v["rows"] or v["meaning"]:
+            out.append(v)
+    return out
 
 
 def find_visuals_with_gemini(api_key: str, pdf_part: dict[str, Any]) -> list[dict[str, Any]]:
@@ -801,6 +857,7 @@ def find_visuals_with_gemini(api_key: str, pdf_part: dict[str, Any]) -> list[dic
         "중요한 순서로 최대 6개를 고르고, 무엇을 보여 주는지와 투자자가 읽어야 할 결론을 쉬운 말로 설명하세요. "
         "표는 핵심 열(최대 5개)과 핵심 행(최대 6개)만 columns와 rows에 넣으세요. "
         "차트는 숫자가 글자로 적혀 있는 값만 points에 적고, 눈대중으로 읽은 숫자는 절대 쓰지 마세요. "
+        "추세는 처음부터 끝까지 모든 구간이 그럴 때만 '꾸준히', '안정적'이라고 쓰고, 중간에 꺾이면 '2025년에 줄었다가 이후 늘어남'처럼 실제 모양대로 쓰세요. 차트는 본문이 그 차트를 두고 말한 내용을 중심으로 쓰고, 기간은 쓰지 마세요. 원문의 낱말(주문, 거래액, 매출 등)을 바꿔 쓰지 마세요. "
         "증권사 투자의견 비율, 목표주가 변동 내역, 고지사항 표는 제외하세요. 정말로 없으면 빈 배열로 답하세요.\n"
         '{"visuals": [{"kind": "표 | 차트 중 하나", "title": "제목", "page": 1, "meaning": "1~2문장", "points": ["1~3개"], "columns": ["표일 때만"], "rows": [["표일 때만"]]}]}'
     )
@@ -1045,7 +1102,7 @@ def update_research_news(
             try:
                 summary = summarize_pdf_with_gemini(api_key, meta, pdf_bytes, pdf_text)
                 ai_calls_used += 1
-                print(f"  [AI OK] {meta.get('write_date')} {meta.get('broker')} | {meta.get('title', '')[:45]} ({summary.get('ai_model')})", flush=True)
+                print(f"  [AI OK] {meta.get('write_date')} {meta.get('broker')} | {meta.get('title', '')[:45]} ({summary.get('ai_model')}) 표 {sum(1 for v in summary['visuals'] if v.get('checked'))}개 일치, {sum(1 for v in summary['visuals'] if v.get('checked') is False)}개 숨김", flush=True)
                 time.sleep(1.5)
             except Exception as exc:
                 if cached and cached.get("ai_mode") == "gemini":  # 다시 만들다 실패하면 기존 AI 요약을 지킨다
@@ -1217,12 +1274,17 @@ def _render_visuals_html(visuals: list[dict[str, Any]]) -> str:
                 for row in v["rows"]
             )
             table = f'<div style="overflow-x:auto;margin:8px 0 4px 0;"><table style="width:100%;border-collapse:collapse;font-size:0.84rem;"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+        note = ""
+        if v.get("checked") is False:
+            note = '<div style="font-size:0.8rem;color:#57534e;margin-top:5px;">표의 숫자가 원문과 맞는지 확인되지 않아 숨겼습니다. 원문 PDF에서 봐 주세요.</div>'
+        elif v.get("checked"):
+            note = '<div style="font-size:0.78rem;color:#15803d;">✔ 원문 숫자와 대조함</div>'
         points = "".join(f'<li style="margin-bottom:4px;line-height:1.6;color:#292524;font-size:0.88rem;">{_esc(x)}</li>' for x in v.get("points") or [])
         blocks.append(
             '<div style="margin-top:9px;background:#ffffff;border:2px solid #231f1b;border-radius:11px 14px 10px 13px;padding:11px 14px;">'
             f'<div style="font-size:0.9rem;font-weight:800;color:#1c1917;">{"📋" if v.get("kind") == "표" else "📈"} {_esc(v.get("title", ""))}{page}</div>'
             f'<div style="font-size:0.88rem;line-height:1.6;color:#292524;margin-top:4px;">{_esc(v.get("meaning", ""))}</div>'
-            f'{table}' + (f'<ul style="margin:6px 0 0 0;padding-left:18px;">{points}</ul>' if points else "") + "</div>"
+            f'{table}{note}' + (f'<ul style="margin:6px 0 0 0;padding-left:18px;">{points}</ul>' if points else "") + "</div>"
         )
     if not blocks:
         return ""
