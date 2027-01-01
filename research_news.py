@@ -833,6 +833,14 @@ def _table_matches(rows: list[list[str]], stream: list[str]) -> bool:
     return False
 
 
+def _points_inside_table(v: dict[str, Any]) -> list[str]:
+    """표 설명은 화면에 보이는 그 표의 숫자만 쓴 것만 남긴다 (다른 표의 숫자와 섞이는 것을 막음). 숨긴 표는 숫자 설명도 숨긴다."""
+    shown = [c for row in [v["columns"], *v["rows"]] for c in row] if v.get("checked") else []
+    inside = {_num_key(m.group()).lstrip("-") for c in shown for m in _NUM.finditer(c)}
+    nums = lambda p: [k for m in _NUM.finditer(p) if not re.fullmatch(r"(19|20)\d\d", k := _num_key(m.group()).lstrip("-"))]
+    return [p for p in v["points"] if all(k in inside for k in nums(p))]
+
+
 def verify_visuals(visuals: list[dict[str, Any]], pdf_text: str) -> list[dict[str, Any]]:
     """AI가 옮긴 숫자를 PDF에서 직접 뽑은 글자와 대조한다. 안 맞는 표는 숨기고, 원문에 없는 숫자가 든 설명은 지운다."""
     stream = [_num_key(m.group()) for m in _NUM.finditer(pdf_text or "")]
@@ -843,6 +851,7 @@ def verify_visuals(visuals: list[dict[str, Any]], pdf_text: str) -> list[dict[st
         v["points"] = [p for p in v["points"] if all(_num_key(m.group()).lstrip("-") in known for m in _NUM.finditer(p))]
         if v["rows"]:
             v["checked"] = _table_matches(v["rows"], stream)
+            v["points"] = _points_inside_table(v)
             if not v["checked"]:
                 v["rows"], v["columns"] = [], []
         if v["points"] or v["rows"] or v["meaning"]:
