@@ -20,7 +20,7 @@ from typing import Any
 from pypdf import PdfReader
 import requests
 
-RESEARCH_REV = "r1_truefriend_pdf_v1"
+RESEARCH_REV = "r2_tables_and_charts"
 
 TRUEFRIEND_PAGE_URL = "https://www.truefriend.com/main/bond/research/_static/TF03cc030300.jsp"
 EINFOMAX_LIST_URL = "https://globalmonitor.einfomax.co.kr/bizrpt/reportlist"
@@ -161,6 +161,25 @@ def _atomic_write_json(path: str, payload: dict[str, Any]) -> None:
         raise
 
 
+def _report_key(r: dict[str, Any]) -> str:
+    """리포트 고유 번호. secureId(주소)는 사이트가 날마다 바꾸므로 구분에 쓰면 같은 리포트가 매일 새로 쌓인다."""
+    return str(r.get("rpt_id") or r.get("secure_id") or "")
+
+
+def _dedupe_reports(reports: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """같은 리포트는 한 건만: 표·차트까지 정리한 것 > AI 요약 > 발췌, 같으면 최근 것."""
+    best: dict[str, dict[str, Any]] = {}
+
+    def rank(r: dict[str, Any]) -> tuple:
+        return ("visuals" in r, r.get("ai_mode") == "gemini", str(r.get("summarized_at_kst") or ""))
+
+    for r in reports:
+        k = _report_key(r)
+        if k and (k not in best or rank(r) > rank(best[k])):
+            best[k] = r
+    return sorted(best.values(), key=lambda r: (r.get("write_date", ""), r.get("raw_time", "")), reverse=True)
+
+
 def load_research_news(path: str = DATA_FILE) -> dict[str, Any]:
     """Safely load cached research_news.json; return empty default if missing or corrupt."""
     if not os.path.exists(path):
@@ -176,6 +195,7 @@ def load_research_news(path: str = DATA_FILE) -> dict[str, Any]:
         data.setdefault("ai_enabled", False)
         if not isinstance(data.get("reports"), list):
             data["reports"] = []
+        data["reports"] = _dedupe_reports(data["reports"])
         if not isinstance(data.get("daily_briefings"), dict):
             data["daily_briefings"] = {}
         return data
@@ -226,7 +246,7 @@ def fetch_report_list(days: int = 14, page_per_item: int = 30) -> list[dict[str,
         for row in rows:
             secure_id = str(row.get("secureId") or "").strip()
             rpt_id = str(row.get("rptId") or "").strip()
-            dedup_key = secure_id or rpt_id
+            dedup_key = rpt_id or secure_id
             if not dedup_key:
                 continue
 
@@ -599,6 +619,33 @@ def _call_gemini_json(api_key: str, parts: list[dict[str, Any]], max_output_toke
     raise RuntimeError(str(last_err or "Gemini 호출 실패"))
 
 
+def _normalize_visuals(raw: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for v in raw if isinstance(raw, list) else []:
+        if not isinstance(v, dict):
+            continue
+        title, meaning = str(v.get("title") or "").strip(), str(v.get("meaning") or "").strip()
+        points = [str(x).strip() for x in (v.get("points") or []) if str(x).strip()][:3] if isinstance(v.get("points"), list) else []
+        cols = [str(c).strip() for c in v["columns"]][:5] if isinstance(v.get("columns"), list) else []
+        rows = []
+        for row in v["rows"] if cols and isinstance(v.get("rows"), list) else []:
+            if isinstance(row, list) and any(str(c or "").strip() for c in row):
+                cells = ["" if c is None else str(c).strip() for c in row][: len(cols)]
+                rows.append(cells + [""] * (len(cols) - len(cells)))
+        if not title or not (meaning or points or rows):
+            continue
+        out.append({
+            "kind": "표" if "표" in str(v.get("kind") or "") else "차트",
+            "title": title,
+            "page": _safe_int(v.get("page"), 0),
+            "meaning": meaning,
+            "points": points,
+            "columns": cols if rows else [],
+            "rows": rows[:6],
+        })
+    return out[:6]
+
+
 def _normalize_ai_summary(parsed: dict[str, Any], meta: dict[str, Any], model_name: str = GEMINI_MODEL) -> dict[str, Any]:
     sentiment = str(parsed.get("sentiment") or "중립").strip()
     if sentiment not in ALLOWED_SENTIMENTS:
@@ -634,6 +681,7 @@ def _normalize_ai_summary(parsed: dict[str, Any], meta: dict[str, Any], model_na
         "key_metrics": key_metrics,
         "tickers": tickers,
         "detailed_sections": sections,
+        "visuals": _normalize_visuals(parsed.get("visuals")),
         "investment_implications": implications,
         "risks": risks,
     }
@@ -661,8 +709,12 @@ def summarize_pdf_with_gemini(
         "중요 원칙:\n"
         "1. 절대로 3줄짜리 피상적인 요약으로 줄이지 마세요. 핵심 사실, 정확한 숫자(%, $, bp, 목표주가, 컨센서스, 날짜), 인과관계, 시장 반응, 표·차트의 핵심 시사점, 기업·섹터별 촉매, 애널리스트 결론, 리스크 요인을 모두 빠짐없이 담아야 합니다.\n"
         "2. PDF에 없는 내용을 지어내거나 추측하지 말고, 반드시 리포트 본문·표·차트에 근거해 작성하세요. (불확실한 수치는 언급하지 마세요.)\n"
-        "3. 컴플라이언스 고지사항/면책문구/담당자 연락처는 제외하세요.\n"
-        f"4. 분량 가이드: {depth_guide}\n\n"
+        "3. 표와 차트는 본문과 별도로 visuals에 정리하세요. 중요한 순서로 최대 6개를 고르고, 각각 무엇을 보여 주는지와 투자자가 읽어야 할 결론을 쉬운 말로 설명하세요. "
+        "표는 핵심 열(최대 5개)과 핵심 행(최대 6개)만 추려 columns와 rows에 넣으세요. "
+        "차트는 숫자가 글자로 적혀 있는 값만 points에 적고, 선이나 막대의 높이를 눈대중으로 읽은 숫자는 절대 쓰지 말고 방향(상승·하락·고점 등)만 설명하세요. "
+        "표나 차트가 없으면 visuals는 빈 배열로 두세요.\n"
+        "4. 컴플라이언스 고지사항/면책문구/담당자 연락처는 제외하세요.\n"
+        f"5. 분량 가이드: {depth_guide}\n\n"
         f"[메타데이터]\n"
         f"- 증권사: {meta.get('broker', '')}\n"
         f"- 작성일: {meta.get('write_date', '')} {meta.get('write_time', '')}\n"
@@ -678,6 +730,10 @@ def summarize_pdf_with_gemini(
         '  "tickers": ["언급된 주요 미국 티커 또는 기업명 최대 8개"],\n'
         '  "detailed_sections": [\n'
         '    {"heading": "구체적인 소제목", "bullets": ["정확한 수치와 맥락이 담긴 상세 문장 1", "..."]}\n'
+        "  ],\n"
+        '  "visuals": [\n'
+        '    {"kind": "표 | 차트 중 하나", "title": "표·차트 제목", "page": 1, "meaning": "무엇을 보여 주고 왜 중요한지 1~2문장", '
+        '"points": ["눈에 띄는 점 1~3개"], "columns": ["표일 때만: 열 이름"], "rows": [["표일 때만: 칸 값"]]}\n'
         "  ],\n"
         '  "investment_implications": ["투자자가 주목해야 할 구체적 시사점·체크포인트 2~4개"],\n'
         '  "risks": ["리포트가 지적한 핵심 리스크/주의사항 1~3개"]\n'
@@ -699,11 +755,16 @@ def summarize_pdf_with_gemini(
             body_text = "\n".join(meta.get("official_summary_bullets") or [])
         parts.append({"text": prompt + "\n\n[리포트 추출 본문]\n" + body_text[:GEMINI_MAX_TEXT_CHARS]})
 
-    parsed, used_model = _call_gemini_json(api_key, parts, max_output_tokens=8192)
+    parsed, used_model = _call_gemini_json(api_key, parts, max_output_tokens=16384)
     return _normalize_ai_summary(parsed, meta, model_name=used_model)
 
 
 # ----------------------------------------------------------- Daily Synthesis
+def _briefing_ids(day_reports: list[dict[str, Any]]) -> list[str]:
+    """종합 브리핑을 다시 만들지 판단하는 표식. 표·차트가 새로 정리되면 값이 달라져 브리핑도 다시 만든다."""
+    return sorted(_report_key(r) + ("+v" if "visuals" in r else "") for r in day_reports)
+
+
 def _build_daily_fallback(date_str: str, day_reports: list[dict[str, Any]]) -> dict[str, Any]:
     brokers = sorted({r.get("broker", "") for r in day_reports if r.get("broker")})
     sentiments = [r.get("sentiment", "중립") for r in day_reports]
@@ -758,7 +819,7 @@ def _build_daily_fallback(date_str: str, day_reports: list[dict[str, Any]]) -> d
         "watch_next": [],
         "source_count": len(day_reports),
         "brokers": brokers,
-        "report_ids": [r.get("secure_id", "") for r in day_reports],
+        "report_ids": _briefing_ids(day_reports),
     }
 
 
@@ -780,6 +841,8 @@ def synthesize_daily_briefing(
         for s in (r.get("detailed_sections") or [])[:5]:
             bullets = " / ".join(str(b) for b in (s.get("bullets") or [])[:5])
             sec_txt.append(f"  - {s.get('heading', '')}: {bullets}")
+        for v in (r.get("visuals") or [])[:4]:
+            sec_txt.append(f"  - [{v['kind']}] {v['title']}: {v['meaning']} {' / '.join(v['points'])}")
         digest_blocks.append(
             f"### [{r.get('broker', '')}] {r.get('title', '')} (성향: {r.get('sentiment', '')}, 분류: {r.get('category', '')})\n"
             f"- 헤드라인: {r.get('headline', '')}\n"
@@ -823,7 +886,7 @@ def synthesize_daily_briefing(
             "watch_next": [str(x).strip() for x in (parsed.get("watch_next") or []) if str(x).strip()][:5],
             "source_count": len(day_reports),
             "brokers": brokers,
-            "report_ids": [r.get("secure_id", "") for r in day_reports],
+            "report_ids": _briefing_ids(day_reports),
         }
     except Exception:
         return _build_daily_fallback(date_str, day_reports)
@@ -865,7 +928,7 @@ def _rebuild_daily_briefings(
     new_briefings: dict[str, Any] = {}
     for d in top_dates:
         day_reports = by_date[d]
-        day_ids = sorted(r.get("secure_id", "") for r in day_reports)
+        day_ids = _briefing_ids(day_reports)
         prev = existing_briefings.get(d)
         prev_ids = sorted((prev or {}).get("report_ids") or [])
         prev_is_ai = (prev or {}).get("ai_mode") == "gemini"
@@ -894,24 +957,24 @@ def update_research_news(
     """Fetch new reports, summarize incrementally (Gemini PDF preferred), save atomically."""
     api_key = (api_key or "").strip()
     store = load_research_news(path)
-    existing_by_id = {
-        r.get("secure_id"): r
-        for r in (store.get("reports") or [])
-        if r.get("secure_id")
-    }
+    existing_by_id = {_report_key(r): r for r in (store.get("reports") or []) if _report_key(r)}
     existing_briefings = dict(store.get("daily_briefings") or {})
 
     latest_list = fetch_report_list(days=days, page_per_item=max(30, max_reports))
     targets = latest_list[:max_reports]
+    # 처음 보는 리포트부터 처리하고, 남는 횟수로 표·차트가 아직 정리되지 않은 예전 요약을 새로 만든다
+    targets.sort(key=lambda m: _report_key(m) in existing_by_id)
 
     ai_calls_used = 0
     for meta in targets:
-        sid = meta.get("secure_id", "")
+        sid, key = meta.get("secure_id", ""), _report_key(meta)
         if not sid:
             continue
-        cached = existing_by_id.get(sid)
-        # Keep existing Gemini summaries untouched to save quota
-        if cached and cached.get("ai_mode") == "gemini":
+        cached = existing_by_id.get(key)
+        if cached:  # 사이트가 주소를 바꾸므로 원문 링크는 항상 최신으로
+            cached["secure_id"], cached["pdf_url"] = sid, meta.get("pdf_url", "")
+        # Keep finished Gemini summaries (with tables/charts) untouched to save quota
+        if cached and cached.get("ai_mode") == "gemini" and "visuals" in cached:
             continue
         # Keep existing fallback if no API key or no upgrade requested
         if cached and (not api_key or not force_resummarize_fallback or ai_calls_used >= max_ai_calls):
@@ -936,6 +999,10 @@ def update_research_news(
                 print(f"  [AI OK] {meta.get('write_date')} {meta.get('broker')} | {meta.get('title', '')[:45]} ({summary.get('ai_model')})", flush=True)
                 time.sleep(1.5)
             except Exception as exc:
+                if cached and cached.get("ai_mode") == "gemini":  # 다시 만들다 실패하면 기존 AI 요약을 지킨다
+                    print(f"  [AI KEEP] {meta.get('title', '')[:45]} | {str(exc)[:120]}", flush=True)
+                    ai_calls_used += 1
+                    continue
                 summary = build_structured_fallback_summary(meta, pdf_text)
                 summary["ai_error"] = str(exc)[:220]
                 print(f"  [AI FALLBACK] {meta.get('write_date')} {meta.get('broker')} | {summary['ai_error'][:120]}", flush=True)
@@ -944,7 +1011,7 @@ def update_research_news(
             if download_err:
                 summary["ai_error"] = f"PDF 다운로드 참고: {download_err[:160]}"
 
-        existing_by_id[sid] = _merge_report(meta, summary)
+        existing_by_id[key] = _merge_report(meta, summary)
 
     all_reports = list(existing_by_id.values())
     all_reports.sort(key=lambda r: (r.get("write_date", ""), r.get("raw_time", "")), reverse=True)
@@ -1088,6 +1155,31 @@ def _render_daily_briefing_html(brief: dict[str, Any]) -> str:
     )
 
 
+def _render_visuals_html(visuals: list[dict[str, Any]]) -> str:
+    """리포트 안의 표와 차트를 풀어 쓴 칸."""
+    blocks = []
+    for v in visuals or []:
+        page = f' <span style="font-size:0.74rem;color:#57534e;font-weight:600;">{int(v["page"])}쪽</span>' if v.get("page") else ""
+        table = ""
+        if v.get("rows"):
+            head = "".join(f'<th style="padding:6px 9px;text-align:{"left" if i == 0 else "right"};white-space:nowrap;">{_esc(c)}</th>' for i, c in enumerate(v["columns"]))
+            body = "".join(
+                "<tr>" + "".join(f'<td style="padding:6px 9px;text-align:{"left" if i == 0 else "right"};color:#1c1917;">{_esc(c)}</td>' for i, c in enumerate(row)) + "</tr>"
+                for row in v["rows"]
+            )
+            table = f'<div style="overflow-x:auto;margin:8px 0 4px 0;"><table style="width:100%;border-collapse:collapse;font-size:0.84rem;"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+        points = "".join(f'<li style="margin-bottom:4px;line-height:1.6;color:#292524;font-size:0.88rem;">{_esc(x)}</li>' for x in v.get("points") or [])
+        blocks.append(
+            '<div style="margin-top:9px;background:#ffffff;border:2px solid #231f1b;border-radius:11px 14px 10px 13px;padding:11px 14px;">'
+            f'<div style="font-size:0.9rem;font-weight:800;color:#1c1917;">{"📋" if v.get("kind") == "표" else "📈"} {_esc(v.get("title", ""))}{page}</div>'
+            f'<div style="font-size:0.88rem;line-height:1.6;color:#292524;margin-top:4px;">{_esc(v.get("meaning", ""))}</div>'
+            f'{table}' + (f'<ul style="margin:6px 0 0 0;padding-left:18px;">{points}</ul>' if points else "") + "</div>"
+        )
+    if not blocks:
+        return ""
+    return f'<div style="margin-top:16px;font-size:0.95rem;font-weight:800;color:#1c1917;">📊 표·차트 정리 ({len(blocks)}개)</div>' + "".join(blocks)
+
+
 def _render_report_body_html(report: dict[str, Any]) -> str:
     s_color, s_bg = _sentiment_style(report.get("sentiment", "중립"))
     is_ai = report.get("ai_mode") == "gemini"
@@ -1180,6 +1272,7 @@ def _render_report_body_html(report: dict[str, Any]) -> str:
         f'<div style="font-size:1.03rem;font-weight:800;color:#1c1917;line-height:1.4;margin-bottom:4px;">{_esc(report.get("headline", ""))}</div>'
         f'{metrics_html}{tickers_html}'
         f'{"".join(sections_html_parts)}'
+        f'{_render_visuals_html(report.get("visuals") or [])}'
         f'{implications_html}{risks_html}{err_note}'
         '</div>'
     )
@@ -1196,6 +1289,7 @@ def render_research_news_page(gemini_key: str = "") -> None:
     updated_at = store.get("updated_at_kst") or "아직 수집 기록 없음"
     ai_count = sum(1 for r in reports if r.get("ai_mode") == "gemini")
     fallback_count = len(reports) - ai_count
+    visual_count = sum(len(r.get("visuals") or []) for r in reports)
 
     # Hero Header
     st.markdown(
@@ -1206,17 +1300,16 @@ def render_research_news_page(gemini_key: str = "") -> None:
         '</div>'
         '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">'
         f'<span style="font-size:0.76rem;font-weight:600;color:#e7e5e4;background:rgba(255,255,255,0.1);padding:5px 12px;border-radius:999px;">🕒 {_esc(updated_at)}</span>'
-        f'<span style="font-size:0.76rem;font-weight:700;color:#faf9f6;background:rgba(176,131,56,0.32);padding:5px 12px;border-radius:999px;">저장 {len(reports)}건 · AI 심층 {ai_count}건</span>'
+        f'<span style="font-size:0.76rem;font-weight:700;color:#faf9f6;background:rgba(176,131,56,0.32);padding:5px 12px;border-radius:999px;">저장 {len(reports)}건 · AI 심층 {ai_count}건 · 표·차트 {visual_count}개</span>'
         '</div>'
         '</div>',
         unsafe_allow_html=True,
     )
 
-    if not effective_key and fallback_count > 0:
+    if fallback_count > 0:
         st.info(
-            "현재 **PDF 원문 발췌 요약** 모드로 표시 중입니다. "
-            "왼쪽 사이드바에 무료 **Gemini API Key**를 입력하거나 GitHub Secrets에 `GEMINI_API_KEY`를 등록하면 "
-            "매일 PDF 전문(표·차트 포함)을 AI가 심층 분석·요약합니다."
+            f"AI가 리포트 PDF 전문(표·차트 포함)을 매일 읽고 요약합니다. {len(reports)}건 중 {fallback_count}건은 "
+            "아직 AI가 읽지 못해 본문 일부만 보여 드리며, 다음 자동 수집 때 다시 시도합니다."
         )
 
     # Filter & Refresh Toolbar
@@ -1275,6 +1368,7 @@ def render_research_news_page(gemini_key: str = "") -> None:
                 " ".join(r.get("tickers") or []),
                 " ".join(r.get("key_metrics") or []),
                 " ".join(b for s in (r.get("detailed_sections") or []) for b in (s.get("bullets") or [])),
+                " ".join(f"{v['title']} {v['meaning']} {' '.join(v['points'])}" for v in (r.get("visuals") or [])),
             ]).lower()
             if q_low not in hay:
                 continue

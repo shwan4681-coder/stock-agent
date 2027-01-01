@@ -119,7 +119,7 @@ if getattr(leverage_strategy, "STRATEGY_REV", "") != "s8_weekly_8to2":
     importlib.reload(leverage_strategy)
 from leverage_strategy import render_leverage_strategy_page
 import daily_page
-if getattr(daily_page, "DAILY_REV", "") != "d5_news5":
+if getattr(daily_page, "DAILY_REV", "") != "d6_two_stacks":
     importlib.reload(daily_page)
 import swr_cache
 if getattr(swr_cache, "SWR_REV", "") != "swr_v2":
@@ -128,7 +128,7 @@ import moat_fund
 if getattr(moat_fund, "FUND_REV", "") != "f1_moat_holdings":
     importlib.reload(moat_fund)
 import research_news
-if getattr(research_news, "RESEARCH_REV", "") != "r1_truefriend_pdf_v1":
+if getattr(research_news, "RESEARCH_REV", "") != "r2_tables_and_charts":
     importlib.reload(research_news)
 from research_news import render_research_news_page
 import ui_components

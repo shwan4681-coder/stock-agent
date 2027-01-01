@@ -24,7 +24,7 @@ from leader_timing import STATE_LABEL, THEMES
 from market_leaders import ALL_BAROMETER_ETFS
 from ui_components import _compact_html
 
-DAILY_REV = "d5_news5"
+DAILY_REV = "d6_two_stacks"
 ROOT = Path(__file__).parent
 KST, ET = ZoneInfo("Asia/Seoul"), ZoneInfo("America/New_York")
 WD = "월화수목금토일"
@@ -450,9 +450,9 @@ def render_daily_page(q: dict, idx: dict, data: dict, timing: dict | None, now: 
         ("③ 시장은 어땠나", "market", _market(q, data.get("fear_greed") or {})),
         ("④ 어디가 강했나", "leaders", _themes(q, timing)),
         ("⑤ 빅테크", "year", yr._columns(tech, height=150, up="#12a150")),
-        (f"⑥ 뉴스 5줄 ({news_day})" if news_day else "⑥ 뉴스 5줄", "news", _news(news)),
+        ("⑥ 반도체", "semi", _semi(q)),
         ("⑦ 다가오는 일정", "calendar", _events(events)),
-        ("⑧ 반도체", "semi", _semi(q)),
+        (f"⑧ 뉴스 5줄 ({news_day})" if news_day else "⑧ 뉴스 5줄", "news", _news(news)),
         ("⑨ 모아타운", "moatown", _moa(moatown())),
     ]
     tags = "".join(f'.st-key-dybtn_{n} button::after {{ content:"{TARGETS[t][0]} ›"; }}' for n, (_h, t, _b) in enumerate(cards, 1))
@@ -462,13 +462,12 @@ def render_daily_page(q: dict, idx: dict, data: dict, timing: dict | None, now: 
         + f"<span>{session_note(now, last)}</span></div></div>",
         unsafe_allow_html=True,
     )
-    for left in (1, 3, 5):
+    for left in (1, 3):
         for col, n in zip(st.columns(2, gap="medium"), (left, left + 1)):
             with col:
                 _card(n, *cards[n - 1], go)
-    c_left, c_right = st.columns(2, gap="medium")
-    with c_left:
-        _card(7, *cards[6], go)
-    with c_right:
-        _card(8, *cards[7], go)
-        _card(9, *cards[8], go)
+    # 뉴스가 길어서 아래쪽은 줄을 맞추지 않고 두 기둥으로 쌓는다 (짧은 칸이 억지로 늘어나지 않게)
+    for col, stack in zip(st.columns(2, gap="medium"), ((5, 6, 7), (8, 9))):
+        with col:
+            for n in stack:
+                _card(n, *cards[n - 1], go)
