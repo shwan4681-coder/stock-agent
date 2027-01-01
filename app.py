@@ -132,6 +132,10 @@ if getattr(research_news, "RESEARCH_REV", "") != "r1_truefriend_pdf_v1":
     importlib.reload(research_news)
 from research_news import render_research_news_page
 import ui_components
+import theme
+
+if getattr(theme, "THEME_REV", "") != "th1_daily_everywhere":
+    importlib.reload(theme)
 if getattr(ui_components, "UI_REV", "") != "m3_slim_ui_v11":
     importlib.reload(ui_components)
 from ui_components import (
@@ -158,6 +162,7 @@ st.set_page_config(
 )
 
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+st.markdown(theme.THEME_CSS, unsafe_allow_html=True)
 
 
 # ---------------- Persistent Visitor Counter (Abacus API + Session Dedup + Memory Fallback) ----------------
