@@ -18,7 +18,7 @@ import yfinance as yf
 
 from ui_components import _compact_html
 
-STRATEGY_REV = "s8_weekly_8to2"
+STRATEGY_REV = "s9_double_check"
 
 ASSETS = ("QQQ", "QLD", "USD")
 LABEL = {"QQQ": "QQQM", "QLD": "QLD", "USD": "USD"}
@@ -686,6 +686,15 @@ def render_leverage_strategy_page(buy_idx: dict | None = None) -> None:
         r10 = rolling_window_stats(mode, tuple(specs), 10)
         r5 = rolling_window_stats(mode, tuple(specs), 5)
     st.markdown(render_rolling_table(r10, r5, [n for n, _, _ in specs if n != "QQQM 100%"]), unsafe_allow_html=True)
+
+    if st.toggle(f"🧪 매수지수 {STOCK_ALERT_SCORE}점인 주에 2배로 사면? (검증 결과 보기)", value=False, key="ls_double"):
+        import double_buy
+
+        try:
+            with st.spinner("70점 2배 매수를 과거 모든 시작 시점에 대입하는 중..."):
+                st.markdown(double_buy.render_double_buy_html(double_buy.load_double_buy(mode), int(weekly_man)), unsafe_allow_html=True)
+        except Exception as exc:
+            st.warning(f"검증 결과를 계산하지 못했습니다: {exc}")
 
     st.caption(
         "· 매주 첫 거래일에 산 것으로 계산합니다. 1배 자산은 QQQ 가격입니다 (QQQM은 같은 지수를 추종하며 2020년 출시, 보수 0.15%). 배당 재투자 포함 · 세금 · 환율 · 수수료 미반영. "
